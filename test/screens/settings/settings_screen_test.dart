@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:plezy/services/holyarrs/holyarrs_config.dart';
 import 'package:plezy/connection/connection_registry.dart';
 import 'package:plezy/database/app_database.dart';
 import 'package:plezy/i18n/strings.g.dart';
@@ -117,6 +118,15 @@ void main() {
     expect(find.text('Maestro Movies'), findsNothing, reason: 'system back dismisses the sheet');
     expect(find.text(t.settings.services), findsOneWidget, reason: 'the settings route remains current');
     expect(find.text('Settings launcher'), findsNothing, reason: 'system back must not pop the settings route');
+  });
+
+  testWidgets('with a locked server there is no way to add another connection', (tester) async {
+    lockedJellyfinUrl = 'https://media.invalid';
+    addTearDown(() => lockedJellyfinUrl = jellyfinDefaultBaseUrl);
+    final harness = await _pumpSettingsScreen(tester);
+    addTearDown(() => harness.dispose(tester));
+
+    expect(find.text(t.connections.addConnection), findsNothing);
   });
 
   testWidgets('the services row speaks of HolyArrs, not of Plezy trackers', (tester) async {

@@ -67,6 +67,7 @@ import 'tracker_service_info.dart';
 import '../../widgets/loading_indicator_box.dart';
 import '../../branding.dart';
 import '../../providers/holyarrs_account_provider.dart';
+import '../../services/holyarrs/holyarrs_config.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -369,15 +370,16 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
         // and each profile's detail screen). The shortcut here just opens
         // the picker scoped to the active profile so users can add a Plex
         // account, Jellyfin server, or borrow from another profile.
-        SettingNavigationTile(
-          icon: Symbols.add_link_rounded,
-          title: t.connections.addConnection,
-          subtitle: subtitle,
-          onTap: () {
-            final active = context.read<ActiveProfileProvider>().active;
-            Navigator.push(context, MaterialPageRoute(builder: (_) => AddConnectionScreen(targetProfile: active)));
-          },
-        ),
+        if (!jellyfinServerLocked)
+          SettingNavigationTile(
+            icon: Symbols.add_link_rounded,
+            title: t.connections.addConnection,
+            subtitle: subtitle,
+            onTap: () {
+              final active = context.read<ActiveProfileProvider>().active;
+              Navigator.push(context, MaterialPageRoute(builder: (_) => AddConnectionScreen(targetProfile: active)));
+            },
+          ),
         _buildProfilesTile(context),
         if (context.select<AccountPreferencesController, bool>((c) => c.accounts.isNotEmpty))
           _buildAccountPreferencesTile(context),

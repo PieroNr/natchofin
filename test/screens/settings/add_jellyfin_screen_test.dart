@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:plezy/branding.dart';
+import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/providers/holyarrs_account_provider.dart';
 import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
 import 'package:plezy/services/holyarrs/holyarrs_session.dart';
@@ -284,6 +285,8 @@ class _RouteHarness {
     HolyArrsAccountProvider? holyArrs,
     String? initialUrl,
     String? linkedJellyfinUrl,
+    String? lockedUrl,
+    VoidCallback? onConnected,
   }) {
     return MultiProvider(
       providers: [
@@ -308,6 +311,8 @@ class _RouteHarness {
                     localDiscoveryFactory: _noLocalServers,
                     initialUrl: initialUrl,
                     linkedJellyfinUrl: linkedJellyfinUrl,
+                    lockedUrl: lockedUrl,
+                    onConnected: onConnected,
                   ),
                 ),
               ),
@@ -1129,6 +1134,46 @@ void main() {
 
       expect(await routeResult, isTrue);
       expect(server.requests, isEmpty);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await harness.dispose();
+    });
+  });
+  group('Natchofin locked server', () {
+    testWidgets('a classic login: no address, no server search, signs in straight away', (tester) async {
+      resetSharedPreferencesForTest();
+      CredentialVault.resetKeyForTesting();
+      FlutterSecureStorage.setMockInitialValues({});
+      final harness = await _RouteHarness.create();
+      await tester.runAsync(() => CredentialVault.protect('opaque-vault-warmup'));
+      var connected = 0;
+      await tester.pumpWidget(
+        harness.app(
+          quickConnect: false,
+          onRoute: (_) {},
+          lockedUrl: 'https://media.invalid',
+          onConnected: () => connected++,
+        ),
+      );
+      await tester.tap(find.text('Open route'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('media.invalid'), findsNothing);
+      expect(find.text(t.addServer.findServer), findsNothing);
+      expect(find.text(t.addServer.serverUrls), findsNothing);
+      expect(find.byType(TextField), findsNWidgets(2));
+
+      await tester.enterText(find.byType(TextField).at(0), 'alice');
+      await tester.enterText(find.byType(TextField).at(1), 'pw');
+      await tester.tap(find.text(t.addServer.signIn));
+      for (var i = 0; i < 15; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(connected, 1);
+      expect(await tester.runAsync(() => harness.connections.list()), hasLength(1));
+      // onConnected remplace le retour de la route.
+      expect(find.text('Open route'), findsNothing);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await harness.dispose();

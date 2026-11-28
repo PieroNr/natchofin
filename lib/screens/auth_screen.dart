@@ -34,6 +34,7 @@ import 'auth/plex_pin_auth_flow.dart';
 import 'profile/profile_switch_screen.dart';
 import 'settings/add_jellyfin_screen.dart';
 import '../branding.dart';
+import '../services/holyarrs/holyarrs_config.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({
@@ -260,8 +261,18 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  /// Serveur imposé : l'écran d'accueil est directement le formulaire de
+  /// connexion, sans adresse ni choix de serveur.
+  Future<void> _onLockedLoginConnected() async {
+    if (!mounted) return;
+    unawaited(Navigator.pushReplacement(context, fadeRoute(const ProfileSessionScreen())));
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (jellyfinServerLocked) {
+      return AddJellyfinScreen(lockedUrl: lockedJellyfinUrl, onConnected: () => unawaited(_onLockedLoginConnected()));
+    }
     // Use two-column layout on desktop, single column on mobile
     final isDesktop = MediaQuery.sizeOf(context).width > 700;
 

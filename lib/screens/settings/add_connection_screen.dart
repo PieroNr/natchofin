@@ -14,6 +14,7 @@ import '../profile/borrow_connection_screen.dart';
 import 'add_jellyfin_screen.dart';
 import 'add_plex_account_screen.dart';
 import '../../branding.dart';
+import '../../services/holyarrs/holyarrs_config.dart';
 
 /// Picker shown when the user taps "Add connection".
 ///
@@ -52,7 +53,11 @@ class AddConnectionScreen extends StatelessWidget {
                 name: targetProfile!.displayName,
               )
             : t.addServer.connectToMediaBrowserCardSubtitle,
-        builder: (_) => AddJellyfinScreen(targetProfile: targetProfile, dialect: jellyfinDialect),
+        builder: (_) => AddJellyfinScreen(
+          targetProfile: targetProfile,
+          dialect: jellyfinDialect,
+          lockedUrl: jellyfinServerLocked ? lockedJellyfinUrl : null,
+        ),
       ),
       if (embySignInEnabled)
         _BackendOption(

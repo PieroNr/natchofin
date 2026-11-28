@@ -18,3 +18,11 @@ String normalizeHolyArrsBaseUrl(String url) {
   }
   return out;
 }
+
+/// Serveur Jellyfin imposé : quand il est défini, la connexion se fait par
+/// un écran classique identifiant et mot de passe, sans adresse visible ni
+/// possibilité d'en changer. Modifiable seulement par les tests.
+String lockedJellyfinUrl = jellyfinDefaultBaseUrl;
+
+/// Vrai quand la version impose son serveur Jellyfin.
+bool get jellyfinServerLocked => lockedJellyfinUrl.trim().isNotEmpty;

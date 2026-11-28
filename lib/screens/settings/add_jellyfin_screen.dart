@@ -82,19 +82,29 @@ class AddJellyfinScreen extends StatefulWidget {
   /// (`NATCHOFIN_JELLYFIN_URL`) pour Jellyfin.
   final String? initialUrl;
 
+  /// Serveur imposé : écran de connexion classique, sans adresse visible,
+  /// recherche du serveur en silence.
+  final String? lockedUrl;
+
+  /// Appelé à la place du retour de route une fois la connexion enregistrée.
+  final VoidCallback? onConnected;
+
   /// Serveur Jellyfin lié à HolyArrs : seuls ses identifiants partent vers
-  /// HolyArrs. Par défaut `NATCHOFIN_JELLYFIN_URL`.
-  final String linkedJellyfinUrl;
+  /// HolyArrs. Par défaut le serveur imposé (`NATCHOFIN_JELLYFIN_URL`).
+  final String? _linkedJellyfinUrl;
+  String get linkedJellyfinUrl => _linkedJellyfinUrl ?? lockedJellyfinUrl;
 
   const AddJellyfinScreen({
     super.key,
     this.targetProfile,
     this.dialect = MediaBrowserDialect.jellyfin,
     this.initialUrl,
+    this.lockedUrl,
+    this.onConnected,
     String? linkedJellyfinUrl,
     @visibleForTesting this._authServiceFactory,
     @visibleForTesting this._localDiscoveryFactory,
-  }) : linkedJellyfinUrl = linkedJellyfinUrl ?? jellyfinDefaultBaseUrl;
+  }) : _linkedJellyfinUrl = linkedJellyfinUrl;
 
   @override
   State<AddJellyfinScreen> createState() => _AddJellyfinScreenState();
@@ -129,6 +139,14 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
   @override
   void initState() {
     super.initState();
+    final locked = widget.lockedUrl;
+    if (locked != null && locked.isNotEmpty) {
+      _urlController.text = locked;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_probe());
+      });
+      return;
+    }
     final prefill = widget.initialUrl ?? (widget.dialect == MediaBrowserDialect.jellyfin ? jellyfinDefaultBaseUrl : '');
     if (prefill.isNotEmpty) _urlController.text = prefill;
     unawaited(_discoverLocalServers());
@@ -273,6 +291,8 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
     final endpoint = _serverEndpoint;
     if (info == null || endpoint == null) {
       await _probe();
+      // Serveur imposé : la recherche est invisible, la connexion enchaîne.
+      if (_isLocked && mounted && _serverInfo != null) await _signIn();
       return;
     }
     await runAsync<void>(
@@ -466,7 +486,48 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
     }
 
     if (!mounted) return;
+    final onConnected = widget.onConnected;
+    if (onConnected != null) {
+      onConnected();
+      return;
+    }
     Navigator.of(context).pop(true);
+  }
+
+  bool get _isLocked => (widget.lockedUrl ?? '').isNotEmpty;
+
+  /// Écran de connexion classique du serveur imposé : logo, identifiant,
+  /// mot de passe, bouton. Aucune adresse affichée.
+  Widget _buildLockedLogin(ThemeData theme) {
+    return Scaffold(
+      body: Center(
+        child: SingleChildScrollView(
+          padding: .fromLTRB(24, 24, 24, 24 + MediaQuery.paddingOf(context).bottom),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: .min,
+                crossAxisAlignment: .stretch,
+                children: [
+                  Center(child: Image.asset('assets/plezy.png', width: 96, height: 96)),
+                  const SizedBox(height: 16),
+                  Text(
+                    t.app.title,
+                    style: theme.textTheme.headlineMedium?.copyWith(fontWeight: .bold),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 32),
+                  ..._buildCredentialFields(autofocusUser: true),
+                  ...buildInlineError(theme),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<JellyfinConnectionAuthService> _buildAuthService() async {
@@ -485,6 +546,7 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (_isLocked) return _buildLockedLogin(theme);
     return FocusedScrollScaffold(
       title: Text(t.addServer.addMediaBrowserTitle(product: widget.dialect.productName)),
       slivers: [
@@ -515,6 +577,53 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
           ),
       ],
     );
+  }
+
+  List<Widget> _buildCredentialFields({bool autofocusUser = false}) {
+    return [
+      FocusableTextFormField(
+        controller: _usernameController,
+        focusNode: _usernameFocus,
+        autocorrect: false,
+        enableSuggestions: false,
+        enabled: !busy,
+        onNavigateUp: _isLocked ? null : () => _changeServerFocus.requestFocus(),
+        autofocus: autofocusUser,
+        textInputAction: TextInputAction.next,
+        onFieldSubmitted: busy ? null : (_) => _passwordFocus.requestFocus(),
+        decoration: InputDecoration(
+          labelText: t.addServer.username,
+          prefixIcon: const AppIcon(Symbols.person_rounded, fill: 1),
+        ),
+        validator: (v) => v == null || v.trim().isEmpty ? t.addServer.required : null,
+      ),
+      const SizedBox(height: 12),
+      FocusableTextFormField(
+        controller: _passwordController,
+        focusNode: _passwordFocus,
+        obscureText: true,
+        enabled: !busy,
+        textInputAction: TextInputAction.done,
+        onFieldSubmitted: busy ? null : (_) => _signIn(),
+        decoration: InputDecoration(
+          labelText: t.addServer.password,
+          prefixIcon: const AppIcon(Symbols.lock_rounded, fill: 1),
+        ),
+        // Empty passwords are valid on some MediaBrowser servers, so don't
+        // require a value.
+      ),
+      const SizedBox(height: 16),
+      FocusableButton(
+        focusNode: _signInFocus,
+        useBackgroundFocus: true,
+        onPressed: busy ? null : _signIn,
+        child: FilledButton.icon(
+          onPressed: busy ? null : _signIn,
+          icon: busy ? const LoadingIndicatorBox() : const AppIcon(Symbols.login_rounded, fill: 1),
+          label: Text(t.addServer.signIn),
+        ),
+      ),
+    ];
   }
 
   List<Widget> _buildBodyChildren(ThemeData theme) {
@@ -572,47 +681,7 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
         const SizedBox(height: 16),
         _buildServerCard(theme),
         const SizedBox(height: 16),
-        FocusableTextFormField(
-          controller: _usernameController,
-          focusNode: _usernameFocus,
-          autocorrect: false,
-          enableSuggestions: false,
-          enabled: !busy,
-          onNavigateUp: () => _changeServerFocus.requestFocus(),
-          textInputAction: TextInputAction.next,
-          onFieldSubmitted: busy ? null : (_) => _passwordFocus.requestFocus(),
-          decoration: InputDecoration(
-            labelText: t.addServer.username,
-            prefixIcon: const AppIcon(Symbols.person_rounded, fill: 1),
-          ),
-          validator: (v) => v == null || v.trim().isEmpty ? t.addServer.required : null,
-        ),
-        const SizedBox(height: 12),
-        FocusableTextFormField(
-          controller: _passwordController,
-          focusNode: _passwordFocus,
-          obscureText: true,
-          enabled: !busy,
-          textInputAction: TextInputAction.done,
-          onFieldSubmitted: busy ? null : (_) => _signIn(),
-          decoration: InputDecoration(
-            labelText: t.addServer.password,
-            prefixIcon: const AppIcon(Symbols.lock_rounded, fill: 1),
-          ),
-          // Empty passwords are valid on some MediaBrowser servers, so don't
-          // require a value.
-        ),
-        const SizedBox(height: 16),
-        FocusableButton(
-          focusNode: _signInFocus,
-          useBackgroundFocus: true,
-          onPressed: busy ? null : _signIn,
-          child: FilledButton.icon(
-            onPressed: busy ? null : _signIn,
-            icon: busy ? const LoadingIndicatorBox() : const AppIcon(Symbols.login_rounded, fill: 1),
-            label: Text(t.addServer.signIn),
-          ),
-        ),
+        ..._buildCredentialFields(),
         if (widget.dialect.supportsQuickConnect && _quickConnectEnabled) ...[
           const SizedBox(height: 12),
           FocusableButton(
