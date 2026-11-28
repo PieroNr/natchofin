@@ -448,16 +448,18 @@ class _AuthScreenState extends State<AuthScreen> {
             label: Text(t.auth.connectToMediaBrowser(product: jellyfinDialect.productName)),
           ),
         ),
-        const SizedBox(height: 12),
-        FocusableButton(
-          onPressed: connectToEmby,
-          child: OutlinedButton.icon(
+        if (embySignInEnabled) ...[
+          const SizedBox(height: 12),
+          FocusableButton(
             onPressed: connectToEmby,
-            style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
-            icon: const BackendBadge(backend: MediaBackend.emby, size: 18),
-            label: Text(t.auth.connectToMediaBrowser(product: embyDialect.productName)),
+            child: OutlinedButton.icon(
+              onPressed: connectToEmby,
+              style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
+              icon: const BackendBadge(backend: MediaBackend.emby, size: 18),
+              label: Text(t.auth.connectToMediaBrowser(product: embyDialect.productName)),
+            ),
           ),
-        ),
+        ],
         if (kDebugMode) ...[
           const SizedBox(height: 12),
           FocusableButton(

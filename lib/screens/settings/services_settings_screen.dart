@@ -16,6 +16,7 @@ import '../../widgets/settings_section.dart';
 import 'seerr_connect_screen.dart';
 import 'seerr_settings_screen.dart';
 import 'tracker_service_info.dart';
+import '../../branding.dart';
 
 /// Unified hub for all connected services: the watch-progress trackers
 /// (Trakt, MyAnimeList, AniList, Simkl) and the Seerr request server. Each
@@ -39,7 +40,9 @@ class ServicesSettingsScreen extends StatelessWidget {
                 ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ),
-            SettingsGroup(children: [for (final info in TrackerServiceInfo.all) _TrackerHubRow(info), _seerr()]),
+            SettingsGroup(
+              children: [for (final info in TrackerServiceInfo.all) _TrackerHubRow(info), if (seerrEnabled) _seerr()],
+            ),
             if (DiscordRPCService.isAvailable)
               SettingsGroup(
                 title: t.services.integrations,

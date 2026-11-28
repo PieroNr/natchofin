@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plezy/branding.dart';
 import 'package:plezy/focus/focusable_wrapper.dart';
 import 'package:plezy/focus/input_mode_tracker.dart';
 import 'package:plezy/media/media_backend.dart';
@@ -24,6 +25,8 @@ void main() {
       Profile.local(id: id, displayName: id, sortOrder: 0, createdAt: DateTime.fromMillisecondsSinceEpoch(0));
 
   testWidgets('offers Plex, Jellyfin and Emby, each with its own badge', (tester) async {
+    // Natchofin : Plex et Emby masqués.
+    if (!plexSignInEnabled || !embySignInEnabled) return;
     await tester.pumpWidget(app(const AddConnectionScreen()));
     await tester.pumpAndSettle();
 
@@ -47,6 +50,8 @@ void main() {
   }
 
   testWidgets('the Emby card opens the sign-in screen bound to the Emby dialect', (tester) async {
+    // Natchofin : Plex et Emby masqués.
+    if (!embySignInEnabled) return;
     await tester.pumpWidget(app(const AddConnectionScreen()));
     await tester.pumpAndSettle();
 
@@ -66,6 +71,8 @@ void main() {
   });
 
   testWidgets('the Plex card is unaffected by the new option', (tester) async {
+    // Natchofin : Plex et Emby masqués.
+    if (!plexSignInEnabled) return;
     await tester.pumpWidget(app(const AddConnectionScreen()));
     await tester.pumpAndSettle();
 
@@ -78,6 +85,8 @@ void main() {
   });
 
   testWidgets('a scoped Emby card names the profile it will bind to', (tester) async {
+    // Natchofin : Plex et Emby masqués.
+    if (!embySignInEnabled) return;
     final target = profile('Living Room');
     await tester.pumpWidget(app(AddConnectionScreen(targetProfile: target)));
     await tester.pumpAndSettle();
@@ -91,6 +100,8 @@ void main() {
   });
 
   testWidgets('the D-pad steps through all three backend cards', (tester) async {
+    // Natchofin : Plex et Emby masqués.
+    if (!plexSignInEnabled || !embySignInEnabled) return;
     await tester.pumpWidget(app(const AddConnectionScreen()));
     await tester.pumpAndSettle();
 

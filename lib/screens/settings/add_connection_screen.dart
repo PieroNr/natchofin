@@ -13,6 +13,7 @@ import '../../widgets/focused_scroll_scaffold.dart';
 import '../profile/borrow_connection_screen.dart';
 import 'add_jellyfin_screen.dart';
 import 'add_plex_account_screen.dart';
+import '../../branding.dart';
 
 /// Picker shown when the user taps "Add connection".
 ///
@@ -35,12 +36,13 @@ class AddConnectionScreen extends StatelessWidget {
     const jellyfinDialect = MediaBrowserDialect.jellyfin;
     const embyDialect = MediaBrowserDialect.emby;
     final options = <_BackendOption>[
-      _BackendOption(
-        backend: MediaBackend.plex,
-        title: t.addServer.signInWithPlexCard,
-        subtitle: scoped ? t.addServer.signInWithPlexCardSubtitleScoped : t.addServer.signInWithPlexCardSubtitle,
-        builder: (_) => AddPlexAccountScreen(targetProfile: targetProfile),
-      ),
+      if (plexSignInEnabled)
+        _BackendOption(
+          backend: MediaBackend.plex,
+          title: t.addServer.signInWithPlexCard,
+          subtitle: scoped ? t.addServer.signInWithPlexCardSubtitleScoped : t.addServer.signInWithPlexCardSubtitle,
+          builder: (_) => AddPlexAccountScreen(targetProfile: targetProfile),
+        ),
       _BackendOption(
         backend: MediaBackend.jellyfin,
         title: t.addServer.connectToMediaBrowserCard(product: jellyfinDialect.productName),
@@ -52,17 +54,18 @@ class AddConnectionScreen extends StatelessWidget {
             : t.addServer.connectToMediaBrowserCardSubtitle,
         builder: (_) => AddJellyfinScreen(targetProfile: targetProfile, dialect: jellyfinDialect),
       ),
-      _BackendOption(
-        backend: MediaBackend.emby,
-        title: t.addServer.connectToMediaBrowserCard(product: embyDialect.productName),
-        subtitle: scoped
-            ? t.addServer.connectToMediaBrowserCardSubtitleScoped(
-                product: embyDialect.productName,
-                name: targetProfile!.displayName,
-              )
-            : t.addServer.connectToMediaBrowserCardSubtitle,
-        builder: (_) => AddJellyfinScreen(targetProfile: targetProfile, dialect: embyDialect),
-      ),
+      if (embySignInEnabled)
+        _BackendOption(
+          backend: MediaBackend.emby,
+          title: t.addServer.connectToMediaBrowserCard(product: embyDialect.productName),
+          subtitle: scoped
+              ? t.addServer.connectToMediaBrowserCardSubtitleScoped(
+                  product: embyDialect.productName,
+                  name: targetProfile!.displayName,
+                )
+              : t.addServer.connectToMediaBrowserCardSubtitle,
+          builder: (_) => AddJellyfinScreen(targetProfile: targetProfile, dialect: embyDialect),
+        ),
       if (scoped)
         _BackendOption(
           backend: null,

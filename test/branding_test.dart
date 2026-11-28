@@ -8,5 +8,8 @@ void main() {
     expect(appRepository, 'PieroNr/Natchofin');
     expect(plezyHostedServicesEnabled, isFalse);
     expect(plexSignInEnabled, isFalse);
+    expect(mediaBrowserQuickConnectEnabled, isFalse);
+    expect(embySignInEnabled, isFalse);
+    expect(seerrEnabled, isFalse);
   });
 }

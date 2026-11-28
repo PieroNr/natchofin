@@ -37,6 +37,7 @@ import '../profile/profile_switch_screen.dart';
 import 'async_form_state_mixin.dart';
 import 'connection_persistence.dart';
 import 'quick_connect_flow_mixin.dart';
+import '../../branding.dart';
 
 @visibleForTesting
 bool shouldCreateLocalJellyfinProfile({
@@ -222,7 +223,8 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
           baseUrlValidationGroups: input.validationBaseUrlGroups,
         );
         final serverDialect = endpoint.serverInfo.dialect ?? widget.dialect;
-        final qcEnabled = widget.dialect.supportsQuickConnect && serverDialect.supportsQuickConnect
+        final qcEnabled =
+            mediaBrowserQuickConnectEnabled && widget.dialect.supportsQuickConnect && serverDialect.supportsQuickConnect
             ? await auth.isQuickConnectEnabled(endpoint.activeBaseUrl)
             : false;
         if (!mounted) return false;

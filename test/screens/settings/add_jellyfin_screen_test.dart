@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:plezy/branding.dart';
 import 'package:plezy/connection/connection.dart';
 import 'package:plezy/connection/connection_registry.dart';
 import 'package:plezy/database/app_database.dart';
@@ -614,10 +615,12 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.go);
     await tester.pumpAndSettle();
 
-    expect(find.text('Use Quick Connect'), findsOneWidget);
+    // Natchofin : identifiant et mot de passe uniquement, jamais Quick Connect.
+    expect(find.text('Use Quick Connect'), mediaBrowserQuickConnectEnabled ? findsOneWidget : findsNothing);
   });
 
   testWidgets('Quick Connect shows the code prominently and cancel returns to the form', (tester) async {
+    if (!mediaBrowserQuickConnectEnabled) return;
     resetSharedPreferencesForTest();
     await tester.pumpWidget(
       _testApp(
@@ -657,6 +660,7 @@ void main() {
   });
 
   testWidgets('TV auto Quick Connect never opens the keyboard across the panel swap', (tester) async {
+    if (!mediaBrowserQuickConnectEnabled) return;
     resetSharedPreferencesForTest();
     TvDetectionService.debugSetAppleTVOverride(null);
     await TvDetectionService.getInstance(forceTv: true);
@@ -853,6 +857,7 @@ void main() {
   });
 
   testWidgets('Quick Connect commits one complete bundle and binds once', (tester) async {
+    if (!mediaBrowserQuickConnectEnabled) return;
     resetSharedPreferencesForTest();
     CredentialVault.resetKeyForTesting();
     final harness = await _RouteHarness.create();
