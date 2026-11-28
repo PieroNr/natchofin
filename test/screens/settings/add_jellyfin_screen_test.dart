@@ -10,6 +10,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:plezy/branding.dart';
 import 'package:plezy/providers/holyarrs_account_provider.dart';
 import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
+import 'package:plezy/services/holyarrs/holyarrs_session.dart';
+import 'package:plezy/services/holyarrs/holyarrs_session_store.dart';
 import 'package:plezy/connection/connection.dart';
 import 'package:plezy/connection/connection_registry.dart';
 import 'package:plezy/database/app_database.dart';
@@ -281,6 +283,7 @@ class _RouteHarness {
     required ValueChanged<Future<bool?>> onRoute,
     HolyArrsAccountProvider? holyArrs,
     String? initialUrl,
+    String? linkedJellyfinUrl,
   }) {
     return MultiProvider(
       providers: [
@@ -304,6 +307,7 @@ class _RouteHarness {
                     authServiceFactory: () => _successfulAuthService(quickConnect: quickConnect),
                     localDiscoveryFactory: _noLocalServers,
                     initialUrl: initialUrl,
+                    linkedJellyfinUrl: linkedJellyfinUrl,
                   ),
                 ),
               ),
@@ -1077,5 +1081,68 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await harness.dispose();
     });
+    testWidgets('a failing secure store never blocks adding Jellyfin', (tester) async {
+      resetSharedPreferencesForTest();
+      CredentialVault.resetKeyForTesting();
+      final harness = await _RouteHarness.create();
+      await tester.runAsync(() => CredentialVault.protect('opaque-vault-warmup'));
+      final server = FakeHolyArrs();
+      final holyArrs = HolyArrsAccountProvider(
+        auth: HolyArrsAuthService(clientFactory: server.client),
+        baseUrl: 'https://holyarrs.invalid:8443',
+        store: _BrokenSessionStore(),
+      );
+      late Future<bool?> routeResult;
+      await tester.pumpWidget(harness.app(quickConnect: false, onRoute: (r) => routeResult = r, holyArrs: holyArrs));
+
+      await signIn(tester);
+
+      expect(await routeResult, isTrue);
+      expect(await tester.runAsync(() => harness.connections.list()), hasLength(1));
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await harness.dispose();
+    });
+
+    testWidgets('credentials for another Jellyfin server never go to HolyArrs', (tester) async {
+      resetSharedPreferencesForTest();
+      CredentialVault.resetKeyForTesting();
+      FlutterSecureStorage.setMockInitialValues({});
+      final harness = await _RouteHarness.create();
+      await tester.runAsync(() => CredentialVault.protect('opaque-vault-warmup'));
+      final server = FakeHolyArrs();
+      final holyArrs = HolyArrsAccountProvider(
+        auth: HolyArrsAuthService(clientFactory: server.client),
+        baseUrl: 'https://holyarrs.invalid:8443',
+      );
+      late Future<bool?> routeResult;
+      await tester.pumpWidget(
+        harness.app(
+          quickConnect: false,
+          onRoute: (r) => routeResult = r,
+          holyArrs: holyArrs,
+          linkedJellyfinUrl: 'https://owner-server.invalid',
+        ),
+      );
+
+      await signIn(tester);
+
+      expect(await routeResult, isTrue);
+      expect(server.requests, isEmpty);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await harness.dispose();
+    });
   });
+}
+
+class _BrokenSessionStore extends HolyArrsSessionStore {
+  @override
+  Future<void> save(HolyArrsSession session) async => throw PlatformException(code: 'keystore');
+
+  @override
+  Future<HolyArrsSession?> load() async => null;
+
+  @override
+  Future<void> clear() async {}
 }

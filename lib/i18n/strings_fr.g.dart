@@ -2471,14 +2471,18 @@ class _Translations$holyarrs$fr extends Translations$holyarrs$en {
 	@override String signedInAs({required Object name}) => 'Connecté en tant que ${name}';
 	@override String get notConfigured => 'Cette version ne connaît pas d\'adresse HolyArrs';
 	@override String get reconnect => 'Se reconnecter';
-	@override String get needsSignIn => 'Session expirée, reconnecte-toi';
+	@override String get needsSignIn => 'Session expirée, reconnectez-vous';
 	@override String get signedOut => 'Non connecté';
 	@override String get signIn => 'Se connecter';
 	@override String get signOut => 'Se déconnecter';
 	@override String get userName => 'Identifiant Jellyfin';
 	@override String get password => 'Mot de passe';
-	@override String signInFailedNonBlocking({required Object error}) => 'Jellyfin est prêt, mais HolyArrs n\'a pas accepté la connexion : ${error}';
-	@override String get servicesSubtitle => 'Ton compte HolyArrs';
+	@override String signInFailedNonBlocking({required Object error}) => 'Jellyfin est prêt. HolyArrs : ${error}';
+	@override String get servicesSubtitle => 'Votre compte HolyArrs';
+	@override String get errorUnreachable => 'le serveur ne répond pas';
+	@override String get errorRefused => 'ce compte n\'a pas été accepté';
+	@override String get errorBusy => 'trop de tentatives, réessayez dans un instant';
+	@override String get errorOther => 'une erreur est survenue';
 }
 
 // Path: appIcon.names
@@ -5735,14 +5739,18 @@ extension on TranslationsFr {
 			'holyarrs.signedInAs' => ({required Object name}) => 'Connecté en tant que ${name}',
 			'holyarrs.notConfigured' => 'Cette version ne connaît pas d\'adresse HolyArrs',
 			'holyarrs.reconnect' => 'Se reconnecter',
-			'holyarrs.needsSignIn' => 'Session expirée, reconnecte-toi',
+			'holyarrs.needsSignIn' => 'Session expirée, reconnectez-vous',
 			'holyarrs.signedOut' => 'Non connecté',
 			'holyarrs.signIn' => 'Se connecter',
 			'holyarrs.signOut' => 'Se déconnecter',
 			'holyarrs.userName' => 'Identifiant Jellyfin',
 			'holyarrs.password' => 'Mot de passe',
-			'holyarrs.signInFailedNonBlocking' => ({required Object error}) => 'Jellyfin est prêt, mais HolyArrs n\'a pas accepté la connexion : ${error}',
-			'holyarrs.servicesSubtitle' => 'Ton compte HolyArrs',
+			'holyarrs.signInFailedNonBlocking' => ({required Object error}) => 'Jellyfin est prêt. HolyArrs : ${error}',
+			'holyarrs.servicesSubtitle' => 'Votre compte HolyArrs',
+			'holyarrs.errorUnreachable' => 'le serveur ne répond pas',
+			'holyarrs.errorRefused' => 'ce compte n\'a pas été accepté',
+			'holyarrs.errorBusy' => 'trop de tentatives, réessayez dans un instant',
+			'holyarrs.errorOther' => 'une erreur est survenue',
 			_ => null,
 		};
 	}

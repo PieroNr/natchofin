@@ -116,6 +116,7 @@ void main() {
     test('describe() carries the phase, type and build for a bug report', () {
       final text = _record(error: StateError('nope')).describe();
 
+      expect(text, startsWith('Natchofin startup failure'));
       expect(text, contains('Phase: database'));
       expect(text, contains('Error: StateError'));
       expect(text, contains('2.11.0+124'));

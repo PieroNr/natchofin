@@ -2575,13 +2575,17 @@
     "signedInAs": "Connecté en tant que ${name}",
     "notConfigured": "Cette version ne connaît pas d'adresse HolyArrs",
     "reconnect": "Se reconnecter",
-    "needsSignIn": "Session expirée, reconnecte-toi",
+    "needsSignIn": "Session expirée, reconnectez-vous",
     "signedOut": "Non connecté",
     "signIn": "Se connecter",
     "signOut": "Se déconnecter",
     "userName": "Identifiant Jellyfin",
     "password": "Mot de passe",
-    "signInFailedNonBlocking": "Jellyfin est prêt, mais HolyArrs n'a pas accepté la connexion : ${error}",
-    "servicesSubtitle": "Ton compte HolyArrs"
+    "signInFailedNonBlocking": "Jellyfin est prêt. HolyArrs : ${error}",
+    "servicesSubtitle": "Votre compte HolyArrs",
+    "errorUnreachable": "le serveur ne répond pas",
+    "errorRefused": "ce compte n'a pas été accepté",
+    "errorBusy": "trop de tentatives, réessayez dans un instant",
+    "errorOther": "une erreur est survenue"
   }
 }

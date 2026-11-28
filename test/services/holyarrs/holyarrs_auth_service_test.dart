@@ -141,6 +141,7 @@ void main() {
         baseUrl: _base,
         userName: 'alice',
         password: 'pw',
+        cookieName: 'holyarrs_session_8443',
         cookie: 'c',
         csrf: 'x',
         userId: 7,
@@ -150,6 +151,59 @@ void main() {
       expect(await store.load(), session);
       await store.clear();
       expect(await store.load(), isNull);
+    });
+  });
+
+  group('Natchofin review fixes', () {
+    test('a port-named cookie is kept and sent back under its own name', () async {
+      final server = FakeHolyArrs(port: '8443');
+      final svc = service(server);
+      final session = await svc.signIn(baseUrl: _base, userName: 'alice', password: 'pw');
+
+      expect(session.cookieName, 'holyarrs_session_8443');
+      expect(server.requests[1].headers['cookie'], 'holyarrs_session_8443=tok1');
+      final r = await svc.authorized(session, 'GET', '/api/v1/asks');
+      expect(r.statusCode, 200);
+    });
+
+    test('a rotation that also clears the plain name keeps the new cookie', () async {
+      final server = FakeHolyArrs(port: '8443');
+      final svc = service(server);
+      final session = await svc.signIn(baseUrl: _base, userName: 'alice', password: 'pw');
+      server.rotateTo = 'rotated';
+
+      HolyArrsSession? changed;
+      await svc.authorized(session, 'GET', '/api/v1/asks', onSessionChanged: (s) => changed = s);
+
+      expect(changed?.cookieName, 'holyarrs_session_8443');
+      expect(changed?.cookie, 'rotated');
+    });
+
+    for (final status in [429, 502, 500]) {
+      test('a $status while signing in again is passing, not an ended session', () async {
+        final server = FakeHolyArrs();
+        final svc = service(server);
+        final session = await svc.signIn(baseUrl: _base, userName: 'alice', password: 'pw');
+        server.liveCookie = 'expired-on-server';
+        server.resignInStatus = status;
+
+        await expectLater(
+          svc.authorized(session, 'GET', '/api/v1/asks'),
+          throwsA(isA<HolyArrsRejected>().having((e) => e.status, 'status', status)),
+        );
+      });
+    }
+
+    test('requests that all hit 401 together sign in again only once', () async {
+      final server = FakeHolyArrs();
+      final svc = service(server);
+      final session = await svc.signIn(baseUrl: _base, userName: 'alice', password: 'pw');
+      server.liveCookie = 'expired-on-server';
+
+      final responses = await Future.wait([for (var i = 0; i < 6; i++) svc.authorized(session, 'GET', '/api/v1/asks')]);
+
+      expect(responses.map((r) => r.statusCode), everyElement(200));
+      expect(server.signIns, 2);
     });
   });
 }

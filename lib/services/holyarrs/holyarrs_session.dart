@@ -9,6 +9,7 @@ class HolyArrsSession {
     required this.baseUrl,
     required this.userName,
     required this.password,
+    this.cookieName = 'holyarrs_session',
     required this.cookie,
     required this.csrf,
     required this.userId,
@@ -19,7 +20,11 @@ class HolyArrsSession {
   final String userName;
   final String password;
 
-  /// Valeur du cookie `holyarrs_session`, sans le nom.
+  /// Nom du cookie de session : `holyarrs_session`, ou
+  /// `holyarrs_session_<port>` quand l'adresse porte un port.
+  final String cookieName;
+
+  /// Valeur du cookie de session, sans le nom.
   final String cookie;
 
   /// Jeton à renvoyer dans `X-CSRF-Token` sur les requêtes d'écriture.
@@ -27,20 +32,23 @@ class HolyArrsSession {
   final int userId;
   final String displayName;
 
-  HolyArrsSession copyWith({String? cookie, String? csrf, int? userId, String? displayName}) => HolyArrsSession(
-    baseUrl: baseUrl,
-    userName: userName,
-    password: password,
-    cookie: cookie ?? this.cookie,
-    csrf: csrf ?? this.csrf,
-    userId: userId ?? this.userId,
-    displayName: displayName ?? this.displayName,
-  );
+  HolyArrsSession copyWith({String? cookieName, String? cookie, String? csrf, int? userId, String? displayName}) =>
+      HolyArrsSession(
+        baseUrl: baseUrl,
+        userName: userName,
+        password: password,
+        cookieName: cookieName ?? this.cookieName,
+        cookie: cookie ?? this.cookie,
+        csrf: csrf ?? this.csrf,
+        userId: userId ?? this.userId,
+        displayName: displayName ?? this.displayName,
+      );
 
   String encode() => jsonEncode({
     'baseUrl': baseUrl,
     'userName': userName,
     'password': password,
+    'cookieName': cookieName,
     'cookie': cookie,
     'csrf': csrf,
     'userId': userId,
@@ -53,6 +61,7 @@ class HolyArrsSession {
       baseUrl: m['baseUrl'] as String,
       userName: m['userName'] as String,
       password: m['password'] as String,
+      cookieName: (m['cookieName'] as String?) ?? 'holyarrs_session',
       cookie: m['cookie'] as String,
       csrf: m['csrf'] as String,
       userId: (m['userId'] as num).toInt(),
@@ -66,11 +75,12 @@ class HolyArrsSession {
       other.baseUrl == baseUrl &&
       other.userName == userName &&
       other.password == password &&
+      other.cookieName == cookieName &&
       other.cookie == cookie &&
       other.csrf == csrf &&
       other.userId == userId &&
       other.displayName == displayName;
 
   @override
-  int get hashCode => Object.hash(baseUrl, userName, password, cookie, csrf, userId, displayName);
+  int get hashCode => Object.hash(baseUrl, userName, password, cookieName, cookie, csrf, userId, displayName);
 }

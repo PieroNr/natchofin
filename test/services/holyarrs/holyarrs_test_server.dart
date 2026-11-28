@@ -5,7 +5,16 @@ import 'package:http/testing.dart';
 
 /// Faux HolyArrs : connexion Jellyfin, /auth/me et une route protégée.
 class FakeHolyArrs {
-  FakeHolyArrs({this.password = 'pw', this.signInStatus = 200});
+  FakeHolyArrs({this.password = 'pw', this.signInStatus = 200, this.port});
+
+  /// Comme HolyArrs : le cookie s'appelle `holyarrs_session_<port>` quand
+  /// l'adresse porte un port.
+  final String? port;
+  String get cookieName => port == null ? 'holyarrs_session' : 'holyarrs_session_$port';
+
+  /// Statut renvoyé par les reconnexions après la première, si non nul.
+  int? resignInStatus;
+  int signIns = 0;
 
   String password;
   int signInStatus;
@@ -24,20 +33,23 @@ class FakeHolyArrs {
     final path = request.url.path;
     if (request.method == 'POST' && path == '/api/v1/auth/media-server/jellyfin') {
       final body = jsonDecode(request.body) as Map<String, dynamic>;
+      signIns++;
       if (signInStatus != 200) {
         return http.Response(jsonEncode({'error': 'refused'}), signInStatus);
       }
+      final again = resignInStatus;
+      if (signIns > 1 && again != null) return http.Response(jsonEncode({'error': 'busy'}), again);
       if (body['password'] != password) return http.Response(jsonEncode({'error': 'wrong name or password'}), 401);
       _sessions++;
       liveCookie = 'tok$_sessions';
       return http.Response(
         jsonEncode({'name': body['name'], 'csrf': 'csrf$_sessions'}),
         200,
-        headers: {'set-cookie': 'holyarrs_session=$liveCookie; Path=/; HttpOnly; Secure; SameSite=Lax'},
+        headers: {'set-cookie': '$cookieName=$liveCookie; Path=/; HttpOnly; Secure; SameSite=Lax'},
       );
     }
     final cookie = request.headers['cookie'];
-    final authed = liveCookie != null && cookie == 'holyarrs_session=$liveCookie';
+    final authed = liveCookie != null && cookie == '$cookieName=$liveCookie';
     if (path == '/api/v1/auth/me') {
       if (!authed) return http.Response('{"error":"sign in"}', 401);
       return http.Response(jsonEncode({'id': 7, 'name': 'Alice', 'csrf': 'csrf$_sessions'}), 200);
@@ -49,7 +61,10 @@ class FakeHolyArrs {
       final next = rotateTo;
       if (next != null) {
         liveCookie = next;
-        headers['set-cookie'] = 'holyarrs_session=$next; Path=/; HttpOnly';
+        // Rotation réelle : le nouveau cookie, puis l'effacement de l'ancien nom.
+        headers['set-cookie'] = port == null
+            ? 'holyarrs_session=$next; Path=/; HttpOnly'
+            : '$cookieName=$next; Path=/; HttpOnly, holyarrs_session=; Path=/; Max-Age=0; HttpOnly';
         rotateTo = null;
       }
       return http.Response('[]', status, headers: headers);

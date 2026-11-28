@@ -6215,11 +6215,23 @@ class Translations$holyarrs$en {
 	/// en: 'Password'
 	String get password => 'Password';
 
-	/// en: 'Jellyfin is ready, but HolyArrs did not accept the sign-in: ${error}'
-	String signInFailedNonBlocking({required Object error}) => 'Jellyfin is ready, but HolyArrs did not accept the sign-in: ${error}';
+	/// en: 'Jellyfin is ready. HolyArrs: ${error}'
+	String signInFailedNonBlocking({required Object error}) => 'Jellyfin is ready. HolyArrs: ${error}';
 
 	/// en: 'Your HolyArrs account'
 	String get servicesSubtitle => 'Your HolyArrs account';
+
+	/// en: 'the server is not answering'
+	String get errorUnreachable => 'the server is not answering';
+
+	/// en: 'this account was not accepted'
+	String get errorRefused => 'this account was not accepted';
+
+	/// en: 'too many attempts, try again in a moment'
+	String get errorBusy => 'too many attempts, try again in a moment';
+
+	/// en: 'something went wrong'
+	String get errorOther => 'something went wrong';
 }
 
 // Path: appIcon.names
@@ -10516,8 +10528,12 @@ extension on Translations {
 			'holyarrs.signOut' => 'Sign out',
 			'holyarrs.userName' => 'Jellyfin user name',
 			'holyarrs.password' => 'Password',
-			'holyarrs.signInFailedNonBlocking' => ({required Object error}) => 'Jellyfin is ready, but HolyArrs did not accept the sign-in: ${error}',
+			'holyarrs.signInFailedNonBlocking' => ({required Object error}) => 'Jellyfin is ready. HolyArrs: ${error}',
 			'holyarrs.servicesSubtitle' => 'Your HolyArrs account',
+			'holyarrs.errorUnreachable' => 'the server is not answering',
+			'holyarrs.errorRefused' => 'this account was not accepted',
+			'holyarrs.errorBusy' => 'too many attempts, try again in a moment',
+			'holyarrs.errorOther' => 'something went wrong',
 			_ => null,
 		};
 	}

@@ -112,6 +112,7 @@ import 'utils/dialogs.dart';
 import 'widgets/dialog_action_button.dart';
 import 'widgets/startup_failure_view.dart';
 import 'providers/holyarrs_account_provider.dart';
+import 'branding.dart';
 
 // Natchofin n'envoie rien à bugs.plezy.app : pas de DSN, donc pas de Sentry.
 const String _sentryDsn = '';
@@ -1090,7 +1091,7 @@ Future<void> _logEnvironmentDiagnostics() async {
     await Future.sync(() => Sentry.configureScope((scope) => scope.setTag('renderer', rendererName ?? 'unknown')));
   }
   appLogger.i(
-    'Plezy v${appVersion.label}$commitSuffix$renderer'
+    '$appDisplayName v${appVersion.label}$commitSuffix$renderer'
     ' [effects: ${DevicePerformance.describeSync()}]',
   );
   appLogger.i('Display: ${DevicePerformance.describeDisplay()}');

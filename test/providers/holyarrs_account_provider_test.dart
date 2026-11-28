@@ -66,4 +66,35 @@ void main() {
     expect(account.status, HolyArrsAccountStatus.signedOut);
     expect(await const HolyArrsSessionStore().load(), isNull);
   });
+
+  test('a request that fails after a fresh sign-in does not erase the new session', () async {
+    final server = FakeHolyArrs();
+    final account = provider(server);
+    await account.load();
+    await account.signIn('alice', 'pw');
+    server.liveCookie = 'gone';
+    server.password = 'changed';
+
+    // La requête lancée avec l'ancienne session échoue pendant que
+    // l'utilisateur se reconnecte avec le nouveau mot de passe.
+    final stale = expectLater(account.request('GET', '/api/v1/asks'), throwsA(anything));
+    await account.signIn('alice', 'changed');
+    await stale;
+
+    expect(account.status, HolyArrsAccountStatus.signedIn);
+    expect(await const HolyArrsSessionStore().load(), isNotNull);
+  });
+
+  test('a passing failure keeps the session and the password', () async {
+    final server = FakeHolyArrs();
+    final account = provider(server);
+    await account.load();
+    await account.signIn('alice', 'pw');
+    server.liveCookie = 'gone';
+    server.resignInStatus = 502;
+
+    await expectLater(account.request('GET', '/api/v1/asks'), throwsA(anything));
+    expect(account.status, HolyArrsAccountStatus.signedIn);
+    expect((await const HolyArrsSessionStore().load())?.password, 'pw');
+  });
 }

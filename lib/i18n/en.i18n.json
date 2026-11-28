@@ -2581,7 +2581,11 @@
     "signOut": "Sign out",
     "userName": "Jellyfin user name",
     "password": "Password",
-    "signInFailedNonBlocking": "Jellyfin is ready, but HolyArrs did not accept the sign-in: ${error}",
-    "servicesSubtitle": "Your HolyArrs account"
+    "signInFailedNonBlocking": "Jellyfin is ready. HolyArrs: ${error}",
+    "servicesSubtitle": "Your HolyArrs account",
+    "errorUnreachable": "the server is not answering",
+    "errorRefused": "this account was not accepted",
+    "errorBusy": "too many attempts, try again in a moment",
+    "errorOther": "something went wrong"
   }
 }

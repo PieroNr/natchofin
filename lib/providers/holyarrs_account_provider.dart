@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
@@ -26,10 +28,9 @@ enum HolyArrsAccountStatus {
 class HolyArrsAccountProvider extends ChangeNotifier {
   HolyArrsAccountProvider({
     HolyArrsAuthService? auth,
-    HolyArrsSessionStore store = const HolyArrsSessionStore(),
+    this._store = const HolyArrsSessionStore(),
     String baseUrl = holyArrsDefaultBaseUrl,
   }) : _auth = auth ?? HolyArrsAuthService(),
-       _store = store,
        _baseUrl = normalizeHolyArrsBaseUrl(baseUrl);
 
   final HolyArrsAuthService _auth;
@@ -37,6 +38,10 @@ class HolyArrsAccountProvider extends ChangeNotifier {
   final String _baseUrl;
 
   HolyArrsSession? _session;
+
+  /// Change à chaque connexion ou déconnexion : une requête lancée avant
+  /// n'a plus le droit de modifier la session.
+  int _generation = 0;
   HolyArrsAccountStatus _status = HolyArrsAccountStatus.signedOut;
   String? _lastUserName;
 
@@ -65,7 +70,9 @@ class HolyArrsAccountProvider extends ChangeNotifier {
   Future<bool> signIn(String userName, String password) async {
     if (_baseUrl.isEmpty) return false;
     _lastUserName = userName;
+    final generation = ++_generation;
     final session = await _auth.signIn(baseUrl: _baseUrl, userName: userName, password: password);
+    if (generation != _generation) return false;
     await _keep(session);
     _status = HolyArrsAccountStatus.signedIn;
     notifyListeners();
@@ -74,6 +81,7 @@ class HolyArrsAccountProvider extends ChangeNotifier {
 
   Future<void> signOut() async {
     final session = _session;
+    _generation++;
     _session = null;
     _status = HolyArrsAccountStatus.signedOut;
     await _store.clear();
@@ -85,10 +93,22 @@ class HolyArrsAccountProvider extends ChangeNotifier {
   /// session, passe à [HolyArrsAccountStatus.needsSignIn] et relance l'erreur.
   Future<http.Response> request(String method, String path, {Object? jsonBody, Map<String, String>? query}) async {
     final session = _session;
-    if (session == null) throw const HolyArrsSessionExpired('aucune session HolyArrs');
+    if (session == null) throw const HolyArrsSessionExpired('no HolyArrs session');
+    final generation = _generation;
     try {
-      return await _auth.authorized(session, method, path, jsonBody: jsonBody, query: query, onSessionChanged: _keep);
+      return await _auth.authorized(
+        session,
+        method,
+        path,
+        jsonBody: jsonBody,
+        query: query,
+        onSessionChanged: (renewed) {
+          if (generation == _generation) unawaited(_keepQuietly(renewed));
+        },
+      );
     } on HolyArrsSessionExpired {
+      if (generation != _generation) rethrow;
+      _generation++;
       _lastUserName = session.userName;
       _session = null;
       _status = HolyArrsAccountStatus.needsSignIn;
@@ -101,5 +121,15 @@ class HolyArrsAccountProvider extends ChangeNotifier {
   Future<void> _keep(HolyArrsSession session) async {
     _session = session;
     await _store.save(session);
+  }
+
+  /// Comme [_keep], pour un renouvellement en cours de requête : une erreur du
+  /// coffre est journalisée sans faire échouer la requête.
+  Future<void> _keepQuietly(HolyArrsSession session) async {
+    try {
+      await _keep(session);
+    } catch (e, st) {
+      appLogger.w('Session HolyArrs non enregistrée', error: e, stackTrace: st);
+    }
   }
 }

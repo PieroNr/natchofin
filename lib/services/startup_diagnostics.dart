@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../utils/app_logger.dart';
 import '../utils/log_redaction_manager.dart';
+import '../branding.dart';
 
 /// What the consented storage repair leaves the startup gate able to do.
 ///
@@ -214,7 +215,7 @@ class StartupFailureRecord {
   /// and not taken" — the ambiguity that stalled #1732 for two days.
   String describe() {
     final buffer = StringBuffer()
-      ..writeln('Plezy startup failure')
+      ..writeln('$appDisplayName startup failure')
       ..writeln('Version: $appVersion')
       ..writeln('Platform: $platform')
       ..writeln('When: ${timestamp.toUtc().toIso8601String()}')

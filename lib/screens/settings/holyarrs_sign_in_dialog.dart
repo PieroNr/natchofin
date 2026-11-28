@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../i18n/strings.g.dart';
 import '../../providers/holyarrs_account_provider.dart';
-import '../../services/holyarrs/holyarrs_exceptions.dart';
+import '../../services/holyarrs/holyarrs_messages.dart';
 
 /// Demande identifiant et mot de passe Jellyfin pour (r)ouvrir la session
 /// HolyArrs. Rend `true` quand la session est ouverte.
@@ -48,8 +48,8 @@ class _HolyArrsSignInDialogState extends State<_HolyArrsSignInDialog> {
         return;
       }
       setState(() => _error = t.holyarrs.notConfigured);
-    } on HolyArrsException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _error = holyArrsErrorMessage(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

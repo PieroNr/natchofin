@@ -10,14 +10,22 @@ import 'holyarrs_exceptions.dart';
 ///
 /// N'envoie jamais `X-Api-Key` : l'app ne fonctionne qu'en session utilisateur.
 class HolyArrsHttpClient {
-  HolyArrsHttpClient({required this.baseUrl, http.Client? client, this.cookie, this.csrf})
-    : _http = client ?? http.Client();
+  HolyArrsHttpClient({
+    required this.baseUrl,
+    http.Client? client,
+    this.cookieName = sessionCookieName,
+    this.cookie,
+    this.csrf,
+  }) : _http = client ?? http.Client();
 
+  /// Nom de base du cookie. HolyArrs ajoute `_<port>` quand l'adresse porte
+  /// un port (`cookieNameFor` côté serveur).
   static const String sessionCookieName = 'holyarrs_session';
   static const Duration timeout = Duration(seconds: 15);
 
   final String baseUrl;
   final http.Client _http;
+  String cookieName;
   String? cookie;
   String? csrf;
 
@@ -25,7 +33,7 @@ class HolyArrsHttpClient {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
     final request = http.Request(method, uri)..headers['Accept'] = 'application/json';
     final current = cookie;
-    if (current != null && current.isNotEmpty) request.headers['Cookie'] = '$sessionCookieName=$current';
+    if (current != null && current.isNotEmpty) request.headers['Cookie'] = '$cookieName=$current';
     final token = csrf;
     if (method != 'GET' && method != 'HEAD' && token != null && token.isNotEmpty) {
       request.headers['X-CSRF-Token'] = token;
@@ -38,7 +46,7 @@ class HolyArrsHttpClient {
     try {
       response = await http.Response.fromStream(await _http.send(request).timeout(timeout));
     } on TimeoutException {
-      throw const HolyArrsUnreachable('HolyArrs ne répond pas');
+      throw const HolyArrsUnreachable('timeout');
     } on http.ClientException catch (e) {
       throw HolyArrsUnreachable(e.message);
     } catch (e) {
@@ -52,14 +60,31 @@ class HolyArrsHttpClient {
 
   /// `package:http` fusionne les `Set-Cookie` en une chaîne séparée par des
   /// virgules ; la valeur du cookie n'en contient pas.
+  ///
+  /// Garde le cookie de session sous le nom que le serveur lui donne. Lors
+  /// d'une rotation, HolyArrs envoie le nouveau cookie et efface l'ancien nom :
+  /// un effacement ne vaut que pour le nom actuellement gardé.
   void _captureCookie(http.Response response) {
     final raw = response.headers['set-cookie'];
     if (raw == null) return;
     for (final part in raw.split(RegExp(r',(?=\s*[A-Za-z0-9_\-]+=)'))) {
-      final trimmed = part.trim();
-      if (!trimmed.startsWith('$sessionCookieName=')) continue;
-      final value = trimmed.substring(sessionCookieName.length + 1).split(';').first.trim();
-      cookie = value.isEmpty ? null : value;
+      final attributes = part.trim().split(';');
+      final pair = attributes.first;
+      final eq = pair.indexOf('=');
+      if (eq <= 0) continue;
+      final name = pair.substring(0, eq).trim();
+      if (name != sessionCookieName && !name.startsWith('${sessionCookieName}_')) continue;
+      final value = pair.substring(eq + 1).trim();
+      final expired = attributes.skip(1).any((a) {
+        final t = a.trim().toLowerCase();
+        return t.startsWith('max-age=') && (int.tryParse(t.substring(8)) ?? 1) <= 0;
+      });
+      if (value.isEmpty || expired) {
+        if (name == cookieName) cookie = null;
+        continue;
+      }
+      cookieName = name;
+      cookie = value;
     }
   }
 
