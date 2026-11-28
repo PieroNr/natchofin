@@ -75,3 +75,8 @@ maestro/**/*.png
 
 server/deploy.sh
 server/Caddyfile
+
+# Natchofin
+.env*
+openapi.local.json
+.superpowers/
