@@ -422,7 +422,7 @@ void main() {
 
       expect(await world.refusal(g.provider.joinRoom('K7M-Q2Y')), owp.ErrorCode.roomNotFound);
       expect(g.provider.isInSession, isFalse);
-      expect(h.provider.participants.single.name, 'Plezy');
+      expect(h.provider.participants.single.name, 'Natchofin');
     });
 
     _roomTest('a build without a package version creates rooms as Plezy/unknown', (world) async {
@@ -441,7 +441,7 @@ void main() {
       world._members.add(h);
 
       expect(await world.settle(h.provider.createRoom()), FakeOwpRelay.code);
-      expect(h.provider.participants.single.client, 'Plezy/${AppVersion.unknown}');
+      expect(h.provider.participants.single.client, 'Natchofin/${AppVersion.unknown}');
     });
 
     _roomTest('host transfer, control mode and lock; a guest is refused host commands', (world) async {

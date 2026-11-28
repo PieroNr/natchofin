@@ -10,6 +10,7 @@ import '../media/media_kind.dart';
 import '../utils/app_logger.dart';
 import '../utils/external_ids.dart';
 import '../utils/json_utils.dart';
+import '../branding.dart';
 
 /// Credentials for Plex's cloud Discover provider. The access token is scoped
 /// to the active Plex/Home profile; it must never be logged or persisted here.
@@ -347,7 +348,7 @@ class PlexDiscoverClient {
       'Content-Type': 'application/json',
       'X-Plex-Token': session.accessToken,
       'X-Plex-Client-Identifier': session.clientIdentifier,
-      'X-Plex-Product': 'Plezy',
+      'X-Plex-Product': appDisplayName,
       'X-Plex-Version': '2',
       // Read per request so a language switch applies on the next fetch.
       // Discover localizes titles, summaries and shelf names from this.

@@ -128,7 +128,7 @@ class WatchTogetherProvider extends ChangeNotifier {
   /// Opens the room's file when no player is open; set by the main screen.
   ChoiceOpener? navigatorOpener;
 
-  static Future<String> _plezyClientName() async => 'Plezy/${(await AppVersion.current()).versionOrUnknown}';
+  static Future<String> _plezyClientName() async => '$appDisplayName/${(await AppVersion.current()).versionOrUnknown}';
 
   static owp.WatchParty<WatchCopy> _defaultParty({
     required owp.Relays relays,
@@ -782,12 +782,12 @@ class WatchTogetherProvider extends ChangeNotifier {
 }
 
 /// [name] as an Open Watch Party display name: 1 to 32 code points of
-/// protocol text; "Plezy" when nothing is left.
+/// protocol text; the app name when nothing is left.
 String _sanitizedName(String name) {
   final text = descriptorText(name);
-  if (text == null) return 'Plezy';
+  if (text == null) return appDisplayName;
   final kept = String.fromCharCodes(text.runes.take(32)).trim();
-  return kept.isEmpty ? 'Plezy' : kept;
+  return kept.isEmpty ? appDisplayName : kept;
 }
 
 enum _Away { background, vehicle, profileSelection }

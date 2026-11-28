@@ -85,6 +85,7 @@ import 'playback_initialization_types.dart';
 import 'subtitle_preference.dart';
 import 'track_selection_service.dart';
 import 'video_decode_capabilities.dart';
+import '../branding.dart';
 
 part 'plex_client/parts/live_tv.dart';
 part 'plex_client/parts/playlists.dart';
@@ -817,8 +818,8 @@ class PlexClient
       final headers = <String, String>{'X-Plex-Token': token};
       if (clientIdentifier != null) {
         headers['X-Plex-Client-Identifier'] = clientIdentifier;
-        headers['X-Plex-Product'] = 'Plezy';
-        headers['X-Plex-Device-Name'] = sanitizeHeaderValue(identity.deviceName) ?? 'Plezy';
+        headers['X-Plex-Product'] = appDisplayName;
+        headers['X-Plex-Device-Name'] = sanitizeHeaderValue(identity.deviceName) ?? appDisplayName;
       }
 
       final response = await client.get('/', headers: headers, timeout: timeout);

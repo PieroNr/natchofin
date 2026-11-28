@@ -1118,6 +1118,7 @@ void main() {
         );
         final body = jsonDecode(bodies.single) as Map<String, dynamic>;
         final profile = body['DeviceProfile'] as Map<String, dynamic>;
+        expect(profile['Name'], 'Natchofin');
         return (profile['SubtitleProfiles'] as List).cast<Map<String, Object?>>();
       }
 
