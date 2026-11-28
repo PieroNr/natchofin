@@ -25,6 +25,9 @@ class FakeHolyArrs {
   /// Statut renvoyé par `/api/v1/asks` tant que non nul ; sinon 200.
   int? protectedStatus;
 
+  /// Réponses complètes par « MÉTHODE chemin », pour choisir le code HTTP.
+  final Map<String, http.Response Function(http.Request)> rawRoutes = {};
+
   /// Statut d'erreur renvoyé par toutes les routes de l'Explorateur, si non nul.
   int? failExplore;
 
@@ -59,6 +62,11 @@ class FakeHolyArrs {
     }
     final cookie = request.headers['cookie'];
     final authed = liveCookie != null && cookie == '$cookieName=$liveCookie';
+    final raw = rawRoutes['${request.method} $path'];
+    if (raw != null) {
+      if (!authed) return http.Response('{"error":"sign in"}', 401);
+      return raw(request);
+    }
     if (path == '/api/v1/auth/me') {
       if (!authed) return http.Response('{"error":"sign in"}', 401);
       return http.Response(jsonEncode({'id': 7, 'name': 'Alice', 'csrf': 'csrf$_sessions'}), 200);

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../media/media_kind.dart';
 import '../../models/catalog/catalog_item.dart';
 import '../../utils/external_ids.dart';
+import '../holyarrs/holyarrs_asks.dart';
 import '../holyarrs/holyarrs_catalog_mapper.dart';
 import '../holyarrs/holyarrs_exceptions.dart';
 import '../holyarrs/holyarrs_messages.dart';
@@ -174,6 +175,65 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
       cast: detail.cast.take(castLimit).toList(),
       related: detail.related.take(relatedLimit).toList(),
     );
+  }
+
+  /// Quotas hebdomadaires de l'utilisateur.
+  Future<HolyArrsAskLimit> fetchAskLimit() async => HolyArrsAskLimit.fromJson(await _get('/api/v1/asks/limit'));
+
+  /// Demande un film ou une série entière par son identifiant TMDB.
+  Future<HolyArrsAskResult> ask(MediaKind kind, int tmdb, {bool fourK = false}) async {
+    final response = await _request(
+      'POST',
+      '/api/v1/asks',
+      jsonBody: {'id': 'tmdb:$tmdb', 'kind': kind == MediaKind.show ? 'show' : 'movie', if (fourK) 'four_k': true},
+    );
+    Map<String, dynamic> body() {
+      try {
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        return decoded is Map<String, dynamic> ? decoded : const {};
+      } catch (_) {
+        return const {};
+      }
+    }
+
+    switch (response.statusCode) {
+      case 201:
+        return const HolyArrsAskCreated();
+      case 200:
+        return const HolyArrsAskAlready();
+      case 409 when body().containsKey('title_id'):
+        return const HolyArrsAskInLibrary();
+      case 429:
+        final b = body();
+        final perWeek = b['per_week'];
+        final retry = b['retry_at'];
+        return HolyArrsAskLimitReached(
+          perWeek: perWeek is num ? perWeek.toInt() : 0,
+          retryAt: retry is String ? DateTime.tryParse(retry) : null,
+        );
+      default:
+        return HolyArrsAskRefused(response.statusCode);
+    }
+  }
+
+  /// Mes demandes, les plus récentes d'abord, avec leur état.
+  Future<List<CatalogItem>> fetchMyAsks() async {
+    final body = await _get('/api/v1/asks', query: {'mine': '1'});
+    final asks = body['asks'];
+    if (asks is! List) return const [];
+    final items = <CatalogItem>[];
+    for (final a in asks) {
+      if (a is! Map<String, dynamic>) continue;
+      final ref = a['ref'];
+      if (ref is! String || !ref.startsWith('tmdb:')) continue;
+      final item = holyArrsItem({
+        ...a,
+        'tmdb_id': ref.substring(5),
+        'ask': {'state': a['state']},
+      }, baseUrl: baseUrl);
+      if (item != null) items.add(item);
+    }
+    return items;
   }
 
   @override
