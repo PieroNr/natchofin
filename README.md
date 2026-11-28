@@ -21,9 +21,6 @@ Windows, Linux. Une version navigateur (PWA) est prévue.
 - À venir : connexion unifiée Jellyfin et HolyArrs, Explorateur, demandes,
   passage direct de la fiche au lecteur, CI, PWA.
 
-La conception complète est dans
-[`docs/superpowers/specs/2026-11-28-natchofin-design.md`](docs/superpowers/specs/2026-11-28-natchofin-design.md).
-
 ## Compiler
 
 ```bash
