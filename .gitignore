@@ -81,3 +81,8 @@ server/Caddyfile
 openapi.local.json
 .superpowers/
 /android/build/
+
+# Local uniquement : notes de travail et informations sensibles, jamais en ligne
+CLAUDE.md
+.claude/
+docs/superpowers/
