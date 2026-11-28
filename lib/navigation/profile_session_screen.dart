@@ -45,6 +45,7 @@ import '../widgets/agent_control_scope.dart';
 import 'profile_navigation_scope.dart';
 import 'settings_shortcut.dart';
 import '../branding.dart';
+import '../providers/holyarrs_account_provider.dart';
 
 CatalogSourcesProvider _createCatalogSourcesProvider(BuildContext context) {
   return CatalogSourcesProvider(
@@ -226,7 +227,8 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                 CatalogSourcesProvider
               >(
                 create: (context) {
-                  final provider = _createCatalogSourcesProvider(context);
+                  final provider = _createCatalogSourcesProvider(context)
+                    ..attachHolyArrs(Provider.of<HolyArrsAccountProvider?>(context, listen: false));
                   unawaited(
                     provider.onActiveProfileChanged(activeId).catchError((Object e, StackTrace s) {
                       appLogger.w('Catalog sources profile hydrate failed', error: e, stackTrace: s);

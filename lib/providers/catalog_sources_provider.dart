@@ -37,6 +37,8 @@ import 'seerr_account_provider.dart';
 import 'trackers_provider.dart';
 import '../utils/platform_detector.dart';
 import '../utils/app_logger.dart';
+import 'holyarrs_account_provider.dart';
+import '../services/catalog/holyarrs_catalog_source.dart';
 
 typedef PlexDiscoverSessionSupplier = Future<PlexDiscoverSession?> Function();
 
@@ -118,6 +120,10 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
     MdblistCatalogSource.new,
   );
   final _CatalogSourceBinding<SeerrClient, SeerrCatalogSource> _seerr = _CatalogSourceBinding(SeerrCatalogSource.new);
+  final _CatalogSourceBinding<HolyArrsAccountProvider, HolyArrsCatalogSource> _holyArrs = _CatalogSourceBinding(
+    (account) => HolyArrsCatalogSource(account.request),
+  );
+  HolyArrsAccountProvider? _holyArrsAccount;
   int _profileBindingGeneration = 0;
   int _plexSessionGeneration = 0;
   bool? _lastProfileBindingState;
@@ -139,6 +145,8 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
   final CommunityRatingsLoader _communityRatings = CommunityRatingsLoader();
 
   List<CatalogSource> get connectedSources => [
+    // Natchofin : HolyArrs en tête, donc source par défaut de l'Explorer.
+    ?_holyArrs.source,
     ?_trakt.source,
     ?_mal.source,
     ?_anilist.source,
@@ -361,8 +369,24 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
     }
   }
 
+  /// Natchofin : la source HolyArrs suit la session du compte de l'appareil.
+  void attachHolyArrs(HolyArrsAccountProvider? account) {
+    _holyArrsAccount?.removeListener(_onHolyArrsChanged);
+    _holyArrsAccount = account;
+    account?.addListener(_onHolyArrsChanged);
+    _onHolyArrsChanged();
+  }
+
+  void _onHolyArrsChanged() {
+    final account = _holyArrsAccount;
+    final signedIn = account != null && account.status == HolyArrsAccountStatus.signedIn;
+    if (_holyArrs.update(signedIn ? account : null)) safeNotifyListeners();
+  }
+
   @override
   void dispose() {
+    _holyArrsAccount?.removeListener(_onHolyArrsChanged);
+    _holyArrs.dispose();
     _plex.dispose();
     _trakt.dispose();
     _mal.dispose();
