@@ -25,6 +25,9 @@ class FakeHolyArrs {
   /// Statut renvoyé par `/api/v1/asks` tant que non nul ; sinon 200.
   int? protectedStatus;
 
+  /// Réponses JSON des routes de l'Explorateur, par chemin.
+  final Map<String, Object Function(http.Request)> exploreRoutes = {};
+
   /// Cookie renvoyé dans `Set-Cookie` par la route protégée, pour simuler une rotation.
   String? rotateTo;
 
@@ -70,6 +73,11 @@ class FakeHolyArrs {
       return http.Response('[]', status, headers: headers);
     }
     if (path == '/api/v1/auth/logout') return http.Response('{}', 200);
+    final explore = exploreRoutes[path];
+    if (explore != null) {
+      if (!authed) return http.Response('{"error":"sign in"}', 401);
+      return http.Response(jsonEncode(explore(request)), 200, headers: {'content-type': 'application/json'});
+    }
     return http.Response('not found', 404);
   });
 }

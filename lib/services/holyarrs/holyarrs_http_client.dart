@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../i18n/strings.g.dart';
 import 'holyarrs_exceptions.dart';
 
 /// Client HTTP minimal pour HolyArrs : cookie de session, jeton CSRF sur les
@@ -23,6 +24,9 @@ class HolyArrsHttpClient {
   static const String sessionCookieName = 'holyarrs_session';
   static const Duration timeout = Duration(seconds: 15);
 
+  /// Langue des titres et résumés renvoyés par HolyArrs : celle de l'app.
+  static String Function() acceptLanguage = () => LocaleSettings.currentLocale.languageCode;
+
   final String baseUrl;
   final http.Client _http;
   String cookieName;
@@ -31,7 +35,9 @@ class HolyArrsHttpClient {
 
   Future<http.Response> send(String method, String path, {Object? jsonBody, Map<String, String>? query}) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
-    final request = http.Request(method, uri)..headers['Accept'] = 'application/json';
+    final request = http.Request(method, uri)
+      ..headers['Accept'] = 'application/json'
+      ..headers['Accept-Language'] = acceptLanguage();
     final current = cookie;
     if (current != null && current.isNotEmpty) request.headers['Cookie'] = '$cookieName=$current';
     final token = csrf;

@@ -1,0 +1,117 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:plezy/media/media_kind.dart';
+import 'package:plezy/models/catalog/catalog_item.dart';
+import 'package:plezy/providers/holyarrs_account_provider.dart';
+import 'package:plezy/services/catalog/holyarrs_catalog_source.dart';
+import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
+
+import '../holyarrs/holyarrs_test_server.dart';
+
+Map<String, dynamic> _tile(String id, String name) => {
+  'tmdb_id': id,
+  'kind': 'movie',
+  'name': name,
+  'year': 2020,
+  'poster': 'https://image.tmdb.org/t/p/w342/$id.jpg',
+};
+
+void main() {
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
+  Future<(HolyArrsCatalogSource, FakeHolyArrs)> signedIn() async {
+    final server = FakeHolyArrs();
+    server.exploreRoutes['/api/v1/explore/head'] = (_) => {
+      'head': [
+        {'id': 'top_services', 'type': 'top_services', 'title': 'Trending on streaming', 'items': []},
+        {
+          'id': 'trending',
+          'type': 'trending',
+          'title': 'Trending this week everywhere',
+          'items': [
+            _tile('1', 'One'),
+            _tile('2', 'Two'),
+            {'kind': 'artist', 'name': 'Band'},
+          ],
+        },
+      ],
+    };
+    server.exploreRoutes['/api/v1/explore/new'] = (_) => {
+      'rows': [
+        {
+          'id': 'np_series',
+          'type': 'np_series',
+          'title': 'First seasons',
+          'items': [_tile('3', 'Three')],
+        },
+      ],
+    };
+    server.exploreRoutes['/api/v1/search/suggest'] = (r) => {
+      'items': [
+        {'kind': 'movie', 'name': 'Dune: Part Three', 'sub': 'Movie · 2026', 'tmdb': '1170608'},
+      ],
+      'q': r.url.queryParameters['q'],
+    };
+    server.exploreRoutes['/api/v1/metadata/movie/1'] = (_) => {
+      ..._tile('1', 'One'),
+      'runtime_minutes': 100,
+      'people': [
+        {'name': 'Actor', 'role': 'actor', 'character': 'Hero'},
+      ],
+      'similar': [_tile('9', 'Nine')],
+    };
+    final account = HolyArrsAccountProvider(
+      auth: HolyArrsAuthService(clientFactory: server.client),
+      baseUrl: 'https://holyarrs.invalid',
+    );
+    await account.signIn('alice', 'pw');
+    return (HolyArrsCatalogSource(account.request), server);
+  }
+
+  test('rows come from the head then the new releases, empty ones left out', () async {
+    final (source, _) = await signedIn();
+    final hubs = await source.fetchHubs();
+
+    expect(hubs.map((h) => h.id), ['trending', 'np_series']);
+    expect(hubs.first.page.items.map((i) => i.title), ['One', 'Two']);
+    expect((await source.fetchHub('np_series')).items.single.title, 'Three');
+    expect(source.id, CatalogSourceId.holyarrs);
+  });
+
+  test('every request names the app language', () async {
+    final (source, server) = await signedIn();
+    await source.fetchHubs();
+    final explore = server.requests.where((r) => r.url.path.startsWith('/api/v1/explore'));
+    expect(explore, isNotEmpty);
+    for (final r in explore) {
+      expect(r.headers['accept-language'], isNotNull);
+    }
+  });
+
+  test('search uses suggestions and ignores one-letter queries', () async {
+    final (source, server) = await signedIn();
+    expect(await source.search('d'), isEmpty);
+    expect(server.requests.where((r) => r.url.path == '/api/v1/search/suggest'), isEmpty);
+
+    final found = await source.search('dune');
+    expect(found.single.ids.tmdb, 1170608);
+    expect(server.requests.last.url.queryParameters['q'], 'dune');
+  });
+
+  test('the detail adds cast and similar titles', () async {
+    final (source, _) = await signedIn();
+    final hubs = await source.fetchHubs();
+    final detail = await source.fetchDetail(hubs.first.page.items.first);
+
+    expect(detail.item.runtimeMinutes, 100);
+    expect(detail.cast.single.secondary, 'Hero');
+    expect(detail.related.single.title, 'Nine');
+    expect(detail.item.kind, MediaKind.movie);
+  });
+
+  test('no watchlist', () async {
+    final (source, _) = await signedIn();
+    expect(source.supportsWatchlist, isFalse);
+    expect(source.supportedRows, isEmpty);
+  });
+}
