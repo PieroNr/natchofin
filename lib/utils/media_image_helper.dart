@@ -12,6 +12,7 @@ import '../services/image_cache_service.dart';
 import '../services/settings_service.dart' show EpisodePosterMode;
 import 'platform_detector.dart';
 import 'tone_mapped_logo_image.dart';
+import '../branding.dart';
 
 /// Image types for different transcoding strategies
 enum ImageType {
@@ -425,7 +426,7 @@ class MediaImageHelper {
       imageUrl,
       cacheKey: _serverArtworkCacheKey(imageUrl),
       cacheManager: PlexImageCacheManager.instance,
-      headers: const {'User-Agent': 'Plezy'},
+      headers: const {'User-Agent': appDisplayName},
     );
     final bounded = boundedDecode(provider, memWidth: memWidth, memHeight: memHeight);
     if (logoToneTarget == null) return bounded;

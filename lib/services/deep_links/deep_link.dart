@@ -6,6 +6,7 @@ import '../../screens/video_player/live_tv_session_args.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/external_ids.dart';
 import '../system_shelf_service.dart';
+import '../../branding.dart';
 
 /// A `plezy://` link. The one grammar for every platform: native code
 /// forwards the URL unchanged and only this file reads it.
@@ -29,7 +30,7 @@ import '../system_shelf_service.dart';
 sealed class DeepLink {
   const DeepLink({this.profile});
 
-  static const scheme = 'plezy';
+  static const scheme = appUrlScheme;
 
   /// The profile the link names, as written in the link.
   final String? profile;

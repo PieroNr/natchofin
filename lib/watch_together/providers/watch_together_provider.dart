@@ -20,6 +20,7 @@ import '../services/media_descriptor.dart';
 import '../services/player_adapter.dart';
 import '../services/recent_rooms_service.dart';
 import '../services/watch_party_relays.dart';
+import '../../branding.dart';
 
 typedef WatchPartyFactory =
     owp.WatchParty<WatchCopy> Function({
@@ -71,7 +72,7 @@ class WatchTogetherProvider extends ChangeNotifier {
        _resolver = LibraryResolver(clientFor: clientFor ?? _noClient, findCopies: findCopies ?? _noCopies);
 
   static MediaServerClient? _noClient(String serverId) => null;
-  static String _defaultName() => 'Plezy';
+  static String _defaultName() => appDisplayName;
   static String? _noProfile() => null;
   static String? _relaySetting() => SettingsService.instanceOrNull?.read(SettingsService.watchPartyRelayUrl);
   static Future<LibraryLookupResult> _noCopies(TitleQuery query, {AbortController? abort}) async => (
