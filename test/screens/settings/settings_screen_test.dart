@@ -119,6 +119,14 @@ void main() {
     expect(find.text('Settings launcher'), findsNothing, reason: 'system back must not pop the settings route');
   });
 
+  testWidgets('the services row speaks of HolyArrs, not of Plezy trackers', (tester) async {
+    final harness = await _pumpSettingsScreen(tester);
+    addTearDown(() => harness.dispose(tester));
+
+    expect(find.text(t.settings.servicesDescription), findsNothing);
+    expect(find.text(t.holyarrs.servicesSubtitle), findsOneWidget);
+  });
+
   testWidgets('migrated rows retain the shared compact row geometry and activation', (tester) async {
     final harness = await _pumpSettingsScreen(tester);
     addTearDown(() => harness.dispose(tester));

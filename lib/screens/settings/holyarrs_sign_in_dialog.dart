@@ -1,0 +1,97 @@
+import 'package:flutter/material.dart';
+
+import '../../i18n/strings.g.dart';
+import '../../providers/holyarrs_account_provider.dart';
+import '../../services/holyarrs/holyarrs_exceptions.dart';
+
+/// Demande identifiant et mot de passe Jellyfin pour (r)ouvrir la session
+/// HolyArrs. Rend `true` quand la session est ouverte.
+Future<bool?> showHolyArrsSignInDialog(BuildContext context, HolyArrsAccountProvider account) => showDialog<bool>(
+  context: context,
+  builder: (_) => _HolyArrsSignInDialog(account: account),
+);
+
+class _HolyArrsSignInDialog extends StatefulWidget {
+  const _HolyArrsSignInDialog({required this.account});
+
+  final HolyArrsAccountProvider account;
+
+  @override
+  State<_HolyArrsSignInDialog> createState() => _HolyArrsSignInDialogState();
+}
+
+class _HolyArrsSignInDialogState extends State<_HolyArrsSignInDialog> {
+  late final TextEditingController _user = TextEditingController(text: widget.account.lastUserName ?? '');
+  final TextEditingController _password = TextEditingController();
+  final FocusNode _passwordFocus = FocusNode(debugLabel: 'HolyArrsSignIn:Password');
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _user.dispose();
+    _password.dispose();
+    _passwordFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final ok = await widget.account.signIn(_user.text.trim(), _password.text);
+      if (!mounted) return;
+      if (ok) {
+        Navigator.of(context).pop(true);
+        return;
+      }
+      setState(() => _error = t.holyarrs.notConfigured);
+    } on HolyArrsException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasUser = _user.text.isNotEmpty;
+    return AlertDialog(
+      title: Text(t.holyarrs.title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _user,
+            autofocus: !hasUser,
+            enabled: !_busy,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(labelText: t.holyarrs.userName),
+            onSubmitted: (_) => _passwordFocus.requestFocus(),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _password,
+            focusNode: _passwordFocus,
+            autofocus: hasUser,
+            enabled: !_busy,
+            obscureText: true,
+            textInputAction: TextInputAction.go,
+            decoration: InputDecoration(labelText: t.holyarrs.password),
+            onSubmitted: (_) => _busy ? null : _submit(),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(false), child: Text(t.common.cancel)),
+        FilledButton(onPressed: _busy ? null : _submit, child: Text(t.holyarrs.signIn)),
+      ],
+    );
+  }
+}

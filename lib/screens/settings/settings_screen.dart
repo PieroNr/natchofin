@@ -65,6 +65,8 @@ import 'settings_utils.dart';
 import 'supporter_settings_tile.dart';
 import 'tracker_service_info.dart';
 import '../../widgets/loading_indicator_box.dart';
+import '../../branding.dart';
+import '../../providers/holyarrs_account_provider.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -336,7 +338,13 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
             if (info.isConnected(context)) info.displayName,
           if (seerr.isConnected) t.services.names.seerr,
         ];
-        final subtitle = connectedNames.isEmpty ? t.settings.servicesDescription : connectedNames.join(' · ');
+        final holyArrs = context.watch<HolyArrsAccountProvider?>();
+        final holyArrsName = holyArrs?.status == HolyArrsAccountStatus.signedIn ? holyArrs?.displayName : null;
+        final subtitle = !plezyHostedServicesEnabled
+            ? (holyArrsName != null ? t.holyarrs.signedInAs(name: holyArrsName) : t.holyarrs.servicesSubtitle)
+            : connectedNames.isEmpty
+            ? t.settings.servicesDescription
+            : connectedNames.join(' · ');
         return SettingNavigationTile(
           focusNode: _focusTracker.get(_kServices),
           icon: Symbols.sync_rounded,
