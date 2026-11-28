@@ -13,6 +13,7 @@ import '../utils/platform_detector.dart';
 import '../utils/snackbar_helper.dart';
 import 'app_icon.dart';
 import 'dialog_action_button.dart';
+import '../branding.dart';
 
 const startupBootstrapFailureKey = Key('startup-bootstrap-failure');
 const startupBootstrapRetryKey = Key('startup-bootstrap-retry');
@@ -242,14 +243,15 @@ class _StartupFailureViewState extends State<StartupFailureView> {
                       child: Text(t.startup.copyDetails),
                     ),
                   ),
-                  FocusableButton(
-                    onPressed: enabled ? () => _uploadDetails() : null,
-                    child: OutlinedButton(
-                      key: startupFailureUploadKey,
+                  if (plezyHostedServicesEnabled)
+                    FocusableButton(
                       onPressed: enabled ? () => _uploadDetails() : null,
-                      child: Text(t.startup.uploadDetails),
+                      child: OutlinedButton(
+                        key: startupFailureUploadKey,
+                        onPressed: enabled ? () => _uploadDetails() : null,
+                        child: Text(t.startup.uploadDetails),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ],

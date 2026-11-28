@@ -80,3 +80,4 @@ server/Caddyfile
 .env*
 openapi.local.json
 .superpowers/
+/android/build/

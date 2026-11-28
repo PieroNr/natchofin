@@ -97,7 +97,8 @@ void main() {
     expect(find.byKey(startupFailureRepairKey), findsNothing);
     // The diagnostic actions stay, because a stuck user still needs them out.
     expect(find.byKey(startupFailureCopyKey), findsOneWidget);
-    expect(find.byKey(startupFailureUploadKey), findsOneWidget);
+    // Natchofin : pas d'envoi vers ice.plezy.app.
+    expect(find.byKey(startupFailureUploadKey), findsNothing);
     expect(find.text(t.startup.restartRequiredBody), findsOneWidget);
   });
 
