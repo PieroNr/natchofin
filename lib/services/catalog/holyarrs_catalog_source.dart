@@ -32,9 +32,12 @@ typedef HolyArrsRequest =
 /// détaillée par `/metadata`. Pas de liste de suivi (les demandes arrivent
 /// par leur propre parcours).
 class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
-  HolyArrsCatalogSource(this._request);
+  HolyArrsCatalogSource(this._request, {this.baseUrl});
 
   final HolyArrsRequest _request;
+
+  /// Adresse de HolyArrs, pour rendre absolues ses images `/api/v1/artwork/…`.
+  final String? baseUrl;
   final WatchlistChangeNotifier _watchlist = WatchlistChangeNotifier();
   final Map<String, CatalogPage> _hubCache = {};
 
@@ -65,7 +68,7 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     return decoded is Map<String, dynamic> ? decoded : const {};
   }
 
-  static List<CatalogHub> _hubsOf(Object? rows) {
+  List<CatalogHub> _hubsOf(Object? rows) {
     if (rows is! List) return const [];
     final hubs = <CatalogHub>[];
     for (final row in rows) {
@@ -75,7 +78,7 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
       if (id is! String || items is! List) continue;
       final converted = [
         for (final i in items)
-          if (i is Map<String, dynamic>) ?holyArrsItem(i),
+          if (i is Map<String, dynamic>) ?holyArrsItem(i, baseUrl: baseUrl),
       ];
       if (converted.isEmpty) continue;
       final type = row['type'] is String ? row['type'] as String : id;
@@ -152,7 +155,7 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     if (items is! List) return const [];
     return [
       for (final i in items)
-        if (i is Map<String, dynamic>) ?holyArrsSuggestItem(i),
+        if (i is Map<String, dynamic>) ?holyArrsSuggestItem(i, baseUrl: baseUrl),
     ].take(limit).toList();
   }
 
@@ -165,7 +168,7 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
       _ => null,
     };
     if (tmdb == null || kind == null) return CatalogDetail(item: item);
-    final detail = holyArrsDetail(item, await _get('/api/v1/metadata/$kind/$tmdb'));
+    final detail = holyArrsDetail(item, await _get('/api/v1/metadata/$kind/$tmdb'), baseUrl: baseUrl);
     return CatalogDetail(
       item: detail.item,
       cast: detail.cast.take(castLimit).toList(),

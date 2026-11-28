@@ -65,7 +65,7 @@ void main() {
       baseUrl: 'https://holyarrs.invalid',
     );
     await account.signIn('alice', 'pw');
-    return (HolyArrsCatalogSource(account.request), server);
+    return (HolyArrsCatalogSource(account.request, baseUrl: account.baseUrl), server);
   }
 
   test('rows come from the head then the new releases, empty ones left out', () async {
@@ -141,5 +141,23 @@ void main() {
 
     final hubs = await source.fetchHubs();
     expect(hubs.map((h) => h.id), ['trending']);
+  });
+
+  test('rows resolve HolyArrs artwork against the server address', () async {
+    final (source, server) = await signedIn();
+    server.exploreRoutes['/api/v1/explore/head'] = (_) => {
+      'head': [
+        {
+          'id': 'trending',
+          'type': 'trending',
+          'title': 'x',
+          'items': [
+            {..._tile('1', 'One'), 'poster': '/api/v1/artwork/1.jpg'},
+          ],
+        },
+      ],
+    };
+    final hubs = await source.fetchHubs();
+    expect(hubs.first.page.items.single.posterUrl, 'https://holyarrs.invalid/api/v1/artwork/1.jpg');
   });
 }

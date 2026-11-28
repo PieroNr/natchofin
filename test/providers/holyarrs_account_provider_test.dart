@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/providers/holyarrs_account_provider.dart';
 import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
+import 'package:plezy/services/holyarrs/holyarrs_image_auth.dart';
 import 'package:plezy/services/holyarrs/holyarrs_session_store.dart';
 
 import '../services/holyarrs/holyarrs_test_server.dart';
@@ -96,5 +97,16 @@ void main() {
     await expectLater(account.request('GET', '/api/v1/asks'), throwsA(anything));
     expect(account.status, HolyArrsAccountStatus.signedIn);
     expect((await const HolyArrsSessionStore().load())?.password, 'pw');
+  });
+
+  test('images follow the session', () async {
+    final server = FakeHolyArrs(port: '8443');
+    final account = provider(server);
+    await account.load();
+    await account.signIn('alice', 'pw');
+    expect(HolyArrsImageAuth.headersFor('$_base/api/v1/artwork/a.jpg'), {'Cookie': 'holyarrs_session_8443=tok1'});
+
+    await account.signOut();
+    expect(HolyArrsImageAuth.headersFor('$_base/api/v1/artwork/a.jpg'), isEmpty);
   });
 }

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plezy/services/holyarrs/holyarrs_image_auth.dart';
 import 'package:plezy/media/media_item.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/media/media_server_client.dart';
@@ -414,6 +415,22 @@ void main() {
   });
 
   group('MediaImageHelper.serverArtworkProvider', () {
+    test('HolyArrs artwork carries the session cookie, other hosts do not', () {
+      HolyArrsImageAuth.update(baseUrl: 'https://media.invalid:8443', cookieName: 'holyarrs_session_8443', cookie: 'c');
+      addTearDown(HolyArrsImageAuth.clear);
+
+      CachedNetworkImageProvider inner(String url) =>
+          (MediaImageHelper.serverArtworkProvider(imageUrl: url, memWidth: 10, memHeight: 10) as ResizeImage)
+                  .imageProvider
+              as CachedNetworkImageProvider;
+
+      expect(inner('https://media.invalid:8443/api/v1/artwork/a.jpg').headers, {
+        'User-Agent': 'Natchofin',
+        'Cookie': 'holyarrs_session_8443=c',
+      });
+      expect(inner('https://image.tmdb.org/t/p/w342/a.jpg').headers, {'User-Agent': 'Natchofin'});
+    });
+
     test('reuses cache identity and disk key while bounding both decode axes', () {
       const url = 'https://example.invalid/library/poster.jpg';
 

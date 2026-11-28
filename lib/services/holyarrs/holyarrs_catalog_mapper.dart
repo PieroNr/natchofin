@@ -28,13 +28,15 @@ double? _double(Object? v) => switch (v) {
 
 String? _text(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
 
-/// Seules les images publiques (TMDB) sont utilisées : une image
-/// `/api/v1/artwork/…` exige la session HolyArrs, que le chargeur d'images
-/// n'envoie pas.
-String? _image(Object? v) {
+/// Image absolue (TMDB), ou image HolyArrs `/api/v1/artwork/…` rendue
+/// absolue avec [baseUrl] ; le cookie de session lui est ajouté au
+/// chargement (voir `HolyArrsImageAuth`).
+String? _image(Object? v, [String? baseUrl]) {
   final url = _text(v);
   if (url == null) return null;
-  return url.startsWith('https://') || url.startsWith('http://') ? url : null;
+  if (url.startsWith('https://') || url.startsWith('http://')) return url;
+  if (baseUrl != null && baseUrl.isNotEmpty && url.startsWith('/api/v1/artwork/')) return '$baseUrl$url';
+  return null;
 }
 
 String? _youTube(Object? key) {
@@ -50,7 +52,7 @@ List<String>? _strings(Object? v) => v is List
     : null;
 
 /// Une tuile de rangée, un hero ou un titre similaire.
-CatalogItem? holyArrsItem(Map<String, dynamic> json) {
+CatalogItem? holyArrsItem(Map<String, dynamic> json, {String? baseUrl}) {
   final kind = _kind(json['kind']);
   final tmdb = _int(json['tmdb_id']);
   final title = _text(json['name']);
@@ -64,15 +66,15 @@ CatalogItem? holyArrsItem(Map<String, dynamic> json) {
     genres: _strings(json['genres']),
     trailerUrl: _youTube(json['trailer_key']),
     ids: CatalogItemIds(tmdb: tmdb),
-    posterUrl: _image(json['poster']),
-    backdropUrl: _image(json['backdrop']) ?? _image(json['card_art']),
-    logoUrl: _image(json['card_logo']) ?? _image(json['logo']),
+    posterUrl: _image(json['poster'], baseUrl),
+    backdropUrl: _image(json['backdrop'], baseUrl) ?? _image(json['card_art'], baseUrl),
+    logoUrl: _image(json['card_logo'], baseUrl) ?? _image(json['logo'], baseUrl),
   );
 }
 
 /// Une suggestion de recherche (`/search/suggest`). Les titres connus
 /// seulement de la bibliothèque, sans identifiant TMDB, sont ignorés.
-CatalogItem? holyArrsSuggestItem(Map<String, dynamic> json) {
+CatalogItem? holyArrsSuggestItem(Map<String, dynamic> json, {String? baseUrl}) {
   final kind = _kind(json['kind']);
   final tmdb = _int(json['tmdb']);
   final title = _text(json['name']);
@@ -84,13 +86,13 @@ CatalogItem? holyArrsSuggestItem(Map<String, dynamic> json) {
     title: title,
     year: year == null ? null : int.tryParse(year),
     ids: CatalogItemIds(tmdb: tmdb),
-    posterUrl: _image(json['art']),
+    posterUrl: _image(json['art'], baseUrl),
   );
 }
 
 /// La fiche détaillée (`/metadata/{kind}/{tmdb}`).
-CatalogDetail holyArrsDetail(CatalogItem item, Map<String, dynamic> json) {
-  final full = holyArrsItem(json);
+CatalogDetail holyArrsDetail(CatalogItem item, Map<String, dynamic> json, {String? baseUrl}) {
+  final full = holyArrsItem(json, baseUrl: baseUrl);
   final videos = json['videos'];
   String? trailerKey;
   if (videos is List) {
@@ -116,7 +118,7 @@ CatalogDetail holyArrsDetail(CatalogItem item, Map<String, dynamic> json) {
     ids: item.ids,
     posterUrl: full?.posterUrl,
     backdropUrl: full?.backdropUrl,
-    logoUrl: _image(json['logo']) ?? full?.logoUrl,
+    logoUrl: _image(json['logo'], baseUrl) ?? full?.logoUrl,
     tagline: _text(json['tagline']),
   );
   final people = json['people'];
@@ -136,7 +138,7 @@ CatalogDetail holyArrsDetail(CatalogItem item, Map<String, dynamic> json) {
     related: [
       if (similar is List)
         for (final s in similar)
-          if (s is Map<String, dynamic>) ?holyArrsItem(s),
+          if (s is Map<String, dynamic>) ?holyArrsItem(s, baseUrl: baseUrl),
     ],
   );
 }

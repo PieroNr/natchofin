@@ -121,7 +121,7 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
   );
   final _CatalogSourceBinding<SeerrClient, SeerrCatalogSource> _seerr = _CatalogSourceBinding(SeerrCatalogSource.new);
   final _CatalogSourceBinding<HolyArrsAccountProvider, HolyArrsCatalogSource> _holyArrs = _CatalogSourceBinding(
-    (account) => HolyArrsCatalogSource(account.request),
+    (account) => HolyArrsCatalogSource(account.request, baseUrl: account.baseUrl),
   );
   HolyArrsAccountProvider? _holyArrsAccount;
   int _profileBindingGeneration = 0;

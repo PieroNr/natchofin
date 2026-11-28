@@ -13,6 +13,7 @@ import '../services/settings_service.dart' show EpisodePosterMode;
 import 'platform_detector.dart';
 import 'tone_mapped_logo_image.dart';
 import '../branding.dart';
+import '../services/holyarrs/holyarrs_image_auth.dart';
 
 /// Image types for different transcoding strategies
 enum ImageType {
@@ -426,7 +427,7 @@ class MediaImageHelper {
       imageUrl,
       cacheKey: _serverArtworkCacheKey(imageUrl),
       cacheManager: PlexImageCacheManager.instance,
-      headers: const {'User-Agent': appDisplayName},
+      headers: {'User-Agent': appDisplayName, ...HolyArrsImageAuth.headersFor(imageUrl)},
     );
     final bounded = boundedDecode(provider, memWidth: memWidth, memHeight: memHeight);
     if (logoToneTarget == null) return bounded;

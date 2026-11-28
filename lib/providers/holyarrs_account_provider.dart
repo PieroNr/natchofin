@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../services/holyarrs/holyarrs_auth_service.dart';
 import '../services/holyarrs/holyarrs_config.dart';
 import '../services/holyarrs/holyarrs_exceptions.dart';
+import '../services/holyarrs/holyarrs_image_auth.dart';
 import '../services/holyarrs/holyarrs_session.dart';
 import '../services/holyarrs/holyarrs_session_store.dart';
 import '../utils/app_logger.dart';
@@ -56,6 +57,7 @@ class HolyArrsAccountProvider extends ChangeNotifier {
       final saved = await _store.load();
       if (saved != null && saved.baseUrl == _baseUrl) {
         _session = saved;
+        _shareImageCookie(saved);
         _status = HolyArrsAccountStatus.signedIn;
       }
     } catch (e, st) {
@@ -83,6 +85,7 @@ class HolyArrsAccountProvider extends ChangeNotifier {
     final session = _session;
     _generation++;
     _session = null;
+    _shareImageCookie(null);
     _status = HolyArrsAccountStatus.signedOut;
     await _store.clear();
     notifyListeners();
@@ -111,6 +114,7 @@ class HolyArrsAccountProvider extends ChangeNotifier {
       _generation++;
       _lastUserName = session.userName;
       _session = null;
+      _shareImageCookie(null);
       _status = HolyArrsAccountStatus.needsSignIn;
       await _store.clear();
       notifyListeners();
@@ -120,7 +124,18 @@ class HolyArrsAccountProvider extends ChangeNotifier {
 
   Future<void> _keep(HolyArrsSession session) async {
     _session = session;
+    _shareImageCookie(session);
     await _store.save(session);
+  }
+
+  /// Les images `/api/v1/artwork/…` exigent la session : le chargeur
+  /// d'images reçoit le cookie, pour l'hôte HolyArrs seulement.
+  void _shareImageCookie(HolyArrsSession? session) {
+    if (session == null) {
+      HolyArrsImageAuth.clear();
+    } else {
+      HolyArrsImageAuth.update(baseUrl: session.baseUrl, cookieName: session.cookieName, cookie: session.cookie);
+    }
   }
 
   /// Comme [_keep], pour un renouvellement en cours de requête : une erreur du
