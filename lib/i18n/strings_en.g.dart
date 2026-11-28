@@ -6234,6 +6234,9 @@ class Translations$holyarrs$en {
 	String get errorOther => 'something went wrong';
 
 	late final Translations$holyarrs$rows$en rows = Translations$holyarrs$rows$en.internal(_root);
+
+	/// en: 'Your selection is being prepared, try again in a moment'
+	String get errorBuilding => 'Your selection is being prepared, try again in a moment';
 }
 
 // Path: appIcon.names
@@ -10581,6 +10584,7 @@ extension on Translations {
 			'holyarrs.rows.npPicks' => 'Made for you, just out',
 			'holyarrs.rows.npSeries' => 'First seasons',
 			'holyarrs.rows.becauseHave' => ({required Object title}) => 'Because you have ${title}',
+			'holyarrs.errorBuilding' => 'Your selection is being prepared, try again in a moment',
 			_ => null,
 		};
 	}

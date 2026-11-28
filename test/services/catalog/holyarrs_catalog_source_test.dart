@@ -114,4 +114,32 @@ void main() {
     expect(source.supportsWatchlist, isFalse);
     expect(source.supportedRows, isEmpty);
   });
+
+  test('a server error reads as a plain message, not a class name', () async {
+    final (source, server) = await signedIn();
+    server.exploreRoutes['/api/v1/explore/head'] = (_) => throw StateError('boom');
+    server.exploreRoutes['/api/v1/explore/new'] = (_) => throw StateError('boom');
+    server.failExplore = 500;
+
+    final error = await source.fetchHubs().then<Object?>((_) => null, onError: (Object e) => e);
+    expect(error, isNotNull);
+    expect(error.toString(), isNot(contains('HolyArrs')));
+    expect(error.toString(), isNot(contains('HTTP')));
+  });
+
+  test('a selection still being built asks to try again instead of showing nothing', () async {
+    final (source, server) = await signedIn();
+    server.exploreRoutes['/api/v1/explore/head'] = (_) => {'building': true, 'head': []};
+    server.exploreRoutes['/api/v1/explore/new'] = (_) => {'building': true, 'rows': []};
+
+    await expectLater(source.fetchHubs(), throwsA(anything));
+  });
+
+  test('one failing endpoint does not hide the other one', () async {
+    final (source, server) = await signedIn();
+    server.failPath = '/api/v1/explore/new';
+
+    final hubs = await source.fetchHubs();
+    expect(hubs.map((h) => h.id), ['trending']);
+  });
 }

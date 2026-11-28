@@ -2597,6 +2597,7 @@
       "npPicks": "Pour vous, tout juste sortis",
       "npSeries": "Premières saisons",
       "becauseHave": "Parce que vous avez ${title}"
-    }
+    },
+    "errorBuilding": "Votre sélection est en préparation, réessayez dans un instant"
   }
 }

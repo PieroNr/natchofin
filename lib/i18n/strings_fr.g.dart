@@ -2484,6 +2484,7 @@ class _Translations$holyarrs$fr extends Translations$holyarrs$en {
 	@override String get errorBusy => 'trop de tentatives, réessayez dans un instant';
 	@override String get errorOther => 'une erreur est survenue';
 	@override late final _Translations$holyarrs$rows$fr rows = _Translations$holyarrs$rows$fr._(_root);
+	@override String get errorBuilding => 'Votre sélection est en préparation, réessayez dans un instant';
 }
 
 // Path: appIcon.names
@@ -5779,6 +5780,7 @@ extension on TranslationsFr {
 			'holyarrs.rows.npPicks' => 'Pour vous, tout juste sortis',
 			'holyarrs.rows.npSeries' => 'Premières saisons',
 			'holyarrs.rows.becauseHave' => ({required Object title}) => 'Parce que vous avez ${title}',
+			'holyarrs.errorBuilding' => 'Votre sélection est en préparation, réessayez dans un instant',
 			_ => null,
 		};
 	}

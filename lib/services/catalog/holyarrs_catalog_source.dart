@@ -8,8 +8,20 @@ import '../../models/catalog/catalog_item.dart';
 import '../../utils/external_ids.dart';
 import '../holyarrs/holyarrs_catalog_mapper.dart';
 import '../holyarrs/holyarrs_exceptions.dart';
+import '../holyarrs/holyarrs_messages.dart';
 import '../holyarrs/holyarrs_row_titles.dart';
+import '../../i18n/strings.g.dart';
 import 'catalog_source.dart';
+
+/// Erreur de l'Explorateur dont le texte s'affiche tel quel à l'écran.
+class HolyArrsCatalogError implements Exception {
+  const HolyArrsCatalogError(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
 
 /// Requête authentifiée vers HolyArrs (voir `HolyArrsAccountProvider.request`).
 typedef HolyArrsRequest =
@@ -37,6 +49,14 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
 
   @override
   bool get supportsWatchlist => false;
+
+  Future<(Map<String, dynamic>?, Object?)> _tryGet(String path) async {
+    try {
+      return (await _get(path), null);
+    } catch (e) {
+      return (null, e);
+    }
+  }
 
   Future<Map<String, dynamic>> _get(String path, {Map<String, String>? query}) async {
     final response = await _request('GET', path, query: query);
@@ -73,9 +93,20 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
 
   @override
   Future<List<CatalogHub>> fetchHubs({int limit = 25}) async {
-    final head = await _get('/api/v1/explore/head');
-    final fresh = await _get('/api/v1/explore/new');
-    final hubs = [..._hubsOf(head['head']), ..._hubsOf(fresh['rows'])];
+    // Les deux pages sont indépendantes : en parallèle, et l'échec de l'une
+    // ne cache pas l'autre.
+    final results = await Future.wait([_tryGet('/api/v1/explore/head'), _tryGet('/api/v1/explore/new')]);
+    final (head, headError) = results[0];
+    final (fresh, freshError) = results[1];
+    final hubs = [..._hubsOf(head?['head']), ..._hubsOf(fresh?['rows'])];
+    if (hubs.isEmpty) {
+      final error = headError ?? freshError;
+      if (error != null) throw HolyArrsCatalogError(holyArrsErrorMessage(error));
+      // HolyArrs prépare encore la sélection de ce membre : redemander bientôt.
+      if (head?['building'] == true || fresh?['building'] == true) {
+        throw HolyArrsCatalogError(t.holyarrs.errorBuilding);
+      }
+    }
     final seen = <String>{};
     final unique = [
       for (final hub in hubs)
@@ -111,7 +142,12 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
   Future<List<CatalogItem>> search(String query, {int limit = 30}) async {
     final q = query.trim();
     if (q.length < 2) return const [];
-    final body = await _get('/api/v1/search/suggest', query: {'q': q});
+    final Map<String, dynamic> body;
+    try {
+      body = await _get('/api/v1/search/suggest', query: {'q': q});
+    } on HolyArrsException catch (e) {
+      throw HolyArrsCatalogError(holyArrsErrorMessage(e));
+    }
     final items = body['items'];
     if (items is! List) return const [];
     return [

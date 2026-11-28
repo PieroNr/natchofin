@@ -25,6 +25,12 @@ class FakeHolyArrs {
   /// Statut renvoyé par `/api/v1/asks` tant que non nul ; sinon 200.
   int? protectedStatus;
 
+  /// Statut d'erreur renvoyé par toutes les routes de l'Explorateur, si non nul.
+  int? failExplore;
+
+  /// Route de l'Explorateur qui répond 500.
+  String? failPath;
+
   /// Réponses JSON des routes de l'Explorateur, par chemin.
   final Map<String, Object Function(http.Request)> exploreRoutes = {};
 
@@ -76,6 +82,8 @@ class FakeHolyArrs {
     final explore = exploreRoutes[path];
     if (explore != null) {
       if (!authed) return http.Response('{"error":"sign in"}', 401);
+      final failing = failExplore;
+      if (failing != null || path == failPath) return http.Response('{"error":"broken"}', failing ?? 500);
       return http.Response(jsonEncode(explore(request)), 200, headers: {'content-type': 'application/json'});
     }
     return http.Response('not found', 404);

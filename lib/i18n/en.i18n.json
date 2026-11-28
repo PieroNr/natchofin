@@ -2597,6 +2597,7 @@
       "npPicks": "Made for you, just out",
       "npSeries": "First seasons",
       "becauseHave": "Because you have ${title}"
-    }
+    },
+    "errorBuilding": "Your selection is being prepared, try again in a moment"
   }
 }
