@@ -13,6 +13,7 @@ import '../../services/trackers/tracker_constants.dart';
 import '../../services/trackers/trakt/trakt_tracker.dart';
 import 'tracker_settings_screen.dart';
 import 'trakt_settings_screen.dart';
+import '../../branding.dart';
 
 /// One watch tracker, described once for every place that lists services: the
 /// services hub, the rating sheet, and the settings summary line.
@@ -60,40 +61,42 @@ class TrackerServiceInfo {
 
   /// Display order shared by every list. Built per call because [displayName]
   /// reads the active locale.
-  static List<TrackerServiceInfo> get all => [
-    TrackerServiceInfo(
-      service: TrackerService.trakt,
-      displayName: t.trakt.title,
-      logoSource: CatalogSourceId.trakt,
-      ratingSource: TraktTracker.instance,
-      isConnected: (context) => context.watch<TrackersProvider>().isTraktConnected,
-      username: (context) => context.watch<TrackersProvider>().traktUsername,
-      startConnection: startTraktConnection,
-      buildSettingsScreen: () => const TraktSettingsScreen(),
-    ),
-    TrackerServiceInfo.shared(
-      TrackerConfig.mal(),
-      logoSource: CatalogSourceId.mal,
-      ratingSource: MalTracker.instance,
-      startConnection: startMalConnection,
-    ),
-    TrackerServiceInfo.shared(
-      TrackerConfig.anilist(),
-      logoSource: CatalogSourceId.anilist,
-      ratingSource: AnilistTracker.instance,
-      startConnection: startAnilistConnection,
-    ),
-    TrackerServiceInfo.shared(
-      TrackerConfig.simkl(),
-      logoSource: CatalogSourceId.simkl,
-      ratingSource: SimklTracker.instance,
-      startConnection: startSimklConnection,
-    ),
-    TrackerServiceInfo.shared(
-      TrackerConfig.mdblist(),
-      logoSource: CatalogSourceId.mdblist,
-      ratingSource: MdblistTracker.instance,
-      startConnection: startMdblistConnection,
-    ),
-  ];
+  static List<TrackerServiceInfo> get all => !plezyHostedServicesEnabled
+      ? const []
+      : [
+          TrackerServiceInfo(
+            service: TrackerService.trakt,
+            displayName: t.trakt.title,
+            logoSource: CatalogSourceId.trakt,
+            ratingSource: TraktTracker.instance,
+            isConnected: (context) => context.watch<TrackersProvider>().isTraktConnected,
+            username: (context) => context.watch<TrackersProvider>().traktUsername,
+            startConnection: startTraktConnection,
+            buildSettingsScreen: () => const TraktSettingsScreen(),
+          ),
+          TrackerServiceInfo.shared(
+            TrackerConfig.mal(),
+            logoSource: CatalogSourceId.mal,
+            ratingSource: MalTracker.instance,
+            startConnection: startMalConnection,
+          ),
+          TrackerServiceInfo.shared(
+            TrackerConfig.anilist(),
+            logoSource: CatalogSourceId.anilist,
+            ratingSource: AnilistTracker.instance,
+            startConnection: startAnilistConnection,
+          ),
+          TrackerServiceInfo.shared(
+            TrackerConfig.simkl(),
+            logoSource: CatalogSourceId.simkl,
+            ratingSource: SimklTracker.instance,
+            startConnection: startSimklConnection,
+          ),
+          TrackerServiceInfo.shared(
+            TrackerConfig.mdblist(),
+            logoSource: CatalogSourceId.mdblist,
+            ratingSource: MdblistTracker.instance,
+            startConnection: startMdblistConnection,
+          ),
+        ];
 }

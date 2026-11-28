@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plezy/branding.dart';
 import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/media/ids.dart';
 import 'package:plezy/media/media_backend.dart';
@@ -43,6 +44,8 @@ void main() {
   tearDown(_resetTrackerBindings);
 
   testWidgets('an unratable tracker keeps its row so the sheet cannot resize under the user', (tester) async {
+    // Natchofin : les trackers de Plezy sont masqués.
+    if (!plezyHostedServicesEnabled) return;
     // The score load resolves asynchronously and finds every tracker unratable
     // for this item. Removing those rows would shorten the sheet hundreds of ms
     // after it opens, and because sheets are bottom-anchored that slides the
@@ -72,6 +75,8 @@ void main() {
   });
 
   testWidgets('tracker rows settle with an error when the item ids cannot be resolved', (tester) async {
+    // Natchofin : les trackers de Plezy sont masqués.
+    if (!plezyHostedServicesEnabled) return;
     await _seedAllTrackerSessions(_profileUuid);
     await _pumpRatingSheet(
       tester,

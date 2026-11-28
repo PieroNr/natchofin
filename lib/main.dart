@@ -112,8 +112,9 @@ import 'utils/dialogs.dart';
 import 'widgets/dialog_action_button.dart';
 import 'widgets/startup_failure_view.dart';
 
-const bool _enableSentry = bool.fromEnvironment('ENABLE_SENTRY', defaultValue: false);
-const String _sentryDsn = 'https://6a1a6ef8c72140099b2798973c1bfb2f@bugs.plezy.app/1';
+// Natchofin n'envoie rien à bugs.plezy.app : pas de DSN, donc pas de Sentry.
+const String _sentryDsn = '';
+const bool _enableSentry = bool.fromEnvironment('ENABLE_SENTRY', defaultValue: false) && _sentryDsn != '';
 const String gitCommit = String.fromEnvironment('GIT_COMMIT');
 const String _sentryEnvironment = String.fromEnvironment('SENTRY_ENVIRONMENT');
 const String _sentryDist = String.fromEnvironment('SENTRY_DIST');

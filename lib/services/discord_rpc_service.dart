@@ -13,6 +13,7 @@ import '../utils/platform_detector.dart';
 import '../utils/media_server_http_client.dart';
 import 'plezy_server.dart';
 import 'settings_service.dart';
+import '../branding.dart';
 
 const Duration _defaultPosterCacheTtl = Duration(hours: 3);
 const Duration _maxPosterCacheTtl = Duration(days: 365);
@@ -102,7 +103,7 @@ class DiscordRPCService {
   final DiscordRPC Function() _rpcFactory;
 
   static bool get isAvailable {
-    if (!PlatformDetector.isDesktopOS()) {
+    if (!plezyHostedServicesEnabled || !PlatformDetector.isDesktopOS()) {
       return false;
     }
     return DiscordRPC.isAvailable;
