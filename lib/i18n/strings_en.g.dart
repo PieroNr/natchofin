@@ -95,6 +95,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$services$en services = Translations$services$en.internal(_root);
 	late final Translations$addServer$en addServer = Translations$addServer$en.internal(_root);
 	late final Translations$deepLinks$en deepLinks = Translations$deepLinks$en.internal(_root);
+	late final Translations$holyarrs$en holyarrs = Translations$holyarrs$en.internal(_root);
 }
 
 // Path: app
@@ -6176,6 +6177,51 @@ class Translations$deepLinks$en {
 	String get copied => 'Link copied';
 }
 
+// Path: holyarrs
+class Translations$holyarrs$en {
+	Translations$holyarrs$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'HolyArrs'
+	String get title => 'HolyArrs';
+
+	/// en: 'Signed in as ${name}'
+	String signedInAs({required Object name}) => 'Signed in as ${name}';
+
+	/// en: 'This build has no HolyArrs address'
+	String get notConfigured => 'This build has no HolyArrs address';
+
+	/// en: 'Sign in again'
+	String get reconnect => 'Sign in again';
+
+	/// en: 'Session expired, sign in again'
+	String get needsSignIn => 'Session expired, sign in again';
+
+	/// en: 'Not signed in'
+	String get signedOut => 'Not signed in';
+
+	/// en: 'Sign in'
+	String get signIn => 'Sign in';
+
+	/// en: 'Sign out'
+	String get signOut => 'Sign out';
+
+	/// en: 'Jellyfin user name'
+	String get userName => 'Jellyfin user name';
+
+	/// en: 'Password'
+	String get password => 'Password';
+
+	/// en: 'Jellyfin is ready, but HolyArrs did not accept the sign-in: ${error}'
+	String signInFailedNonBlocking({required Object error}) => 'Jellyfin is ready, but HolyArrs did not accept the sign-in: ${error}';
+
+	/// en: 'Your HolyArrs account'
+	String get servicesSubtitle => 'Your HolyArrs account';
+}
+
 // Path: appIcon.names
 class Translations$appIcon$names$en {
 	Translations$appIcon$names$en.internal(this._root);
@@ -10460,6 +10506,18 @@ extension on Translations {
 			'deepLinks.openAsProfile' => ({required Object name}) => 'Open as ${name}',
 			'deepLinks.copy' => 'Copy',
 			'deepLinks.copied' => 'Link copied',
+			'holyarrs.title' => 'HolyArrs',
+			'holyarrs.signedInAs' => ({required Object name}) => 'Signed in as ${name}',
+			'holyarrs.notConfigured' => 'This build has no HolyArrs address',
+			'holyarrs.reconnect' => 'Sign in again',
+			'holyarrs.needsSignIn' => 'Session expired, sign in again',
+			'holyarrs.signedOut' => 'Not signed in',
+			'holyarrs.signIn' => 'Sign in',
+			'holyarrs.signOut' => 'Sign out',
+			'holyarrs.userName' => 'Jellyfin user name',
+			'holyarrs.password' => 'Password',
+			'holyarrs.signInFailedNonBlocking' => ({required Object error}) => 'Jellyfin is ready, but HolyArrs did not accept the sign-in: ${error}',
+			'holyarrs.servicesSubtitle' => 'Your HolyArrs account',
 			_ => null,
 		};
 	}

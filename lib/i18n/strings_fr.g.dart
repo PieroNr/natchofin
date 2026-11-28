@@ -93,6 +93,7 @@ class TranslationsFr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$seerr$fr seerr = _Translations$seerr$fr._(_root);
 	@override late final _Translations$services$fr services = _Translations$services$fr._(_root);
 	@override late final _Translations$addServer$fr addServer = _Translations$addServer$fr._(_root);
+	@override late final _Translations$holyarrs$fr holyarrs = _Translations$holyarrs$fr._(_root);
 }
 
 // Path: app
@@ -2457,6 +2458,27 @@ class _Translations$addServer$fr extends Translations$addServer$en {
 	@override String redirectDifferentHost({required Object product}) => 'Le serveur a redirigé vers un hôte différent. Saisissez directement l’URL finale du serveur ${product}.';
 	@override String get redirectInsecure => 'Le serveur a redirigé de HTTPS vers une URL non sécurisée';
 	@override String redirectUnsupportedEnterFinal({required Object product}) => 'Le serveur a redirigé vers une URL non prise en charge. Saisissez directement l’URL finale du serveur ${product}.';
+}
+
+// Path: holyarrs
+class _Translations$holyarrs$fr extends Translations$holyarrs$en {
+	_Translations$holyarrs$fr._(TranslationsFr root) : this._root = root, super.internal(root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'HolyArrs';
+	@override String signedInAs({required Object name}) => 'Connecté en tant que ${name}';
+	@override String get notConfigured => 'Cette version ne connaît pas d\'adresse HolyArrs';
+	@override String get reconnect => 'Se reconnecter';
+	@override String get needsSignIn => 'Session expirée, reconnecte-toi';
+	@override String get signedOut => 'Non connecté';
+	@override String get signIn => 'Se connecter';
+	@override String get signOut => 'Se déconnecter';
+	@override String get userName => 'Identifiant Jellyfin';
+	@override String get password => 'Mot de passe';
+	@override String signInFailedNonBlocking({required Object error}) => 'Jellyfin est prêt, mais HolyArrs n\'a pas accepté la connexion : ${error}';
+	@override String get servicesSubtitle => 'Ton compte HolyArrs';
 }
 
 // Path: appIcon.names
@@ -5709,6 +5731,18 @@ extension on TranslationsFr {
 			'addServer.redirectDifferentHost' => ({required Object product}) => 'Le serveur a redirigé vers un hôte différent. Saisissez directement l’URL finale du serveur ${product}.',
 			'addServer.redirectInsecure' => 'Le serveur a redirigé de HTTPS vers une URL non sécurisée',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => 'Le serveur a redirigé vers une URL non prise en charge. Saisissez directement l’URL finale du serveur ${product}.',
+			'holyarrs.title' => 'HolyArrs',
+			'holyarrs.signedInAs' => ({required Object name}) => 'Connecté en tant que ${name}',
+			'holyarrs.notConfigured' => 'Cette version ne connaît pas d\'adresse HolyArrs',
+			'holyarrs.reconnect' => 'Se reconnecter',
+			'holyarrs.needsSignIn' => 'Session expirée, reconnecte-toi',
+			'holyarrs.signedOut' => 'Non connecté',
+			'holyarrs.signIn' => 'Se connecter',
+			'holyarrs.signOut' => 'Se déconnecter',
+			'holyarrs.userName' => 'Identifiant Jellyfin',
+			'holyarrs.password' => 'Mot de passe',
+			'holyarrs.signInFailedNonBlocking' => ({required Object error}) => 'Jellyfin est prêt, mais HolyArrs n\'a pas accepté la connexion : ${error}',
+			'holyarrs.servicesSubtitle' => 'Ton compte HolyArrs',
 			_ => null,
 		};
 	}

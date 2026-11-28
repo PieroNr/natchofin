@@ -2569,5 +2569,19 @@
     "openAsProfile": "Open as ${name}",
     "copy": "Copy",
     "copied": "Link copied"
+  },
+  "holyarrs": {
+    "title": "HolyArrs",
+    "signedInAs": "Signed in as ${name}",
+    "notConfigured": "This build has no HolyArrs address",
+    "reconnect": "Sign in again",
+    "needsSignIn": "Session expired, sign in again",
+    "signedOut": "Not signed in",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "userName": "Jellyfin user name",
+    "password": "Password",
+    "signInFailedNonBlocking": "Jellyfin is ready, but HolyArrs did not accept the sign-in: ${error}",
+    "servicesSubtitle": "Your HolyArrs account"
   }
 }

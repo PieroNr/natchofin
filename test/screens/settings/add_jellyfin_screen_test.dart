@@ -6,7 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:plezy/branding.dart';
+import 'package:plezy/providers/holyarrs_account_provider.dart';
+import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
 import 'package:plezy/connection/connection.dart';
 import 'package:plezy/connection/connection_registry.dart';
 import 'package:plezy/database/app_database.dart';
@@ -33,6 +36,8 @@ import 'package:provider/provider.dart';
 
 import '../../test_helpers/multi_server_fixtures.dart';
 import '../../test_helpers/prefs.dart';
+
+import '../../services/holyarrs/holyarrs_test_server.dart';
 
 Profile _profile(String id) =>
     Profile.local(id: id, displayName: id, sortOrder: 0, createdAt: DateTime.fromMillisecondsSinceEpoch(0));
@@ -271,9 +276,15 @@ class _RouteHarness {
     );
   }
 
-  Widget app({required bool quickConnect, required ValueChanged<Future<bool?>> onRoute}) {
+  Widget app({
+    required bool quickConnect,
+    required ValueChanged<Future<bool?>> onRoute,
+    HolyArrsAccountProvider? holyArrs,
+    String? initialUrl,
+  }) {
     return MultiProvider(
       providers: [
+        if (holyArrs != null) ChangeNotifierProvider<HolyArrsAccountProvider>.value(value: holyArrs),
         Provider<AppDatabase>.value(value: db),
         Provider<StorageService>.value(value: storage),
         Provider<ProfileRegistry>.value(value: profiles),
@@ -292,6 +303,7 @@ class _RouteHarness {
                   builder: (_) => AddJellyfinScreen(
                     authServiceFactory: () => _successfulAuthService(quickConnect: quickConnect),
                     localDiscoveryFactory: _noLocalServers,
+                    initialUrl: initialUrl,
                   ),
                 ),
               ),
@@ -981,6 +993,89 @@ void main() {
         shouldPromptForJellyfinProfileSelection(targetProfile: target, activeProfile: null, hasProfiles: true),
         isFalse,
       );
+    });
+  });
+
+  group('Natchofin unified sign-in', () {
+    Future<void> signIn(WidgetTester tester, {String url = 'https://media.invalid'}) async {
+      await tester.tap(find.text('Open route'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, url);
+      await tester.testTextInput.receiveAction(TextInputAction.go);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(1), 'alice');
+      await tester.enterText(find.byType(TextField).at(2), 'pw');
+      await tester.tap(find.text('Sign in'));
+      for (var i = 0; i < 15; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('the same name and password open HolyArrs too', (tester) async {
+      resetSharedPreferencesForTest();
+      CredentialVault.resetKeyForTesting();
+      FlutterSecureStorage.setMockInitialValues({});
+      final harness = await _RouteHarness.create();
+      await tester.runAsync(() => CredentialVault.protect('opaque-vault-warmup'));
+      final server = FakeHolyArrs();
+      final holyArrs = HolyArrsAccountProvider(
+        auth: HolyArrsAuthService(clientFactory: server.client),
+        baseUrl: 'https://holyarrs.invalid:8443',
+      );
+      late Future<bool?> routeResult;
+      await tester.pumpWidget(harness.app(quickConnect: false, onRoute: (r) => routeResult = r, holyArrs: holyArrs));
+
+      await signIn(tester);
+
+      expect(await routeResult, isTrue);
+      final login = server.requests.firstWhere((r) => r.url.path == '/api/v1/auth/media-server/jellyfin');
+      expect(jsonDecode(login.body), {'name': 'alice', 'password': 'pw'});
+      expect(holyArrs.status, HolyArrsAccountStatus.signedIn);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await harness.dispose();
+    });
+
+    testWidgets('Jellyfin is added even when HolyArrs cannot be reached', (tester) async {
+      resetSharedPreferencesForTest();
+      CredentialVault.resetKeyForTesting();
+      FlutterSecureStorage.setMockInitialValues({});
+      final harness = await _RouteHarness.create();
+      await tester.runAsync(() => CredentialVault.protect('opaque-vault-warmup'));
+      final holyArrs = HolyArrsAccountProvider(
+        auth: HolyArrsAuthService(clientFactory: () => MockClient((_) async => throw http.ClientException('down'))),
+        baseUrl: 'https://holyarrs.invalid:8443',
+      );
+      late Future<bool?> routeResult;
+      await tester.pumpWidget(harness.app(quickConnect: false, onRoute: (r) => routeResult = r, holyArrs: holyArrs));
+
+      await signIn(tester);
+
+      expect(await routeResult, isTrue);
+      final connections = await tester.runAsync(() => harness.connections.list());
+      expect(connections, hasLength(1));
+      expect(holyArrs.status, isNot(HolyArrsAccountStatus.signedIn));
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await harness.dispose();
+    });
+
+    testWidgets('the build-time address is prefilled and what the user types wins', (tester) async {
+      resetSharedPreferencesForTest();
+      final harness = await _RouteHarness.create();
+      await tester.pumpWidget(
+        harness.app(quickConnect: false, onRoute: (_) {}, initialUrl: 'https://prefilled.invalid'),
+      );
+      await tester.tap(find.text('Open route'));
+      await tester.pumpAndSettle();
+
+      final urlField = tester.widget<TextField>(find.byType(TextField).first);
+      expect(urlField.controller!.text, 'https://prefilled.invalid');
+      await tester.enterText(find.byType(TextField).first, 'https://typed.invalid');
+      expect(tester.widget<TextField>(find.byType(TextField).first).controller!.text, 'https://typed.invalid');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await harness.dispose();
     });
   });
 }

@@ -2569,5 +2569,19 @@
     "openAsProfile": "",
     "copy": "",
     "copied": ""
+  },
+  "holyarrs": {
+    "title": "HolyArrs",
+    "signedInAs": "Connecté en tant que ${name}",
+    "notConfigured": "Cette version ne connaît pas d'adresse HolyArrs",
+    "reconnect": "Se reconnecter",
+    "needsSignIn": "Session expirée, reconnecte-toi",
+    "signedOut": "Non connecté",
+    "signIn": "Se connecter",
+    "signOut": "Se déconnecter",
+    "userName": "Identifiant Jellyfin",
+    "password": "Mot de passe",
+    "signInFailedNonBlocking": "Jellyfin est prêt, mais HolyArrs n'a pas accepté la connexion : ${error}",
+    "servicesSubtitle": "Ton compte HolyArrs"
   }
 }

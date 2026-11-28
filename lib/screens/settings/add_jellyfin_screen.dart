@@ -38,6 +38,9 @@ import 'async_form_state_mixin.dart';
 import 'connection_persistence.dart';
 import 'quick_connect_flow_mixin.dart';
 import '../../branding.dart';
+import '../../providers/holyarrs_account_provider.dart';
+import '../../services/holyarrs/holyarrs_config.dart';
+import '../../services/holyarrs/holyarrs_exceptions.dart';
 
 @visibleForTesting
 bool shouldCreateLocalJellyfinProfile({
@@ -75,10 +78,15 @@ class AddJellyfinScreen extends StatefulWidget {
   final FutureOr<JellyfinConnectionAuthService> Function()? _authServiceFactory;
   final FutureOr<List<DiscoveredJellyfinServer>> Function()? _localDiscoveryFactory;
 
+  /// Adresse préremplie ; par défaut celle fournie à la compilation
+  /// (`NATCHOFIN_JELLYFIN_URL`) pour Jellyfin.
+  final String? initialUrl;
+
   const AddJellyfinScreen({
     super.key,
     this.targetProfile,
     this.dialect = MediaBrowserDialect.jellyfin,
+    this.initialUrl,
     @visibleForTesting this._authServiceFactory,
     @visibleForTesting this._localDiscoveryFactory,
   });
@@ -116,6 +124,8 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
   @override
   void initState() {
     super.initState();
+    final prefill = widget.initialUrl ?? (widget.dialect == MediaBrowserDialect.jellyfin ? jellyfinDefaultBaseUrl : '');
+    if (prefill.isNotEmpty) _urlController.text = prefill;
     unawaited(_discoverLocalServers());
   }
 
@@ -276,7 +286,13 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
         );
 
         if (!mounted) return;
+        // Natchofin : la même saisie ouvre la session HolyArrs. Un échec ne
+        // bloque pas l'ajout de Jellyfin, la lecture reste utilisable.
+        final holyArrsWarning = await _signInToHolyArrs(_usernameController.text, _passwordController.text);
+        if (!mounted) return;
+        final messenger = ScaffoldMessenger.maybeOf(context);
         await _persistAndExit(connection);
+        if (holyArrsWarning != null) messenger?.showSnackBar(SnackBar(content: Text(holyArrsWarning)));
       },
       errorMapper: (e) {
         if (e is MediaServerAuthException) return e.display ?? e.message;
@@ -284,6 +300,19 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
         return t.addServer.signInFailed(error: e.toString());
       },
     );
+  }
+
+  /// Rend un message à afficher si HolyArrs n'a pas ouvert de session.
+  Future<String?> _signInToHolyArrs(String userName, String password) async {
+    final holyArrs = Provider.of<HolyArrsAccountProvider?>(context, listen: false);
+    if (holyArrs == null || holyArrs.status == HolyArrsAccountStatus.unconfigured) return null;
+    try {
+      await holyArrs.signIn(userName, password);
+      return null;
+    } on HolyArrsException catch (e) {
+      appLogger.w('Connexion HolyArrs refusée', error: e);
+      return t.holyarrs.signInFailedNonBlocking(error: e.message);
+    }
   }
 
   Future<void> _startQuickConnect() async {
