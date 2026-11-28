@@ -2483,6 +2483,7 @@ class _Translations$holyarrs$fr extends Translations$holyarrs$en {
 	@override String get errorRefused => 'ce compte n\'a pas été accepté';
 	@override String get errorBusy => 'trop de tentatives, réessayez dans un instant';
 	@override String get errorOther => 'une erreur est survenue';
+	@override late final _Translations$holyarrs$rows$fr rows = _Translations$holyarrs$rows$fr._(_root);
 }
 
 // Path: appIcon.names
@@ -3414,6 +3415,24 @@ class _Translations$services$libraryFilter$fr extends Translations$services$libr
 	@override String get modeHintWhitelist => 'Synchroniser uniquement les bibliothèques cochées ci-dessous.';
 	@override String get libraries => 'Bibliothèques';
 	@override String get noLibraries => 'Aucune bibliothèque disponible';
+}
+
+// Path: holyarrs.rows
+class _Translations$holyarrs$rows$fr extends Translations$holyarrs$rows$en {
+	_Translations$holyarrs$rows$fr._(TranslationsFr root) : this._root = root, super.internal(root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get topPicks => 'Sélection pour vous';
+	@override String get trending => 'Tendances de la semaine';
+	@override String get best => 'Meilleures nouveautés';
+	@override String get topServices => 'Tendances en streaming';
+	@override String get npTopMovies => 'Top 10 des nouveaux films';
+	@override String get npAcclaimed => 'Nouveautés saluées par la critique';
+	@override String get npPicks => 'Pour vous, tout juste sortis';
+	@override String get npSeries => 'Premières saisons';
+	@override String becauseHave({required Object title}) => 'Parce que vous avez ${title}';
 }
 
 /// The flat map containing all translations for locale <fr>.
@@ -5751,6 +5770,15 @@ extension on TranslationsFr {
 			'holyarrs.errorRefused' => 'ce compte n\'a pas été accepté',
 			'holyarrs.errorBusy' => 'trop de tentatives, réessayez dans un instant',
 			'holyarrs.errorOther' => 'une erreur est survenue',
+			'holyarrs.rows.topPicks' => 'Sélection pour vous',
+			'holyarrs.rows.trending' => 'Tendances de la semaine',
+			'holyarrs.rows.best' => 'Meilleures nouveautés',
+			'holyarrs.rows.topServices' => 'Tendances en streaming',
+			'holyarrs.rows.npTopMovies' => 'Top 10 des nouveaux films',
+			'holyarrs.rows.npAcclaimed' => 'Nouveautés saluées par la critique',
+			'holyarrs.rows.npPicks' => 'Pour vous, tout juste sortis',
+			'holyarrs.rows.npSeries' => 'Premières saisons',
+			'holyarrs.rows.becauseHave' => ({required Object title}) => 'Parce que vous avez ${title}',
 			_ => null,
 		};
 	}

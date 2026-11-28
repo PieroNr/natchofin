@@ -2586,6 +2586,17 @@
     "errorUnreachable": "le serveur ne répond pas",
     "errorRefused": "ce compte n'a pas été accepté",
     "errorBusy": "trop de tentatives, réessayez dans un instant",
-    "errorOther": "une erreur est survenue"
+    "errorOther": "une erreur est survenue",
+    "rows": {
+      "topPicks": "Sélection pour vous",
+      "trending": "Tendances de la semaine",
+      "best": "Meilleures nouveautés",
+      "topServices": "Tendances en streaming",
+      "npTopMovies": "Top 10 des nouveaux films",
+      "npAcclaimed": "Nouveautés saluées par la critique",
+      "npPicks": "Pour vous, tout juste sortis",
+      "npSeries": "Premières saisons",
+      "becauseHave": "Parce que vous avez ${title}"
+    }
   }
 }

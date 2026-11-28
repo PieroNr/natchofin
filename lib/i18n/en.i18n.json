@@ -2586,6 +2586,17 @@
     "errorUnreachable": "the server is not answering",
     "errorRefused": "this account was not accepted",
     "errorBusy": "too many attempts, try again in a moment",
-    "errorOther": "something went wrong"
+    "errorOther": "something went wrong",
+    "rows": {
+      "topPicks": "Top picks for you",
+      "trending": "Trending this week",
+      "best": "Best new releases",
+      "topServices": "Trending on streaming",
+      "npTopMovies": "Top 10 new movies",
+      "npAcclaimed": "Critically acclaimed new releases",
+      "npPicks": "Made for you, just out",
+      "npSeries": "First seasons",
+      "becauseHave": "Because you have ${title}"
+    }
   }
 }

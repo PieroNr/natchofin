@@ -6232,6 +6232,8 @@ class Translations$holyarrs$en {
 
 	/// en: 'something went wrong'
 	String get errorOther => 'something went wrong';
+
+	late final Translations$holyarrs$rows$en rows = Translations$holyarrs$rows$en.internal(_root);
 }
 
 // Path: appIcon.names
@@ -8170,6 +8172,42 @@ class Translations$services$libraryFilter$en {
 
 	/// en: 'No libraries available'
 	String get noLibraries => 'No libraries available';
+}
+
+// Path: holyarrs.rows
+class Translations$holyarrs$rows$en {
+	Translations$holyarrs$rows$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Top picks for you'
+	String get topPicks => 'Top picks for you';
+
+	/// en: 'Trending this week'
+	String get trending => 'Trending this week';
+
+	/// en: 'Best new releases'
+	String get best => 'Best new releases';
+
+	/// en: 'Trending on streaming'
+	String get topServices => 'Trending on streaming';
+
+	/// en: 'Top 10 new movies'
+	String get npTopMovies => 'Top 10 new movies';
+
+	/// en: 'Critically acclaimed new releases'
+	String get npAcclaimed => 'Critically acclaimed new releases';
+
+	/// en: 'Made for you, just out'
+	String get npPicks => 'Made for you, just out';
+
+	/// en: 'First seasons'
+	String get npSeries => 'First seasons';
+
+	/// en: 'Because you have ${title}'
+	String becauseHave({required Object title}) => 'Because you have ${title}';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -10534,6 +10572,15 @@ extension on Translations {
 			'holyarrs.errorRefused' => 'this account was not accepted',
 			'holyarrs.errorBusy' => 'too many attempts, try again in a moment',
 			'holyarrs.errorOther' => 'something went wrong',
+			'holyarrs.rows.topPicks' => 'Top picks for you',
+			'holyarrs.rows.trending' => 'Trending this week',
+			'holyarrs.rows.best' => 'Best new releases',
+			'holyarrs.rows.topServices' => 'Trending on streaming',
+			'holyarrs.rows.npTopMovies' => 'Top 10 new movies',
+			'holyarrs.rows.npAcclaimed' => 'Critically acclaimed new releases',
+			'holyarrs.rows.npPicks' => 'Made for you, just out',
+			'holyarrs.rows.npSeries' => 'First seasons',
+			'holyarrs.rows.becauseHave' => ({required Object title}) => 'Because you have ${title}',
 			_ => null,
 		};
 	}
