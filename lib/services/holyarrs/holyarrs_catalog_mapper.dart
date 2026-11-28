@@ -1,6 +1,7 @@
 import '../../media/media_kind.dart';
 import '../../models/catalog/catalog_cast_member.dart';
 import '../../models/catalog/catalog_item.dart';
+import '../../models/catalog/catalog_metadata.dart';
 import '../catalog/catalog_source.dart';
 
 /// Conversion des réponses de l'Explorateur HolyArrs vers le modèle de
@@ -51,6 +52,22 @@ List<String>? _strings(Object? v) => v is List
       ]
     : null;
 
+/// Ce que HolyArrs sait du titre : présent en bibliothèque, ou demandé
+/// (`ask.state` : `asked`, `approved`, `turned_down`, `available`).
+CatalogServerState? holyArrsServerState(Map<String, dynamic> json) {
+  final ask = json['ask'];
+  final askState = ask is Map ? ask['state'] : null;
+  final available = json['in_library'] == true || askState == 'available';
+  final request = switch (askState) {
+    'asked' => CatalogRequestState.pending,
+    'approved' => CatalogRequestState.approved,
+    'turned_down' => CatalogRequestState.declined,
+    _ => null,
+  };
+  if (!available && request == null) return null;
+  return CatalogServerState(availability: available ? CatalogAvailability.available : null, request: request);
+}
+
 /// Une tuile de rangée, un hero ou un titre similaire.
 CatalogItem? holyArrsItem(Map<String, dynamic> json, {String? baseUrl}) {
   final kind = _kind(json['kind']);
@@ -69,6 +86,7 @@ CatalogItem? holyArrsItem(Map<String, dynamic> json, {String? baseUrl}) {
     posterUrl: _image(json['poster'], baseUrl),
     backdropUrl: _image(json['backdrop'], baseUrl) ?? _image(json['card_art'], baseUrl),
     logoUrl: _image(json['card_logo'], baseUrl) ?? _image(json['logo'], baseUrl),
+    serverState: holyArrsServerState(json),
   );
 }
 
@@ -120,6 +138,7 @@ CatalogDetail holyArrsDetail(CatalogItem item, Map<String, dynamic> json, {Strin
     backdropUrl: full?.backdropUrl,
     logoUrl: _image(json['logo'], baseUrl) ?? full?.logoUrl,
     tagline: _text(json['tagline']),
+    serverState: holyArrsServerState(json),
   );
   final people = json['people'];
   final similar = json['similar'];

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/models/catalog/catalog_item.dart';
+import 'package:plezy/models/catalog/catalog_metadata.dart';
 import 'package:plezy/services/holyarrs/holyarrs_catalog_mapper.dart';
 
 const _row = {
@@ -100,5 +101,33 @@ void main() {
     expect(detail.cast.single.name, 'Robert Downey Jr.');
     expect(detail.cast.single.secondary, 'Tony Stark');
     expect(detail.related.map((i) => i.title), ['Black Panther']);
+  });
+
+  group('server state', () {
+    test('a title in the library is available', () {
+      final item = holyArrsItem({..._row, 'in_library': true})!;
+      expect(item.serverState?.availability, CatalogAvailability.available);
+    });
+
+    test('ask states map to request states', () {
+      CatalogRequestState? state(String s) => holyArrsItem({
+        ..._row,
+        'ask': {'id': 1, 'state': s, 'mine': true},
+      })!.serverState?.request;
+      expect(state('asked'), CatalogRequestState.pending);
+      expect(state('approved'), CatalogRequestState.approved);
+      expect(state('turned_down'), CatalogRequestState.declined);
+      expect(
+        holyArrsItem({
+          ..._row,
+          'ask': {'state': 'available'},
+        })!.serverState?.availability,
+        CatalogAvailability.available,
+      );
+    });
+
+    test('nothing known, no state', () {
+      expect(holyArrsItem(_row)!.serverState, isNull);
+    });
   });
 }
