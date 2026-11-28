@@ -111,6 +111,7 @@ import 'services/startup_diagnostics.dart';
 import 'utils/dialogs.dart';
 import 'widgets/dialog_action_button.dart';
 import 'widgets/startup_failure_view.dart';
+import 'providers/holyarrs_account_provider.dart';
 
 // Natchofin n'envoie rien à bugs.plezy.app : pas de DSN, donc pas de Sentry.
 const String _sentryDsn = '';
@@ -1923,6 +1924,8 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
         // Shader presets are app-global — deliberately outside the
         // profile-scoped session in ProfileSessionScreen.
         ChangeNotifierProvider(create: (context) => ShaderProvider()),
+        // Compte HolyArrs de l'appareil (Natchofin), indépendant des profils.
+        ChangeNotifierProvider(create: (context) => HolyArrsAccountProvider()..load()),
         // Created eagerly: it must be listening when a Supporter refund is
         // confirmed, so the default app icon comes back even with Settings closed.
         ChangeNotifierProvider(
