@@ -8315,6 +8315,9 @@ class Translations$holyarrs$search$en {
 	/// en: 'All titles'
 	String get allTitles => 'All titles';
 
+	/// en: 'The HolyArrs catalog is not answering, only your library titles are shown.'
+	String get catalogUnavailable => 'The HolyArrs catalog is not answering, only your library titles are shown.';
+
 	/// en: 'A movie or a show'
 	String get hint => 'A movie or a show';
 }
@@ -10745,6 +10748,7 @@ extension on Translations {
 			'holyarrs.ask.seasonsLoading' => 'Loading seasons…',
 			'holyarrs.search.inLibrary' => 'In my library',
 			'holyarrs.search.allTitles' => 'All titles',
+			'holyarrs.search.catalogUnavailable' => 'The HolyArrs catalog is not answering, only your library titles are shown.',
 			'holyarrs.search.hint' => 'A movie or a show',
 			'holyarrs.asks.all' => 'All',
 			'holyarrs.asks.pending' => 'Pending',

@@ -125,6 +125,60 @@ void main() {
       expect(find.text('Catalog Movie'), findsOneWidget);
     });
 
+    testWidgets('a failing catalog says so beside the library, and Retry brings it back', (tester) async {
+      var catalogDown = true;
+      final holyArrs = HolyArrsCatalogSource((method, path, {Object? jsonBody, Map<String, String>? query}) async {
+        if (catalogDown) return http.Response('{"error":"down"}', 503);
+        if (path == '/api/v1/titles/lookup') return http.Response(jsonEncode({'movies': movies}), 200);
+        if (path == '/api/v1/shows/lookup') return http.Response(jsonEncode({'shows': shows}), 200);
+        return http.Response('{}', 404);
+      });
+      await _pumpTvSearchScreen(tester, holyArrs: holyArrs);
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Movie 1'), findsOneWidget);
+      expect(find.text(t.holyarrs.search.catalogUnavailable), findsOneWidget);
+
+      catalogDown = false;
+      await tester.tap(find.text(t.common.retry));
+      await tester.pumpAndSettle();
+      expect(find.text(t.holyarrs.search.catalogUnavailable), findsNothing);
+      expect(find.text('Catalog Movie'), findsOneWidget);
+    });
+
+    HolyArrsCatalogSource catalogDown() => HolyArrsCatalogSource(
+      (method, path, {Object? jsonBody, Map<String, String>? query}) async => http.Response('{"error":"down"}', 503),
+    );
+
+    testWidgets('down from the library row reaches the catalog Retry', (tester) async {
+      await _pumpTvSearchScreen(tester, holyArrs: catalogDown());
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchCatalogRetry');
+    });
+
+    testWidgets('an empty library with a failing catalog is not reported as no results', (tester) async {
+      await _pumpTvSearchScreen(tester, holyArrs: catalogDown(), items: const []);
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.messages.noResultsFound), findsNothing);
+      expect(find.text(t.holyarrs.search.catalogUnavailable), findsOneWidget);
+    });
+
     testWidgets('submitting once the results are in moves to them', (tester) async {
       await _pumpTvSearchScreen(tester, holyArrs: _holyArrsSearching(movies, shows), items: const []);
       await tester.pumpAndSettle();

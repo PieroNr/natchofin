@@ -2629,6 +2629,7 @@
     "search": {
       "inLibrary": "In my library",
       "allTitles": "All titles",
+      "catalogUnavailable": "The HolyArrs catalog is not answering, only your library titles are shown.",
       "hint": "A movie or a show"
     },
     "asks": {

@@ -86,12 +86,15 @@ class _SearchScreenState extends State<SearchScreen>
   /// séries) et montre une grille ; les résultats Jellyfin restent dans une
   /// rangée « Dans ma bibliothèque » au-dessus.
   List<CatalogItem> _catalogResults = const [];
-  ({String query, List<CatalogItem> items})? _pendingCatalog;
+  ({String query, List<CatalogItem> items, bool failed})? _pendingCatalog;
+  // Le catalogue HolyArrs n'a pas répondu à la dernière recherche.
+  bool _catalogFailed = false;
   MediaKind? _catalogKind;
   bool _opening = false;
   final _libraryRowKey = GlobalKey<HubSectionState>();
   final _hubFocusMemory = HubFocusMemory();
   late final FocusNode _firstCatalogNode = FocusNode(debugLabel: 'SearchCatalogFirst');
+  final FocusNode _catalogRetryNode = FocusNode(debugLabel: 'SearchCatalogRetry');
   late final FocusNode _catalogAllChip = FocusNode(debugLabel: 'SearchCatalogAll');
   late final FocusNode _catalogMoviesChip = FocusNode(debugLabel: 'SearchCatalogMovies');
   late final FocusNode _catalogShowsChip = FocusNode(debugLabel: 'SearchCatalogShows');
@@ -110,6 +113,7 @@ class _SearchScreenState extends State<SearchScreen>
     _peopleChipFocusNode.dispose();
     _firstCatalogNode.dispose();
     _catalogAllChip.dispose();
+    _catalogRetryNode.dispose();
     _catalogMoviesChip.dispose();
     _catalogShowsChip.dispose();
     for (final node in _kindChipFocusNodes.values) {
@@ -173,7 +177,7 @@ class _SearchScreenState extends State<SearchScreen>
     }
     final items = await catalog;
     if (items == null && libraryError != null) throw libraryError;
-    _pendingCatalog = (query: query, items: items ?? const []);
+    _pendingCatalog = (query: query, items: items ?? const [], failed: items == null);
     return hits;
   }
 
@@ -229,6 +233,7 @@ class _SearchScreenState extends State<SearchScreen>
     _pendingSearchOutcome = null;
     _pendingCatalog = null;
     _catalogResults = const [];
+    _catalogFailed = false;
     _resetFilter();
     final message = error is _SearchUnavailableException
         ? t.errors.searchUnavailable
@@ -242,6 +247,7 @@ class _SearchScreenState extends State<SearchScreen>
     _pendingSearchOutcome = null;
     _pendingCatalog = null;
     _catalogResults = const [];
+    _catalogFailed = false;
     _catalogKind = null;
     _resetFilter();
   }
@@ -254,6 +260,7 @@ class _SearchScreenState extends State<SearchScreen>
     final catalog = _pendingCatalog;
     _pendingCatalog = null;
     _catalogResults = catalog != null && catalog.query == query ? catalog.items : const [];
+    _catalogFailed = catalog != null && catalog.query == query && catalog.failed;
     if (_catalogKind != null && !_catalogResults.any((i) => i.kind == _catalogKind)) _catalogKind = null;
 
     // Committed alongside the results the pending setState renders (build has
@@ -422,7 +429,7 @@ class _SearchScreenState extends State<SearchScreen>
   bool get _showCatalogChips =>
       _catalogResults.any((i) => i.kind == MediaKind.movie) && _catalogResults.any((i) => i.kind == MediaKind.show);
 
-  bool get _hasAnyResults => searchResults.isNotEmpty || _catalogResults.isNotEmpty;
+  bool get _hasAnyResults => searchResults.isNotEmpty || _catalogResults.isNotEmpty || _catalogFailed;
 
   FocusNode get _selectedCatalogChip => switch (_catalogKind) {
     MediaKind.movie => _catalogMoviesChip,
@@ -434,7 +441,9 @@ class _SearchScreenState extends State<SearchScreen>
 
   /// Sous la rangée de la bibliothèque : les filtres, sinon la grille.
   void _focusCatalog() {
-    if (_showCatalogChips) {
+    if (_catalogFailed) {
+      _catalogRetryNode.requestFocus();
+    } else if (_showCatalogChips) {
       _selectedCatalogChip.requestFocus();
     } else if (_visibleCatalog.isNotEmpty) {
       _firstCatalogNode.requestFocus();
@@ -728,6 +737,25 @@ class _SearchScreenState extends State<SearchScreen>
             },
             onBack: _navigateToSidebar,
             cardSizing: HubCardSizing.grid,
+          ),
+        ),
+      if (_catalogFailed)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Row(
+              children: [
+                Icon(Symbols.cloud_off_rounded, color: theme.colorScheme.error),
+                const SizedBox(width: 12),
+                Flexible(child: Text(t.holyarrs.search.catalogUnavailable, style: theme.textTheme.bodyLarge)),
+                const SizedBox(width: 16),
+                FilledButton.tonal(
+                  focusNode: _catalogRetryNode,
+                  onPressed: () => unawaited(runSearch(lastSearchedQuery)),
+                  child: Text(t.common.retry),
+                ),
+              ],
+            ),
           ),
         ),
       if (_catalogResults.isNotEmpty) ...[

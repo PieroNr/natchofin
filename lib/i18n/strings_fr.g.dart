@@ -3482,6 +3482,7 @@ class _Translations$holyarrs$search$fr extends Translations$holyarrs$search$en {
 	// Translations
 	@override String get inLibrary => 'Dans ma bibliothèque';
 	@override String get allTitles => 'Tous les titres';
+	@override String get catalogUnavailable => 'Le catalogue HolyArrs ne répond pas, seuls les titres de ta bibliothèque s\'affichent.';
 	@override String get hint => 'Un film ou une série';
 }
 
@@ -5872,6 +5873,7 @@ extension on TranslationsFr {
 			'holyarrs.ask.seasonsLoading' => 'Chargement des saisons…',
 			'holyarrs.search.inLibrary' => 'Dans ma bibliothèque',
 			'holyarrs.search.allTitles' => 'Tous les titres',
+			'holyarrs.search.catalogUnavailable' => 'Le catalogue HolyArrs ne répond pas, seuls les titres de ta bibliothèque s\'affichent.',
 			'holyarrs.search.hint' => 'Un film ou une série',
 			'holyarrs.asks.all' => 'Toutes',
 			'holyarrs.asks.pending' => 'En attente',
