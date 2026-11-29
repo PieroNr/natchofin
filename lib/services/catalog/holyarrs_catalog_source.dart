@@ -116,18 +116,17 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
       final tmdb = item.ids.tmdb;
       final state = tmdb == null ? null : askStates[(item.kind, tmdb)];
       final current = item.serverState;
-      if (state == null || current?.request != null) return withKnownAsk(item);
-      return withKnownAsk(
-        item.enrichedWith(
-          CatalogItem(
-            source: item.source,
-            kind: item.kind,
-            title: item.title,
-            ids: item.ids,
-            serverState: CatalogServerState(
-              availability: current?.availability ?? state.availability,
-              request: state.request,
-            ),
+      if (state == null) return withKnownAsk(item);
+      // La liste du serveur est à jour : elle prime sur l'état retenu par la session.
+      return item.enrichedWith(
+        CatalogItem(
+          source: item.source,
+          kind: item.kind,
+          title: item.title,
+          ids: item.ids,
+          serverState: CatalogServerState(
+            availability: current?.availability ?? state.availability,
+            request: state.request,
           ),
         ),
       );

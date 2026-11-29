@@ -139,6 +139,22 @@ void main() {
     expect(trending[1].serverState?.request, CatalogRequestState.declined);
   });
 
+  test('the server state of an ask beats the pending state remembered this session', () async {
+    final (source, server) = await signedIn();
+    server.rawRoutes['POST /api/v1/asks'] = (_) => http.Response('{"ask":{}}', 201);
+    await source.ask(MediaKind.movie, 1);
+    server.rawRoutes['GET /api/v1/asks'] = (_) => http.Response(
+      jsonEncode({
+        'asks': [
+          {'id': 4, 'kind': 'movie', 'ref': 'tmdb:1', 'name': 'One', 'state': 'approved'},
+        ],
+      }),
+      200,
+    );
+    final trending = (await source.fetchHubs()).firstWhere((h) => h.id == 'trending').page.items;
+    expect(trending[0].serverState?.request, CatalogRequestState.approved);
+  });
+
   test('explore tiles stay plain when my asks fail to load', () async {
     final (source, server) = await signedIn();
     server.rawRoutes['GET /api/v1/asks'] = (_) => http.Response('{"error":"broken"}', 500);
