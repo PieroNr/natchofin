@@ -2,6 +2,9 @@ import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:plezy/focus/focusable_action_bar.dart';
+import 'package:plezy/mixins/refreshable.dart';
+import 'package:plezy/screens/libraries/state_messages.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/i18n/strings.g.dart';
@@ -65,6 +68,7 @@ class _FakeCatalogSource implements CatalogSource, CatalogHubSource {
 
   @override
   Future<CatalogPage> fetchRow(CatalogRowId row, {int page = 1, int limit = 25}) async {
+    if (_rowsFail) throw Exception('rows boom');
     final item =
         rowItem ??
         (itemId == null
@@ -156,6 +160,9 @@ class _FakeCatalogSourcesProvider extends CatalogSourcesProvider {
   }
 }
 
+/// Toutes les rangées des fausses sources échouent.
+var _rowsFail = false;
+
 Future<_FakeCatalogSourcesProvider> _pumpExplore(
   WidgetTester tester, {
   int? traktItemId = 1,
@@ -234,6 +241,7 @@ void main() {
     SettingsService.resetForTesting();
     await SettingsService.getInstance();
     TvDetectionService.debugSetAppleTVOverride(true);
+    _rowsFail = false;
   });
 
   tearDown(() {
@@ -497,6 +505,33 @@ void main() {
 
       expect(find.text(t.explore.searchEmpty(query: 'zzz')), findsOneWidget);
       expect(find.text(t.explore.rows.popularMovies), findsNothing);
+    });
+
+    testWidgets('TV: a failed Explorer focuses Retry, and Retry reloads', (tester) async {
+      _rowsFail = true;
+      await _pumpExplore(tester, tv: true);
+      expect(find.byType(ErrorStateWidget), findsOneWidget);
+
+      (tester.state(find.byType(ExploreScreen)) as FocusableTab).focusActiveTabIfReady();
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'ExploreRetry');
+
+      _rowsFail = false;
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(find.byType(ErrorStateWidget), findsNothing);
+    });
+
+    testWidgets('TV: Down from the toolbar reaches Retry on a failed Explorer', (tester) async {
+      _rowsFail = true;
+      await _pumpExplore(tester, tv: true);
+      final toolbar = find.byType(FocusableActionBar);
+      tester.state<FocusableActionBarState>(toolbar.first).requestFocusOnFirst();
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'ExploreRetry');
     });
 
     testWidgets('a failed search shows the failure state and recovers on the next query', (tester) async {

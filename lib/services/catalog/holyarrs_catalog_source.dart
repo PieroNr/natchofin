@@ -149,7 +149,9 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     ];
     if (hubs.isEmpty) {
       final error = headError ?? freshError;
-      if (error != null) throw HolyArrsCatalogError(holyArrsErrorMessage(error));
+      if (error != null) {
+        throw HolyArrsCatalogError(t.holyarrs.exploreFailed(reason: holyArrsErrorMessage(error)));
+      }
       // HolyArrs prépare encore la sélection de ce membre : redemander bientôt.
       if (head?['building'] == true || fresh?['building'] == true) {
         throw HolyArrsCatalogError(t.holyarrs.errorBuilding);

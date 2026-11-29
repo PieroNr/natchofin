@@ -2486,6 +2486,7 @@ class _Translations$holyarrs$fr extends Translations$holyarrs$en {
 	@override String get errorOther => 'une erreur est survenue';
 	@override late final _Translations$holyarrs$rows$fr rows = _Translations$holyarrs$rows$fr._(_root);
 	@override String get errorBuilding => 'Votre sélection est en préparation, réessayez dans un instant';
+	@override String exploreFailed({required Object reason}) => 'Impossible de charger l\'Explorateur : ${reason}.';
 	@override late final _Translations$holyarrs$ask$fr ask = _Translations$holyarrs$ask$fr._(_root);
 	@override late final _Translations$holyarrs$search$fr search = _Translations$holyarrs$search$fr._(_root);
 	@override late final _Translations$holyarrs$asks$fr asks = _Translations$holyarrs$asks$fr._(_root);
@@ -5846,6 +5847,7 @@ extension on TranslationsFr {
 			'holyarrs.rows.npSeries' => 'Premières saisons',
 			'holyarrs.rows.becauseHave' => ({required Object title}) => 'Parce que vous avez ${title}',
 			'holyarrs.errorBuilding' => 'Votre sélection est en préparation, réessayez dans un instant',
+			'holyarrs.exploreFailed' => ({required Object reason}) => 'Impossible de charger l\'Explorateur : ${reason}.',
 			'holyarrs.ask.action' => 'Demander',
 			'holyarrs.ask.title' => ({required Object title}) => 'Demander « ${title} »',
 			'holyarrs.ask.loading' => 'Vérification de votre quota…',

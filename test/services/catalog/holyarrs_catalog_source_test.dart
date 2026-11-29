@@ -378,6 +378,7 @@ void main() {
     expect(error, isNotNull);
     expect(error.toString(), isNot(contains('HolyArrs')));
     expect(error.toString(), isNot(contains('HTTP')));
+    expect(error.toString(), t.holyarrs.exploreFailed(reason: t.holyarrs.errorUnreachable));
   });
 
   test('a selection still being built asks to try again instead of showing nothing', () async {

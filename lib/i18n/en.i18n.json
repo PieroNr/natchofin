@@ -2601,6 +2601,7 @@
       "becauseHave": "Because you have ${title}"
     },
     "errorBuilding": "Your selection is being prepared, try again in a moment",
+    "exploreFailed": "The Explorer could not load: $reason.",
     "ask": {
       "action": "Ask",
       "title": "Ask for ${title}",

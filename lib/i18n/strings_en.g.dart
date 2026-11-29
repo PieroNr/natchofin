@@ -6241,6 +6241,9 @@ class Translations$holyarrs$en {
 	/// en: 'Your selection is being prepared, try again in a moment'
 	String get errorBuilding => 'Your selection is being prepared, try again in a moment';
 
+	/// en: 'The Explorer could not load: $reason.'
+	String exploreFailed({required Object reason}) => 'The Explorer could not load: ${reason}.';
+
 	late final Translations$holyarrs$ask$en ask = Translations$holyarrs$ask$en.internal(_root);
 	late final Translations$holyarrs$search$en search = Translations$holyarrs$search$en.internal(_root);
 	late final Translations$holyarrs$asks$en asks = Translations$holyarrs$asks$en.internal(_root);
@@ -10717,6 +10720,7 @@ extension on Translations {
 			'holyarrs.rows.npSeries' => 'First seasons',
 			'holyarrs.rows.becauseHave' => ({required Object title}) => 'Because you have ${title}',
 			'holyarrs.errorBuilding' => 'Your selection is being prepared, try again in a moment',
+			'holyarrs.exploreFailed' => ({required Object reason}) => 'The Explorer could not load: ${reason}.',
 			'holyarrs.ask.action' => 'Ask',
 			'holyarrs.ask.title' => ({required Object title}) => 'Ask for ${title}',
 			'holyarrs.ask.loading' => 'Checking your weekly limit…',

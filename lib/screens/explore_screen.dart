@@ -72,6 +72,7 @@ class ExploreScreenState extends State<ExploreScreen>
   final _sourceMenuKey = GlobalKey<AppMenuButtonState<CatalogSourceId>>();
 
   final _tvBrowseRailKey = GlobalKey<TvBrowseRailState>();
+  final _retryFocusNode = FocusNode(debugLabel: 'ExploreRetry');
   final _hubFocusMemory = HubFocusMemory();
   final TvSpotlightController _spotlight = TvSpotlightController();
 
@@ -144,6 +145,7 @@ class ExploreScreenState extends State<ExploreScreen>
   void dispose() {
     _sources.removeListener(_onActiveSourceChanged);
     _spotlight.dispose();
+    _retryFocusNode.dispose();
     super.dispose();
   }
 
@@ -152,6 +154,8 @@ class ExploreScreenState extends State<ExploreScreen>
     if (PlatformDetector.isTV()) {
       if (_explore.rowHubs.isNotEmpty) {
         _tvBrowseRailKey.currentState?.requestFocus();
+      } else if (_explore.state == ExploreLoadState.error) {
+        _retryFocusNode.requestFocus();
       } else {
         _actionBarKey.currentState?.requestFocusOnFirst();
       }
@@ -191,6 +195,16 @@ class ExploreScreenState extends State<ExploreScreen>
         keys[targetIndex].currentState?.requestFocusFromMemory();
       },
     );
+  }
+
+  /// Recharge, puis pose le focus sur ce qui s'affiche : les rangées, ou de
+  /// nouveau Réessayer si l'échec persiste.
+  Future<void> _retry() async {
+    await _explore.load();
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) focusActiveTabIfReady();
+    });
   }
 
   void _navigateToSidebar() {
@@ -521,7 +535,11 @@ class ExploreScreenState extends State<ExploreScreen>
               child: ErrorStateWidget(
                 message: _explore.errorMessage ?? t.explore.emptyTitle,
                 icon: Symbols.error_outline_rounded,
-                onRetry: () => unawaited(_explore.load()),
+                onRetry: () => unawaited(_retry()),
+                actionFocusNode: _retryFocusNode,
+                onActionNavigateUp: () => _actionBarKey.currentState?.requestFocusOnFirst(),
+                onActionNavigateLeft: _navigateToSidebar,
+                onActionBack: _navigateToSidebar,
               ),
             )
           else if (tvHubs.isEmpty)

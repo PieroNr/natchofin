@@ -2601,6 +2601,7 @@
       "becauseHave": "Parce que vous avez ${title}"
     },
     "errorBuilding": "Votre sélection est en préparation, réessayez dans un instant",
+    "exploreFailed": "Impossible de charger l'Explorateur : $reason.",
     "ask": {
       "action": "Demander",
       "title": "Demander « ${title} »",
