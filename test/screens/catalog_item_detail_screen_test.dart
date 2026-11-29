@@ -616,6 +616,19 @@ void main() {
       expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
     });
 
+    testWidgets('hides Ask once the request was turned down', (tester) async {
+      const declined = CatalogItem(
+        source: CatalogSourceId.holyarrs,
+        kind: MediaKind.movie,
+        title: 'Catalog Movie',
+        ids: CatalogItemIds(tmdb: 1),
+        serverState: CatalogServerState(request: CatalogRequestState.declined),
+      );
+      await _pumpDetail(tester, _FakeCatalogSource(), item: declined, holyArrs: holyArrs([]));
+
+      expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
+    });
+
     testWidgets('hides Ask for a title from another source', (tester) async {
       await _pumpDetail(tester, _FakeCatalogSource(), holyArrs: holyArrs([]));
 

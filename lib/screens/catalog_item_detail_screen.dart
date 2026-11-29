@@ -450,7 +450,11 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     if (widget.item.source != CatalogSourceId.holyarrs || _item.ids.tmdb == null) return null;
     final state = _item.serverState;
     if (state?.availability == CatalogAvailability.available) return null;
-    if (state?.request case CatalogRequestState.pending || CatalogRequestState.approved) return null;
+    // Une demande refusée ne se renouvelle pas : pas de bouton.
+    if (state?.request
+        case CatalogRequestState.pending || CatalogRequestState.approved || CatalogRequestState.declined) {
+      return null;
+    }
     return context.read<CatalogSourcesProvider>().connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull;
   }
 
