@@ -7469,6 +7469,9 @@ class Translations$explore$detail$en {
 	/// en: 'Trailer'
 	String get trailer => 'Trailer';
 
+	/// en: 'Some details could not be loaded.'
+	String get loadFailed => 'Some details could not be loaded.';
+
 	/// en: 'Open on ${site}'
 	String openOn({required Object site}) => 'Open on ${site}';
 
@@ -9809,6 +9812,7 @@ extension on Translations {
 			'explore.detail.watchOn' => 'Watch on',
 			'explore.detail.watchTrailer' => 'Watch trailer',
 			'explore.detail.trailer' => 'Trailer',
+			'explore.detail.loadFailed' => 'Some details could not be loaded.',
 			'explore.detail.openOn' => ({required Object site}) => 'Open on ${site}',
 			'explore.detail.trailerUnavailable' => 'Couldn\'t open the trailer on this device',
 			'explore.detail.linkUnavailable' => 'Couldn\'t open this link on this device',
@@ -9896,9 +9900,9 @@ extension on Translations {
 			'liveTv.editRule' => 'Edit rule',
 			'liveTv.editRuleAction' => 'Edit',
 			'liveTv.recordingRuleUpdated' => 'Recording rule updated',
-			'liveTv.guideReloadRequested' => 'Guide refresh requested',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.guideReloadRequested' => 'Guide refresh requested',
 			'liveTv.guideReloadFailed' => 'Couldn\'t refresh the guide',
 			'liveTv.rulesProcessRequested' => 'Rule re-evaluation requested',
 			'liveTv.rulesProcessFailed' => 'Couldn\'t re-evaluate recording rules',
@@ -10410,9 +10414,9 @@ extension on Translations {
 			'performanceOverlay.maxCll' => 'MaxCLL',
 			'performanceOverlay.maxFall' => 'MaxFALL',
 			'performanceOverlay.cacheUsed' => 'Cache Used',
-			'performanceOverlay.cacheLimit' => 'Cache Limit',
 			_ => null,
 		} ?? switch (path) {
+			'performanceOverlay.cacheLimit' => 'Cache Limit',
 			'performanceOverlay.speed' => 'Speed',
 			'performanceOverlay.player' => 'Player',
 			'performanceOverlay.playMethod' => 'Play Method',

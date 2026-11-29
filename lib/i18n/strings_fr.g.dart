@@ -3078,6 +3078,7 @@ class _Translations$explore$detail$fr extends Translations$explore$detail$en {
 	@override String get watchOn => 'Regarder sur';
 	@override String get watchTrailer => 'Regarder la bande-annonce';
 	@override String get trailer => 'Bande-annonce';
+	@override String get loadFailed => 'Certaines informations n\'ont pas pu être chargées.';
 	@override String openOn({required Object site}) => 'Ouvrir sur ${site}';
 	@override String get trailerUnavailable => 'Impossible d’ouvrir la bande-annonce sur cet appareil';
 	@override String get linkUnavailable => 'Impossible d’ouvrir ce lien sur cet appareil';
@@ -4953,6 +4954,7 @@ extension on TranslationsFr {
 			'explore.detail.watchOn' => 'Regarder sur',
 			'explore.detail.watchTrailer' => 'Regarder la bande-annonce',
 			'explore.detail.trailer' => 'Bande-annonce',
+			'explore.detail.loadFailed' => 'Certaines informations n\'ont pas pu être chargées.',
 			'explore.detail.openOn' => ({required Object site}) => 'Ouvrir sur ${site}',
 			'explore.detail.trailerUnavailable' => 'Impossible d’ouvrir la bande-annonce sur cet appareil',
 			'explore.detail.linkUnavailable' => 'Impossible d’ouvrir ce lien sur cet appareil',
@@ -5048,9 +5050,9 @@ extension on TranslationsFr {
 			'liveTv.recordSettings.endLate' => 'Terminer en retard (secondes)',
 			'liveTv.recordSettings.newOnly' => 'Uniquement les nouveaux épisodes',
 			'liveTv.recordSettings.anyChannel' => 'Enregistrer sur n’importe quelle chaîne',
-			'liveTv.recordSettings.anyTime' => 'Enregistrer à n’importe quelle heure',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.recordSettings.anyTime' => 'Enregistrer à n’importe quelle heure',
 			'liveTv.recordSettings.skipInLibrary' => 'Ignorer les épisodes déjà présents dans la bibliothèque',
 			'liveTv.recordSettings.keepUpTo' => 'Épisodes à conserver',
 			'liveTv.recordSettings.keepUpToHint' => '0 conserve tous les épisodes',
@@ -5562,9 +5564,9 @@ extension on TranslationsFr {
 			'performanceOverlay.decoderAndroidHw' => 'Matériel Android',
 			'performanceOverlay.decoderNvidiaHw' => 'Matériel NVIDIA',
 			'performanceOverlay.decoderQualcommHw' => 'Matériel Qualcomm',
-			'performanceOverlay.decoderMediatekHw' => 'Matériel MediaTek',
 			_ => null,
 		} ?? switch (path) {
+			'performanceOverlay.decoderMediatekHw' => 'Matériel MediaTek',
 			'performanceOverlay.decoderExynosHw' => 'Matériel Exynos',
 			'performanceOverlay.decoderSoftware' => 'Logiciel',
 			'performanceOverlay.decoderHardware' => 'Matériel',

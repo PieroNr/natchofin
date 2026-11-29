@@ -1602,6 +1602,7 @@
       "watchOn": "Regarder sur",
       "watchTrailer": "Regarder la bande-annonce",
       "trailer": "Bande-annonce",
+      "loadFailed": "Certaines informations n'ont pas pu être chargées.",
       "openOn": "Ouvrir sur ${site}",
       "trailerUnavailable": "Impossible d’ouvrir la bande-annonce sur cet appareil",
       "linkUnavailable": "Impossible d’ouvrir ce lien sur cet appareil",

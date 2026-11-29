@@ -67,7 +67,7 @@ class _FakeCatalogSource implements CatalogSource {
   int addToWatchlistCalls = 0;
 
   final CatalogDetail? detail;
-  final Object? detailError;
+  Object? detailError;
   final Completer<CatalogDetail>? detailCompleter;
   int fetchDetailCalls = 0;
   @override
@@ -642,6 +642,8 @@ void main() {
       await _pumpDetail(tester, _FakeCatalogSource(), item: holyItem, holyArrs: holyArrs([]));
 
       expect(find.byTooltip(t.holyarrs.ask.action), findsOneWidget);
+      // HolyArrs ne connaît pas le détail (404) : ce n'est pas une panne.
+      expect(find.text(t.explore.detail.loadFailed), findsNothing);
     });
 
     testWidgets('hides Ask when the title is already available', (tester) async {
@@ -1200,6 +1202,19 @@ void main() {
     expect(find.text('Overview'), findsOneWidget);
     expect(find.text(t.explore.cast), findsNothing);
     expect(find.text(t.discover.moreLikeThis), findsNothing);
+  });
+
+  testWidgets('a failed detail load says so and Retry loads it again', (tester) async {
+    final source = _FakeCatalogSource(detailError: StateError('detail unavailable'));
+    await _pumpDetail(tester, source);
+    expect(find.text(t.explore.detail.loadFailed), findsOneWidget);
+
+    source.detailError = null;
+    await tester.tap(find.byTooltip(t.common.retry));
+    await tester.pumpAndSettle();
+    expect(source.fetchDetailCalls, 2);
+    expect(find.text(t.explore.detail.loadFailed), findsNothing);
+    expect(find.text(t.explore.cast), findsOneWidget);
   });
 
   testWidgets('spoiler tags stay hidden until the focusable reveal action is pressed', (tester) async {

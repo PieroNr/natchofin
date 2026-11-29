@@ -52,6 +52,7 @@ import '../utils/rating_utils.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/trailer_urls.dart';
 import '../utils/video_player_navigation.dart';
+import '../services/holyarrs/holyarrs_exceptions.dart';
 import '../widgets/labeled_action_button.dart';
 import '../widgets/app_bar_back_button.dart';
 import '../widgets/app_icon.dart';
@@ -355,7 +356,16 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   /// opening item visible and leave provider-only sections hidden. The
   /// trackers' scores are asked for afterwards, with the detail's ids (a Plex
   /// Discover row carries only its rating key).
-  Future<void> _loadDetail() async {
+  /// Le détail n'a pas pu être chargé (réseau, serveur) : la fiche le dit
+  /// et propose Réessayer. Un titre inconnu (404) n'est pas une panne.
+  bool _detailFailed = false;
+
+  Future<void> _retryDetail() async {
+    setState(() => _detailFailed = false);
+    await _loadDetail(subscribeRatings: false);
+  }
+
+  Future<void> _loadDetail({bool subscribeRatings = true}) async {
     final source = _ownSource;
     if (source != null) {
       try {
@@ -392,9 +402,11 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         }
       } catch (e) {
         appLogger.d('Catalog detail load failed for ${widget.item.identityKey}', error: e);
+        final missing = e is HolyArrsRejected && e.status == 404;
+        if (mounted && !missing) setState(() => _detailFailed = true);
       }
     }
-    if (!mounted) return;
+    if (!mounted || !subscribeRatings) return;
     _communityRatingsSubscription = context.read<CatalogSourcesProvider>().communityRatingsForCatalogItem(_item).listen(
       (ratings) {
         if (mounted) setState(() => _communityRatings = ratings);
@@ -513,7 +525,12 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   }
 
   bool get _hasActions =>
-      _playableMatch != null || _watchlistSource != null || _canRequest || _holyArrsAskSource != null || _hasTrailer;
+      _playableMatch != null ||
+      _watchlistSource != null ||
+      _canRequest ||
+      _holyArrsAskSource != null ||
+      _hasTrailer ||
+      _detailFailed;
 
   bool get _hasLibraryMatches => _libraryMatchFocusNodes.isNotEmpty;
 
@@ -1656,6 +1673,17 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                                                     onPressed: () => unawaited(_askHolyArrs(hostContext, holyArrs)),
                                                   ),
                                                 ),
+                                              if (_detailFailed)
+                                                FocusableAction(
+                                                  debugLabel: 'catalog_retry_detail',
+                                                  onPressed: () => unawaited(_retryDetail()),
+                                                  builder: (context, state) => LabeledActionButton(
+                                                    icon: Symbols.refresh_rounded,
+                                                    label: t.common.retry,
+                                                    showFocus: state.showFocus,
+                                                    onPressed: () => unawaited(_retryDetail()),
+                                                  ),
+                                                ),
                                               if (_hasTrailer)
                                                 FocusableAction(
                                                   debugLabel: 'catalog_trailer',
@@ -1669,6 +1697,13 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                                                 ),
                                             ],
                                           ),
+                                        if (_detailFailed) ...[
+                                          const SizedBox(height: 12),
+                                          Text(
+                                            t.explore.detail.loadFailed,
+                                            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+                                          ),
+                                        ],
                                       ],
                                     ),
                                   ),
