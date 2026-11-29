@@ -564,8 +564,8 @@ class _MainScreenState extends State<MainScreen>
     }
     try {
       final catalogSources = context.read<CatalogSourcesProvider>();
-      _lastHasExplore = catalogSources.hasAnySource && _showExploreTabSetting;
-      _lastHasAsks = catalogSources.hasHolyArrs && _showExploreTabSetting;
+      _lastHasExplore = catalogSources.showsExplore && _showExploreTabSetting;
+      _lastHasAsks = catalogSources.showsAsks && _showExploreTabSetting;
     } catch (_) {
       _lastHasExplore = false;
       _lastHasAsks = false;
@@ -1366,8 +1366,8 @@ class _MainScreenState extends State<MainScreen>
   bool get _showExploreTabSetting => SettingsService.instanceOrNull?.read(SettingsService.showExploreTab) ?? true;
 
   void _handleCatalogSourcesChanged() {
-    final hasExplore = (_catalogSourcesProvider?.hasAnySource ?? false) && _showExploreTabSetting;
-    final hasAsks = (_catalogSourcesProvider?.hasHolyArrs ?? false) && _showExploreTabSetting;
+    final hasExplore = (_catalogSourcesProvider?.showsExplore ?? false) && _showExploreTabSetting;
+    final hasAsks = (_catalogSourcesProvider?.showsAsks ?? false) && _showExploreTabSetting;
     if (hasExplore == _lastHasExplore && hasAsks == _lastHasAsks) return;
     _lastHasExplore = hasExplore;
     _lastHasAsks = hasAsks;

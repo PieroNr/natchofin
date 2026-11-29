@@ -59,12 +59,17 @@ class _GatedLibrariesClient implements MediaServerClient {
 
 /// Minimal source-bearing stand-in: the rail only reads [hasAnySource].
 class _FakeCatalogSourcesProvider extends CatalogSourcesProvider {
-  _FakeCatalogSourcesProvider({this.holyArrs = true});
+  _FakeCatalogSourcesProvider({this.holyArrs = true, this.anySource = true, this.needsSignIn = false});
 
   final bool holyArrs;
+  final bool anySource;
+  final bool needsSignIn;
 
   @override
-  bool get hasAnySource => true;
+  bool get hasAnySource => anySource;
+
+  @override
+  bool get holyArrsNeedsSignIn => needsSignIn;
 
   @override
   bool get hasHolyArrs => holyArrs;
@@ -483,6 +488,15 @@ void main() {
 
     expect(find.widgetWithText(NavigationRailItem, 'Explore'), findsOneWidget);
     expect(find.widgetWithText(NavigationRailItem, 'Requests'), findsNothing);
+  });
+
+  testWidgets('an expired HolyArrs session keeps Explore and Requests in the rail', (tester) async {
+    final catalogSources = _FakeCatalogSourcesProvider(holyArrs: false, anySource: false, needsSignIn: true);
+    addTearDown(catalogSources.dispose);
+    await _pumpBasicRail(tester, alwaysExpanded: true, catalogSources: catalogSources);
+
+    expect(find.widgetWithText(NavigationRailItem, 'Explore'), findsOneWidget);
+    expect(find.widgetWithText(NavigationRailItem, 'Requests'), findsOneWidget);
   });
 
   testWidgets('D-pad reaches Requests between Libraries and Explore', (tester) async {

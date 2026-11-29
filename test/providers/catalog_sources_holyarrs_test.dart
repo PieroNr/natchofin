@@ -32,4 +32,48 @@ void main() {
     await account.signOut();
     expect(sources.hasAnySource, isFalse);
   });
+
+  test('an expired session keeps the Explorer and the Requests, waiting for a new sign-in', () async {
+    final server = FakeHolyArrs();
+    final account = HolyArrsAccountProvider(
+      auth: HolyArrsAuthService(clientFactory: server.client),
+      baseUrl: 'https://holyarrs.invalid',
+    );
+    final sources = CatalogSourcesProvider();
+    addTearDown(sources.dispose);
+    sources.attachHolyArrs(account);
+    await account.signIn('alice', 'pw');
+    var notified = 0;
+    sources.addListener(() => notified++);
+
+    server.liveCookie = 'gone';
+    server.password = 'changed';
+    await expectLater(account.request('GET', '/api/v1/asks'), throwsA(anything));
+
+    expect(sources.holyArrsNeedsSignIn, isTrue);
+    expect(sources.showsExplore, isTrue);
+    expect(sources.showsAsks, isTrue);
+    expect(sources.holyArrsAccount, same(account));
+    expect(notified, greaterThan(0));
+
+    await account.signIn('alice', 'changed');
+    expect(sources.holyArrsNeedsSignIn, isFalse);
+    expect(sources.hasHolyArrs, isTrue);
+  });
+
+  test('signed out on purpose, Explorer and Requests go away', () async {
+    final server = FakeHolyArrs();
+    final account = HolyArrsAccountProvider(
+      auth: HolyArrsAuthService(clientFactory: server.client),
+      baseUrl: 'https://holyarrs.invalid',
+    );
+    final sources = CatalogSourcesProvider();
+    addTearDown(sources.dispose);
+    sources.attachHolyArrs(account);
+    await account.signIn('alice', 'pw');
+    await account.signOut();
+
+    expect(sources.showsExplore, isFalse);
+    expect(sources.showsAsks, isFalse);
+  });
 }

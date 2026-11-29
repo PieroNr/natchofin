@@ -161,6 +161,18 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
   /// HolyArrs connecté : condition de la vue Demandes.
   bool get hasHolyArrs => connectedSources.any((source) => source is HolyArrsCatalogSource);
 
+  /// La session HolyArrs a expiré : l'Explorateur et les Demandes restent
+  /// affichés et proposent de se reconnecter.
+  bool get holyArrsNeedsSignIn => _holyArrsAccount?.status == HolyArrsAccountStatus.needsSignIn;
+
+  HolyArrsAccountProvider? get holyArrsAccount => _holyArrsAccount;
+
+  /// Onglet Explorer visible (hors réglage d'affichage).
+  bool get showsExplore => hasAnySource || holyArrsNeedsSignIn;
+
+  /// Vue Demandes visible (hors réglage d'affichage).
+  bool get showsAsks => hasHolyArrs || holyArrsNeedsSignIn;
+
   /// The connected Seerr source, for the request surfaces (detail-screen
   /// Request action and sheet) that need Seerr's client beyond the
   /// [CatalogSource] interface.
@@ -380,10 +392,17 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
     _onHolyArrsChanged();
   }
 
+  bool _lastNeedsSignIn = false;
+
   void _onHolyArrsChanged() {
     final account = _holyArrsAccount;
     final signedIn = account != null && account.status == HolyArrsAccountStatus.signedIn;
-    if (_holyArrs.update(signedIn ? account : null)) safeNotifyListeners();
+    final changed = _holyArrs.update(signedIn ? account : null);
+    final needsSignIn = holyArrsNeedsSignIn;
+    if (changed || needsSignIn != _lastNeedsSignIn) {
+      _lastNeedsSignIn = needsSignIn;
+      safeNotifyListeners();
+    }
   }
 
   @override

@@ -891,8 +891,8 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
     // Nullable watch: rail tests (and any host without the profile session
     // scope) simply never show the Explore item.
     final catalogSources = context.watch<CatalogSourcesProvider?>();
-    final hasExploreSource = catalogSources?.hasAnySource ?? false;
-    final hasHolyArrs = catalogSources?.hasHolyArrs ?? false;
+    final hasExploreSource = catalogSources?.showsExplore ?? false;
+    final hasHolyArrs = catalogSources?.showsAsks ?? false;
     // Nullable watch: rail tests (and any host without the profile session
     // scope) simply never show the Now Playing item. TV-only — it is the
     // way back into the now-playing screen there; desktop already has the
