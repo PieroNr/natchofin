@@ -108,6 +108,31 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     final (head, headError) = results[0];
     final (fresh, freshError) = results[1];
     final asked = await myAsks;
+    final askStates = {
+      for (final a in asked)
+        if (a.ids.tmdb != null && a.serverState != null) (a.kind, a.ids.tmdb!): a.serverState!,
+    };
+    CatalogItem withAskState(CatalogItem item) {
+      final tmdb = item.ids.tmdb;
+      final state = tmdb == null ? null : askStates[(item.kind, tmdb)];
+      final current = item.serverState;
+      if (state == null || current?.request != null) return withKnownAsk(item);
+      return withKnownAsk(
+        item.enrichedWith(
+          CatalogItem(
+            source: item.source,
+            kind: item.kind,
+            title: item.title,
+            ids: item.ids,
+            serverState: CatalogServerState(
+              availability: current?.availability ?? state.availability,
+              request: state.request,
+            ),
+          ),
+        ),
+      );
+    }
+
     final hubs = [
       if (asked.isNotEmpty)
         CatalogHub(
@@ -115,8 +140,13 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
           title: t.holyarrs.ask.myAsks,
           page: CatalogPage(items: asked),
         ),
-      ..._hubsOf(head?['head']),
-      ..._hubsOf(fresh?['rows']),
+      for (final hub in [..._hubsOf(head?['head']), ..._hubsOf(fresh?['rows'])])
+        CatalogHub(
+          id: hub.id,
+          title: hub.title,
+          page: CatalogPage(items: hub.page.items.map(withAskState).toList()),
+          style: hub.style,
+        ),
     ];
     if (hubs.isEmpty) {
       final error = headError ?? freshError;
@@ -224,6 +254,40 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
   /// Quotas hebdomadaires de l'utilisateur.
   Future<HolyArrsAskLimit> fetchAskLimit() async => HolyArrsAskLimit.fromJson(await _get('/api/v1/asks/limit'));
 
+  /// Saisons d'une série (hors spéciaux) et ce qui en est déjà demandé.
+  Future<HolyArrsShowSeasons> fetchShowSeasons(int tmdb) async {
+    final body = await _get('/api/v1/metadata/show/$tmdb');
+    final seasons = <HolyArrsSeason>[];
+    final list = body['seasons'];
+    if (list is List) {
+      for (final s in list) {
+        if (s is! Map) continue;
+        final number = s['number'];
+        if (number is! num || number <= 0) continue;
+        final episodes = s['episode_count'];
+        final year = s['year'];
+        seasons.add(
+          HolyArrsSeason(
+            number: number.toInt(),
+            episodeCount: episodes is num ? episodes.toInt() : 0,
+            year: year is num && year > 0 ? year.toInt() : null,
+          ),
+        );
+      }
+    }
+    final ask = body['ask'];
+    Set<int>? asked;
+    if (ask is Map && ask['state'] != 'turned_down') {
+      final s = ask['seasons'];
+      asked = {
+        if (s is List)
+          for (final n in s)
+            if (n is num) n.toInt(),
+      };
+    }
+    return HolyArrsShowSeasons(seasons: seasons, asked: asked);
+  }
+
   /// Demande un film ou une série entière par son identifiant TMDB.
   /// Ce que les demandes de cette session ont appris : une liste déjà
   /// affichée (la recherche) se met à jour au retour de la fiche.
@@ -239,11 +303,18 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     );
   }
 
-  Future<HolyArrsAskResult> ask(MediaKind kind, int tmdb, {bool fourK = false}) async {
+  /// Demande un titre ; pour une série, [seasons] restreint la demande à
+  /// ces saisons (vide ou absent : toute la série).
+  Future<HolyArrsAskResult> ask(MediaKind kind, int tmdb, {bool fourK = false, List<int>? seasons}) async {
     final response = await _request(
       'POST',
       '/api/v1/asks',
-      jsonBody: {'id': 'tmdb:$tmdb', 'kind': kind == MediaKind.show ? 'show' : 'movie', if (fourK) 'four_k': true},
+      jsonBody: {
+        'id': 'tmdb:$tmdb',
+        'kind': kind == MediaKind.show ? 'show' : 'movie',
+        if (fourK) 'four_k': true,
+        if (kind == MediaKind.show && seasons != null && seasons.isNotEmpty) 'seasons': seasons,
+      },
     );
     Map<String, dynamic> body() {
       try {
@@ -258,9 +329,12 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     switch (response.statusCode) {
       case 201:
         _askedStates[(kind, tmdb)] = pending;
+        // L'Explorateur recharge ses rangées (Mes demandes, pastilles).
+        _watchlist.notify();
         return const HolyArrsAskCreated();
       case 200:
         _askedStates[(kind, tmdb)] = pending;
+        _watchlist.notify();
         return const HolyArrsAskAlready();
       case 409 when body().containsKey('title_id'):
         _askedStates[(kind, tmdb)] = const CatalogServerState(availability: CatalogAvailability.available);

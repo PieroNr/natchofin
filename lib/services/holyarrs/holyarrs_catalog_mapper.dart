@@ -52,12 +52,13 @@ List<String>? _strings(Object? v) => v is List
       ]
     : null;
 
-/// Ce que HolyArrs sait du titre : présent en bibliothèque, ou demandé
+/// Ce que HolyArrs sait du titre : présent en bibliothèque (`in_library`,
+/// ou `owned` sur les tuiles de l'Explorateur), ou demandé
 /// (`ask.state` : `asked`, `approved`, `turned_down`, `available`).
 CatalogServerState? holyArrsServerState(Map<String, dynamic> json) {
   final ask = json['ask'];
   final askState = ask is Map ? ask['state'] : null;
-  final available = json['in_library'] == true || askState == 'available';
+  final available = json['in_library'] == true || json['owned'] == true || askState == 'available';
   final request = switch (askState) {
     'asked' => CatalogRequestState.pending,
     'approved' => CatalogRequestState.approved,

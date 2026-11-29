@@ -1,5 +1,28 @@
 import '../../media/media_kind.dart';
 
+/// Une saison d'une série, telle que la fiche HolyArrs la décrit.
+class HolyArrsSeason {
+  const HolyArrsSeason({required this.number, this.episodeCount = 0, this.year});
+
+  final int number;
+  final int episodeCount;
+  final int? year;
+}
+
+/// Les saisons d'une série et ce qui en est déjà demandé.
+class HolyArrsShowSeasons {
+  const HolyArrsShowSeasons({required this.seasons, this.asked});
+
+  final List<HolyArrsSeason> seasons;
+
+  /// Saisons déjà demandées : `null` sans demande, vide pour toute la série.
+  final Set<int>? asked;
+
+  bool get wholeShowAsked => asked != null && asked!.isEmpty;
+
+  bool isAsked(int number) => asked != null && (asked!.isEmpty || asked!.contains(number));
+}
+
 /// Quota hebdomadaire d'un type de titre.
 class HolyArrsQuota {
   const HolyArrsQuota({this.perWeek = 0, this.used = 0, this.left = 0, this.noLimit = false});

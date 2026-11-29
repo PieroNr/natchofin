@@ -105,6 +105,115 @@ void main() {
     expect((await source.fetchHub('my_asks')).items.single.title, 'Asked');
   });
 
+  test('a tile already in the library reads as available', () async {
+    final (source, server) = await signedIn();
+    server.exploreRoutes['/api/v1/explore/head'] = (_) => {
+      'head': [
+        {
+          'id': 'trending',
+          'type': 'trending',
+          'title': 'Trending',
+          'items': [
+            {..._tile('1', 'One'), 'owned': true},
+          ],
+        },
+      ],
+    };
+    final hubs = await source.fetchHubs();
+    expect(hubs.first.page.items.single.serverState?.availability, CatalogAvailability.available);
+  });
+
+  test('explore tiles carry the state of my asks', () async {
+    final (source, server) = await signedIn();
+    server.rawRoutes['GET /api/v1/asks'] = (_) => http.Response(
+      jsonEncode({
+        'asks': [
+          {'id': 4, 'kind': 'movie', 'ref': 'tmdb:1', 'name': 'One', 'state': 'asked'},
+          {'id': 5, 'kind': 'movie', 'ref': 'tmdb:2', 'name': 'Two', 'state': 'turned_down'},
+        ],
+      }),
+      200,
+    );
+    final trending = (await source.fetchHubs()).firstWhere((h) => h.id == 'trending').page.items;
+    expect(trending[0].serverState?.request, CatalogRequestState.pending);
+    expect(trending[1].serverState?.request, CatalogRequestState.declined);
+  });
+
+  test('explore tiles stay plain when my asks fail to load', () async {
+    final (source, server) = await signedIn();
+    server.rawRoutes['GET /api/v1/asks'] = (_) => http.Response('{"error":"broken"}', 500);
+    final trending = (await source.fetchHubs()).firstWhere((h) => h.id == 'trending').page.items;
+    expect(trending.map((i) => i.serverState), [null, null]);
+  });
+
+  test('asking a season sends only that season, the whole show sends none', () async {
+    final (source, server) = await signedIn();
+    final bodies = <Map<String, dynamic>>[];
+    server.rawRoutes['POST /api/v1/asks'] = (r) {
+      bodies.add(jsonDecode(r.body) as Map<String, dynamic>);
+      return http.Response('{"ask":{}}', 201);
+    };
+    await source.ask(MediaKind.show, 1399, seasons: [2]);
+    await source.ask(MediaKind.show, 1399);
+    expect(bodies[0], {
+      'id': 'tmdb:1399',
+      'kind': 'show',
+      'seasons': [2],
+    });
+    expect(bodies[1], {'id': 'tmdb:1399', 'kind': 'show'});
+  });
+
+  test('a successful ask notifies the explore rows once', () async {
+    final (source, server) = await signedIn();
+    server.rawRoutes['POST /api/v1/asks'] = (_) => http.Response('{"ask":{}}', 201);
+    var notified = 0;
+    source.watchlistChanges.addListener(() => notified++);
+    await source.ask(MediaKind.movie, 42);
+    expect(notified, 1);
+  });
+
+  test('show seasons skip specials and tell which are already asked', () async {
+    final (source, server) = await signedIn();
+    server.exploreRoutes['/api/v1/metadata/show/1399'] = (_) => {
+      'seasons': [
+        {'number': 0, 'episode_count': 3},
+        {'number': 1, 'episode_count': 10, 'year': 2011},
+        {'number': 2, 'episode_count': 10},
+      ],
+      'ask': {
+        'state': 'asked',
+        'seasons': [1],
+      },
+    };
+    final seasons = await source.fetchShowSeasons(1399);
+    expect(seasons.seasons.map((s) => s.number), [1, 2]);
+    expect(seasons.seasons.first.episodeCount, 10);
+    expect(seasons.seasons.first.year, 2011);
+    expect(seasons.isAsked(1), isTrue);
+    expect(seasons.isAsked(2), isFalse);
+    expect(seasons.wholeShowAsked, isFalse);
+
+    server.exploreRoutes['/api/v1/metadata/show/1399'] = (_) => {
+      'seasons': [
+        {'number': 1, 'episode_count': 10},
+      ],
+      'ask': {'state': 'asked'},
+    };
+    final whole = await source.fetchShowSeasons(1399);
+    expect(whole.wholeShowAsked, isTrue);
+    expect(whole.isAsked(1), isTrue);
+
+    server.exploreRoutes['/api/v1/metadata/show/1399'] = (_) => {
+      'seasons': [
+        {'number': 1, 'episode_count': 10},
+      ],
+      'ask': null,
+    };
+    final none = await source.fetchShowSeasons(1399);
+    expect(none.asked, isNull);
+    expect(none.isAsked(1), isFalse);
+  });
+
   test('no asks, or asks failing to load, adds no row', () async {
     final (source, server) = await signedIn();
     server.rawRoutes['GET /api/v1/asks'] = (_) => http.Response(jsonEncode({'asks': []}), 200);
