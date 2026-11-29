@@ -558,6 +558,35 @@ void main() {
       expect(Focus.of(tester.element(find.byTooltip(t.common.play))).hasFocus, isTrue);
     });
 
+    testWidgets('a late Play leaves alone a user who moved past the first action', (tester) async {
+      final late = Completer<LibraryLookupResult>();
+      const trailerItem = CatalogItem(
+        source: CatalogSourceId.holyarrs,
+        kind: MediaKind.movie,
+        title: 'Catalog Movie',
+        ids: CatalogItemIds(tmdb: 1),
+        trailerUrl: 'https://www.youtube.com/watch?v=x',
+      );
+      await _pumpDetail(
+        tester,
+        _FakeCatalogSource(),
+        item: trailerItem,
+        holyArrs: holyArrs([]),
+        matcherBuilder: (multiServer) => _ScriptedMatcher(multiServer, [() => late.future]),
+        settle: false,
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      final second = find.byTooltip(t.explore.detail.watchTrailer);
+      Focus.of(tester.element(second)).requestFocus();
+      await tester.pump();
+
+      late.complete(libraryLookupResult([_libraryCopy(id: 'copy-1', libraryTitle: 'Films')]));
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip(t.common.play), findsOneWidget);
+      expect(Focus.of(tester.element(second)).hasFocus, isTrue);
+    });
+
     testWidgets('other sources keep their library rows without a Play action', (tester) async {
       await _pumpDetail(
         tester,

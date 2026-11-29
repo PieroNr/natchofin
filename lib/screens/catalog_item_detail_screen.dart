@@ -256,15 +256,18 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         ),
     ];
     final hadPlay = _playableMatch != null;
+    // Avant l'insertion de Lire : l'utilisateur est-il resté sur le premier
+    // bouton, ou le focus n'est-il nulle part sur cet écran ?
+    final primary = FocusManager.instance.primaryFocus;
+    final untouched =
+        (_actionBarKey.currentState?.firstHasFocus ?? false) || primary == null || primary is FocusScopeNode;
     setState(() => _matches = merged);
-    // Lire arrive après coup, en tête de barre : lui donner le focus tant que
-    // l'utilisateur est encore dans la barre (ou nulle part).
-    if (!hadPlay && _playableMatch != null) {
+    // Lire arrive après coup, en tête de barre : il prend le focus seulement
+    // si l'utilisateur n'a pas bougé et qu'aucun écran ne recouvre la fiche.
+    if (!hadPlay && _playableMatch != null && untouched) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final bar = _actionBarKey.currentState;
-        final primary = FocusManager.instance.primaryFocus;
-        if (bar != null && (bar.hasFocus || primary == null || primary is FocusScopeNode)) bar.requestFocusOnFirst();
+        if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+        _actionBarKey.currentState?.requestFocusOnFirst();
       });
     }
     unawaited(_resolveLibraryTrailer());
