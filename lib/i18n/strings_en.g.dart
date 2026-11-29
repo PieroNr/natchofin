@@ -8258,6 +8258,15 @@ class Translations$holyarrs$ask$en {
 	/// en: 'Weekly limit reached (${perWeek} per week)'
 	String exhausted({required Object perWeek}) => 'Weekly limit reached (${perWeek} per week)';
 
+	/// en: 'Weekly limit reached (${perWeek} per week). Next ask possible on ${date}.'
+	String exhaustedUntil({required Object perWeek, required Object date}) => 'Weekly limit reached (${perWeek} per week). Next ask possible on ${date}.';
+
+	/// en: 'Weekly limit reached (${perWeek} per week). Next ask possible on ${date}.'
+	String limitReachedUntil({required Object perWeek, required Object date}) => 'Weekly limit reached (${perWeek} per week). Next ask possible on ${date}.';
+
+	/// en: 'This request was turned down by the administrator.'
+	String get declinedNote => 'This request was turned down by the administrator.';
+
 	/// en: 'Standard'
 	String get standard => 'Standard';
 
@@ -10735,6 +10744,9 @@ extension on Translations {
 			'holyarrs.ask.leftShows' => ({required Object left, required Object perWeek}) => 'Show asks left this week: ${left} of ${perWeek}',
 			'holyarrs.ask.noLimit' => 'No weekly limit',
 			'holyarrs.ask.exhausted' => ({required Object perWeek}) => 'Weekly limit reached (${perWeek} per week)',
+			'holyarrs.ask.exhaustedUntil' => ({required Object perWeek, required Object date}) => 'Weekly limit reached (${perWeek} per week). Next ask possible on ${date}.',
+			'holyarrs.ask.limitReachedUntil' => ({required Object perWeek, required Object date}) => 'Weekly limit reached (${perWeek} per week). Next ask possible on ${date}.',
+			'holyarrs.ask.declinedNote' => 'This request was turned down by the administrator.',
 			'holyarrs.ask.standard' => 'Standard',
 			'holyarrs.ask.fourK' => '4K',
 			'holyarrs.ask.confirm' => 'Ask',

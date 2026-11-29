@@ -26,6 +26,10 @@ String holyArrsAskResultMessage(HolyArrsAskResult result) => switch (result) {
   HolyArrsAskCreated() => t.holyarrs.ask.created,
   HolyArrsAskAlready() => t.holyarrs.ask.already,
   HolyArrsAskInLibrary() => t.holyarrs.ask.inLibrary,
+  HolyArrsAskLimitReached(:final perWeek, retryAt: final DateTime retryAt) => t.holyarrs.ask.limitReachedUntil(
+    perWeek: perWeek,
+    date: formatAskRetryDate(retryAt),
+  ),
   HolyArrsAskLimitReached(:final perWeek) => t.holyarrs.ask.limitReached(perWeek: perWeek),
   HolyArrsAskRefused() => t.holyarrs.ask.refused,
 };
@@ -84,6 +88,7 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
       // Sans la liste, on peut toujours demander toute la série.
     } finally {
       if (mounted) setState(() => _seasonsLoading = false);
+      _focusConfirmWhenReady();
     }
   }
 
@@ -92,14 +97,27 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
       final limit = await widget.source.fetchAskLimit();
       if (!mounted) return;
       setState(() => _limit = limit);
-      if (!limit.forKind(widget.item.kind).exhausted) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _confirmFocus.requestFocus();
-        });
-      }
+      _focusConfirmWhenReady();
     } catch (e) {
       if (mounted) setState(() => _error = holyArrsErrorMessage(e));
     }
+  }
+
+  /// Demander prend le focus une fois le quota et, pour une série, les
+  /// saisons connus, et seulement s'il peut envoyer : un OK rapide ne
+  /// renvoie pas une demande déjà faite.
+  void _focusConfirmWhenReady() {
+    if (!mounted || _limit == null || _seasonsLoading) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _canAsk) _confirmFocus.requestFocus();
+    });
+  }
+
+  bool get _alreadyAsked => _season == null ? (_seasons?.wholeShowAsked ?? false) : _seasons!.isAsked(_season!);
+
+  bool get _canAsk {
+    final quota = _limit?.forKind(widget.item.kind);
+    return quota != null && !quota.exhausted && !_sending && !_alreadyAsked;
   }
 
   Future<void> _send() async {
@@ -130,7 +148,12 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
 
   String _quotaText(HolyArrsQuota quota) {
     if (quota.noLimit) return t.holyarrs.ask.noLimit;
-    if (quota.exhausted) return t.holyarrs.ask.exhausted(perWeek: quota.perWeek);
+    if (quota.exhausted) {
+      final retryAt = quota.retryAt;
+      return retryAt == null
+          ? t.holyarrs.ask.exhausted(perWeek: quota.perWeek)
+          : t.holyarrs.ask.exhaustedUntil(perWeek: quota.perWeek, date: formatAskRetryDate(retryAt));
+    }
     return widget.item.kind == MediaKind.show
         ? t.holyarrs.ask.leftShows(left: quota.left, perWeek: quota.perWeek)
         : t.holyarrs.ask.leftMovies(left: quota.left, perWeek: quota.perWeek);
@@ -141,8 +164,7 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
     final theme = Theme.of(context);
     final limit = _limit;
     final quota = limit?.forKind(widget.item.kind);
-    final alreadyAsked = _season == null ? (_seasons?.wholeShowAsked ?? false) : _seasons!.isAsked(_season!);
-    final canAsk = quota != null && !quota.exhausted && !_sending && !alreadyAsked;
+    final canAsk = _canAsk;
     // Retour se traite ici, au relâchement : sinon l'appui ferme la feuille
     // et le relâchement ferme aussi la fiche derrière. Pendant l'envoi, la
     // feuille reste ouverte pour afficher l'issue.

@@ -1697,6 +1697,11 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                                                 ),
                                             ],
                                           ),
+                                        if (_item.source == CatalogSourceId.holyarrs &&
+                                            _item.serverState?.request == CatalogRequestState.declined) ...[
+                                          const SizedBox(height: 12),
+                                          Text(t.holyarrs.ask.declinedNote, style: theme.textTheme.bodyMedium),
+                                        ],
                                         if (_detailFailed) ...[
                                           const SizedBox(height: 12),
                                           Text(

@@ -25,12 +25,15 @@ class HolyArrsShowSeasons {
 
 /// Quota hebdomadaire d'un type de titre.
 class HolyArrsQuota {
-  const HolyArrsQuota({this.perWeek = 0, this.used = 0, this.left = 0, this.noLimit = false});
+  const HolyArrsQuota({this.perWeek = 0, this.used = 0, this.left = 0, this.noLimit = false, this.retryAt});
 
   final int perWeek;
   final int used;
   final int left;
   final bool noLimit;
+
+  /// Quand la prochaine demande de ce type se libère, si aucune ne reste.
+  final DateTime? retryAt;
 
   bool get exhausted => !noLimit && left <= 0;
 }
@@ -53,7 +56,15 @@ class HolyArrsAskLimit {
 
   HolyArrsQuota forKind(MediaKind kind) {
     final quota = kind == MediaKind.show ? shows : movies;
-    return noLimit ? HolyArrsQuota(perWeek: quota.perWeek, used: quota.used, left: quota.left, noLimit: true) : quota;
+    return noLimit
+        ? HolyArrsQuota(
+            perWeek: quota.perWeek,
+            used: quota.used,
+            left: quota.left,
+            noLimit: true,
+            retryAt: quota.retryAt,
+          )
+        : quota;
   }
 
   bool fourKOffered(MediaKind kind) => kind == MediaKind.show ? fourKShow : fourKMovie;
@@ -66,6 +77,7 @@ class HolyArrsAskLimit {
       used: n(v['used']),
       left: n(v['left']),
       noLimit: v['no_limit'] == true,
+      retryAt: v['retry_at'] is String ? DateTime.tryParse(v['retry_at'] as String) : null,
     );
   }
 

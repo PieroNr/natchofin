@@ -670,6 +670,7 @@ void main() {
       await _pumpDetail(tester, _FakeCatalogSource(), item: declined, holyArrs: holyArrs([]));
 
       expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
+      expect(find.text(t.holyarrs.ask.declinedNote), findsOneWidget);
     });
 
     for (final (name, state) in [

@@ -1,3 +1,6 @@
+import 'package:intl/intl.dart';
+
+import '../../i18n/app_locale_utils.dart';
 import '../../i18n/strings.g.dart';
 import 'holyarrs_exceptions.dart';
 
@@ -18,4 +21,14 @@ bool isLinkedJellyfinServer(String candidate, String linked) {
   final b = Uri.tryParse(linked.trim());
   if (a == null || b == null || a.host.isEmpty) return false;
   return a.host.toLowerCase() == b.host.toLowerCase() && a.port == b.port;
+}
+
+/// Date de renouvellement du quota, à l'heure locale : « lundi 1 décembre, 15:00 ».
+String formatAskRetryDate(DateTime date) {
+  final locale = LocaleSettings.currentLocale.intlLocaleName;
+  try {
+    return '${DateFormat.MMMMEEEEd(locale).format(date.toLocal())}, ${DateFormat.Hm(locale).format(date.toLocal())}';
+  } catch (_) {
+    return DateFormat('yyyy-MM-dd HH:mm').format(date.toLocal());
+  }
 }

@@ -3457,6 +3457,9 @@ class _Translations$holyarrs$ask$fr extends Translations$holyarrs$ask$en {
 	@override String leftShows({required Object left, required Object perWeek}) => 'Demandes de séries restantes cette semaine : ${left} sur ${perWeek}';
 	@override String get noLimit => 'Aucune limite de demandes';
 	@override String exhausted({required Object perWeek}) => 'Quota de la semaine atteint (${perWeek} par semaine)';
+	@override String exhaustedUntil({required Object perWeek, required Object date}) => 'Quota de la semaine atteint (${perWeek} par semaine). Prochaine demande possible le ${date}.';
+	@override String limitReachedUntil({required Object perWeek, required Object date}) => 'Quota de la semaine atteint (${perWeek} par semaine). Prochaine demande possible le ${date}.';
+	@override String get declinedNote => 'Cette demande a été refusée par l\'administrateur.';
 	@override String get standard => 'Standard';
 	@override String get fourK => '4K';
 	@override String get confirm => 'Demander';
@@ -5858,6 +5861,9 @@ extension on TranslationsFr {
 			'holyarrs.ask.leftShows' => ({required Object left, required Object perWeek}) => 'Demandes de séries restantes cette semaine : ${left} sur ${perWeek}',
 			'holyarrs.ask.noLimit' => 'Aucune limite de demandes',
 			'holyarrs.ask.exhausted' => ({required Object perWeek}) => 'Quota de la semaine atteint (${perWeek} par semaine)',
+			'holyarrs.ask.exhaustedUntil' => ({required Object perWeek, required Object date}) => 'Quota de la semaine atteint (${perWeek} par semaine). Prochaine demande possible le ${date}.',
+			'holyarrs.ask.limitReachedUntil' => ({required Object perWeek, required Object date}) => 'Quota de la semaine atteint (${perWeek} par semaine). Prochaine demande possible le ${date}.',
+			'holyarrs.ask.declinedNote' => 'Cette demande a été refusée par l\'administrateur.',
 			'holyarrs.ask.standard' => 'Standard',
 			'holyarrs.ask.fourK' => '4K',
 			'holyarrs.ask.confirm' => 'Demander',

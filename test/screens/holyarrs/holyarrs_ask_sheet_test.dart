@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import 'package:plezy/screens/holyarrs/holyarrs_ask_sheet.dart';
 import 'package:plezy/services/catalog/holyarrs_catalog_source.dart';
 import 'package:plezy/services/holyarrs/holyarrs_asks.dart';
 import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
+import 'package:plezy/services/holyarrs/holyarrs_messages.dart';
 import 'package:plezy/theme/mono_theme.dart';
 
 import '../../services/holyarrs/holyarrs_test_server.dart';
@@ -206,6 +208,34 @@ void main() {
 
     final confirm = tester.widget<FilledButton>(find.widgetWithText(FilledButton, t.holyarrs.ask.confirm));
     expect(confirm.onPressed, isNull);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, isNot('holyarrs_ask_confirm'));
+  });
+
+  testWidgets('Ask waits for the seasons before taking focus', (tester) async {
+    final seasons = Completer<http.Response>();
+    final source = HolyArrsCatalogSource((method, path, {Object? jsonBody, Map<String, String>? query}) async {
+      if (path == '/api/v1/asks/limit') return _json(200, _limit());
+      if (path == '/api/v1/metadata/show/1399') return seasons.future;
+      return _json(404, {});
+    });
+    await open(tester, source, item: _show);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, isNot('holyarrs_ask_confirm'));
+
+    seasons.complete(_json(200, _seasons()));
+    await settle(tester);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'holyarrs_ask_confirm');
+  });
+
+  testWidgets('an exhausted quota tells when the next ask frees up', (tester) async {
+    final (source, server) = await signedIn(tester);
+    final retryAt = DateTime.utc(2026, 12, 1, 14);
+    server.rawRoutes['GET /api/v1/asks/limit'] = (_) => _json(200, {
+      'movies': {'per_week': 10, 'used': 10, 'left': 0, 'retry_at': retryAt.toIso8601String()},
+      'shows': {'per_week': 10, 'used': 0, 'left': 10},
+    });
+    await open(tester, source);
+
+    expect(find.text(t.holyarrs.ask.exhaustedUntil(perWeek: 10, date: formatAskRetryDate(retryAt))), findsOneWidget);
   });
 
   testWidgets('seasons failing to load still allow asking for the whole show', (tester) async {
