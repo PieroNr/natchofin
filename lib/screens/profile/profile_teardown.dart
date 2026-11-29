@@ -15,6 +15,7 @@ import '../../profiles/profile.dart';
 import '../../profiles/profile_connection_cleanup.dart';
 import '../../profiles/profile_connection_registry.dart';
 import '../../profiles/profile_registry.dart';
+import '../../providers/holyarrs_account_provider.dart';
 import '../../providers/account_preferences_controller.dart';
 import '../../providers/companion_remote_provider.dart';
 import '../../providers/download_provider.dart';
@@ -197,6 +198,7 @@ Future<bool> confirmAndDeleteProfile(
 /// prefs.
 Future<void> deleteProfile(BuildContext context, Profile profile) async {
   final scope = SessionTeardownScope.of(context);
+  final holyArrs = Provider.of<HolyArrsAccountProvider?>(context, listen: false);
   final endedOwner = scope.active.activeId == profile.id ? profile.id : null;
   await withEndedProfileSession(scope, endedOwner, () async {
     await scope.downloads.deleteDownloadsForProfile(profile.id);
@@ -208,6 +210,7 @@ Future<void> deleteProfile(BuildContext context, Profile profile) async {
     await scope.profileRegistry.remove(profile.id);
     await scope.storage.clearProfileLastUsed(profile.id);
     await scope.storage.clearUserScopedPreferencesForProfile(profile.id);
+    await holyArrs?.forgetProfile(profile.id);
 
     await settleSessionAfterRemoval(scope, endedShelfOwner: endedOwner);
   });
@@ -359,10 +362,18 @@ Future<void> logoutAllProfiles(BuildContext context) async {
   final accountPreferences = context.read<AccountPreferencesController>();
   final companionRemote = context.read<CompanionRemoteProvider>();
   final playbackState = context.read<PlaybackStateProvider>();
+  final holyArrs = Provider.of<HolyArrsAccountProvider?>(context, listen: false);
 
   final activeOwner = scope.active.activeId;
   if (activeOwner != null) {
     await scope.shelf.endProfileSession(activeOwner);
+  }
+  // Natchofin : une seule identité, Jellyfin et HolyArrs se ferment ensemble.
+  // Un coffre ou un réseau en panne ne doit pas bloquer la déconnexion.
+  try {
+    await holyArrs?.signOutEverywhere();
+  } catch (e, st) {
+    appLogger.w('Déconnexion HolyArrs incomplète', error: e, stackTrace: st);
   }
 
   await companionRemote.resetForLogout();

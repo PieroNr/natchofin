@@ -168,12 +168,25 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
     unawaited(ApiCache.clearRegisteredVolatile());
   }
 
+  /// Natchofin : chaque profil a sa session HolyArrs.
+  bool _holyArrsBound = false;
+  String? _holyArrsProfileId;
+
+  void _bindHolyArrs(BuildContext context, String? activeId) {
+    if (_holyArrsBound && _holyArrsProfileId == activeId) return;
+    _holyArrsBound = true;
+    _holyArrsProfileId = activeId;
+    final account = Provider.of<HolyArrsAccountProvider?>(context, listen: false);
+    if (account != null) unawaited(account.onActiveProfileChanged(activeId));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Selector<ActiveProfileProvider, String?>(
       selector: (_, activeProfile) => activeProfile.activeId,
       builder: (context, activeId, _) {
         _onSessionProfileChanged(activeId);
+        _bindHolyArrs(context, activeId);
         final initialPromptHandled = widget.initialPromptHandled || _hasBuiltSession;
         return KeyedSubtree(
           key: ValueKey<String?>('profile-session:$activeId'),

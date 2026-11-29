@@ -18,6 +18,7 @@ import 'package:plezy/profiles/profile_registry.dart';
 import 'package:plezy/providers/companion_remote_provider.dart';
 import 'package:plezy/providers/discover_provider.dart';
 import 'package:plezy/providers/hidden_libraries_provider.dart';
+import 'package:plezy/providers/holyarrs_account_provider.dart';
 import 'package:plezy/providers/multi_server_provider.dart';
 import 'package:plezy/providers/trackers_provider.dart';
 import 'package:plezy/services/multi_server_manager.dart';
@@ -37,6 +38,35 @@ void main() {
   setUp(() async {
     resetSharedPreferencesForTest();
     SystemShelfService().debugReset();
+  });
+
+  testWidgets('the HolyArrs account follows the active profile', (tester) async {
+    final graph = await _SessionGraph.create();
+    final holyArrs = _RecordingHolyArrs();
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await graph.dispose();
+    });
+    final owner = Profile.local(id: 'local-owner', displayName: 'Owner', createdAt: DateTime(2026, 1, 1));
+    final kids = Profile.local(id: 'local-kids', displayName: 'Kids', createdAt: DateTime(2026, 1, 2));
+    await graph.profileRegistry.upsert(owner);
+    await graph.profileRegistry.upsert(kids);
+    await graph.storage.setActiveProfileId(owner.id);
+    await graph.activeProfile.initialize();
+
+    await graph.pump(
+      tester,
+      httpClientFactory: () => FakeHttpClient(200, const <int>[]),
+      profileShellBuilder: (_) => const SizedBox.shrink(),
+      holyArrs: holyArrs,
+    );
+    await tester.pumpAndSettle();
+    expect(holyArrs.profiles, [owner.id]);
+
+    expect(await graph.activeProfile.activate(kids), isTrue);
+    await tester.pumpAndSettle();
+    expect(holyArrs.profiles, [owner.id, kids.id]);
   });
 
   testWidgets('profile switch disposes the profile navigator, routes, and providers', (tester) async {
@@ -495,9 +525,11 @@ class _SessionGraph {
     required FakeHttpClient Function() httpClientFactory,
     required WidgetBuilder profileShellBuilder,
     GlobalKey<NavigatorState>? navigatorKey,
+    HolyArrsAccountProvider? holyArrs,
   }) => tester.pumpWidget(
     MultiProvider(
       providers: [
+        if (holyArrs != null) ChangeNotifierProvider<HolyArrsAccountProvider>.value(value: holyArrs),
         Provider<StorageService>.value(value: storage),
         Provider<AppDatabase>.value(value: db),
         Provider<ConnectionRegistry>.value(value: connectionRegistry),
@@ -621,4 +653,13 @@ class _FakePlexHomeService extends PlexHomeService {
 
   @override
   Future<void> dispose() async {}
+}
+
+class _RecordingHolyArrs extends HolyArrsAccountProvider {
+  _RecordingHolyArrs() : super(baseUrl: 'https://holyarrs.test');
+
+  final profiles = <String?>[];
+
+  @override
+  Future<void> onActiveProfileChanged(String? profileId) async => profiles.add(profileId);
 }

@@ -1039,7 +1039,9 @@ void main() {
       expect(await routeResult, isTrue);
       final login = server.requests.firstWhere((r) => r.url.path == '/api/v1/auth/media-server/jellyfin');
       expect(jsonDecode(login.body), {'name': 'alice', 'password': 'pw'});
-      expect(holyArrs.status, HolyArrsAccountStatus.signedIn);
+      final profiles = await tester.runAsync(() => harness.profiles.list());
+      final saved = await tester.runAsync(() => const HolyArrsSessionStore().load(profiles!.single.id));
+      expect(saved?.userName, 'alice');
 
       await tester.pumpWidget(const SizedBox.shrink());
       await harness.dispose();
@@ -1183,11 +1185,11 @@ void main() {
 
 class _BrokenSessionStore extends HolyArrsSessionStore {
   @override
-  Future<void> save(HolyArrsSession session) async => throw PlatformException(code: 'keystore');
+  Future<void> save(HolyArrsSession session, [String? profileId]) async => throw PlatformException(code: 'keystore');
 
   @override
-  Future<HolyArrsSession?> load() async => null;
+  Future<HolyArrsSession?> load([String? profileId]) async => null;
 
   @override
-  Future<void> clear() async {}
+  Future<void> clear([String? profileId]) async {}
 }

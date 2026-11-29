@@ -311,16 +311,18 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
         );
 
         if (!mounted) return;
-        // Natchofin : la même saisie ouvre la session HolyArrs. Un échec ne
-        // bloque pas l'ajout de Jellyfin, la lecture reste utilisable.
-        final holyArrsWarning = await _signInToHolyArrs(
-          endpoint.activeBaseUrl,
-          _usernameController.text.trim(),
-          _passwordController.text,
-        );
-        if (!mounted) return;
+        // Natchofin : la même saisie ouvre la session HolyArrs, pour le
+        // profil auquel Jellyfin se lie. Un échec ne bloque pas l'ajout de
+        // Jellyfin, la lecture reste utilisable.
         final messenger = ScaffoldMessenger.maybeOf(context);
-        await _persistAndExit(connection);
+        final holyArrsWarning = await _persistAndExit(
+          connection,
+          holyArrsCredentials: (
+            jellyfinUrl: endpoint.activeBaseUrl,
+            userName: _usernameController.text.trim(),
+            password: _passwordController.text,
+          ),
+        );
         if (holyArrsWarning != null) messenger?.showSnackBar(SnackBar(content: Text(holyArrsWarning)));
       },
       errorMapper: (e) {
@@ -334,12 +336,17 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
   /// Rend un message à afficher si HolyArrs n'a pas ouvert de session.
   /// Les identifiants ne partent vers HolyArrs que pour le serveur Jellyfin
   /// lié ; aucune erreur HolyArrs n'empêche l'ajout de Jellyfin.
-  Future<String?> _signInToHolyArrs(String jellyfinUrl, String userName, String password) async {
+  Future<String?> _signInToHolyArrs(
+    String jellyfinUrl,
+    String userName,
+    String password, {
+    required String profileId,
+  }) async {
     final holyArrs = Provider.of<HolyArrsAccountProvider?>(context, listen: false);
     if (holyArrs == null || holyArrs.status == HolyArrsAccountStatus.unconfigured) return null;
     if (!isLinkedJellyfinServer(jellyfinUrl, widget.linkedJellyfinUrl)) return null;
     try {
-      await holyArrs.signIn(userName, password);
+      await holyArrs.signIn(userName, password, profileId: profileId);
       return null;
     } catch (e) {
       appLogger.w('Connexion HolyArrs non ouverte: ${e.runtimeType}');
@@ -420,11 +427,15 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
   /// Shared persistence path for both username/password and Quick Connect:
   /// atomically provision the optional first-run profile, connection, and
   /// ownership row, then bind and pop only after durable success.
-  Future<void> _persistAndExit(JellyfinConnection connection) async {
-    if (!mounted) return;
+  /// Rend l'avertissement HolyArrs à afficher, s'il y en a un.
+  Future<String?> _persistAndExit(
+    JellyfinConnection connection, {
+    ({String jellyfinUrl, String userName, String password})? holyArrsCredentials,
+  }) async {
+    if (!mounted) return null;
     final activeProvider = context.read<ActiveProfileProvider>();
     await activeProvider.initialize();
-    if (!mounted) return;
+    if (!mounted) return null;
     final targetProfile = widget.targetProfile;
     var boundProfile = targetProfile ?? activeProvider.active;
     if (shouldPromptForJellyfinProfileSelection(
@@ -436,11 +447,11 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
         context,
         rootNavigator: true,
       ).push<bool>(MaterialPageRoute(builder: (_) => const ProfileSwitchScreen(requireSelection: true)));
-      if (!mounted) return;
+      if (!mounted) return null;
       boundProfile = activeProvider.active;
       if (boundProfile == null) {
         setErrorText(t.messages.noProfilesAvailable);
-        return;
+        return null;
       }
     }
 
@@ -463,7 +474,18 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
     final bindProfile = boundProfile;
     if (bindProfile == null) {
       setErrorText(t.messages.noProfilesAvailable);
-      return;
+      return null;
+    }
+
+    String? holyArrsWarning;
+    if (holyArrsCredentials case final credentials?) {
+      holyArrsWarning = await _signInToHolyArrs(
+        credentials.jellyfinUrl,
+        credentials.userName,
+        credentials.password,
+        profileId: bindProfile.id,
+      );
+      if (!mounted) return null;
     }
 
     await persistAndBindConnection(
@@ -480,18 +502,19 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
     );
 
     final boundToActive = bindProfile.id == activeProvider.activeId;
-    if (!mounted) return;
+    if (!mounted) return null;
     if (boundToActive) {
       await context.read<ActiveProfileBinder>().rebindIfActive(bindProfile.id);
     }
 
-    if (!mounted) return;
+    if (!mounted) return null;
     final onConnected = widget.onConnected;
     if (onConnected != null) {
       onConnected();
-      return;
+      return holyArrsWarning;
     }
     Navigator.of(context).pop(true);
+    return holyArrsWarning;
   }
 
   bool get _isLocked => (widget.lockedUrl ?? '').isNotEmpty;
