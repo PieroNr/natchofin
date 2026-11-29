@@ -158,6 +158,9 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
 
   bool get hasAnySource => connectedSources.isNotEmpty;
 
+  /// HolyArrs connecté : condition de la vue Demandes.
+  bool get hasHolyArrs => connectedSources.any((source) => source is HolyArrsCatalogSource);
+
   /// The connected Seerr source, for the request surfaces (detail-screen
   /// Request action and sheet) that need Seerr's client beyond the
   /// [CatalogSource] interface.

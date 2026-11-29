@@ -441,6 +441,7 @@ class _MainScreenState extends State<MainScreen>
   RouteObserver<PageRoute<dynamic>>? _profileRouteObserver;
   bool _lastHasLiveTv = false;
   bool _lastHasExplore = false;
+  bool _lastHasAsks = false;
 
   /// Whether a reconnection attempt is in progress
   bool _isReconnecting = false;
@@ -562,9 +563,12 @@ class _MainScreenState extends State<MainScreen>
       _lastHasLiveTv = false;
     }
     try {
-      _lastHasExplore = context.read<CatalogSourcesProvider>().hasAnySource && _showExploreTabSetting;
+      final catalogSources = context.read<CatalogSourcesProvider>();
+      _lastHasExplore = catalogSources.hasAnySource && _showExploreTabSetting;
+      _lastHasAsks = catalogSources.hasHolyArrs && _showExploreTabSetting;
     } catch (_) {
       _lastHasExplore = false;
+      _lastHasAsks = false;
     }
     // Re-evaluate Explore tab visibility when the appearance toggle flips
     // mid-session; the catalog-sources listener covers source changes.
@@ -1277,6 +1281,7 @@ class _MainScreenState extends State<MainScreen>
     isOffline: isOffline,
     hasLiveTv: _hasLiveTv,
     hasExplore: _lastHasExplore,
+    hasAsks: _lastHasAsks,
     preferredStartup: SettingsService.instanceOrNull?.read(SettingsService.startupSection),
   );
 
@@ -1362,8 +1367,10 @@ class _MainScreenState extends State<MainScreen>
 
   void _handleCatalogSourcesChanged() {
     final hasExplore = (_catalogSourcesProvider?.hasAnySource ?? false) && _showExploreTabSetting;
-    if (hasExplore == _lastHasExplore) return;
+    final hasAsks = (_catalogSourcesProvider?.hasHolyArrs ?? false) && _showExploreTabSetting;
+    if (hasExplore == _lastHasExplore && hasAsks == _lastHasAsks) return;
     _lastHasExplore = hasExplore;
+    _lastHasAsks = hasAsks;
 
     _handleTabAvailabilityChanged();
     _applyPendingStartupTab();
@@ -1954,7 +1961,12 @@ class _MainScreenState extends State<MainScreen>
   bool get _hasLiveTv => _lastHasLiveTv;
 
   List<NavigationTab> _getVisibleTabs(bool isOffline) {
-    return NavigationTab.getVisibleTabs(isOffline: isOffline, hasLiveTv: _hasLiveTv, hasExplore: _lastHasExplore);
+    return NavigationTab.getVisibleTabs(
+      isOffline: isOffline,
+      hasLiveTv: _hasLiveTv,
+      hasExplore: _lastHasExplore,
+      hasAsks: _lastHasAsks,
+    );
   }
 
   List<NavigationTab> _getBottomNavigationTabs(BuildContext context) {

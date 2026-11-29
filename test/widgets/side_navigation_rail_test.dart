@@ -59,8 +59,15 @@ class _GatedLibrariesClient implements MediaServerClient {
 
 /// Minimal source-bearing stand-in: the rail only reads [hasAnySource].
 class _FakeCatalogSourcesProvider extends CatalogSourcesProvider {
+  _FakeCatalogSourcesProvider({this.holyArrs = true});
+
+  final bool holyArrs;
+
   @override
   bool get hasAnySource => true;
+
+  @override
+  bool get hasHolyArrs => holyArrs;
 }
 
 MediaLibrary _library({
@@ -467,6 +474,15 @@ void main() {
     await SettingsService.instance.write(SettingsService.showExploreTab, true);
     await tester.pumpAndSettle();
     expect(find.widgetWithText(NavigationRailItem, 'Explore'), findsOneWidget);
+  });
+
+  testWidgets('Requests stay hidden without HolyArrs even when Explore shows', (tester) async {
+    final catalogSources = _FakeCatalogSourcesProvider(holyArrs: false);
+    addTearDown(catalogSources.dispose);
+    await _pumpBasicRail(tester, alwaysExpanded: true, catalogSources: catalogSources);
+
+    expect(find.widgetWithText(NavigationRailItem, 'Explore'), findsOneWidget);
+    expect(find.widgetWithText(NavigationRailItem, 'Requests'), findsNothing);
   });
 
   testWidgets('D-pad reaches Requests between Libraries and Explore', (tester) async {

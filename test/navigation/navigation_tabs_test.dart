@@ -72,14 +72,24 @@ void main() {
       expect(ids.indexOf(NavigationTabId.explore), ids.indexOf(NavigationTabId.search) - 1);
     });
 
-    test('Requests sit right after the libraries once a catalog source is connected', () {
-      final ids = NavigationTab.getVisibleTabs(isOffline: false, hasExplore: true).map((tab) => tab.id).toList();
+    test('Requests sit right after the libraries once HolyArrs is connected', () {
+      final ids = NavigationTab.getVisibleTabs(
+        isOffline: false,
+        hasExplore: true,
+        hasAsks: true,
+      ).map((tab) => tab.id).toList();
       expect(ids.indexOf(NavigationTabId.asks), ids.indexOf(NavigationTabId.libraries) + 1);
 
       final without = NavigationTab.getVisibleTabs(isOffline: false);
       expect(without.map((tab) => tab.id), isNot(contains(NavigationTabId.asks)));
-      final offline = NavigationTab.getVisibleTabs(isOffline: true, hasExplore: true);
+      final offline = NavigationTab.getVisibleTabs(isOffline: true, hasExplore: true, hasAsks: true);
       expect(offline.map((tab) => tab.id), isNot(contains(NavigationTabId.asks)));
+    });
+
+    test('Requests stay hidden when only a non-HolyArrs catalog source is connected', () {
+      final ids = NavigationTab.getVisibleTabs(isOffline: false, hasExplore: true).map((tab) => tab.id);
+      expect(ids, contains(NavigationTabId.explore));
+      expect(ids, isNot(contains(NavigationTabId.asks)));
     });
 
     test('Explore is online-only', () {
