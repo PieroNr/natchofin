@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../media/media_kind.dart';
 import '../../models/catalog/catalog_item.dart';
+import '../../models/catalog/catalog_metadata.dart';
 import '../../utils/external_ids.dart';
 import '../../utils/search_relevance.dart';
 import '../holyarrs/holyarrs_asks.dart';
@@ -200,7 +201,7 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
       ...exact,
       for (final item in mixed)
         if (!exact.contains(item)) item,
-    ].take(limit).toList();
+    ].take(limit).map(withKnownAsk).toList();
   }
 
   @override
@@ -224,6 +225,20 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
   Future<HolyArrsAskLimit> fetchAskLimit() async => HolyArrsAskLimit.fromJson(await _get('/api/v1/asks/limit'));
 
   /// Demande un film ou une série entière par son identifiant TMDB.
+  /// Ce que les demandes de cette session ont appris : une liste déjà
+  /// affichée (la recherche) se met à jour au retour de la fiche.
+  final Map<(MediaKind, int), CatalogServerState> _askedStates = {};
+
+  /// [item] avec l'état connu après une demande faite depuis l'app.
+  CatalogItem withKnownAsk(CatalogItem item) {
+    final tmdb = item.ids.tmdb;
+    final state = tmdb == null ? null : _askedStates[(item.kind, tmdb)];
+    if (state == null) return item;
+    return item.enrichedWith(
+      CatalogItem(source: item.source, kind: item.kind, title: item.title, ids: item.ids, serverState: state),
+    );
+  }
+
   Future<HolyArrsAskResult> ask(MediaKind kind, int tmdb, {bool fourK = false}) async {
     final response = await _request(
       'POST',
@@ -239,12 +254,16 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
       }
     }
 
+    const pending = CatalogServerState(request: CatalogRequestState.pending);
     switch (response.statusCode) {
       case 201:
+        _askedStates[(kind, tmdb)] = pending;
         return const HolyArrsAskCreated();
       case 200:
+        _askedStates[(kind, tmdb)] = pending;
         return const HolyArrsAskAlready();
       case 409 when body().containsKey('title_id'):
+        _askedStates[(kind, tmdb)] = const CatalogServerState(availability: CatalogAvailability.available);
         return const HolyArrsAskInLibrary();
       case 429:
         final b = body();

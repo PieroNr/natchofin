@@ -9,6 +9,7 @@ import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/models/catalog/catalog_item.dart';
 import 'package:plezy/providers/holyarrs_account_provider.dart';
 import 'package:plezy/services/catalog/holyarrs_catalog_source.dart';
+import 'package:plezy/services/holyarrs/holyarrs_asks.dart';
 import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
 
 import '../holyarrs/holyarrs_test_server.dart';
@@ -174,6 +175,24 @@ void main() {
     expect(found[2].kind, MediaKind.show);
     expect(found[2].serverState?.request, CatalogRequestState.pending);
     expect(server.requests.last.url.queryParameters['term'], 'dune');
+  });
+
+  test('a title asked from the app reads as pending in later results', () async {
+    final (source, server) = await signedIn();
+    server.exploreRoutes['/api/v1/titles/lookup'] = (_) => {
+      'movies': [
+        {
+          'name': 'Dune',
+          'year': 2021,
+          'ids': {'tmdb': '438631'},
+        },
+      ],
+    };
+    server.rawRoutes['POST /api/v1/asks'] = (_) => http.Response('{"ask":{}}', 201);
+    expect((await source.search('dune')).single.serverState, isNull);
+
+    expect(await source.ask(MediaKind.movie, 438631), isA<HolyArrsAskCreated>());
+    expect((await source.search('dune')).single.serverState?.request, CatalogRequestState.pending);
   });
 
   test('search keeps the movies when the shows lookup fails', () async {
