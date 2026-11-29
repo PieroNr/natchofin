@@ -83,12 +83,13 @@ class _FakeSource implements CatalogSource {
 }
 
 class _FakeHubSource extends _FakeSource implements CatalogHubSource {
-  _FakeHubSource(super.id) : super(rows: const [CatalogRowId.watchlist]);
+  _FakeHubSource(super.id, {super.rows = const [CatalogRowId.watchlist]});
 
   final hubPageFetches = <int>[];
   int hubFetches = 0;
   int hubFailuresRemaining = 0;
   bool returnEmptyHubs = false;
+  String hubItemTitle = 'Initial Recommendation';
   CatalogHubStyle? hubStyle;
   int? hubTotalResults;
 
@@ -112,7 +113,7 @@ class _FakeHubSource extends _FakeSource implements CatalogHubSource {
         id: 'trending-plex',
         title: 'Trending on Plex',
         style: hubStyle,
-        page: CatalogPage(items: [_hubItem('Initial Recommendation')], hasMore: true, totalResults: hubTotalResults),
+        page: CatalogPage(items: [_hubItem(hubItemTitle)], hasMore: true, totalResults: hubTotalResults),
       ),
     ];
   }
@@ -286,6 +287,28 @@ void main() {
 
       expect(explore.state, ExploreLoadState.error);
       expect(explore.rowHubs, isEmpty);
+    });
+
+    test('provider hubs refresh after a watchlist notification when the source has no watchlist row', () async {
+      final source = _FakeHubSource(CatalogSourceId.plex, rows: const []);
+      addTearDown(source.dispose);
+      sources.setActive(source);
+      await _pumpMicrotasks();
+      expect(source.hubFetches, 1);
+
+      source.hubItemTitle = 'Asked';
+      source.watchlist.notify();
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      await _pumpMicrotasks();
+
+      expect(source.hubFetches, 2);
+      expect(explore.rowHubs.single.hub.items.single.title, 'Asked');
+      expect(source.fetches[CatalogRowId.watchlist], isNull);
+
+      // Caught up: showing the tab again does not refetch.
+      explore.ensureFresh();
+      await _pumpMicrotasks();
+      expect(source.hubFetches, 2);
     });
 
     test('mutation retries provider hubs after a partial refresh failure', () async {

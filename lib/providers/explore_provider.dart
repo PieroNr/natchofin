@@ -326,7 +326,9 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     // Always bump: a mutation during the initial full load has no row to
     // patch yet, but the load's completion checks this epoch to catch up.
     _watchlistMutationEpoch++;
-    if (!_rows.containsKey(CatalogRowId.watchlist)) return;
+    // Une source à rangées propres (HolyArrs : Mes demandes, pastilles)
+    // se recharge aussi, même sans rangée de liste de suivi.
+    if (!_rows.containsKey(CatalogRowId.watchlist) && _providerHubs.isEmpty) return;
     _scheduleWatchlistRefresh();
   }
 
@@ -347,13 +349,14 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     final CatalogHubSource? hubSource = source is CatalogHubSource ? source as CatalogHubSource : null;
     var providerHubRefreshFailed = false;
     await Future.wait<void>([
-      () async {
-        try {
-          fetchedPage = await source.fetchRow(CatalogRowId.watchlist, limit: rowLimit);
-        } catch (e) {
-          appLogger.w('Explore: watchlist row refresh failed', error: e);
-        }
-      }(),
+      if (source.supportedRows.contains(CatalogRowId.watchlist))
+        () async {
+          try {
+            fetchedPage = await source.fetchRow(CatalogRowId.watchlist, limit: rowLimit);
+          } catch (e) {
+            appLogger.w('Explore: watchlist row refresh failed', error: e);
+          }
+        }(),
       if (hubSource != null)
         () async {
           try {
@@ -374,7 +377,12 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
         _watchlistHubRetryEpoch = -1;
       }
     }
-    if (fetchedProviderHubs case final hubs?) _providerHubs = hubs;
+    if (fetchedProviderHubs case final hubs?) {
+      _providerHubs = hubs;
+      // Sans rangée de liste de suivi, les rangées propres suffisent à
+      // couvrir la mutation.
+      if (!source.supportedRows.contains(CatalogRowId.watchlist)) _watchlistRowFetchedEpoch = coveredEpoch;
+    }
     _rowsEpoch++;
     safeNotifyListeners();
 
