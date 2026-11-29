@@ -298,8 +298,13 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     final tmdb = item.ids.tmdb;
     final state = tmdb == null ? null : _askedStates[(item.kind, tmdb)];
     if (state == null) return item;
+    // Une nouvelle saison demandée ne retire pas « Disponible ».
+    final merged = CatalogServerState(
+      availability: state.availability ?? item.serverState?.availability,
+      request: state.request,
+    );
     return item.enrichedWith(
-      CatalogItem(source: item.source, kind: item.kind, title: item.title, ids: item.ids, serverState: state),
+      CatalogItem(source: item.source, kind: item.kind, title: item.title, ids: item.ids, serverState: merged),
     );
   }
 

@@ -3462,6 +3462,11 @@ class _Translations$holyarrs$ask$fr extends Translations$holyarrs$ask$en {
 	@override String get refused => 'HolyArrs n\'a pas accepté cette demande';
 	@override String failed({required Object error}) => 'La demande n\'a pas pu être envoyée : ${error}';
 	@override String get myAsks => 'Mes demandes';
+	@override String get wholeShow => 'Toute la série';
+	@override String season({required Object n}) => 'Saison ${n}';
+	@override String seasonEpisodes({required Object count}) => '${count} épisodes';
+	@override String get alreadyAsked => 'Demandée';
+	@override String get seasonsLoading => 'Chargement des saisons…';
 }
 
 // Path: holyarrs.search
@@ -5838,6 +5843,11 @@ extension on TranslationsFr {
 			'holyarrs.ask.refused' => 'HolyArrs n\'a pas accepté cette demande',
 			'holyarrs.ask.failed' => ({required Object error}) => 'La demande n\'a pas pu être envoyée : ${error}',
 			'holyarrs.ask.myAsks' => 'Mes demandes',
+			'holyarrs.ask.wholeShow' => 'Toute la série',
+			'holyarrs.ask.season' => ({required Object n}) => 'Saison ${n}',
+			'holyarrs.ask.seasonEpisodes' => ({required Object count}) => '${count} épisodes',
+			'holyarrs.ask.alreadyAsked' => 'Demandée',
+			'holyarrs.ask.seasonsLoading' => 'Chargement des saisons…',
 			'holyarrs.search.inLibrary' => 'Dans ma bibliothèque',
 			'holyarrs.search.allTitles' => 'Tous les titres',
 			'holyarrs.search.hint' => 'Un film ou une série',

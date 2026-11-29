@@ -304,6 +304,22 @@ void main() {
     expect((await source.search('dune')).single.serverState?.request, CatalogRequestState.pending);
   });
 
+  test('asking a new season of an available show keeps it available', () async {
+    final (source, server) = await signedIn();
+    server.rawRoutes['POST /api/v1/asks'] = (_) => http.Response('{"ask":{}}', 201);
+    const show = CatalogItem(
+      source: CatalogSourceId.holyarrs,
+      kind: MediaKind.show,
+      title: 'Show',
+      ids: CatalogItemIds(tmdb: 1399),
+      serverState: CatalogServerState(availability: CatalogAvailability.available),
+    );
+    await source.ask(MediaKind.show, 1399, seasons: [3]);
+    final state = source.withKnownAsk(show).serverState;
+    expect(state?.availability, CatalogAvailability.available);
+    expect(state?.request, CatalogRequestState.pending);
+  });
+
   test('search keeps the movies when the shows lookup fails', () async {
     final (source, server) = await signedIn();
     server.exploreRoutes['/api/v1/titles/lookup'] = (_) => {

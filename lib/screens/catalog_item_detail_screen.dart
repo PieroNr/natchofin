@@ -444,16 +444,18 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   bool get _canRequest => _requestSource != null && _item.ids.tmdb != null;
 
   /// La source HolyArrs pour un titre de son Explorateur qui n'est ni dans
-  /// la bibliothèque ni déjà demandé. Lue en direct, comme [_requestSource] :
+  /// la bibliothèque ni déjà demandé (pour une série : tant qu'elle n'est
+  /// pas refusée, une autre saison reste demandable). Lue en direct, comme [_requestSource] :
   /// une déconnexion retire la source.
   HolyArrsCatalogSource? get _holyArrsAskSource {
     if (widget.item.source != CatalogSourceId.holyarrs || _item.ids.tmdb == null) return null;
     final state = _item.serverState;
-    if (state?.availability == CatalogAvailability.available) return null;
     // Une demande refusée ne se renouvelle pas : pas de bouton.
-    if (state?.request
-        case CatalogRequestState.pending || CatalogRequestState.approved || CatalogRequestState.declined) {
-      return null;
+    if (state?.request == CatalogRequestState.declined) return null;
+    // Une série garde le bouton : on peut en demander une autre saison.
+    if (widget.item.kind != MediaKind.show) {
+      if (state?.availability == CatalogAvailability.available) return null;
+      if (state?.request case CatalogRequestState.pending || CatalogRequestState.approved) return null;
     }
     return context.read<CatalogSourcesProvider>().connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull;
   }
@@ -463,7 +465,10 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     if (result == null || !mounted) return;
     showAppSnackBar(context, holyArrsAskResultMessage(result));
     final state = switch (result) {
-      HolyArrsAskCreated() || HolyArrsAskAlready() => const CatalogServerState(request: CatalogRequestState.pending),
+      HolyArrsAskCreated() || HolyArrsAskAlready() => CatalogServerState(
+        availability: _item.serverState?.availability,
+        request: CatalogRequestState.pending,
+      ),
       HolyArrsAskInLibrary() => const CatalogServerState(availability: CatalogAvailability.available),
       _ => null,
     };

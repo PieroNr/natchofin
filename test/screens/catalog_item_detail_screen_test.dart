@@ -629,6 +629,51 @@ void main() {
       expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
     });
 
+    for (final (name, state) in [
+      ('pending', const CatalogServerState(request: CatalogRequestState.pending)),
+      ('approved', const CatalogServerState(request: CatalogRequestState.approved)),
+      ('available', const CatalogServerState(availability: CatalogAvailability.available)),
+    ]) {
+      testWidgets('keeps Ask on a $name show so another season can be asked', (tester) async {
+        final show = CatalogItem(
+          source: CatalogSourceId.holyarrs,
+          kind: MediaKind.show,
+          title: 'Catalog Show',
+          ids: const CatalogItemIds(tmdb: 1),
+          serverState: state,
+        );
+        await _pumpDetail(tester, _FakeCatalogSource(), item: show, holyArrs: holyArrs([]));
+
+        expect(find.byTooltip(t.holyarrs.ask.action), findsOneWidget);
+      });
+    }
+
+    testWidgets('hides Ask on a turned down show', (tester) async {
+      const show = CatalogItem(
+        source: CatalogSourceId.holyarrs,
+        kind: MediaKind.show,
+        title: 'Catalog Show',
+        ids: CatalogItemIds(tmdb: 1),
+        serverState: CatalogServerState(request: CatalogRequestState.declined),
+      );
+      await _pumpDetail(tester, _FakeCatalogSource(), item: show, holyArrs: holyArrs([]));
+
+      expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
+    });
+
+    testWidgets('hides Ask on a pending movie', (tester) async {
+      const movie = CatalogItem(
+        source: CatalogSourceId.holyarrs,
+        kind: MediaKind.movie,
+        title: 'Catalog Movie',
+        ids: CatalogItemIds(tmdb: 1),
+        serverState: CatalogServerState(request: CatalogRequestState.pending),
+      );
+      await _pumpDetail(tester, _FakeCatalogSource(), item: movie, holyArrs: holyArrs([]));
+
+      expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
+    });
+
     testWidgets('hides Ask for a title from another source', (tester) async {
       await _pumpDetail(tester, _FakeCatalogSource(), holyArrs: holyArrs([]));
 

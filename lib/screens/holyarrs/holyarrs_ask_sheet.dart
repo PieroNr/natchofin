@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../focus/key_event_utils.dart';
 import '../../i18n/strings.g.dart';
@@ -7,6 +8,7 @@ import '../../models/catalog/catalog_item.dart';
 import '../../services/catalog/holyarrs_catalog_source.dart';
 import '../../services/holyarrs/holyarrs_asks.dart';
 import '../../services/holyarrs/holyarrs_messages.dart';
+import '../../widgets/app_icon.dart';
 
 /// Demande un titre à HolyArrs après avoir montré le quota de la semaine.
 /// Rend l'issue de la demande, ou `null` si l'utilisateur annule.
@@ -44,6 +46,16 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
   bool _fourK = false;
   bool _sending = false;
 
+  /// Saisons d'une série ; `null` tant qu'elles chargent ou si elles n'ont
+  /// pas pu être lues (seule « Toute la série » est alors proposée).
+  HolyArrsShowSeasons? _seasons;
+  bool _seasonsLoading = false;
+
+  /// Saison choisie ; `null` pour toute la série.
+  int? _season;
+
+  bool get _isShow => widget.item.kind == MediaKind.show;
+
   /// Annuler a le focus pendant le chargement (Demander est alors désactivé
   /// et ne peut pas le prendre), puis Demander quand le quota le permet.
   final _confirmFocus = FocusNode(debugLabel: 'holyarrs_ask_confirm');
@@ -58,6 +70,21 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
   void initState() {
     super.initState();
     _loadLimit();
+    if (_isShow) _loadSeasons();
+  }
+
+  Future<void> _loadSeasons() async {
+    final tmdb = widget.item.ids.tmdb;
+    if (tmdb == null) return;
+    setState(() => _seasonsLoading = true);
+    try {
+      final seasons = await widget.source.fetchShowSeasons(tmdb);
+      if (mounted) setState(() => _seasons = seasons);
+    } catch (_) {
+      // Sans la liste, on peut toujours demander toute la série.
+    } finally {
+      if (mounted) setState(() => _seasonsLoading = false);
+    }
   }
 
   Future<void> _loadLimit() async {
@@ -83,7 +110,13 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
       _error = null;
     });
     try {
-      final result = await widget.source.ask(widget.item.kind, tmdb, fourK: _fourK);
+      final season = _season;
+      final result = await widget.source.ask(
+        widget.item.kind,
+        tmdb,
+        fourK: _fourK,
+        seasons: season == null ? null : [season],
+      );
       if (mounted) Navigator.of(context).pop(result);
     } catch (e) {
       if (mounted) {
@@ -108,7 +141,8 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
     final theme = Theme.of(context);
     final limit = _limit;
     final quota = limit?.forKind(widget.item.kind);
-    final canAsk = quota != null && !quota.exhausted && !_sending;
+    final alreadyAsked = _season == null ? (_seasons?.wholeShowAsked ?? false) : _seasons!.isAsked(_season!);
+    final canAsk = quota != null && !quota.exhausted && !_sending && !alreadyAsked;
     // Retour se traite ici, au relâchement : sinon l'appui ferme la feuille
     // et le relâchement ferme aussi la fiche derrière. Pendant l'envoi, la
     // feuille reste ouverte pour afficher l'issue.
@@ -130,6 +164,7 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
         children: [
           if (quota == null && _error == null) Text(t.holyarrs.ask.loading),
           if (quota != null) Text(_quotaText(quota)),
+          if (_isShow) ...[const SizedBox(height: 12), _buildSeasonChoice(theme)],
           if (limit != null && limit.fourKOffered(widget.item.kind) && !quota!.exhausted) ...[
             const SizedBox(height: 16),
             Wrap(
@@ -162,6 +197,69 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
         ),
         FilledButton(focusNode: _confirmFocus, onPressed: canAsk ? _send : null, child: Text(t.holyarrs.ask.confirm)),
       ],
+    );
+  }
+
+  /// Toute la série, puis une ligne par saison ; une saison déjà demandée
+  /// est grisée avec « Demandée ».
+  Widget _buildSeasonChoice(ThemeData theme) {
+    final seasons = _seasons;
+    final wholeAsked = seasons?.wholeShowAsked ?? false;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 280, maxWidth: 420),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _seasonTile(theme, value: null, label: t.holyarrs.ask.wholeShow, asked: wholeAsked),
+            if (_seasonsLoading)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(t.holyarrs.ask.seasonsLoading, style: theme.textTheme.bodySmall),
+              ),
+            if (seasons != null)
+              for (final season in seasons.seasons)
+                _seasonTile(
+                  theme,
+                  value: season.number,
+                  label: t.holyarrs.ask.season(n: season.number),
+                  detail: [
+                    if (season.episodeCount > 0) t.holyarrs.ask.seasonEpisodes(count: season.episodeCount),
+                    if (season.year != null) '${season.year}',
+                  ].join(' · '),
+                  asked: seasons.isAsked(season.number),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _seasonTile(
+    ThemeData theme, {
+    required int? value,
+    required String label,
+    String? detail,
+    required bool asked,
+  }) {
+    final selected = _season == value;
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      enabled: !asked && !_sending,
+      selected: selected && !asked,
+      leading: AppIcon(
+        asked
+            ? Symbols.check_circle_rounded
+            : selected
+            ? Symbols.radio_button_checked_rounded
+            : Symbols.radio_button_unchecked_rounded,
+        fill: 1,
+      ),
+      title: Text(label),
+      subtitle: asked ? Text(t.holyarrs.ask.alreadyAsked) : (detail == null || detail.isEmpty ? null : Text(detail)),
+      onTap: () => setState(() => _season = value),
     );
   }
 }

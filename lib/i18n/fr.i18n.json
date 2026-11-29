@@ -2616,7 +2616,12 @@
       "limitReached": "Quota de la semaine atteint (${perWeek} par semaine)",
       "refused": "HolyArrs n'a pas accepté cette demande",
       "failed": "La demande n'a pas pu être envoyée : ${error}",
-      "myAsks": "Mes demandes"
+      "myAsks": "Mes demandes",
+      "wholeShow": "Toute la série",
+      "season": "Saison $n",
+      "seasonEpisodes": "$count épisodes",
+      "alreadyAsked": "Demandée",
+      "seasonsLoading": "Chargement des saisons…"
     },
     "search": {
       "inLibrary": "Dans ma bibliothèque",

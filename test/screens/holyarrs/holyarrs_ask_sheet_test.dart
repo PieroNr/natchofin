@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -26,6 +27,21 @@ const _movie = CatalogItem(
   ids: CatalogItemIds(tmdb: 1726),
 );
 
+const _show = CatalogItem(
+  source: CatalogSourceId.holyarrs,
+  kind: MediaKind.show,
+  title: 'Game of Thrones',
+  ids: CatalogItemIds(tmdb: 1399),
+);
+
+Map<String, dynamic> _seasons({Object? ask}) => {
+  'seasons': [
+    {'number': 1, 'episode_count': 10, 'year': 2011},
+    {'number': 2, 'episode_count': 10, 'year': 2012},
+  ],
+  'ask': ask,
+};
+
 Map<String, dynamic> _limit({int left = 7, bool fourK = true}) => {
   'movies': {'per_week': 10, 'used': 10 - left, 'left': left},
   'shows': {'per_week': 10, 'used': 0, 'left': 10},
@@ -45,7 +61,11 @@ void main() {
     return (HolyArrsCatalogSource(account.request, baseUrl: account.baseUrl), server);
   }
 
-  Future<Future<HolyArrsAskResult?>> open(WidgetTester tester, HolyArrsCatalogSource source) async {
+  Future<Future<HolyArrsAskResult?>> open(
+    WidgetTester tester,
+    HolyArrsCatalogSource source, {
+    CatalogItem item = _movie,
+  }) async {
     late Future<HolyArrsAskResult?> result;
     await tester.pumpWidget(
       TranslationProvider(
@@ -53,7 +73,7 @@ void main() {
           theme: monoTheme(MonoPalette.dark),
           home: Builder(
             builder: (context) => TextButton(
-              onPressed: () => result = showHolyArrsAskSheet(context, source: source, item: _movie),
+              onPressed: () => result = showHolyArrsAskSheet(context, source: source, item: item),
               child: const Text('open'),
             ),
           ),
@@ -97,5 +117,115 @@ void main() {
     expect(find.text(t.holyarrs.ask.fourK), findsNothing);
     final confirm = tester.widget<FilledButton>(find.widgetWithText(FilledButton, t.holyarrs.ask.confirm));
     expect(confirm.onPressed, isNull);
+  });
+
+  Future<List<Object?>> sentBodies(FakeHolyArrs server) async {
+    final bodies = <Object?>[];
+    server.rawRoutes['POST /api/v1/asks'] = (r) {
+      bodies.add(jsonDecode(r.body));
+      return _json(201, {'ask': {}});
+    };
+    return bodies;
+  }
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a show offers the whole show first and OK asks for all of it', (tester) async {
+    final (source, server) = await signedIn(tester);
+    server.rawRoutes['GET /api/v1/asks/limit'] = (_) => _json(200, _limit());
+    server.exploreRoutes['/api/v1/metadata/show/1399'] = (_) => _seasons();
+    final bodies = await sentBodies(server);
+    final result = await open(tester, source, item: _show);
+
+    expect(find.text(t.holyarrs.ask.wholeShow), findsOneWidget);
+    expect(find.text(t.holyarrs.ask.season(n: 1)), findsOneWidget);
+    expect(find.text(t.holyarrs.ask.season(n: 2)), findsOneWidget);
+
+    // Le focus est sur Demander : un seul OK envoie.
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await settle(tester);
+
+    expect(await result, isA<HolyArrsAskCreated>());
+    expect(bodies, [
+      {'id': 'tmdb:1399', 'kind': 'show'},
+    ]);
+  });
+
+  testWidgets('picking one season asks only for it', (tester) async {
+    final (source, server) = await signedIn(tester);
+    server.rawRoutes['GET /api/v1/asks/limit'] = (_) => _json(200, _limit());
+    server.exploreRoutes['/api/v1/metadata/show/1399'] = (_) => _seasons();
+    final bodies = await sentBodies(server);
+    await open(tester, source, item: _show);
+
+    await tester.tap(find.text(t.holyarrs.ask.season(n: 2)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, t.holyarrs.ask.confirm));
+    await settle(tester);
+
+    expect(bodies, [
+      {
+        'id': 'tmdb:1399',
+        'kind': 'show',
+        'seasons': [2],
+      },
+    ]);
+  });
+
+  testWidgets('an already asked season reads as requested and cannot be picked', (tester) async {
+    final (source, server) = await signedIn(tester);
+    server.rawRoutes['GET /api/v1/asks/limit'] = (_) => _json(200, _limit());
+    server.exploreRoutes['/api/v1/metadata/show/1399'] = (_) => _seasons(
+      ask: {
+        'state': 'asked',
+        'seasons': [1],
+      },
+    );
+    final bodies = await sentBodies(server);
+    await open(tester, source, item: _show);
+
+    expect(find.text(t.holyarrs.ask.alreadyAsked), findsOneWidget);
+    await tester.tap(find.text(t.holyarrs.ask.season(n: 1)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, t.holyarrs.ask.confirm));
+    await settle(tester);
+
+    expect(bodies, [
+      {'id': 'tmdb:1399', 'kind': 'show'},
+    ]);
+  });
+
+  testWidgets('a show already asked as a whole cannot be asked again', (tester) async {
+    final (source, server) = await signedIn(tester);
+    server.rawRoutes['GET /api/v1/asks/limit'] = (_) => _json(200, _limit());
+    server.exploreRoutes['/api/v1/metadata/show/1399'] = (_) => _seasons(ask: {'state': 'asked'});
+    await open(tester, source, item: _show);
+
+    final confirm = tester.widget<FilledButton>(find.widgetWithText(FilledButton, t.holyarrs.ask.confirm));
+    expect(confirm.onPressed, isNull);
+  });
+
+  testWidgets('seasons failing to load still allow asking for the whole show', (tester) async {
+    final (source, server) = await signedIn(tester);
+    server.rawRoutes['GET /api/v1/asks/limit'] = (_) => _json(200, _limit());
+    server.rawRoutes['GET /api/v1/metadata/show/1399'] = (_) => _json(500, {'error': 'broken'});
+    final bodies = await sentBodies(server);
+    await open(tester, source, item: _show);
+
+    expect(find.text(t.holyarrs.ask.wholeShow), findsOneWidget);
+    expect(find.text(t.holyarrs.ask.season(n: 1)), findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, t.holyarrs.ask.confirm));
+    await settle(tester);
+    expect(bodies, hasLength(1));
+  });
+
+  testWidgets('a movie offers no seasons', (tester) async {
+    final (source, server) = await signedIn(tester);
+    server.rawRoutes['GET /api/v1/asks/limit'] = (_) => _json(200, _limit());
+    await open(tester, source);
+    expect(find.text(t.holyarrs.ask.wholeShow), findsNothing);
   });
 }

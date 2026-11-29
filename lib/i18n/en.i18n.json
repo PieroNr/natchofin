@@ -2616,7 +2616,12 @@
       "limitReached": "Weekly limit reached (${perWeek} per week)",
       "refused": "HolyArrs did not accept this ask",
       "failed": "The ask could not be sent: ${error}",
-      "myAsks": "My asks"
+      "myAsks": "My asks",
+      "wholeShow": "Whole show",
+      "season": "Season $n",
+      "seasonEpisodes": "$count episodes",
+      "alreadyAsked": "Requested",
+      "seasonsLoading": "Loading seasons…"
     },
     "search": {
       "inLibrary": "In my library",

@@ -8274,6 +8274,21 @@ class Translations$holyarrs$ask$en {
 
 	/// en: 'My asks'
 	String get myAsks => 'My asks';
+
+	/// en: 'Whole show'
+	String get wholeShow => 'Whole show';
+
+	/// en: 'Season $n'
+	String season({required Object n}) => 'Season ${n}';
+
+	/// en: '$count episodes'
+	String seasonEpisodes({required Object count}) => '${count} episodes';
+
+	/// en: 'Requested'
+	String get alreadyAsked => 'Requested';
+
+	/// en: 'Loading seasons…'
+	String get seasonsLoading => 'Loading seasons…';
 }
 
 // Path: holyarrs.search
@@ -10683,6 +10698,11 @@ extension on Translations {
 			'holyarrs.ask.refused' => 'HolyArrs did not accept this ask',
 			'holyarrs.ask.failed' => ({required Object error}) => 'The ask could not be sent: ${error}',
 			'holyarrs.ask.myAsks' => 'My asks',
+			'holyarrs.ask.wholeShow' => 'Whole show',
+			'holyarrs.ask.season' => ({required Object n}) => 'Season ${n}',
+			'holyarrs.ask.seasonEpisodes' => ({required Object count}) => '${count} episodes',
+			'holyarrs.ask.alreadyAsked' => 'Requested',
+			'holyarrs.ask.seasonsLoading' => 'Loading seasons…',
 			'holyarrs.search.inLibrary' => 'In my library',
 			'holyarrs.search.allTitles' => 'All titles',
 			'holyarrs.search.hint' => 'A movie or a show',
