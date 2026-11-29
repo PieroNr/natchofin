@@ -121,9 +121,13 @@ class HolyArrsAccountProvider extends ChangeNotifier {
     }
     if (!active) {
       await _store.save(session, target);
-      return true;
+      // Le profil a pu devenir actif pendant l'attente : il trouvait alors
+      // un stockage vide, la session doit le rejoindre en mémoire.
+      if (target != _profileId) return true;
+    } else if (generation != _generation) {
+      return false;
     }
-    if (generation != _generation) return false;
+    _generation++;
     await _keep(session);
     _status = HolyArrsAccountStatus.signedIn;
     notifyListeners();
@@ -148,9 +152,20 @@ class HolyArrsAccountProvider extends ChangeNotifier {
     _session = null;
     _shareImageCookie(null);
     _status = HolyArrsAccountStatus.signedOut;
-    await _store.clear(_profileId);
     notifyListeners();
-    if (session != null) await _auth.signOut(session);
+    await _store.clear(_profileId);
+    _signOutRemotely(session);
+  }
+
+  /// Le serveur peut tarder ou ne pas répondre : la déconnexion locale ne
+  /// l'attend jamais.
+  void _signOutRemotely(HolyArrsSession? session) {
+    if (session == null) return;
+    unawaited(
+      _auth.signOut(session).catchError((Object e, StackTrace st) {
+        appLogger.w('Déconnexion HolyArrs côté serveur impossible', error: e, stackTrace: st);
+      }),
+    );
   }
 
   /// Un profil supprimé emporte sa session.
@@ -164,8 +179,14 @@ class HolyArrsAccountProvider extends ChangeNotifier {
 
   /// Déconnexion complète de l'app : plus aucune session, sur aucun profil.
   Future<void> signOutEverywhere() async {
-    await signOut();
+    final session = _session;
+    _generation++;
+    _session = null;
+    _shareImageCookie(null);
+    _status = HolyArrsAccountStatus.signedOut;
+    notifyListeners();
     await _store.clearAll();
+    _signOutRemotely(session);
   }
 
   /// Requête authentifiée. Sur session définitivement expirée, oublie la

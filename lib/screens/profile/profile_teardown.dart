@@ -210,7 +210,11 @@ Future<void> deleteProfile(BuildContext context, Profile profile) async {
     await scope.profileRegistry.remove(profile.id);
     await scope.storage.clearProfileLastUsed(profile.id);
     await scope.storage.clearUserScopedPreferencesForProfile(profile.id);
-    await holyArrs?.forgetProfile(profile.id);
+    try {
+      await holyArrs?.forgetProfile(profile.id);
+    } catch (e, st) {
+      appLogger.w('Session HolyArrs du profil supprimé non effacée', error: e, stackTrace: st);
+    }
 
     await settleSessionAfterRemoval(scope, endedShelfOwner: endedOwner);
   });

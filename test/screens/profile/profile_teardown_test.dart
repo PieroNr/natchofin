@@ -101,9 +101,13 @@ class _Companion extends ChangeNotifier implements CompanionRemoteProvider {
 class _HolyArrs extends HolyArrsAccountProvider {
   _HolyArrs() : super(baseUrl: 'https://holyarrs.test');
   final calls = <String>[];
+  bool failForget = false;
 
   @override
-  Future<void> forgetProfile(String profileId) async => calls.add('forget:$profileId');
+  Future<void> forgetProfile(String profileId) async {
+    calls.add('forget:$profileId');
+    if (failForget) throw StateError('secure storage unavailable');
+  }
 
   @override
   Future<void> signOutEverywhere() async => calls.add('out');
@@ -286,6 +290,19 @@ void main() {
 
     await expectLater(deleteProfile(harness.context, inactive), throwsStateError);
     expect(harness.holyArrs.calls, isEmpty);
+
+    await deleteProfile(harness.context, inactive);
+    expect(harness.holyArrs.calls, ['forget:inactive']);
+  });
+
+  testWidgets('a HolyArrs failure does not break the profile deletion', (tester) async {
+    final events = <String>[];
+    final harness = await _pumpHarness(tester, events: events, channel: channel);
+    addTearDown(harness.dispose);
+    final inactive = Profile.local(id: 'inactive', displayName: 'Inactive', createdAt: DateTime(2026, 1, 2));
+    await harness.profileRegistry.upsert(inactive);
+    await expectLater(deleteProfile(harness.context, inactive), throwsStateError);
+    harness.holyArrs.failForget = true;
 
     await deleteProfile(harness.context, inactive);
     expect(harness.holyArrs.calls, ['forget:inactive']);

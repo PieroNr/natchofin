@@ -57,9 +57,18 @@ class _HolyArrsSignInDialogState extends State<_HolyArrsSignInDialog> {
       }
       setState(() => _error = t.holyarrs.notConfigured);
     } catch (e) {
-      if (mounted) setState(() => _error = holyArrsErrorMessage(e));
+      if (!mounted) return;
+      setState(() {
+        _error = holyArrsErrorMessage(e);
+        _busy = false;
+      });
+      // Le champ se réactive à la prochaine image : la télécommande retrouve
+      // alors le mot de passe à corriger.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _passwordFocus.requestFocus();
+      });
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted && _busy) setState(() => _busy = false);
     }
   }
 

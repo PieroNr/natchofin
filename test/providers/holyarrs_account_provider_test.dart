@@ -1,3 +1,5 @@
+import 'package:http/http.dart' as http;
+import 'dart:async';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/providers/holyarrs_account_provider.dart';
@@ -200,4 +202,50 @@ void main() {
       expect(await const HolyArrsSessionStore().load('p2'), isNull);
     });
   });
+
+  group('timing', () {
+    HolyArrsAccountProvider gated(FakeHolyArrs server, Completer<void> gate) => HolyArrsAccountProvider(
+      auth: HolyArrsAuthService(clientFactory: () => _GatedClient(server.client(), gate)),
+      baseUrl: _base,
+    );
+
+    test('a profile that becomes active during its sign-in gets the session', () async {
+      final gate = Completer<void>();
+      final account = gated(FakeHolyArrs(), gate);
+      await account.load();
+
+      final signIn = account.signIn('alice', 'pw', profileId: 'x');
+      await account.onActiveProfileChanged('x');
+      expect(account.status, HolyArrsAccountStatus.signedOut);
+
+      gate.complete();
+      await signIn;
+      expect(account.status, HolyArrsAccountStatus.signedIn);
+    });
+
+    test('signing out everywhere does not wait for the server', () async {
+      final server = FakeHolyArrs();
+      await provider(server).signIn('alice', 'pw', profileId: 'p1');
+      final stuck = Completer<void>();
+      final account = gated(server, stuck);
+      await account.onActiveProfileChanged('p1');
+      expect(account.status, HolyArrsAccountStatus.signedIn);
+
+      await account.signOutEverywhere().timeout(const Duration(seconds: 1));
+      expect(account.status, HolyArrsAccountStatus.signedOut);
+      expect(await const HolyArrsSessionStore().load('p1'), isNull);
+    });
+  });
+}
+
+class _GatedClient extends http.BaseClient {
+  _GatedClient(this._inner, this._gate);
+  final http.Client _inner;
+  final Completer<void> _gate;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    await _gate.future;
+    return _inner.send(request);
+  }
 }
