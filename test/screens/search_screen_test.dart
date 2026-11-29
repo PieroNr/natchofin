@@ -22,6 +22,7 @@ import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/media/server_capabilities.dart';
 import 'package:plezy/mixins/refreshable.dart';
 import 'package:plezy/providers/catalog_sources_provider.dart';
+import 'package:plezy/providers/holyarrs_account_provider.dart';
 import 'package:plezy/providers/hidden_libraries_provider.dart';
 import 'package:plezy/providers/libraries_provider.dart';
 import 'package:plezy/providers/multi_server_provider.dart';
@@ -208,6 +209,21 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await tester.pumpAndSettle();
       expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchCatalogRetry');
+    });
+
+    testWidgets('an expired HolyArrs session offers Sign in again below the field', (tester) async {
+      await _pumpTvSearchScreen(tester, holyArrsExpired: true);
+      await tester.pumpAndSettle();
+      expect(find.text(t.holyarrs.sessionExpired), findsOneWidget);
+
+      FocusManager.instance.rootScope.descendants.firstWhere((n) => n.debugLabel == 'SearchInput').requestFocus();
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchSignInAgain');
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
     });
 
     testWidgets('an empty library with a failing catalog is not reported as no results', (tester) async {
@@ -1030,6 +1046,7 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
   HiddenLibrariesProvider? hiddenLibraries,
   List<MediaLibrary> libraries = const [],
   HolyArrsCatalogSource? holyArrs,
+  bool holyArrsExpired = false,
 }) async {
   TvDetectionService.debugSetAppleTVOverride(tv);
   tester.view.devicePixelRatio = 1.0;
@@ -1079,7 +1096,9 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
           ChangeNotifierProvider<HiddenLibrariesProvider>.value(value: hidden),
           ChangeNotifierProvider<LibrariesProvider>.value(value: librariesProvider),
           if (holyArrs != null)
-            ChangeNotifierProvider<CatalogSourcesProvider>.value(value: _HolyArrsOnlySources(holyArrs)),
+            ChangeNotifierProvider<CatalogSourcesProvider>.value(value: _HolyArrsOnlySources(holyArrs))
+          else if (holyArrsExpired)
+            ChangeNotifierProvider<CatalogSourcesProvider>.value(value: _ExpiredHolyArrsSources()),
         ],
         child: MaterialApp(
           theme: monoTheme(MonoPalette.dark),
@@ -1186,6 +1205,16 @@ class _HolyArrsOnlySources extends CatalogSourcesProvider {
 
   @override
   List<CatalogSource> get connectedSources => [holyArrs];
+}
+
+class _ExpiredHolyArrsSources extends CatalogSourcesProvider {
+  final _account = HolyArrsAccountProvider(baseUrl: 'https://holyarrs.test');
+
+  @override
+  bool get holyArrsNeedsSignIn => true;
+
+  @override
+  HolyArrsAccountProvider? get holyArrsAccount => _account;
 }
 
 HolyArrsCatalogSource _holyArrsSearching(List<Map<String, dynamic>> movies, List<Map<String, dynamic>> shows) =>

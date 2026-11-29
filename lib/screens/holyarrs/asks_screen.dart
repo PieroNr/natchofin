@@ -14,6 +14,7 @@ import '../../services/catalog/holyarrs_catalog_source.dart';
 import '../../services/holyarrs/holyarrs_messages.dart';
 import '../../services/settings_service.dart';
 import '../../utils/catalog_navigation_helper.dart';
+import '../settings/holyarrs_sign_in_dialog.dart';
 import '../../widgets/desktop_app_bar.dart';
 import '../../widgets/focusable_media_card.dart';
 import '../../widgets/focusable_tab_chip.dart';
@@ -111,9 +112,25 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
   @override
   void onTabHidden() => _focusWhenLoaded = false;
 
+  bool get _needsSignIn {
+    try {
+      final sources = context.read<CatalogSourcesProvider>();
+      return _source == null && sources.holyArrsNeedsSignIn;
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
+
+  Future<void> _reconnect() async {
+    final account = context.read<CatalogSourcesProvider>().holyArrsAccount;
+    if (account == null) return;
+    final ok = await showHolyArrsSignInDialog(context, account);
+    if (ok == true && mounted) await _retry();
+  }
+
   @override
   void focusActiveTabIfReady() {
-    if (_error != null) {
+    if (_error != null || _needsSignIn) {
       _retryNode.requestFocus();
     } else if (_visible.isNotEmpty) {
       _firstNode.requestFocus();
@@ -219,13 +236,29 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
   Widget build(BuildContext context) {
     final items = _items;
     final visible = _visible;
+    // Suit la session : l'écran se met à jour quand elle expire ou revient.
+    context.watch<CatalogSourcesProvider?>();
+    final needsSignIn = _needsSignIn;
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
           primary: false,
           slivers: [
             DesktopSliverAppBar(title: Text(t.navigation.asks), floating: true),
-            if (_error != null)
+            if (needsSignIn)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: ErrorStateWidget(
+                  message: t.holyarrs.sessionExpired,
+                  icon: Symbols.lock_rounded,
+                  retryLabel: t.holyarrs.reconnect,
+                  onRetry: () => unawaited(_reconnect()),
+                  actionFocusNode: _retryNode,
+                  onActionNavigateLeft: _navigateToSidebar,
+                  onActionBack: _navigateToSidebar,
+                ),
+              )
+            else if (_error != null)
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: ErrorStateWidget(

@@ -32,6 +32,7 @@ import '../utils/platform_detector.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/media_server_http_client.dart';
 import '../utils/search_relevance.dart';
+import 'settings/holyarrs_sign_in_dialog.dart';
 import '../widgets/desktop_app_bar.dart';
 import '../widgets/loading_indicator_box.dart';
 import '../widgets/search_input_field.dart';
@@ -95,6 +96,50 @@ class _SearchScreenState extends State<SearchScreen>
   final _hubFocusMemory = HubFocusMemory();
   late final FocusNode _firstCatalogNode = FocusNode(debugLabel: 'SearchCatalogFirst');
   final FocusNode _catalogRetryNode = FocusNode(debugLabel: 'SearchCatalogRetry');
+  final FocusNode _signInAgainNode = FocusNode(debugLabel: 'SearchSignInAgain');
+
+  /// Natchofin : la session HolyArrs a expiré, le catalogue attend une
+  /// reconnexion.
+  bool get _holyArrsNeedsSignIn {
+    try {
+      return _holyArrs == null && context.read<CatalogSourcesProvider>().holyArrsNeedsSignIn;
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
+
+  Future<void> _reconnectHolyArrs() async {
+    final account = context.read<CatalogSourcesProvider>().holyArrsAccount;
+    if (account == null) return;
+    final ok = await showHolyArrsSignInDialog(context, account);
+    if (ok != true || !mounted) return;
+    final query = lastSearchedQuery;
+    if (query.isNotEmpty) {
+      _refocusCatalogForQuery = query;
+      unawaited(runSearch(query));
+    } else {
+      searchFocusNode.requestFocus();
+    }
+  }
+
+  Widget _buildSignInAgain(ThemeData theme) => SliverToBoxAdapter(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Row(
+        children: [
+          Icon(Symbols.lock_rounded, color: theme.colorScheme.error),
+          const SizedBox(width: 12),
+          Flexible(child: Text(t.holyarrs.sessionExpired, style: theme.textTheme.bodyLarge)),
+          const SizedBox(width: 16),
+          FilledButton.tonal(
+            focusNode: _signInAgainNode,
+            onPressed: () => unawaited(_reconnectHolyArrs()),
+            child: Text(t.holyarrs.reconnect),
+          ),
+        ],
+      ),
+    ),
+  );
 
   /// Réessayer démonte le bouton le temps du chargement : le focus revient
   /// au catalogue (ou au bouton, s'il échoue encore) une fois la recherche
@@ -126,6 +171,7 @@ class _SearchScreenState extends State<SearchScreen>
     _firstCatalogNode.dispose();
     _catalogAllChip.dispose();
     _catalogRetryNode.dispose();
+    _signInAgainNode.dispose();
     _catalogMoviesChip.dispose();
     _catalogShowsChip.dispose();
     for (final node in _kindChipFocusNodes.values) {
@@ -858,9 +904,11 @@ class _SearchScreenState extends State<SearchScreen>
       context.select<CatalogSourcesProvider, HolyArrsCatalogSource?>(
         (sources) => sources.connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull,
       );
+      context.select<CatalogSourcesProvider, bool>((sources) => sources.holyArrsNeedsSignIn);
     } on ProviderNotFoundException {
       // Pas de catalogue : recherche dans la bibliothèque seule.
     }
+    final needsSignIn = _holyArrsNeedsSignIn;
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
@@ -875,7 +923,9 @@ class _SearchScreenState extends State<SearchScreen>
                 hintText: _catalogLayout ? t.holyarrs.search.hint : t.search.hint,
                 tvTextInputController: _tvTextInputController,
                 onNavigateLeft: _navigateToSidebar,
-                onNavigateDown: _catalogLayout
+                onNavigateDown: needsSignIn
+                    ? _signInAgainNode.requestFocus
+                    : _catalogLayout
                     ? (_hasAnyResults && !isSearching ? _focusFirstAnyResult : null)
                     : searchResults.isNotEmpty && !isSearching
                     ? (_showFilterChips ? _focusFilterChips : firstResultFocusNode.requestFocus)
@@ -890,6 +940,7 @@ class _SearchScreenState extends State<SearchScreen>
                 },
               ),
             ),
+            if (needsSignIn) _buildSignInAgain(Theme.of(context)),
             if (isSearching)
               LoadingIndicatorBox.sliver
             else if (!hasSearched)

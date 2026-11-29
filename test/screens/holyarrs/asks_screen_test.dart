@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/providers/catalog_sources_provider.dart';
+import 'package:plezy/providers/holyarrs_account_provider.dart';
 import 'package:plezy/screens/holyarrs/asks_screen.dart';
 import 'package:plezy/services/catalog/catalog_source.dart';
 import 'package:plezy/services/catalog/holyarrs_catalog_source.dart';
@@ -20,10 +21,17 @@ import '../../test_helpers/prefs.dart';
 class _HolyArrsOnlySources extends CatalogSourcesProvider {
   _HolyArrsOnlySources(this.holyArrs);
 
-  final HolyArrsCatalogSource holyArrs;
+  final HolyArrsCatalogSource? holyArrs;
+  HolyArrsAccountProvider? account;
 
   @override
-  List<CatalogSource> get connectedSources => [holyArrs];
+  List<CatalogSource> get connectedSources => [?holyArrs];
+
+  @override
+  bool get holyArrsNeedsSignIn => holyArrs == null;
+
+  @override
+  HolyArrsAccountProvider? get holyArrsAccount => account;
 }
 
 Map<String, dynamic> _ask(int tmdb, String name, String state) => {
@@ -42,7 +50,7 @@ HolyArrsCatalogSource _source(FutureOr<http.Response> Function() asks) =>
 
 Future<GlobalKey<AsksScreenState>> _pump(
   WidgetTester tester,
-  HolyArrsCatalogSource source, {
+  HolyArrsCatalogSource? source, {
   bool settle = true,
 }) async {
   tester.view.devicePixelRatio = 1.0;
@@ -51,7 +59,7 @@ Future<GlobalKey<AsksScreenState>> _pump(
     tester.view.resetDevicePixelRatio();
     tester.view.resetPhysicalSize();
   });
-  final sources = _HolyArrsOnlySources(source);
+  final sources = _HolyArrsOnlySources(source)..account = HolyArrsAccountProvider(baseUrl: 'https://holyarrs.test');
   addTearDown(sources.dispose);
   final key = GlobalKey<AsksScreenState>();
   await tester.pumpWidget(
@@ -135,6 +143,18 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
     expect(find.byType(FocusableMediaCard), findsNWidgets(3));
+  });
+
+  testWidgets('an expired session offers a focused Sign in again', (tester) async {
+    final key = await _pump(tester, null);
+    expect(find.text(t.holyarrs.sessionExpired), findsOneWidget);
+    key.currentState!.focusActiveTabIfReady();
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'AsksRetry');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
   });
 
   testWidgets('focus asked for while loading lands on the first poster once loaded', (tester) async {
