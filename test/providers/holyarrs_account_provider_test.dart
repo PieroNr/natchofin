@@ -109,4 +109,95 @@ void main() {
     await account.signOut();
     expect(HolyArrsImageAuth.headersFor('$_base/api/v1/artwork/a.jpg'), isEmpty);
   });
+
+  group('per profile', () {
+    test('each profile keeps its own session', () async {
+      final server = FakeHolyArrs();
+      final account = provider(server);
+      await account.load();
+      await account.onActiveProfileChanged('p1');
+      await account.signIn('alice', 'pw');
+      expect(account.status, HolyArrsAccountStatus.signedIn);
+
+      await account.onActiveProfileChanged('p2');
+      expect(account.status, HolyArrsAccountStatus.signedOut);
+
+      await account.onActiveProfileChanged('p1');
+      expect(account.status, HolyArrsAccountStatus.signedIn);
+      expect(account.lastUserName, 'alice');
+    });
+
+    test('the session saved before profiles existed goes to the first profile that opens', () async {
+      final server = FakeHolyArrs();
+      final account = provider(server);
+      await account.load();
+      await account.signIn('alice', 'pw');
+
+      await account.onActiveProfileChanged('p1');
+      expect(account.status, HolyArrsAccountStatus.signedIn);
+      expect(await const HolyArrsSessionStore().load(), isNull);
+      expect(await const HolyArrsSessionStore().load('p1'), isNotNull);
+
+      await account.onActiveProfileChanged('p2');
+      expect(account.status, HolyArrsAccountStatus.signedOut);
+    });
+
+    test('signing in for another profile stores the session there without touching the active one', () async {
+      final server = FakeHolyArrs();
+      final account = provider(server);
+      await account.load();
+      await account.onActiveProfileChanged('p1');
+
+      await account.signIn('bob', 'pw', profileId: 'p2');
+      expect(account.status, HolyArrsAccountStatus.signedOut);
+      expect((await const HolyArrsSessionStore().load('p2'))?.userName, 'bob');
+    });
+
+    test('a failed sign-in by someone else forgets the previous account', () async {
+      final server = FakeHolyArrs();
+      final account = provider(server);
+      await account.load();
+      await account.onActiveProfileChanged('p1');
+      await account.signIn('alice', 'pw');
+
+      await expectLater(account.signIn('bob', 'wrong'), throwsA(anything));
+      expect(account.status, HolyArrsAccountStatus.signedOut);
+      expect(await const HolyArrsSessionStore().load('p1'), isNull);
+    });
+
+    test('a failed sign-in by the same person keeps the session', () async {
+      final server = FakeHolyArrs();
+      final account = provider(server);
+      await account.load();
+      await account.onActiveProfileChanged('p1');
+      await account.signIn('alice', 'pw');
+
+      await expectLater(account.signIn('alice', 'wrong'), throwsA(anything));
+      expect(account.status, HolyArrsAccountStatus.signedIn);
+    });
+
+    test('a deleted profile takes its session with it', () async {
+      final server = FakeHolyArrs();
+      final account = provider(server);
+      await account.load();
+      await account.signIn('bob', 'pw', profileId: 'p2');
+
+      await account.forgetProfile('p2');
+      expect(await const HolyArrsSessionStore().load('p2'), isNull);
+    });
+
+    test('signing out everywhere clears every profile', () async {
+      final server = FakeHolyArrs();
+      final account = provider(server);
+      await account.load();
+      await account.onActiveProfileChanged('p1');
+      await account.signIn('alice', 'pw');
+      await account.signIn('bob', 'pw', profileId: 'p2');
+
+      await account.signOutEverywhere();
+      expect(account.status, HolyArrsAccountStatus.signedOut);
+      expect(await const HolyArrsSessionStore().load('p1'), isNull);
+      expect(await const HolyArrsSessionStore().load('p2'), isNull);
+    });
+  });
 }

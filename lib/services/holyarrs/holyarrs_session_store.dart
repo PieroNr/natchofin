@@ -3,7 +3,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'holyarrs_session.dart';
 
 /// Garde la session HolyArrs dans le coffre natif (Keystore Android,
-/// Trousseau Apple), jamais dans les préférences.
+/// Trousseau Apple), jamais dans les préférences. Une session par profil ;
+/// sans profil, la clé d'origine sert à la toute première connexion.
 class HolyArrsSessionStore {
   const HolyArrsSessionStore({this._storage = const FlutterSecureStorage()});
 
@@ -11,8 +12,10 @@ class HolyArrsSessionStore {
 
   final FlutterSecureStorage _storage;
 
-  Future<HolyArrsSession?> load() async {
-    final raw = await _storage.read(key: _key);
+  static String _keyFor(String? profileId) => profileId == null ? _key : '$_key.$profileId';
+
+  Future<HolyArrsSession?> load([String? profileId]) async {
+    final raw = await _storage.read(key: _keyFor(profileId));
     if (raw == null || raw.isEmpty) return null;
     try {
       return HolyArrsSession.decode(raw);
@@ -21,7 +24,16 @@ class HolyArrsSessionStore {
     }
   }
 
-  Future<void> save(HolyArrsSession session) => _storage.write(key: _key, value: session.encode());
+  Future<void> save(HolyArrsSession session, [String? profileId]) =>
+      _storage.write(key: _keyFor(profileId), value: session.encode());
 
-  Future<void> clear() => _storage.delete(key: _key);
+  Future<void> clear([String? profileId]) => _storage.delete(key: _keyFor(profileId));
+
+  /// Efface la session de chaque profil et celle d'avant les profils.
+  Future<void> clearAll() async {
+    final all = await _storage.readAll();
+    for (final key in all.keys.toList()) {
+      if (key == _key || key.startsWith('$_key.')) await _storage.delete(key: key);
+    }
+  }
 }

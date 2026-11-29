@@ -40,6 +40,9 @@ class HolyArrsAccountProvider extends ChangeNotifier {
 
   HolyArrsSession? _session;
 
+  /// Profil actif : chaque profil garde sa propre session HolyArrs.
+  String? _profileId;
+
   /// Change à chaque connexion ou déconnexion : une requête lancée avant
   /// n'a plus le droit de modifier la session.
   int _generation = 0;
@@ -54,31 +57,89 @@ class HolyArrsAccountProvider extends ChangeNotifier {
   Future<void> load() async {
     if (_baseUrl.isEmpty) return;
     try {
-      final saved = await _store.load();
-      if (saved != null && saved.baseUrl == _baseUrl) {
-        _session = saved;
-        _shareImageCookie(saved);
-        _status = HolyArrsAccountStatus.signedIn;
-      }
+      _adopt(await _store.load(_profileId));
     } catch (e, st) {
       appLogger.w('Session HolyArrs illisible', error: e, stackTrace: st);
     }
     notifyListeners();
   }
 
-  /// Ouvre la session avec les identifiants Jellyfin. Rend `false` sans
-  /// lever d'erreur quand l'adresse est absente ; lève une
-  /// [HolyArrsException] quand le serveur refuse ou ne répond pas.
-  Future<bool> signIn(String userName, String password) async {
-    if (_baseUrl.isEmpty) return false;
-    _lastUserName = userName;
+  /// Le profil actif change : sa session remplace celle du précédent. La
+  /// session enregistrée avant l'existence des profils revient au premier
+  /// profil qui s'ouvre.
+  Future<void> onActiveProfileChanged(String? profileId) async {
+    if (_baseUrl.isEmpty) return;
     final generation = ++_generation;
-    final session = await _auth.signIn(baseUrl: _baseUrl, userName: userName, password: password);
+    _profileId = profileId;
+    HolyArrsSession? saved;
+    try {
+      saved = await _store.load(profileId);
+      if (saved == null && profileId != null) {
+        final legacy = await _store.load();
+        if (legacy != null) {
+          await _store.save(legacy, profileId);
+          await _store.clear();
+          saved = legacy;
+        }
+      }
+    } catch (e, st) {
+      appLogger.w('Session HolyArrs illisible', error: e, stackTrace: st);
+    }
+    if (generation != _generation) return;
+    _session = null;
+    _lastUserName = null;
+    _status = HolyArrsAccountStatus.signedOut;
+    _adopt(saved);
+    if (saved == null) _shareImageCookie(null);
+    notifyListeners();
+  }
+
+  void _adopt(HolyArrsSession? saved) {
+    if (saved == null || saved.baseUrl != _baseUrl) return;
+    _session = saved;
+    _shareImageCookie(saved);
+    _status = HolyArrsAccountStatus.signedIn;
+  }
+
+  /// Ouvre la session avec les identifiants Jellyfin, pour le profil actif ou
+  /// pour [profileId]. Rend `false` sans lever d'erreur quand l'adresse est
+  /// absente ; lève une [HolyArrsException] quand le serveur refuse ou ne
+  /// répond pas. Un échec pour une autre personne efface la session du
+  /// profil : elle ne doit pas servir à demander au nom de quelqu'un d'autre.
+  Future<bool> signIn(String userName, String password, {String? profileId}) async {
+    if (_baseUrl.isEmpty) return false;
+    final target = profileId ?? _profileId;
+    final active = target == _profileId;
+    if (active) _lastUserName = userName;
+    final generation = active ? ++_generation : _generation;
+    final HolyArrsSession session;
+    try {
+      session = await _auth.signIn(baseUrl: _baseUrl, userName: userName, password: password);
+    } catch (_) {
+      await _forgetOtherAccount(target, userName);
+      rethrow;
+    }
+    if (!active) {
+      await _store.save(session, target);
+      return true;
+    }
     if (generation != _generation) return false;
     await _keep(session);
     _status = HolyArrsAccountStatus.signedIn;
     notifyListeners();
     return true;
+  }
+
+  Future<void> _forgetOtherAccount(String? profileId, String userName) async {
+    final previous = profileId == _profileId ? _session : await _store.load(profileId);
+    if (previous == null || previous.userName.toLowerCase() == userName.toLowerCase()) return;
+    await _store.clear(profileId);
+    if (profileId != _profileId) return;
+    _generation++;
+    _session = null;
+    _shareImageCookie(null);
+    _status = HolyArrsAccountStatus.signedOut;
+    notifyListeners();
   }
 
   Future<void> signOut() async {
@@ -87,9 +148,24 @@ class HolyArrsAccountProvider extends ChangeNotifier {
     _session = null;
     _shareImageCookie(null);
     _status = HolyArrsAccountStatus.signedOut;
-    await _store.clear();
+    await _store.clear(_profileId);
     notifyListeners();
     if (session != null) await _auth.signOut(session);
+  }
+
+  /// Un profil supprimé emporte sa session.
+  Future<void> forgetProfile(String profileId) async {
+    if (profileId == _profileId) {
+      await signOut();
+    } else {
+      await _store.clear(profileId);
+    }
+  }
+
+  /// Déconnexion complète de l'app : plus aucune session, sur aucun profil.
+  Future<void> signOutEverywhere() async {
+    await signOut();
+    await _store.clearAll();
   }
 
   /// Requête authentifiée. Sur session définitivement expirée, oublie la
@@ -116,7 +192,7 @@ class HolyArrsAccountProvider extends ChangeNotifier {
       _session = null;
       _shareImageCookie(null);
       _status = HolyArrsAccountStatus.needsSignIn;
-      await _store.clear();
+      await _store.clear(_profileId);
       notifyListeners();
       rethrow;
     }
@@ -125,7 +201,7 @@ class HolyArrsAccountProvider extends ChangeNotifier {
   Future<void> _keep(HolyArrsSession session) async {
     _session = session;
     _shareImageCookie(session);
-    await _store.save(session);
+    await _store.save(session, _profileId);
   }
 
   /// Les images `/api/v1/artwork/…` exigent la session : le chargeur
