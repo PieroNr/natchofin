@@ -562,6 +562,27 @@ void main() {
       expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
     });
 
+    testWidgets('Back closes the ask sheet only, not the detail behind it', (tester) async {
+      final calls = <String>[];
+      await _pumpDetail(tester, _FakeCatalogSource(), item: holyItem, holyArrs: holyArrs(calls), pushedRoute: true);
+
+      await tester.tap(find.byTooltip(t.holyarrs.ask.action));
+      await tester.pumpAndSettle();
+      expect(find.text(t.holyarrs.ask.confirm), findsOneWidget);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'holyarrs_ask_confirm');
+
+      // Sur la télécommande, l'appui et le relâchement arrivent à des
+      // images différentes.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.goBack, physicalKey: PhysicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.goBack, physicalKey: PhysicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.holyarrs.ask.confirm), findsNothing);
+      expect(find.byTooltip(t.holyarrs.ask.action), findsOneWidget);
+      expect(calls, isNot(contains('POST /api/v1/asks')));
+    });
+
     testWidgets('asking shows the outcome and marks the title pending', (tester) async {
       final calls = <String>[];
       await _pumpDetail(tester, _FakeCatalogSource(), item: holyItem, holyArrs: holyArrs(calls));

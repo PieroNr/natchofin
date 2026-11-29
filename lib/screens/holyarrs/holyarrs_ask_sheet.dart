@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../focus/key_event_utils.dart';
 import '../../i18n/strings.g.dart';
 import '../../media/media_kind.dart';
 import '../../models/catalog/catalog_item.dart';
@@ -43,6 +44,16 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
   bool _fourK = false;
   bool _sending = false;
 
+  /// Annuler a le focus pendant le chargement (Demander est alors désactivé
+  /// et ne peut pas le prendre), puis Demander quand le quota le permet.
+  final _confirmFocus = FocusNode(debugLabel: 'holyarrs_ask_confirm');
+
+  @override
+  void dispose() {
+    _confirmFocus.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -52,7 +63,13 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
   Future<void> _loadLimit() async {
     try {
       final limit = await widget.source.fetchAskLimit();
-      if (mounted) setState(() => _limit = limit);
+      if (!mounted) return;
+      setState(() => _limit = limit);
+      if (!limit.forKind(widget.item.kind).exhausted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _confirmFocus.requestFocus();
+        });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = holyArrsErrorMessage(e));
     }
@@ -92,6 +109,19 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
     final limit = _limit;
     final quota = limit?.forKind(widget.item.kind);
     final canAsk = quota != null && !quota.exhausted && !_sending;
+    // Retour se traite ici, au relâchement : sinon l'appui ferme la feuille
+    // et le relâchement ferme aussi la fiche derrière. Pendant l'envoi, la
+    // feuille reste ouverte pour afficher l'issue.
+    return PopScope(
+      canPop: !_sending,
+      child: Focus(
+        onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
+        child: _buildDialog(theme, limit, quota, canAsk),
+      ),
+    );
+  }
+
+  Widget _buildDialog(ThemeData theme, HolyArrsAskLimit? limit, HolyArrsQuota? quota, bool canAsk) {
     return AlertDialog(
       title: Text(t.holyarrs.ask.title(title: widget.item.title)),
       content: Column(
@@ -125,8 +155,12 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: _sending ? null : () => Navigator.of(context).pop(), child: Text(t.common.cancel)),
-        FilledButton(autofocus: true, onPressed: canAsk ? _send : null, child: Text(t.holyarrs.ask.confirm)),
+        TextButton(
+          autofocus: true,
+          onPressed: _sending ? null : () => Navigator.of(context).pop(),
+          child: Text(t.common.cancel),
+        ),
+        FilledButton(focusNode: _confirmFocus, onPressed: canAsk ? _send : null, child: Text(t.holyarrs.ask.confirm)),
       ],
     );
   }
