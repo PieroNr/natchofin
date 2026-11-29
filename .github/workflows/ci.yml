@@ -31,5 +31,5 @@ jobs:
           cache: true
 
       - run: flutter pub get --enforce-lockfile --no-example
-      - run: flutter analyze --no-fatal-infos
+      - run: flutter analyze --no-fatal-infos lib test
       - run: flutter test
