@@ -469,6 +469,26 @@ void main() {
     expect(find.widgetWithText(NavigationRailItem, 'Explore'), findsOneWidget);
   });
 
+  testWidgets('D-pad reaches Requests between Libraries and Explore', (tester) async {
+    final catalogSources = _FakeCatalogSourcesProvider();
+    addTearDown(catalogSources.dispose);
+    await _pumpBasicRail(tester, alwaysExpanded: true, isSidebarFocused: true, catalogSources: catalogSources);
+
+    bool focused(String label) =>
+        tester.widget<NavigationRailItem>(find.widgetWithText(NavigationRailItem, label)).focusNode.hasFocus;
+
+    tester.widget<NavigationRailItem>(find.widgetWithText(NavigationRailItem, 'Explore')).focusNode.requestFocus();
+    await tester.pumpAndSettle();
+    await _press(tester, LogicalKeyboardKey.arrowUp);
+    expect(focused('Requests'), isTrue);
+
+    await _press(tester, LogicalKeyboardKey.arrowUp);
+    expect(focused('Libraries'), isTrue);
+
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    expect(focused('Requests'), isTrue);
+  });
+
   testWidgets('collapsing the Libraries section survives a fresh rail', (tester) async {
     final movies = _library(id: '1', title: 'Movies', serverId: ServerId('server-a'), serverName: 'Server A');
 
