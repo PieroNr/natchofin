@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:plezy/focus/input_mode_tracker.dart';
+import 'package:plezy/i18n/strings.g.dart';
+import 'package:plezy/providers/holyarrs_account_provider.dart';
+import 'package:plezy/screens/settings/holyarrs_sign_in_dialog.dart';
+import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
+import 'package:plezy/utils/platform_detector.dart';
+
+import '../../services/holyarrs/holyarrs_test_server.dart';
+
+void main() {
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+  tearDown(() => TvDetectionService.setForceTVSync(false));
+
+  testWidgets('TV: the remote walks from the name to the password to Sign in', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(null);
+    await TvDetectionService.getInstance(forceTv: true);
+    TvDetectionService.setForceTVSync(true);
+    final account = HolyArrsAccountProvider(
+      auth: HolyArrsAuthService(clientFactory: FakeHolyArrs().client),
+      baseUrl: 'https://holyarrs.test',
+    );
+    await tester.pumpWidget(
+      InputModeTracker(
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) =>
+                TextButton(onPressed: () => showHolyArrsSignInDialog(context, account), child: const Text('open')),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'HolyArrsSignIn:User');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'HolyArrsSignIn:Password');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'HolyArrsSignIn:Submit');
+    expect(find.text(t.holyarrs.signIn), findsWidgets);
+  });
+}

@@ -22,6 +22,7 @@ import '../services/catalog/catalog_source.dart';
 import '../services/settings_service.dart';
 import '../utils/platform_detector.dart';
 import '../utils/provider_extensions.dart';
+import 'settings/holyarrs_sign_in_dialog.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/app_menu.dart';
 import '../widgets/catalog_source_logo.dart';
@@ -154,7 +155,7 @@ class ExploreScreenState extends State<ExploreScreen>
     if (PlatformDetector.isTV()) {
       if (_explore.rowHubs.isNotEmpty) {
         _tvBrowseRailKey.currentState?.requestFocus();
-      } else if (_explore.state == ExploreLoadState.error) {
+      } else if (_explore.state == ExploreLoadState.error || _needsSignIn(_sources)) {
         _retryFocusNode.requestFocus();
       } else {
         _actionBarKey.currentState?.requestFocusOnFirst();
@@ -211,6 +212,28 @@ class ExploreScreenState extends State<ExploreScreen>
       if (current == null || current == _retryFocusNode || current is FocusScopeNode) focusActiveTabIfReady();
     });
   }
+
+  /// Natchofin : HolyArrs, seule source, a perdu sa session.
+  static bool _needsSignIn(CatalogSourcesProvider sources) =>
+      sources.activeSource == null && sources.holyArrsNeedsSignIn;
+
+  Future<void> _reconnect() async {
+    final account = _sources.holyArrsAccount;
+    if (account == null) return;
+    final ok = await showHolyArrsSignInDialog(context, account);
+    if (ok == true && mounted) await _retry();
+  }
+
+  Widget _signInAgain({bool tv = false}) => ErrorStateWidget(
+    message: t.holyarrs.sessionExpired,
+    icon: Symbols.lock_rounded,
+    retryLabel: t.holyarrs.reconnect,
+    onRetry: () => unawaited(_reconnect()),
+    actionFocusNode: tv ? _retryFocusNode : null,
+    onActionNavigateUp: tv ? () => _actionBarKey.currentState?.requestFocusOnFirst() : null,
+    onActionNavigateLeft: tv ? _navigateToSidebar : null,
+    onActionBack: tv ? _navigateToSidebar : null,
+  );
 
   void _navigateToSidebar() {
     MainScreenFocusScope.focusSidebarOf(context);
@@ -367,6 +390,8 @@ class ExploreScreenState extends State<ExploreScreen>
     Widget content;
     if (searchIsActive) {
       content = scroll([_buildSearchResults()]);
+    } else if (rowHubs.isEmpty && _needsSignIn(sources)) {
+      content = scroll([SliverFillRemaining(child: _signInAgain())]);
     } else if (rowHubs.isEmpty && explore.isLoading) {
       content = scroll(const [SliverFillRemaining(child: Center(child: CircularProgressIndicator()))]);
     } else if (rowHubs.isEmpty && explore.state == ExploreLoadState.error) {
@@ -533,7 +558,9 @@ class ExploreScreenState extends State<ExploreScreen>
         fit: StackFit.expand,
         clipBehavior: Clip.none,
         children: [
-          if (tvHubs.isEmpty && _explore.isLoading)
+          if (tvHubs.isEmpty && _needsSignIn(sources))
+            Center(child: _signInAgain(tv: true))
+          else if (tvHubs.isEmpty && _explore.isLoading)
             const Center(child: CircularProgressIndicator())
           else if (tvHubs.isEmpty && _explore.state == ExploreLoadState.error)
             Center(

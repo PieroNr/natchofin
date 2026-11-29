@@ -2579,6 +2579,7 @@
     "notConfigured": "Cette version ne connaît pas d'adresse HolyArrs",
     "reconnect": "Se reconnecter",
     "needsSignIn": "Session expirée, reconnectez-vous",
+    "sessionExpired": "Votre session HolyArrs a expiré. Reconnectez-vous pour retrouver le catalogue et vos demandes.",
     "signedOut": "Non connecté",
     "signIn": "Se connecter",
     "signOut": "Se déconnecter",

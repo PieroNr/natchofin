@@ -11,6 +11,7 @@ import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/models/catalog/catalog_item.dart';
 import 'package:plezy/models/catalog/catalog_metadata.dart';
+import 'package:plezy/providers/holyarrs_account_provider.dart';
 import 'package:plezy/providers/catalog_sources_provider.dart';
 import 'package:plezy/providers/explore_provider.dart';
 import 'package:plezy/screens/explore_screen.dart';
@@ -141,6 +142,14 @@ class _FakeCatalogSourcesProvider extends CatalogSourcesProvider {
 
   final List<CatalogSource> sources;
   CatalogSourceId? _activeId;
+  bool needsSignIn = false;
+  HolyArrsAccountProvider? account;
+
+  @override
+  bool get holyArrsNeedsSignIn => needsSignIn;
+
+  @override
+  HolyArrsAccountProvider? get holyArrsAccount => account;
 
   @override
   List<CatalogSource> get connectedSources => sources;
@@ -174,6 +183,7 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
   CatalogItem? traktItem,
   int? traktTotalResults,
   CatalogHubStyle? plexHubStyle,
+  bool expiredHolyArrs = false,
 }) async {
   if (tv != null) TvDetectionService.debugSetAppleTVOverride(tv);
   tester.view.devicePixelRatio = 1;
@@ -200,7 +210,11 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
     providerHubStyle: plexHubStyle,
   );
   final seerr = _FakeCatalogSource(CatalogSourceId.seerr, 'Seerr', 7);
-  final sources = _FakeCatalogSourcesProvider([trakt, mal, anilist, simkl, mdblist, plex, seerr]);
+  final sources = expiredHolyArrs
+      ? (_FakeCatalogSourcesProvider([])
+          ..needsSignIn = true
+          ..account = HolyArrsAccountProvider(baseUrl: 'https://holyarrs.test'))
+      : _FakeCatalogSourcesProvider([trakt, mal, anilist, simkl, mdblist, plex, seerr]);
   final explore = ExploreProvider(sources);
   addTearDown(explore.dispose);
   addTearDown(sources.dispose);
@@ -547,6 +561,26 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ErrorStateWidget), findsNothing);
       expect(FocusManager.instance.primaryFocus, same(elsewhere));
+    });
+
+    testWidgets('TV: an expired HolyArrs session offers to sign in again, focused', (tester) async {
+      await _pumpExplore(tester, tv: true, expiredHolyArrs: true);
+      expect(find.text(t.holyarrs.sessionExpired), findsOneWidget);
+
+      (tester.state(find.byType(ExploreScreen)) as FocusableTab).focusActiveTabIfReady();
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'ExploreRetry');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(find.text(t.holyarrs.signIn), findsWidgets);
+      expect(find.byType(Dialog), findsOneWidget);
+    });
+
+    testWidgets('an expired HolyArrs session offers to sign in again', (tester) async {
+      await _pumpExplore(tester, tv: false, expiredHolyArrs: true);
+      expect(find.text(t.holyarrs.sessionExpired), findsOneWidget);
+      expect(find.text(t.holyarrs.reconnect), findsOneWidget);
     });
 
     testWidgets('TV: Down from the toolbar reaches Retry on a failed Explorer', (tester) async {

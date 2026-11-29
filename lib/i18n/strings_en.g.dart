@@ -6203,6 +6203,9 @@ class Translations$holyarrs$en {
 	/// en: 'Session expired, sign in again'
 	String get needsSignIn => 'Session expired, sign in again';
 
+	/// en: 'Your HolyArrs session has expired. Sign in again to get the catalog and your requests back.'
+	String get sessionExpired => 'Your HolyArrs session has expired. Sign in again to get the catalog and your requests back.';
+
 	/// en: 'Not signed in'
 	String get signedOut => 'Not signed in';
 
@@ -10715,6 +10718,7 @@ extension on Translations {
 			'holyarrs.notConfigured' => 'This build has no HolyArrs address',
 			'holyarrs.reconnect' => 'Sign in again',
 			'holyarrs.needsSignIn' => 'Session expired, sign in again',
+			'holyarrs.sessionExpired' => 'Your HolyArrs session has expired. Sign in again to get the catalog and your requests back.',
 			'holyarrs.signedOut' => 'Not signed in',
 			'holyarrs.signIn' => 'Sign in',
 			'holyarrs.signOut' => 'Sign out',

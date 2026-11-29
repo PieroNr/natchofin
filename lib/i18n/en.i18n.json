@@ -2579,6 +2579,7 @@
     "notConfigured": "This build has no HolyArrs address",
     "reconnect": "Sign in again",
     "needsSignIn": "Session expired, sign in again",
+    "sessionExpired": "Your HolyArrs session has expired. Sign in again to get the catalog and your requests back.",
     "signedOut": "Not signed in",
     "signIn": "Sign in",
     "signOut": "Sign out",

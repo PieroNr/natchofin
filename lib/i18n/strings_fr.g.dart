@@ -2473,6 +2473,7 @@ class _Translations$holyarrs$fr extends Translations$holyarrs$en {
 	@override String get notConfigured => 'Cette version ne connaît pas d\'adresse HolyArrs';
 	@override String get reconnect => 'Se reconnecter';
 	@override String get needsSignIn => 'Session expirée, reconnectez-vous';
+	@override String get sessionExpired => 'Votre session HolyArrs a expiré. Reconnectez-vous pour retrouver le catalogue et vos demandes.';
 	@override String get signedOut => 'Non connecté';
 	@override String get signIn => 'Se connecter';
 	@override String get signOut => 'Se déconnecter';
@@ -5832,6 +5833,7 @@ extension on TranslationsFr {
 			'holyarrs.notConfigured' => 'Cette version ne connaît pas d\'adresse HolyArrs',
 			'holyarrs.reconnect' => 'Se reconnecter',
 			'holyarrs.needsSignIn' => 'Session expirée, reconnectez-vous',
+			'holyarrs.sessionExpired' => 'Votre session HolyArrs a expiré. Reconnectez-vous pour retrouver le catalogue et vos demandes.',
 			'holyarrs.signedOut' => 'Non connecté',
 			'holyarrs.signIn' => 'Se connecter',
 			'holyarrs.signOut' => 'Se déconnecter',

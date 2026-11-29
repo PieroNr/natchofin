@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../focus/focusable_button.dart';
+import '../../focus/focusable_text_field.dart';
 import '../../i18n/strings.g.dart';
 import '../../providers/holyarrs_account_provider.dart';
 import '../../services/holyarrs/holyarrs_messages.dart';
@@ -23,7 +25,10 @@ class _HolyArrsSignInDialog extends StatefulWidget {
 class _HolyArrsSignInDialogState extends State<_HolyArrsSignInDialog> {
   late final TextEditingController _user = TextEditingController(text: widget.account.lastUserName ?? '');
   final TextEditingController _password = TextEditingController();
+  final FocusNode _userFocus = FocusNode(debugLabel: 'HolyArrsSignIn:User');
   final FocusNode _passwordFocus = FocusNode(debugLabel: 'HolyArrsSignIn:Password');
+  final FocusNode _submitFocus = FocusNode(debugLabel: 'HolyArrsSignIn:Submit');
+  final FocusNode _cancelFocus = FocusNode(debugLabel: 'HolyArrsSignIn:Cancel');
   bool _busy = false;
   String? _error;
 
@@ -31,7 +36,10 @@ class _HolyArrsSignInDialogState extends State<_HolyArrsSignInDialog> {
   void dispose() {
     _user.dispose();
     _password.dispose();
+    _userFocus.dispose();
     _passwordFocus.dispose();
+    _submitFocus.dispose();
+    _cancelFocus.dispose();
     super.dispose();
   }
 
@@ -63,16 +71,20 @@ class _HolyArrsSignInDialogState extends State<_HolyArrsSignInDialog> {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextField(
+          FocusableTextFormField(
             controller: _user,
+            focusNode: _userFocus,
             autofocus: !hasUser,
             enabled: !_busy,
+            autocorrect: false,
+            enableSuggestions: false,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(labelText: t.holyarrs.userName),
-            onSubmitted: (_) => _passwordFocus.requestFocus(),
+            onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+            onNavigateDown: _passwordFocus.requestFocus,
           ),
           const SizedBox(height: 12),
-          TextField(
+          FocusableTextFormField(
             controller: _password,
             focusNode: _passwordFocus,
             autofocus: hasUser,
@@ -80,7 +92,9 @@ class _HolyArrsSignInDialogState extends State<_HolyArrsSignInDialog> {
             obscureText: true,
             textInputAction: TextInputAction.go,
             decoration: InputDecoration(labelText: t.holyarrs.password),
-            onSubmitted: (_) => _busy ? null : _submit(),
+            onFieldSubmitted: (_) => _busy ? null : _submit(),
+            onNavigateUp: _userFocus.requestFocus,
+            onNavigateDown: _submitFocus.requestFocus,
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
@@ -89,8 +103,24 @@ class _HolyArrsSignInDialogState extends State<_HolyArrsSignInDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(false), child: Text(t.common.cancel)),
-        FilledButton(onPressed: _busy ? null : _submit, child: Text(t.holyarrs.signIn)),
+        FocusableButton(
+          focusNode: _cancelFocus,
+          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+          onNavigateUp: _passwordFocus.requestFocus,
+          onNavigateRight: _submitFocus.requestFocus,
+          child: TextButton(
+            onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+            child: Text(t.common.cancel),
+          ),
+        ),
+        FocusableButton(
+          focusNode: _submitFocus,
+          useBackgroundFocus: true,
+          onPressed: _busy ? null : _submit,
+          onNavigateUp: _passwordFocus.requestFocus,
+          onNavigateLeft: _cancelFocus.requestFocus,
+          child: FilledButton(onPressed: _busy ? null : _submit, child: Text(t.holyarrs.signIn)),
+        ),
       ],
     );
   }
