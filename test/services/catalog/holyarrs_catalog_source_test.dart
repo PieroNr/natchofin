@@ -123,14 +123,72 @@ void main() {
     }
   });
 
-  test('search uses suggestions and ignores one-letter queries', () async {
+  test('search looks up movies and shows, exact titles first, and ignores one-letter queries', () async {
     final (source, server) = await signedIn();
+    server.exploreRoutes['/api/v1/titles/lookup'] = (r) => {
+      'movies': [
+        {
+          'name': 'Dune: Part Two',
+          'year': 2024,
+          'ids': {'tmdb': '693134'},
+          'title_id': 4,
+        },
+        {
+          'name': 'Dune',
+          'year': 2021,
+          'ids': {'tmdb': '438631'},
+          'poster': 'https://image.tmdb.org/t/p/w500/d.jpg',
+        },
+        {
+          'name': 'Hidden',
+          'year': 2020,
+          'ids': {'tmdb': '1'},
+          'hidden': true,
+        },
+        {'name': 'No id', 'year': 2020, 'ids': {}},
+      ],
+    };
+    server.exploreRoutes['/api/v1/shows/lookup'] = (r) => {
+      'shows': [
+        {
+          'name': 'Dune: Prophecy',
+          'year': 2024,
+          'ids': {'tmdb': '90228'},
+          'ask': {'state': 'asked'},
+        },
+        {
+          'name': 'Düne',
+          'year': 0,
+          'ids': {'tvdb': '5'},
+        },
+      ],
+    };
     expect(await source.search('d'), isEmpty);
-    expect(server.requests.where((r) => r.url.path == '/api/v1/search/suggest'), isEmpty);
+    expect(server.requests.where((r) => r.url.path.endsWith('/lookup')), isEmpty);
 
     final found = await source.search('dune');
-    expect(found.single.ids.tmdb, 1170608);
-    expect(server.requests.last.url.queryParameters['q'], 'dune');
+    expect(found.map((i) => i.title), ['Dune', 'Dune: Part Two', 'Dune: Prophecy']);
+    expect(found.first.year, 2021);
+    expect(found.first.posterUrl, 'https://image.tmdb.org/t/p/w500/d.jpg');
+    expect(found[1].serverState?.availability, CatalogAvailability.available);
+    expect(found[2].kind, MediaKind.show);
+    expect(found[2].serverState?.request, CatalogRequestState.pending);
+    expect(server.requests.last.url.queryParameters['term'], 'dune');
+  });
+
+  test('search keeps the movies when the shows lookup fails', () async {
+    final (source, server) = await signedIn();
+    server.exploreRoutes['/api/v1/titles/lookup'] = (_) => {
+      'movies': [
+        {
+          'name': 'Dune',
+          'year': 2021,
+          'ids': {'tmdb': '438631'},
+        },
+      ],
+    };
+    server.failPath = '/api/v1/shows/lookup';
+    expect((await source.search('dune')).single.title, 'Dune');
   });
 
   test('the detail adds cast and similar titles', () async {

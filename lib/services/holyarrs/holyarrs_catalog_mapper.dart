@@ -111,6 +111,28 @@ CatalogItem? holyArrsSuggestItem(Map<String, dynamic> json, {String? baseUrl}) {
   );
 }
 
+/// Un résultat de recherche (`/titles/lookup`, `/shows/lookup`). `title_id`
+/// signale un titre déjà dans la bibliothèque ; les titres masqués et ceux
+/// sans identifiant TMDB sont ignorés.
+CatalogItem? holyArrsLookupItem(Map<String, dynamic> json, MediaKind kind, {String? baseUrl}) {
+  final ids = json['ids'];
+  final tmdb = ids is Map ? _int(ids['tmdb']) : null;
+  final title = _text(json['name']);
+  if (tmdb == null || title == null || json['hidden'] == true) return null;
+  final year = _int(json['year']);
+  final titleId = _int(json['title_id']);
+  return CatalogItem(
+    source: CatalogSourceId.holyarrs,
+    kind: kind,
+    title: title,
+    year: year == null || year <= 0 ? null : year,
+    overview: _text(json['overview']),
+    ids: CatalogItemIds(tmdb: tmdb),
+    posterUrl: _image(json['poster'], baseUrl),
+    serverState: holyArrsServerState({'in_library': titleId != null && titleId > 0, 'ask': json['ask']}),
+  );
+}
+
 /// La fiche détaillée (`/metadata/{kind}/{tmdb}`).
 CatalogDetail holyArrsDetail(CatalogItem item, Map<String, dynamic> json, {String? baseUrl}) {
   final full = holyArrsItem(json, baseUrl: baseUrl);

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../media/media_kind.dart';
 import '../../models/catalog/catalog_item.dart';
 import '../../utils/external_ids.dart';
+import '../../utils/search_relevance.dart';
 import '../holyarrs/holyarrs_asks.dart';
 import '../holyarrs/holyarrs_catalog_mapper.dart';
 import '../holyarrs/holyarrs_exceptions.dart';
@@ -155,21 +156,50 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
   @override
   Future<CatalogPage> fetchRow(CatalogRowId row, {int page = 1, int limit = 25}) async => const CatalogPage(items: []);
 
+  /// Films et séries, comme la page Recherche de HolyArrs : les deux
+  /// recherches TMDB partent ensemble, une seule en échec n'efface pas
+  /// l'autre. Titres exacts d'abord (casse et accents ignorés), puis films
+  /// et séries alternés dans l'ordre de pertinence de TMDB.
   @override
-  Future<List<CatalogItem>> search(String query, {int limit = 30}) async {
+  Future<List<CatalogItem>> search(String query, {int limit = 40}) async {
     final q = query.trim();
     if (q.length < 2) return const [];
-    final Map<String, dynamic> body;
-    try {
-      body = await _get('/api/v1/search/suggest', query: {'q': q});
-    } on HolyArrsException catch (e) {
-      throw HolyArrsCatalogError(holyArrsErrorMessage(e));
+    HolyArrsException? failure;
+    Future<List<CatalogItem>?> lookup(String path, String key, MediaKind kind) async {
+      try {
+        final list = (await _get(path, query: {'term': q}))[key];
+        if (list is! List) return const [];
+        return [
+          for (final i in list)
+            if (i is Map<String, dynamic>) ?holyArrsLookupItem(i, kind, baseUrl: baseUrl),
+        ];
+      } on HolyArrsException catch (e) {
+        failure = e;
+        return null;
+      }
     }
-    final items = body['items'];
-    if (items is! List) return const [];
+
+    final (movies, shows) = await (
+      lookup('/api/v1/titles/lookup', 'movies', MediaKind.movie),
+      lookup('/api/v1/shows/lookup', 'shows', MediaKind.show),
+    ).wait;
+    if (movies == null && shows == null) throw HolyArrsCatalogError(holyArrsErrorMessage(failure!));
+    final mixed = <CatalogItem>[];
+    final m = movies ?? const <CatalogItem>[];
+    final s = shows ?? const <CatalogItem>[];
+    for (var i = 0; i < m.length || i < s.length; i++) {
+      if (i < m.length) mixed.add(m[i]);
+      if (i < s.length) mixed.add(s[i]);
+    }
+    final key = foldSearchText(q);
+    final exact = [
+      for (final item in mixed)
+        if (foldSearchText(item.title) == key) item,
+    ];
     return [
-      for (final i in items)
-        if (i is Map<String, dynamic>) ?holyArrsSuggestItem(i, baseUrl: baseUrl),
+      ...exact,
+      for (final item in mixed)
+        if (!exact.contains(item)) item,
     ].take(limit).toList();
   }
 

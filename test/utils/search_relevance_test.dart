@@ -10,6 +10,11 @@ import 'package:plezy/utils/search_relevance.dart';
 import '../test_helpers/media_items.dart';
 
 void main() {
+  test('foldSearchText ignores case and accents', () {
+    expect(foldSearchText("L'Odyssée"), foldSearchText("l'odyssee"));
+    expect(foldSearchText('Amélie'), 'amelie');
+  });
+
   group('normalizeSearchText', () {
     test('normalizes canonical, compatibility, separator, and typography variants', () {
       expect(normalizeSearchText('Amélie'), normalizeSearchText('Ame\u0301lie'));
