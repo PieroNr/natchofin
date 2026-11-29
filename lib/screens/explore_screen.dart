@@ -199,11 +199,16 @@ class ExploreScreenState extends State<ExploreScreen>
 
   /// Recharge, puis pose le focus sur ce qui s'affiche : les rangées, ou de
   /// nouveau Réessayer si l'échec persiste.
+  /// Le bouton disparaît pendant le chargement. Le focus ne revient à
+  /// l'Explorateur que s'il n'a été posé nulle part entre-temps : un
+  /// utilisateur parti ailleurs le garde.
   Future<void> _retry() async {
     await _explore.load();
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) focusActiveTabIfReady();
+      if (!mounted) return;
+      final current = FocusManager.instance.primaryFocus;
+      if (current == null || current == _retryFocusNode || current is FocusScopeNode) focusActiveTabIfReady();
     });
   }
 

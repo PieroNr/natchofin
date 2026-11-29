@@ -360,9 +360,23 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   /// et propose Réessayer. Un titre inconnu (404) n'est pas une panne.
   bool _detailFailed = false;
 
+  bool _retryingDetail = false;
+
+  /// Le bouton reste en place pendant le rechargement, pour que la
+  /// télécommande garde son focus. Si le détail arrive, le bouton disparaît
+  /// et le focus passe à la première action de la fiche.
   Future<void> _retryDetail() async {
-    setState(() => _detailFailed = false);
-    await _loadDetail(subscribeRatings: false);
+    if (_retryingDetail) return;
+    _retryingDetail = true;
+    try {
+      await _loadDetail(subscribeRatings: false);
+    } finally {
+      _retryingDetail = false;
+    }
+    if (!mounted || _detailFailed) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _actionBarKey.currentState?.requestFocusOnFirst();
+    });
   }
 
   Future<void> _loadDetail({bool subscribeRatings = true}) async {
@@ -378,6 +392,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         _syncDetailCollections(detail.item);
         _replaceRelationFocusNodes(relationEntries.length);
         setState(() {
+          _detailFailed = false;
           _detailItem = _withAskedState(detail.item);
           _cast = detail.cast;
           _related = detail.related;

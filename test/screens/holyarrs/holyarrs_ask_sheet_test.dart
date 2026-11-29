@@ -220,6 +220,8 @@ void main() {
     });
     await open(tester, source, item: _show);
     expect(FocusManager.instance.primaryFocus?.debugLabel, isNot('holyarrs_ask_confirm'));
+    final confirm = find.descendant(of: find.byType(Dialog), matching: find.byType(FilledButton));
+    expect(tester.widget<FilledButton>(confirm.last).onPressed, isNull);
 
     seasons.complete(_json(200, _seasons()));
     await settle(tester);

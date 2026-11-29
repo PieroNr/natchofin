@@ -68,6 +68,7 @@ class _FakeCatalogSource implements CatalogSource {
 
   final CatalogDetail? detail;
   Object? detailError;
+  Duration? detailDelay;
   final Completer<CatalogDetail>? detailCompleter;
   int fetchDetailCalls = 0;
   @override
@@ -85,6 +86,8 @@ class _FakeCatalogSource implements CatalogSource {
   @override
   Future<CatalogDetail> fetchDetail(CatalogItem item, {int castLimit = 20, int relatedLimit = 20}) async {
     fetchDetailCalls++;
+    final delay = detailDelay;
+    if (delay != null) await Future<void>.delayed(delay);
     final completer = detailCompleter;
     if (completer != null) return completer.future;
     final error = detailError;
@@ -1216,6 +1219,33 @@ void main() {
     expect(source.fetchDetailCalls, 2);
     expect(find.text(t.explore.detail.loadFailed), findsNothing);
     expect(find.text(t.explore.cast), findsOneWidget);
+  });
+
+  testWidgets('Retry keeps the remote focus whether the detail fails again or loads', (tester) async {
+    final source = _FakeCatalogSource(detailError: StateError('detail unavailable'));
+    await _pumpDetail(tester, source);
+    FocusManager.instance.rootScope.descendants
+        .firstWhere((n) => n.debugLabel == 'catalog_retry_detail')
+        .requestFocus();
+    await tester.pumpAndSettle();
+    source.detailDelay = const Duration(seconds: 1);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(source.fetchDetailCalls, 2);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_retry_detail');
+
+    source.detailError = null;
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(source.fetchDetailCalls, 3);
+    expect(find.text(t.explore.detail.loadFailed), findsNothing);
+    final focused = FocusManager.instance.primaryFocus?.debugLabel ?? '';
+    expect(focused, startsWith('catalog_'));
   });
 
   testWidgets('spoiler tags stay hidden until the focusable reveal action is pressed', (tester) async {

@@ -168,6 +168,48 @@ void main() {
       expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchCatalogRetry');
     });
 
+    testWidgets('the catalog Retry keeps the remote focus, then hands it to the catalog', (tester) async {
+      var down = true;
+      final holyArrs = HolyArrsCatalogSource((method, path, {Object? jsonBody, Map<String, String>? query}) async {
+        if (down) return http.Response('{"error":"down"}', 503);
+        if (path == '/api/v1/titles/lookup') return http.Response(jsonEncode({'movies': movies}), 200);
+        if (path == '/api/v1/shows/lookup') return http.Response(jsonEncode({'shows': shows}), 200);
+        return http.Response('{}', 404);
+      });
+      await _pumpTvSearchScreen(tester, holyArrs: holyArrs);
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      FocusManager.instance.rootScope.descendants
+          .firstWhere((n) => n.debugLabel == 'SearchCatalogRetry')
+          .requestFocus();
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchCatalogRetry');
+
+      down = false;
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('Catalog Movie'), findsOneWidget);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchCatalogAll');
+    });
+
+    testWidgets('submitting with an empty library moves to the catalog Retry', (tester) async {
+      await _pumpTvSearchScreen(tester, holyArrs: catalogDown(), items: const []);
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchCatalogRetry');
+    });
+
     testWidgets('an empty library with a failing catalog is not reported as no results', (tester) async {
       await _pumpTvSearchScreen(tester, holyArrs: catalogDown(), items: const []);
       await tester.pumpAndSettle();

@@ -68,6 +68,8 @@ class _FakeCatalogSource implements CatalogSource, CatalogHubSource {
 
   @override
   Future<CatalogPage> fetchRow(CatalogRowId row, {int page = 1, int limit = 25}) async {
+    final delay = _rowsDelay;
+    if (delay != null) await Future<void>.delayed(delay);
     if (_rowsFail) throw Exception('rows boom');
     final item =
         rowItem ??
@@ -162,6 +164,7 @@ class _FakeCatalogSourcesProvider extends CatalogSourcesProvider {
 
 /// Toutes les rangées des fausses sources échouent.
 var _rowsFail = false;
+Duration? _rowsDelay;
 
 Future<_FakeCatalogSourcesProvider> _pumpExplore(
   WidgetTester tester, {
@@ -242,6 +245,7 @@ void main() {
     await SettingsService.getInstance();
     TvDetectionService.debugSetAppleTVOverride(true);
     _rowsFail = false;
+    _rowsDelay = null;
   });
 
   tearDown(() {
@@ -520,6 +524,29 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.select);
       await tester.pumpAndSettle();
       expect(find.byType(ErrorStateWidget), findsNothing);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_browse_rail');
+    });
+
+    testWidgets('TV: a slow Retry does not pull the focus back once the user moved on', (tester) async {
+      _rowsFail = true;
+      await _pumpExplore(tester, tv: true);
+      (tester.state(find.byType(ExploreScreen)) as FocusableTab).focusActiveTabIfReady();
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'ExploreRetry');
+
+      _rowsFail = false;
+      _rowsDelay = const Duration(seconds: 1);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pump();
+      tester.state<FocusableActionBarState>(find.byType(FocusableActionBar).first).requestFocusOnFirst();
+      await tester.pump();
+      final elsewhere = FocusManager.instance.primaryFocus;
+      expect(elsewhere?.debugLabel, isNot('ExploreRetry'));
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.byType(ErrorStateWidget), findsNothing);
+      expect(FocusManager.instance.primaryFocus, same(elsewhere));
     });
 
     testWidgets('TV: Down from the toolbar reaches Retry on a failed Explorer', (tester) async {

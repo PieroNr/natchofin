@@ -117,7 +117,7 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
 
   bool get _canAsk {
     final quota = _limit?.forKind(widget.item.kind);
-    return quota != null && !quota.exhausted && !_sending && !_alreadyAsked;
+    return quota != null && !quota.exhausted && !_sending && !_seasonsLoading && !_alreadyAsked;
   }
 
   Future<void> _send() async {

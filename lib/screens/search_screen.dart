@@ -95,6 +95,18 @@ class _SearchScreenState extends State<SearchScreen>
   final _hubFocusMemory = HubFocusMemory();
   late final FocusNode _firstCatalogNode = FocusNode(debugLabel: 'SearchCatalogFirst');
   final FocusNode _catalogRetryNode = FocusNode(debugLabel: 'SearchCatalogRetry');
+
+  /// Réessayer démonte le bouton le temps du chargement : le focus revient
+  /// au catalogue (ou au bouton, s'il échoue encore) une fois la recherche
+  /// terminée.
+  String? _refocusCatalogForQuery;
+
+  void _retryCatalog() {
+    final query = lastSearchedQuery;
+    _refocusCatalogForQuery = query;
+    unawaited(runSearch(query));
+  }
+
   late final FocusNode _catalogAllChip = FocusNode(debugLabel: 'SearchCatalogAll');
   late final FocusNode _catalogMoviesChip = FocusNode(debugLabel: 'SearchCatalogMovies');
   late final FocusNode _catalogShowsChip = FocusNode(debugLabel: 'SearchCatalogShows');
@@ -230,6 +242,7 @@ class _SearchScreenState extends State<SearchScreen>
   @override
   void onSearchError(Object error) {
     _focusResultsForQuery = null;
+    _refocusCatalogForQuery = null;
     _pendingSearchOutcome = null;
     _pendingCatalog = null;
     _catalogResults = const [];
@@ -244,6 +257,7 @@ class _SearchScreenState extends State<SearchScreen>
   @override
   void onSearchCleared() {
     _focusResultsForQuery = null;
+    _refocusCatalogForQuery = null;
     _pendingSearchOutcome = null;
     _pendingCatalog = null;
     _catalogResults = const [];
@@ -287,9 +301,22 @@ class _SearchScreenState extends State<SearchScreen>
       showAppSnackBar(context, t.messages.searchPartialResults);
     }
 
+    if (_refocusCatalogForQuery == query) {
+      _refocusCatalogForQuery = null;
+      _focusResultsForQuery = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (_catalogFailed || _visibleCatalog.isNotEmpty) {
+          _focusCatalog();
+        } else if (_libraryItems.isNotEmpty) {
+          _focusLibraryRow();
+        }
+      });
+      return;
+    }
     if (_focusResultsForQuery == null || _focusResultsForQuery != query) return;
     _focusResultsForQuery = null;
-    if (results.isEmpty && _catalogResults.isEmpty) return;
+    if (results.isEmpty && _catalogResults.isEmpty && !_catalogFailed) return;
     if (searchController.text.trim() != query) return; // user kept editing
     if (_catalogLayout) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -749,11 +776,7 @@ class _SearchScreenState extends State<SearchScreen>
                 const SizedBox(width: 12),
                 Flexible(child: Text(t.holyarrs.search.catalogUnavailable, style: theme.textTheme.bodyLarge)),
                 const SizedBox(width: 16),
-                FilledButton.tonal(
-                  focusNode: _catalogRetryNode,
-                  onPressed: () => unawaited(runSearch(lastSearchedQuery)),
-                  child: Text(t.common.retry),
-                ),
+                FilledButton.tonal(focusNode: _catalogRetryNode, onPressed: _retryCatalog, child: Text(t.common.retry)),
               ],
             ),
           ),
