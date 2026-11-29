@@ -78,6 +78,9 @@ CatalogItem? holyArrsItem(Map<String, dynamic> json, {String? baseUrl}) {
     source: CatalogSourceId.holyarrs,
     kind: kind,
     title: title,
+    // Le titre original sert au rapprochement avec Jellyfin, qui peut
+    // connaître le titre sous une autre langue que celle de l'app.
+    originalTitle: _text(json['original_title']),
     year: _int(json['year']),
     overview: _text(json['overview']),
     genres: _strings(json['genres']),
@@ -125,6 +128,7 @@ CatalogDetail holyArrsDetail(CatalogItem item, Map<String, dynamic> json, {Strin
     source: CatalogSourceId.holyarrs,
     kind: item.kind,
     title: full?.title ?? item.title,
+    originalTitle: full?.originalTitle,
     year: full?.year,
     overview: full?.overview,
     runtimeMinutes: _int(json['runtime_minutes']),

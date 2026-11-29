@@ -1,3 +1,4 @@
+import 'package:plezy/services/catalog/catalog_library_matcher.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/models/catalog/catalog_item.dart';
@@ -101,6 +102,14 @@ void main() {
     expect(detail.cast.single.name, 'Robert Downey Jr.');
     expect(detail.cast.single.secondary, 'Tony Stark');
     expect(detail.related.map((i) => i.title), ['Black Panther']);
+  });
+
+  test('the original title feeds the library lookup, whatever the app language', () {
+    final base = holyArrsItem({..._row, 'name': "L'Odyssée"})!;
+    final detail = holyArrsDetail(base, {..._row, 'name': "L'Odyssée", 'original_title': 'The Odyssey'});
+    expect(detail.item.originalTitle, 'The Odyssey');
+    expect(CatalogLibraryMatcher.lookupTitles(detail.item).take(2), ['The Odyssey', "L'Odyssée"]);
+    expect(holyArrsItem({..._row, 'original_title': 'Original'})!.originalTitle, 'Original');
   });
 
   group('server state', () {
