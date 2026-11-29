@@ -302,6 +302,12 @@ class _SearchScreenState extends State<SearchScreen>
   void handleSearchSubmit() {
     final query = searchController.text.trim();
     if (query.isEmpty) return;
+    // Résultats déjà là : on y descend, sans relancer la recherche (le
+    // mélange ne connaît que les résultats de la bibliothèque).
+    if (_catalogLayout && _hasAnyResults && !isSearching && query == lastSearchedQuery) {
+      _focusFirstAnyResult();
+      return;
+    }
     if ((searchResults.isEmpty && _catalogResults.isEmpty) || isSearching || query != lastSearchedQuery) {
       _focusResultsForQuery = query;
     }

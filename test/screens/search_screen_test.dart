@@ -125,6 +125,22 @@ void main() {
       expect(find.text('Catalog Movie'), findsOneWidget);
     });
 
+    testWidgets('submitting once the results are in moves to them', (tester) async {
+      await _pumpTvSearchScreen(tester, holyArrs: _holyArrsSearching(movies, shows), items: const []);
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.text('Catalog Movie'), findsOneWidget);
+
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchCatalogAll');
+      expect(find.text('Catalog Movie'), findsOneWidget);
+    });
+
     testWidgets('down from the field reaches the library row, then the filters', (tester) async {
       await _pumpTvSearchScreen(tester, holyArrs: _holyArrsSearching(movies, shows));
       await tester.pumpAndSettle();
