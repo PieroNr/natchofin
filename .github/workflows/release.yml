@@ -1,0 +1,93 @@
+name: Release Android
+
+# Un tag vX.Y.Z produit les APK signés (télé, téléphones) et les publie dans
+# une version GitHub. Les adresses des serveurs et la clé de signature
+# viennent des secrets du dépôt, jamais du code.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: "3.47.1"
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - run: flutter pub get --enforce-lockfile --no-example
+
+      - name: Signature
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/natchofin.jks
+          {
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=natchofin.jks"
+          } > android/key.properties
+
+      - name: Version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then name="${GITHUB_REF_NAME#v}"; else name="0.0.0-dev"; fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          # Toujours au-dessus des versions déjà installées à la main.
+          echo "code=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+
+      - name: APK
+        env:
+          JELLYFIN_URL: ${{ secrets.NATCHOFIN_JELLYFIN_URL }}
+          HOLYARRS_URL: ${{ secrets.NATCHOFIN_HOLYARRS_URL }}
+        run: |
+          flutter build apk --release --split-per-abi \
+            --build-name="${{ steps.version.outputs.name }}" \
+            --build-number="${{ steps.version.outputs.code }}" \
+            --dart-define=NATCHOFIN_JELLYFIN_URL="$JELLYFIN_URL" \
+            --dart-define=NATCHOFIN_HOLYARRS_URL="$HOLYARRS_URL"
+          cd build/app/outputs/flutter-apk
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            mv "app-$abi-release.apk" "natchofin-${{ steps.version.outputs.name }}-$abi.apk"
+          done
+
+      - name: Nettoyage de la clé
+        if: always()
+        run: rm -f android/app/natchofin.jks android/key.properties
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: natchofin-apk
+          path: build/app/outputs/flutter-apk/natchofin-*.apk
+
+      - name: Version GitHub
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" build/app/outputs/flutter-apk/natchofin-*.apk \
+            --repo "$GITHUB_REPOSITORY" --title "Natchofin $GITHUB_REF_NAME" \
+            --notes "armeabi-v7a : Chromecast et la plupart des télés. arm64-v8a : téléphones et télés récentes."
