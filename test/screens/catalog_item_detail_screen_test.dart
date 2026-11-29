@@ -25,6 +25,7 @@ import 'package:plezy/providers/catalog_sources_provider.dart';
 import 'package:plezy/providers/multi_server_provider.dart';
 import 'package:plezy/providers/seerr_account_provider.dart';
 import 'package:plezy/screens/catalog_item_detail_screen.dart';
+import 'package:plezy/widgets/labeled_action_button.dart';
 import 'package:plezy/services/catalog/catalog_source.dart';
 import 'package:plezy/services/catalog/catalog_library_matcher.dart';
 import 'package:plezy/services/catalog/holyarrs_catalog_source.dart';
@@ -576,7 +577,7 @@ void main() {
         settle: false,
       );
       await tester.pump(const Duration(milliseconds: 500));
-      final second = find.byTooltip(t.explore.detail.watchTrailer);
+      final second = find.byTooltip(t.explore.detail.trailer);
       Focus.of(tester.element(second)).requestFocus();
       await tester.pump();
 
@@ -595,6 +596,46 @@ void main() {
       );
 
       expect(find.byTooltip(t.common.play), findsNothing);
+    });
+
+    testWidgets('detail actions spell out their label, Ask leads when nothing plays', (tester) async {
+      const withTrailer = CatalogItem(
+        source: CatalogSourceId.holyarrs,
+        kind: MediaKind.movie,
+        title: 'Catalog Movie',
+        ids: CatalogItemIds(tmdb: 1),
+        trailerUrl: 'https://www.youtube.com/watch?v=x',
+      );
+      await _pumpDetail(tester, _FakeCatalogSource(), item: withTrailer, holyArrs: holyArrs([]));
+
+      LabeledActionButton button(String label) => tester.widget<LabeledActionButton>(
+        find.ancestor(of: find.text(label), matching: find.byType(LabeledActionButton)),
+      );
+      expect(button(t.holyarrs.ask.action).primary, isTrue);
+      expect(button(t.explore.detail.trailer).primary, isFalse);
+    });
+
+    testWidgets('Play leads and Ask follows when the title is in the library', (tester) async {
+      const pendingShow = CatalogItem(
+        source: CatalogSourceId.holyarrs,
+        kind: MediaKind.show,
+        title: 'Catalog Show',
+        ids: CatalogItemIds(tmdb: 1),
+        serverState: CatalogServerState(availability: CatalogAvailability.available),
+      );
+      await _pumpDetail(
+        tester,
+        _FakeCatalogSource(),
+        item: pendingShow,
+        holyArrs: holyArrs([]),
+        matches: [_libraryCopy(id: 'copy-1', libraryTitle: 'Séries')],
+      );
+
+      LabeledActionButton button(String label) => tester.widget<LabeledActionButton>(
+        find.ancestor(of: find.text(label), matching: find.byType(LabeledActionButton)),
+      );
+      expect(button(t.common.play).primary, isTrue);
+      expect(button(t.holyarrs.ask.action).primary, isFalse);
     });
 
     testWidgets('shows Ask for a HolyArrs title not in the library', (tester) async {
@@ -686,7 +727,7 @@ void main() {
 
       await tester.tap(find.byTooltip(t.holyarrs.ask.action));
       await tester.pumpAndSettle();
-      expect(find.text(t.holyarrs.ask.confirm), findsOneWidget);
+      expect(find.descendant(of: find.byType(Dialog), matching: find.text(t.holyarrs.ask.confirm)), findsOneWidget);
       expect(FocusManager.instance.primaryFocus?.debugLabel, 'holyarrs_ask_confirm');
 
       // Sur la télécommande, l'appui et le relâchement arrivent à des
@@ -696,7 +737,7 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.goBack, physicalKey: PhysicalKeyboardKey.escape);
       await tester.pumpAndSettle();
 
-      expect(find.text(t.holyarrs.ask.confirm), findsNothing);
+      expect(find.descendant(of: find.byType(Dialog), matching: find.text(t.holyarrs.ask.confirm)), findsNothing);
       expect(find.byTooltip(t.holyarrs.ask.action), findsOneWidget);
       expect(calls, isNot(contains('POST /api/v1/asks')));
     });
@@ -712,7 +753,7 @@ void main() {
 
       await tester.tap(find.byTooltip(t.holyarrs.ask.action));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.holyarrs.ask.confirm));
+      await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text(t.holyarrs.ask.confirm)));
       await tester.pumpAndSettle();
       // Réponse construite avant l'enregistrement de la demande : sans `ask`.
       metadata.complete(
@@ -737,7 +778,7 @@ void main() {
 
       await tester.tap(find.byTooltip(t.holyarrs.ask.action));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.holyarrs.ask.confirm));
+      await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text(t.holyarrs.ask.confirm)));
       await tester.pumpAndSettle();
 
       expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
@@ -752,7 +793,7 @@ void main() {
 
       await tester.tap(find.byTooltip(t.holyarrs.ask.action));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.holyarrs.ask.confirm));
+      await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text(t.holyarrs.ask.confirm)));
       await tester.pumpAndSettle();
 
       expect(calls, contains('POST /api/v1/asks'));
@@ -1312,7 +1353,7 @@ void main() {
     final source = _FakeCatalogSource(detailCompleter: detailCompleter);
 
     await _pumpDetail(tester, source);
-    expect(find.byTooltip(t.explore.detail.watchTrailer), findsNothing);
+    expect(find.byTooltip(t.explore.detail.trailer), findsNothing);
 
     detailCompleter.complete(
       const CatalogDetail(
@@ -1327,7 +1368,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip(t.explore.detail.watchTrailer), findsOneWidget);
+    expect(find.byTooltip(t.explore.detail.trailer), findsOneWidget);
   });
 
   testWidgets('says so when an outbound link cannot be opened', (tester) async {
@@ -1378,7 +1419,7 @@ void main() {
       _FakeCatalogSource(detail: const CatalogDetail(item: item)),
       item: item,
     );
-    await tester.tap(find.byTooltip(t.explore.detail.watchTrailer));
+    await tester.tap(find.byTooltip(t.explore.detail.trailer));
     await tester.pumpAndSettle();
 
     expect(find.text(t.explore.detail.trailerUnavailable), findsOneWidget);
@@ -1451,7 +1492,7 @@ void main() {
         _FakeCatalogSource(detail: const CatalogDetail(item: trailerItem)),
         item: trailerItem,
       );
-      await tester.tap(find.byTooltip(t.explore.detail.watchTrailer));
+      await tester.tap(find.byTooltip(t.explore.detail.trailer));
       await tester.pumpAndSettle();
 
       expect(opened, ['youtube://www.youtube.com/watch?v=dQw4w9WgXcQ']);
@@ -1466,7 +1507,7 @@ void main() {
         _FakeCatalogSource(detail: const CatalogDetail(item: trailerItem)),
         item: trailerItem,
       );
-      await tester.tap(find.byTooltip(t.explore.detail.watchTrailer));
+      await tester.tap(find.byTooltip(t.explore.detail.trailer));
       await tester.pumpAndSettle();
 
       expect(find.text(t.explore.detail.trailerUnavailable), findsOneWidget);
@@ -1481,7 +1522,7 @@ void main() {
         item: trailerItem,
       );
 
-      expect(find.byTooltip(t.explore.detail.watchTrailer), findsNothing);
+      expect(find.byTooltip(t.explore.detail.trailer), findsNothing);
     });
 
     testWidgets("offers a library copy's own trailer without the YouTube app", (tester) async {
@@ -1500,7 +1541,7 @@ void main() {
       );
 
       expect(client.fetchedIds, ['copy-1']);
-      expect(find.byTooltip(t.explore.detail.watchTrailer), findsOneWidget);
+      expect(find.byTooltip(t.explore.detail.trailer), findsOneWidget);
       expect(opened, isEmpty);
     });
   });

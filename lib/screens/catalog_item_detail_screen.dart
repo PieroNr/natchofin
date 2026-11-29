@@ -52,6 +52,7 @@ import '../utils/rating_utils.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/trailer_urls.dart';
 import '../utils/video_player_navigation.dart';
+import '../widgets/labeled_action_button.dart';
 import '../widgets/app_bar_back_button.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/backend_badge.dart';
@@ -1604,9 +1605,14 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                                               if (_playableMatch case final MediaItem match)
                                                 FocusableAction(
                                                   debugLabel: 'catalog_play',
-                                                  icon: Symbols.play_arrow_rounded,
-                                                  tooltip: t.common.play,
                                                   onPressed: () => unawaited(_playMatch(match)),
+                                                  builder: (context, state) => LabeledActionButton(
+                                                    icon: Symbols.play_arrow_rounded,
+                                                    label: t.common.play,
+                                                    primary: true,
+                                                    showFocus: state.showFocus,
+                                                    onPressed: () => unawaited(_playMatch(match)),
+                                                  ),
                                                 ),
                                               if (_watchlistSource != null)
                                                 FocusableAction(
@@ -1641,16 +1647,25 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                                               if (_holyArrsAskSource case final HolyArrsCatalogSource holyArrs)
                                                 FocusableAction(
                                                   debugLabel: 'catalog_holyarrs_ask',
-                                                  icon: Symbols.download_rounded,
-                                                  tooltip: t.holyarrs.ask.action,
                                                   onPressed: () => unawaited(_askHolyArrs(hostContext, holyArrs)),
+                                                  builder: (context, state) => LabeledActionButton(
+                                                    icon: Symbols.add_circle_rounded,
+                                                    label: t.holyarrs.ask.action,
+                                                    primary: _playableMatch == null,
+                                                    showFocus: state.showFocus,
+                                                    onPressed: () => unawaited(_askHolyArrs(hostContext, holyArrs)),
+                                                  ),
                                                 ),
                                               if (_hasTrailer)
                                                 FocusableAction(
                                                   debugLabel: 'catalog_trailer',
-                                                  icon: Symbols.play_circle_rounded,
-                                                  tooltip: t.explore.detail.watchTrailer,
                                                   onPressed: () => unawaited(_playTrailer()),
+                                                  builder: (context, state) => LabeledActionButton(
+                                                    icon: Symbols.movie_rounded,
+                                                    label: t.explore.detail.trailer,
+                                                    showFocus: state.showFocus,
+                                                    onPressed: () => unawaited(_playTrailer()),
+                                                  ),
                                                 ),
                                             ],
                                           ),
