@@ -19,18 +19,15 @@ import '../mixins/debounced_media_search.dart';
 import '../mixins/mounted_set_state_mixin.dart';
 import '../mixins/refreshable.dart';
 import '../models/catalog/catalog_item.dart';
-import '../models/catalog/catalog_metadata.dart';
 import '../providers/catalog_sources_provider.dart';
 import '../providers/hidden_libraries_provider.dart';
 import '../providers/libraries_provider.dart';
 import '../providers/multi_server_provider.dart';
-import '../services/catalog/catalog_library_matcher.dart';
 import '../services/catalog/holyarrs_catalog_source.dart';
 import '../services/data_aggregation_service.dart';
 import '../services/settings_service.dart';
 import '../utils/app_logger.dart';
 import '../utils/catalog_navigation_helper.dart';
-import '../utils/media_navigation_helper.dart';
 import '../utils/platform_detector.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/media_server_http_client.dart';
@@ -480,23 +477,7 @@ class _SearchScreenState extends State<SearchScreen>
     if (_opening) return;
     _opening = true;
     try {
-      if (item.serverState?.availability == CatalogAvailability.available ||
-          item.serverState?.request == CatalogRequestState.approved) {
-        MediaItem? match;
-        try {
-          final result = await context.read<CatalogLibraryMatcher>().match(item);
-          match = result.items.where((m) => m.kind == item.kind).firstOrNull ?? result.items.firstOrNull;
-        } catch (e) {
-          appLogger.d('Library match failed for ${item.title}', error: e);
-        }
-        if (!mounted) return;
-        if (match != null) {
-          await navigateToMediaItemDetails(context, match);
-          return;
-        }
-      }
-      if (!mounted) return;
-      await navigateToCatalogItem(context, item);
+      await openHolyArrsCatalogItem(context, item);
       // Une demande faite depuis la fiche se voit au retour.
       final holyArrs = _holyArrs;
       if (mounted && holyArrs != null) {

@@ -1545,6 +1545,7 @@ class _Translations$navigation$fr extends Translations$navigation$en {
 	@override String get downloads => 'Téléchargements';
 	@override String get liveTv => 'TV en direct';
 	@override String get explore => 'Explorer';
+	@override String get asks => 'Demandes';
 }
 
 // Path: explore
@@ -2487,6 +2488,7 @@ class _Translations$holyarrs$fr extends Translations$holyarrs$en {
 	@override String get errorBuilding => 'Votre sélection est en préparation, réessayez dans un instant';
 	@override late final _Translations$holyarrs$ask$fr ask = _Translations$holyarrs$ask$fr._(_root);
 	@override late final _Translations$holyarrs$search$fr search = _Translations$holyarrs$search$fr._(_root);
+	@override late final _Translations$holyarrs$asks$fr asks = _Translations$holyarrs$asks$fr._(_root);
 }
 
 // Path: appIcon.names
@@ -3479,6 +3481,21 @@ class _Translations$holyarrs$search$fr extends Translations$holyarrs$search$en {
 	@override String get inLibrary => 'Dans ma bibliothèque';
 	@override String get allTitles => 'Tous les titres';
 	@override String get hint => 'Un film ou une série';
+}
+
+// Path: holyarrs.asks
+class _Translations$holyarrs$asks$fr extends Translations$holyarrs$asks$en {
+	_Translations$holyarrs$asks$fr._(TranslationsFr root) : this._root = root, super.internal(root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get all => 'Toutes';
+	@override String get pending => 'En attente';
+	@override String get approved => 'Validées';
+	@override String get declined => 'Refusées';
+	@override String get empty => 'Aucune demande pour l\'instant';
+	@override String get emptyFilter => 'Aucune demande dans cette catégorie';
 }
 
 /// The flat map containing all translations for locale <fr>.
@@ -4799,6 +4816,7 @@ extension on TranslationsFr {
 			'navigation.downloads' => 'Téléchargements',
 			'navigation.liveTv' => 'TV en direct',
 			'navigation.explore' => 'Explorer',
+			'navigation.asks' => 'Demandes',
 			'explore.title' => 'Explorer',
 			'explore.selectSource' => 'Sélectionner la source',
 			'explore.rows.watchlist' => 'Liste de suivi',
@@ -5028,9 +5046,9 @@ extension on TranslationsFr {
 			'liveTv.recordSettings.anyChannel' => 'Enregistrer sur n’importe quelle chaîne',
 			'liveTv.recordSettings.anyTime' => 'Enregistrer à n’importe quelle heure',
 			'liveTv.recordSettings.skipInLibrary' => 'Ignorer les épisodes déjà présents dans la bibliothèque',
-			'liveTv.recordSettings.keepUpTo' => 'Épisodes à conserver',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.recordSettings.keepUpTo' => 'Épisodes à conserver',
 			'liveTv.recordSettings.keepUpToHint' => '0 conserve tous les épisodes',
 			'liveTv.startingInMinutes' => ({required Object minutes}) => 'Commence dans ${minutes} min',
 			'liveTv.dayAtTime' => ({required Object day, required Object time}) => '${day} à ${time}',
@@ -5542,9 +5560,9 @@ extension on TranslationsFr {
 			'performanceOverlay.decoderQualcommHw' => 'Matériel Qualcomm',
 			'performanceOverlay.decoderMediatekHw' => 'Matériel MediaTek',
 			'performanceOverlay.decoderExynosHw' => 'Matériel Exynos',
-			'performanceOverlay.decoderSoftware' => 'Logiciel',
 			_ => null,
 		} ?? switch (path) {
+			'performanceOverlay.decoderSoftware' => 'Logiciel',
 			'performanceOverlay.decoderHardware' => 'Matériel',
 			'performanceOverlay.tunnelingActive' => 'Actif',
 			'performanceOverlay.dvRpuFailed' => ({required Object converted, required Object failures}) => '${converted} (${failures} échecs)',
@@ -5851,6 +5869,12 @@ extension on TranslationsFr {
 			'holyarrs.search.inLibrary' => 'Dans ma bibliothèque',
 			'holyarrs.search.allTitles' => 'Tous les titres',
 			'holyarrs.search.hint' => 'Un film ou une série',
+			'holyarrs.asks.all' => 'Toutes',
+			'holyarrs.asks.pending' => 'En attente',
+			'holyarrs.asks.approved' => 'Validées',
+			'holyarrs.asks.declined' => 'Refusées',
+			'holyarrs.asks.empty' => 'Aucune demande pour l\'instant',
+			'holyarrs.asks.emptyFilter' => 'Aucune demande dans cette catégorie',
 			_ => null,
 		};
 	}

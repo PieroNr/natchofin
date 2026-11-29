@@ -1437,7 +1437,8 @@
     "libraries": "Libraries",
     "downloads": "Downloads",
     "liveTv": "Live TV",
-    "explore": "Explore"
+    "explore": "Explore",
+    "asks": "Requests"
   },
   "explore": {
     "title": "Explore",
@@ -2627,6 +2628,14 @@
       "inLibrary": "In my library",
       "allTitles": "All titles",
       "hint": "A movie or a show"
+    },
+    "asks": {
+      "all": "All",
+      "pending": "Pending",
+      "approved": "Approved",
+      "declined": "Declined",
+      "empty": "No requests yet",
+      "emptyFilter": "No requests in this category"
     }
   }
 }

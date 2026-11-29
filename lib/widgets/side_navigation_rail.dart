@@ -468,6 +468,7 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
 
   static const _kHome = 'home';
   static const _kExplore = 'explore';
+  static const _kAsks = 'asks';
   static const _kNowPlaying = 'nowPlaying';
   static const _kLibraries = 'libraries';
   static const _kSearch = 'search';
@@ -626,6 +627,8 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
         return _kHome;
       case NavigationTabId.explore:
         return _kExplore;
+      case NavigationTabId.asks:
+        return _kAsks;
       case NavigationTabId.libraries:
         final libKey = widget.selectedLibraryKey;
         if (libKey != null && _librariesExpanded) {
@@ -1041,6 +1044,19 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
                                         isCollapsed: isCollapsed,
                                       ),
                                       const SizedBox(height: _itemGap),
+                                      // Mes demandes HolyArrs, juste sous les bibliothèques.
+                                      if (hasExplore) ...[
+                                        _buildNavItem(
+                                          icon: Symbols.pending_actions_rounded,
+                                          selectedIcon: Symbols.pending_actions_rounded,
+                                          label: Translations.of(context).navigation.asks,
+                                          isSelected: widget.selectedTab == NavigationTabId.asks,
+                                          onTap: () => widget.onDestinationSelected(NavigationTabId.asks),
+                                          focusNode: _focusTracker.get(_kAsks),
+                                          isCollapsed: isCollapsed,
+                                        ),
+                                        const SizedBox(height: _itemGap),
+                                      ],
                                       if (context.watch<MultiServerProvider>().hasLiveTv) ...[
                                         _buildNavItem(
                                           icon: Symbols.live_tv_rounded,

@@ -1437,7 +1437,8 @@
     "libraries": "Bibliothèques",
     "downloads": "Téléchargements",
     "liveTv": "TV en direct",
-    "explore": "Explorer"
+    "explore": "Explorer",
+    "asks": "Demandes"
   },
   "explore": {
     "title": "Explorer",
@@ -2627,6 +2628,14 @@
       "inLibrary": "Dans ma bibliothèque",
       "allTitles": "Tous les titres",
       "hint": "Un film ou une série"
+    },
+    "asks": {
+      "all": "Toutes",
+      "pending": "En attente",
+      "approved": "Validées",
+      "declined": "Refusées",
+      "empty": "Aucune demande pour l'instant",
+      "emptyFilter": "Aucune demande dans cette catégorie"
     }
   }
 }

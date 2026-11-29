@@ -3786,6 +3786,9 @@ class Translations$navigation$en {
 
 	/// en: 'Explore'
 	String get explore => 'Explore';
+
+	/// en: 'Requests'
+	String get asks => 'Requests';
 }
 
 // Path: explore
@@ -6240,6 +6243,7 @@ class Translations$holyarrs$en {
 
 	late final Translations$holyarrs$ask$en ask = Translations$holyarrs$ask$en.internal(_root);
 	late final Translations$holyarrs$search$en search = Translations$holyarrs$search$en.internal(_root);
+	late final Translations$holyarrs$asks$en asks = Translations$holyarrs$asks$en.internal(_root);
 }
 
 // Path: appIcon.names
@@ -8309,6 +8313,33 @@ class Translations$holyarrs$search$en {
 	String get hint => 'A movie or a show';
 }
 
+// Path: holyarrs.asks
+class Translations$holyarrs$asks$en {
+	Translations$holyarrs$asks$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'All'
+	String get all => 'All';
+
+	/// en: 'Pending'
+	String get pending => 'Pending';
+
+	/// en: 'Approved'
+	String get approved => 'Approved';
+
+	/// en: 'Declined'
+	String get declined => 'Declined';
+
+	/// en: 'No requests yet'
+	String get empty => 'No requests yet';
+
+	/// en: 'No requests in this category'
+	String get emptyFilter => 'No requests in this category';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -9635,6 +9666,7 @@ extension on Translations {
 			'navigation.downloads' => 'Downloads',
 			'navigation.liveTv' => 'Live TV',
 			'navigation.explore' => 'Explore',
+			'navigation.asks' => 'Requests',
 			'explore.title' => 'Explore',
 			'explore.selectSource' => 'Select source',
 			'explore.rows.watchlist' => 'Watchlist',
@@ -9856,9 +9888,9 @@ extension on Translations {
 			'liveTv.recordingRuleUpdated' => 'Recording rule updated',
 			'liveTv.guideReloadRequested' => 'Guide refresh requested',
 			'liveTv.guideReloadFailed' => 'Couldn\'t refresh the guide',
-			'liveTv.rulesProcessRequested' => 'Rule re-evaluation requested',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.rulesProcessRequested' => 'Rule re-evaluation requested',
 			'liveTv.rulesProcessFailed' => 'Couldn\'t re-evaluate recording rules',
 			'liveTv.recordShow' => 'Record show',
 			'liveTv.recordSettings.startEarly' => 'Start early (seconds)',
@@ -10370,9 +10402,9 @@ extension on Translations {
 			'performanceOverlay.cacheUsed' => 'Cache Used',
 			'performanceOverlay.cacheLimit' => 'Cache Limit',
 			'performanceOverlay.speed' => 'Speed',
-			'performanceOverlay.player' => 'Player',
 			_ => null,
 		} ?? switch (path) {
+			'performanceOverlay.player' => 'Player',
 			'performanceOverlay.playMethod' => 'Play Method',
 			'performanceOverlay.memory' => 'Memory',
 			'performanceOverlay.uiFps' => 'UI FPS',
@@ -10706,6 +10738,12 @@ extension on Translations {
 			'holyarrs.search.inLibrary' => 'In my library',
 			'holyarrs.search.allTitles' => 'All titles',
 			'holyarrs.search.hint' => 'A movie or a show',
+			'holyarrs.asks.all' => 'All',
+			'holyarrs.asks.pending' => 'Pending',
+			'holyarrs.asks.approved' => 'Approved',
+			'holyarrs.asks.declined' => 'Declined',
+			'holyarrs.asks.empty' => 'No requests yet',
+			'holyarrs.asks.emptyFilter' => 'No requests in this category',
 			_ => null,
 		};
 	}
