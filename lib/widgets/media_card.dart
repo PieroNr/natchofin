@@ -587,7 +587,7 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
     String? localPosterPath, {
     required double? width,
     required double height,
-    required List<String> badgeLabels,
+    required List<_CatalogBadge> badgeLabels,
   }) {
     return SizedBox(
       width: width,
@@ -627,7 +627,7 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
     BuildContext context,
     Object item,
     String? localPosterPath, {
-    required List<String> badgeLabels,
+    required List<_CatalogBadge> badgeLabels,
     required double? knownWidth,
     required double? knownHeight,
     required bool fullBleed,
@@ -664,7 +664,7 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
     BuildContext context,
     Object item,
     String? localPosterPath, {
-    required List<String> badgeLabels,
+    required List<_CatalogBadge> badgeLabels,
   }) {
     // Compute actual poster dimensions from card dimensions
     final posterWidth = widget.width != null ? widget.width! - 6 : null;
@@ -1397,19 +1397,41 @@ String? _catalogEpisodeBadge(CatalogItem item) {
   return parts.isEmpty ? null : parts.join(' • ');
 }
 
-List<String> _buildCatalogBadgeLabels(CatalogItem? item, DateTime? now) {
-  if (item == null) return const [];
-  final labels = <String>[];
+/// Une pastille de carte ; [tone] colore les états de disponibilité et de
+/// demande pour les lire d'un coup d'œil.
+typedef _CatalogBadge = ({String label, Color? tone});
 
-  void add(String? label) {
-    if (label != null && label.isNotEmpty && labels.length < _catalogBadgeLimit) labels.add(label);
+const _availableTone = Color(0xFF2E7D32);
+const _pendingTone = Color(0xFF7B3FC4);
+const _declinedTone = Color(0xFFC62828);
+
+Color? _catalogAvailabilityTone(CatalogServerState? state) =>
+    state?.availability == CatalogAvailability.available || state?.availability4k == CatalogAvailability.available
+    ? _availableTone
+    : null;
+
+Color? _catalogRequestTone(CatalogServerState? state) => switch (state?.request4k ?? state?.request) {
+  CatalogRequestState.approved => _availableTone,
+  CatalogRequestState.pending || CatalogRequestState.processing => _pendingTone,
+  CatalogRequestState.declined || CatalogRequestState.failed => _declinedTone,
+  null => null,
+};
+
+List<_CatalogBadge> _buildCatalogBadgeLabels(CatalogItem? item, DateTime? now) {
+  if (item == null) return const [];
+  final labels = <_CatalogBadge>[];
+
+  void add(String? label, [Color? tone]) {
+    if (label != null && label.isNotEmpty && labels.length < _catalogBadgeLimit) {
+      labels.add((label: label, tone: tone));
+    }
   }
 
   // Server availability and request state are independent, so each gets its
   // own high-priority slot. This preserves cases such as HD available plus a
   // pending 4K request instead of collapsing them into one misleading ladder.
-  add(_catalogAvailabilityBadge(item.serverState));
-  add(_catalogRequestBadge(item.serverState));
+  add(_catalogAvailabilityBadge(item.serverState), _catalogAvailabilityTone(item.serverState));
+  add(_catalogRequestBadge(item.serverState), _catalogRequestTone(item.serverState));
   final recommendationCount = item.recommendationCount;
   if (recommendationCount != null && recommendationCount > 0) {
     add(t.explore.detail.recommendedByUsers(n: recommendationCount));
@@ -1437,7 +1459,7 @@ List<String> _buildCatalogBadgeLabels(CatalogItem? item, DateTime? now) {
 }
 
 class _CatalogBadges extends StatelessWidget {
-  final List<String> labels;
+  final List<_CatalogBadge> labels;
 
   const _CatalogBadges({required this.labels});
 
@@ -1455,13 +1477,13 @@ class _CatalogBadges extends StatelessWidget {
             if (index > 0) const SizedBox(height: 3),
             DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.76),
+                color: labels[index].tone ?? Colors.black.withValues(alpha: 0.76),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
                 child: Text(
-                  labels[index],
+                  labels[index].label,
                   maxLines: 1,
                   overflow: .ellipsis,
                   style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: .w700, height: 1),

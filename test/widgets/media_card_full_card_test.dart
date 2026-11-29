@@ -245,6 +245,39 @@ void main() {
     expect(find.text(t.explore.badge.pendingApproval), findsOneWidget);
   });
 
+  testWidgets('state badges read by colour: available green, pending violet, declined red', (tester) async {
+    Color? toneOf(String label) {
+      final box = tester.widget<DecoratedBox>(
+        find.ancestor(of: find.text(label), matching: find.byType(DecoratedBox)).first,
+      );
+      return (box.decoration as BoxDecoration).color;
+    }
+
+    CatalogItem titled(CatalogServerState state) => CatalogItem(
+      source: CatalogSourceId.holyarrs,
+      kind: MediaKind.movie,
+      title: 'Toned',
+      ids: const CatalogItemIds(tmdb: 1),
+      serverState: state,
+    );
+
+    await tester.pumpWidget(
+      _catalogGridHarness(titled(const CatalogServerState(availability: CatalogAvailability.available)).toMediaItem()),
+    );
+    expect(toneOf(t.explore.badge.available), const Color(0xFF2E7D32));
+
+    await tester.pumpWidget(
+      _catalogGridHarness(titled(const CatalogServerState(request: CatalogRequestState.pending)).toMediaItem()),
+    );
+    expect(toneOf(t.explore.badge.pendingApproval), const Color(0xFF7B3FC4));
+
+    await tester.pumpWidget(
+      _catalogGridHarness(titled(const CatalogServerState(request: CatalogRequestState.declined)).toMediaItem()),
+    );
+    final declined = find.descendant(of: find.byKey(const Key('catalog-badges')), matching: find.byType(Text));
+    expect(toneOf(tester.widget<Text>(declined).data!), const Color(0xFFC62828));
+  });
+
   testWidgets('catalog poster badges are capped at three by priority', (tester) async {
     final item = CatalogItem(
       source: CatalogSourceId.seerr,
