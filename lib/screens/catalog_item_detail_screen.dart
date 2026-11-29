@@ -106,6 +106,10 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
 
   CatalogItem? _detailItem;
 
+  /// Issue d'une demande HolyArrs faite depuis cette fiche. Gardée à part pour
+  /// survivre à une fiche détaillée qui arrive après la demande.
+  CatalogServerState? _askedState;
+
   /// The connected trackers' scores, merged as they arrive; empty until then.
   List<MediaRatingSource> _communityRatings = const [];
   StreamSubscription<List<MediaRatingSource>>? _communityRatingsSubscription;
@@ -348,7 +352,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         _syncDetailCollections(detail.item);
         _replaceRelationFocusNodes(relationEntries.length);
         setState(() {
-          _detailItem = detail.item;
+          _detailItem = _withAskedState(detail.item);
           _cast = detail.cast;
           _related = detail.related;
           _relationEntries = relationEntries;
@@ -445,12 +449,28 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       _ => null,
     };
     if (state == null) return;
-    final item = _item;
     setState(() {
-      _detailItem = item.enrichedWith(
-        CatalogItem(source: item.source, kind: item.kind, title: item.title, ids: item.ids, serverState: state),
-      );
+      _askedState = state;
+      _detailItem = _withAskedState(_item);
     });
+    // Le bouton Demander, qui avait le focus, disparaît : rendre le focus à
+    // la barre d'actions, ou à la section suivante si elle est vide.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_hasActions) {
+        _actionBarKey.currentState?.requestFocusOnFirst();
+      } else {
+        _focusSectionBelowActions();
+      }
+    });
+  }
+
+  CatalogItem _withAskedState(CatalogItem item) {
+    final asked = _askedState;
+    if (asked == null) return item;
+    return item.enrichedWith(
+      CatalogItem(source: item.source, kind: item.kind, title: item.title, ids: item.ids, serverState: asked),
+    );
   }
 
   bool get _hasActions => _watchlistSource != null || _canRequest || _holyArrsAskSource != null || _hasTrailer;

@@ -519,9 +519,10 @@ void main() {
       ids: CatalogItemIds(tmdb: 1),
     );
 
-    HolyArrsCatalogSource holyArrs(List<String> calls) =>
+    HolyArrsCatalogSource holyArrs(List<String> calls, {Future<http.Response>? metadata}) =>
         HolyArrsCatalogSource((method, path, {Object? jsonBody, Map<String, String>? query}) async {
           calls.add('$method $path');
+          if (metadata != null && path == '/api/v1/metadata/movie/1') return metadata;
           if (path == '/api/v1/asks/limit') {
             return http.Response(
               jsonEncode({
@@ -581,6 +582,51 @@ void main() {
       expect(find.text(t.holyarrs.ask.confirm), findsNothing);
       expect(find.byTooltip(t.holyarrs.ask.action), findsOneWidget);
       expect(calls, isNot(contains('POST /api/v1/asks')));
+    });
+
+    testWidgets('a detail arriving after the ask keeps the title pending', (tester) async {
+      final metadata = Completer<http.Response>();
+      await _pumpDetail(
+        tester,
+        _FakeCatalogSource(),
+        item: holyItem,
+        holyArrs: holyArrs([], metadata: metadata.future),
+      );
+
+      await tester.tap(find.byTooltip(t.holyarrs.ask.action));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.holyarrs.ask.confirm));
+      await tester.pumpAndSettle();
+      // Réponse construite avant l'enregistrement de la demande : sans `ask`.
+      metadata.complete(
+        http.Response(jsonEncode({'tmdb_id': 1, 'kind': 'movie', 'name': 'Catalog Movie', 'overview': 'Later'}), 200),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Later'), findsOneWidget);
+      expect(find.text(requestStateLabel(CatalogRequestState.pending, is4k: false)), findsOneWidget);
+      expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
+    });
+
+    testWidgets('focus stays on the screen when the Ask button goes away', (tester) async {
+      const withOverview = CatalogItem(
+        source: CatalogSourceId.holyarrs,
+        kind: MediaKind.movie,
+        title: 'Catalog Movie',
+        overview: 'Overview',
+        ids: CatalogItemIds(tmdb: 1),
+      );
+      await _pumpDetail(tester, _FakeCatalogSource(), item: withOverview, holyArrs: holyArrs([]));
+
+      await tester.tap(find.byTooltip(t.holyarrs.ask.action));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.holyarrs.ask.confirm));
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
+      final focused = FocusManager.instance.primaryFocus;
+      expect(focused, isNotNull);
+      expect(focused, isNot(isA<FocusScopeNode>()));
     });
 
     testWidgets('asking shows the outcome and marks the title pending', (tester) async {
