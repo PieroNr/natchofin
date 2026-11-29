@@ -538,6 +538,36 @@ void main() {
           return http.Response('{}', 404);
         });
 
+    testWidgets('a HolyArrs title found in Jellyfin offers Play first, focused', (tester) async {
+      const inLibrary = CatalogItem(
+        source: CatalogSourceId.holyarrs,
+        kind: MediaKind.movie,
+        title: 'Catalog Movie',
+        ids: CatalogItemIds(tmdb: 1),
+        serverState: CatalogServerState(availability: CatalogAvailability.available),
+      );
+      await _pumpDetail(
+        tester,
+        _FakeCatalogSource(),
+        item: inLibrary,
+        holyArrs: holyArrs([]),
+        matches: [_libraryCopy(id: 'copy-1', libraryTitle: 'Films')],
+      );
+
+      expect(find.byTooltip(t.common.play), findsOneWidget);
+      expect(Focus.of(tester.element(find.byTooltip(t.common.play))).hasFocus, isTrue);
+    });
+
+    testWidgets('other sources keep their library rows without a Play action', (tester) async {
+      await _pumpDetail(
+        tester,
+        _FakeCatalogSource(),
+        matches: [_libraryCopy(id: 'copy-1', libraryTitle: 'Films')],
+      );
+
+      expect(find.byTooltip(t.common.play), findsNothing);
+    });
+
     testWidgets('shows Ask for a HolyArrs title not in the library', (tester) async {
       await _pumpDetail(tester, _FakeCatalogSource(), item: holyItem, holyArrs: holyArrs([]));
 

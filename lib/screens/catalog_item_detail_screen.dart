@@ -19,6 +19,7 @@ import '../i18n/strings.g.dart';
 import '../media/ids.dart';
 import '../media/media_hub.dart';
 import '../media/media_item.dart';
+import '../media/media_kind.dart';
 import '../media/media_item_merge.dart';
 import '../media/media_rating.dart';
 import '../media/primary_trailer.dart';
@@ -254,7 +255,18 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
           ),
         ),
     ];
+    final hadPlay = _playableMatch != null;
     setState(() => _matches = merged);
+    // Lire arrive après coup, en tête de barre : lui donner le focus tant que
+    // l'utilisateur est encore dans la barre (ou nulle part).
+    if (!hadPlay && _playableMatch != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final bar = _actionBarKey.currentState;
+        final primary = FocusManager.instance.primaryFocus;
+        if (bar != null && (bar.hasFocus || primary == null || primary is FocusScopeNode)) bar.requestFocusOnFirst();
+      });
+    }
     unawaited(_resolveLibraryTrailer());
     // A merge re-sorts, and SettingsGroup shapes its cards by list index, so
     // the tile holding the focused node can be rebuilt from scratch and drop
@@ -473,7 +485,22 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     );
   }
 
-  bool get _hasActions => _watchlistSource != null || _canRequest || _holyArrsAskSource != null || _hasTrailer;
+  /// La copie Jellyfin à lancer d'un appui depuis une fiche HolyArrs : la
+  /// meilleure des copies trouvées (elles sont triées).
+  MediaItem? get _playableMatch => widget.item.source == CatalogSourceId.holyarrs ? _matches?.firstOrNull : null;
+
+  /// Un film démarre directement ; une série ouvre sa page Jellyfin, où se
+  /// choisit l'épisode.
+  Future<void> _playMatch(MediaItem match) async {
+    if (match.kind == MediaKind.movie) {
+      await navigateToVideoPlayer(context, metadata: match);
+    } else {
+      await navigateToMediaItemDetails(context, match);
+    }
+  }
+
+  bool get _hasActions =>
+      _playableMatch != null || _watchlistSource != null || _canRequest || _holyArrsAskSource != null || _hasTrailer;
 
   bool get _hasLibraryMatches => _libraryMatchFocusNodes.isNotEmpty;
 
@@ -1562,6 +1589,13 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                                             key: _actionBarKey,
                                             onNavigateDown: _focusSectionBelowActions,
                                             actions: [
+                                              if (_playableMatch case final MediaItem match)
+                                                FocusableAction(
+                                                  debugLabel: 'catalog_play',
+                                                  icon: Symbols.play_arrow_rounded,
+                                                  tooltip: t.common.play,
+                                                  onPressed: () => unawaited(_playMatch(match)),
+                                                ),
                                               if (_watchlistSource != null)
                                                 FocusableAction(
                                                   // Stable identities so the focused binding survives the

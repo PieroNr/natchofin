@@ -110,6 +110,9 @@ class FocusableActionBarState extends State<FocusableActionBar> {
 
   void requestFocusOnFirst() => firstEnabledFocusNode?.requestFocus();
 
+  /// Whether one of the actions holds the focus.
+  bool get hasFocus => _focusNodes.any((node) => node.hasFocus);
+
   int? _previousEnabledIndex(int index) {
     for (var candidate = index - 1; candidate >= 0; candidate--) {
       if (widget.actions[candidate].onPressed != null) return candidate;
