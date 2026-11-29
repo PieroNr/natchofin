@@ -18,6 +18,7 @@ import 'package:plezy/media/media_item.dart';
 import 'package:plezy/media/media_version.dart';
 import 'package:plezy/models/catalog/catalog_cast_member.dart';
 import 'package:plezy/models/catalog/catalog_item.dart';
+import 'package:plezy/models/catalog/catalog_labels.dart';
 import 'package:plezy/models/catalog/catalog_metadata.dart';
 import 'package:plezy/models/seerr/seerr_session.dart';
 import 'package:plezy/providers/catalog_sources_provider.dart';
@@ -26,6 +27,7 @@ import 'package:plezy/providers/seerr_account_provider.dart';
 import 'package:plezy/screens/catalog_item_detail_screen.dart';
 import 'package:plezy/services/catalog/catalog_source.dart';
 import 'package:plezy/services/catalog/catalog_library_matcher.dart';
+import 'package:plezy/services/catalog/holyarrs_catalog_source.dart';
 import 'package:plezy/services/catalog/seerr_catalog_source.dart';
 import 'package:plezy/services/data_aggregation_service.dart';
 import 'package:plezy/services/multi_server_manager.dart';
@@ -136,11 +138,12 @@ class _FakeCatalogSource implements CatalogSource {
 class _FakeCatalogSourcesProvider extends CatalogSourcesProvider {
   final CatalogSource source;
   SeerrCatalogSource? seerr;
+  final CatalogSource? holyArrs;
 
-  _FakeCatalogSourcesProvider(this.source, {this.seerr});
+  _FakeCatalogSourcesProvider(this.source, {this.seerr, this.holyArrs});
 
   @override
-  List<CatalogSource> get connectedSources => [source, ?seerr];
+  List<CatalogSource> get connectedSources => [?holyArrs, source, ?seerr];
 
   @override
   SeerrCatalogSource? get seerrSource => seerr;
@@ -342,9 +345,10 @@ Future<void> _pumpDetail(
   CatalogLibraryMatcher Function(MultiServerProvider multiServer)? matcherBuilder,
   SeerrCatalogSource? seerr,
   SeerrAccountProvider? account,
+  CatalogSource? holyArrs,
   bool settle = true,
 }) async {
-  final sources = _FakeCatalogSourcesProvider(source, seerr: seerr);
+  final sources = _FakeCatalogSourcesProvider(source, seerr: seerr, holyArrs: holyArrs);
   if (account != null) sources.followAccount(account);
   final serverManager = MultiServerManager();
   for (final client in clients) {
@@ -505,6 +509,73 @@ void main() {
     expect(matcher.calls, 2);
     expect(find.text(t.explore.notInLibrary), findsNothing);
     expect(find.text('Anime (romaji)'), findsOneWidget);
+  });
+
+  group('HolyArrs ask action', () {
+    const holyItem = CatalogItem(
+      source: CatalogSourceId.holyarrs,
+      kind: MediaKind.movie,
+      title: 'Catalog Movie',
+      ids: CatalogItemIds(tmdb: 1),
+    );
+
+    HolyArrsCatalogSource holyArrs(List<String> calls) =>
+        HolyArrsCatalogSource((method, path, {Object? jsonBody, Map<String, String>? query}) async {
+          calls.add('$method $path');
+          if (path == '/api/v1/asks/limit') {
+            return http.Response(
+              jsonEncode({
+                'no_limit': false,
+                'movies': {'per_week': 5, 'used': 1, 'left': 4, 'no_limit': false},
+                'shows': {'per_week': 5, 'used': 0, 'left': 5, 'no_limit': false},
+                'four_k': {'movie': false, 'show': false},
+              }),
+              200,
+            );
+          }
+          if (method == 'POST' && path == '/api/v1/asks') return http.Response('{"ask":{}}', 201);
+          return http.Response('{}', 404);
+        });
+
+    testWidgets('shows Ask for a HolyArrs title not in the library', (tester) async {
+      await _pumpDetail(tester, _FakeCatalogSource(), item: holyItem, holyArrs: holyArrs([]));
+
+      expect(find.byTooltip(t.holyarrs.ask.action), findsOneWidget);
+    });
+
+    testWidgets('hides Ask when the title is already available', (tester) async {
+      const available = CatalogItem(
+        source: CatalogSourceId.holyarrs,
+        kind: MediaKind.movie,
+        title: 'Catalog Movie',
+        ids: CatalogItemIds(tmdb: 1),
+        serverState: CatalogServerState(availability: CatalogAvailability.available),
+      );
+      await _pumpDetail(tester, _FakeCatalogSource(), item: available, holyArrs: holyArrs([]));
+
+      expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
+    });
+
+    testWidgets('hides Ask for a title from another source', (tester) async {
+      await _pumpDetail(tester, _FakeCatalogSource(), holyArrs: holyArrs([]));
+
+      expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
+    });
+
+    testWidgets('asking shows the outcome and marks the title pending', (tester) async {
+      final calls = <String>[];
+      await _pumpDetail(tester, _FakeCatalogSource(), item: holyItem, holyArrs: holyArrs(calls));
+
+      await tester.tap(find.byTooltip(t.holyarrs.ask.action));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.holyarrs.ask.confirm));
+      await tester.pumpAndSettle();
+
+      expect(calls, contains('POST /api/v1/asks'));
+      expect(find.text(t.holyarrs.ask.created), findsOneWidget);
+      expect(find.text(requestStateLabel(CatalogRequestState.pending, is4k: false)), findsOneWidget);
+      expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
+    });
   });
 
   group('Seerr request action', () {

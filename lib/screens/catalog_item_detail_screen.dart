@@ -32,6 +32,9 @@ import '../providers/seerr_account_provider.dart';
 import '../services/catalog/catalog_library_matcher.dart';
 import '../services/catalog/catalog_source.dart';
 import '../services/catalog/community_ratings.dart';
+import '../services/catalog/holyarrs_catalog_source.dart';
+import '../services/holyarrs/holyarrs_asks.dart';
+import 'holyarrs/holyarrs_ask_sheet.dart';
 import '../services/catalog/seerr_catalog_source.dart';
 import '../services/data_aggregation_service.dart';
 import '../utils/app_logger.dart';
@@ -421,7 +424,36 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   /// with the detail fetch (issue #1959).
   bool get _canRequest => _requestSource != null && _item.ids.tmdb != null;
 
-  bool get _hasActions => _watchlistSource != null || _canRequest || _hasTrailer;
+  /// La source HolyArrs pour un titre de son Explorateur qui n'est ni dans
+  /// la bibliothèque ni déjà demandé. Lue en direct, comme [_requestSource] :
+  /// une déconnexion retire la source.
+  HolyArrsCatalogSource? get _holyArrsAskSource {
+    if (widget.item.source != CatalogSourceId.holyarrs || _item.ids.tmdb == null) return null;
+    final state = _item.serverState;
+    if (state?.availability == CatalogAvailability.available) return null;
+    if (state?.request case CatalogRequestState.pending || CatalogRequestState.approved) return null;
+    return context.read<CatalogSourcesProvider>().connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull;
+  }
+
+  Future<void> _askHolyArrs(BuildContext hostContext, HolyArrsCatalogSource source) async {
+    final result = await showHolyArrsAskSheet(hostContext, source: source, item: _item);
+    if (result == null || !mounted) return;
+    showAppSnackBar(context, holyArrsAskResultMessage(result));
+    final state = switch (result) {
+      HolyArrsAskCreated() || HolyArrsAskAlready() => const CatalogServerState(request: CatalogRequestState.pending),
+      HolyArrsAskInLibrary() => const CatalogServerState(availability: CatalogAvailability.available),
+      _ => null,
+    };
+    if (state == null) return;
+    final item = _item;
+    setState(() {
+      _detailItem = item.enrichedWith(
+        CatalogItem(source: item.source, kind: item.kind, title: item.title, ids: item.ids, serverState: state),
+      );
+    });
+  }
+
+  bool get _hasActions => _watchlistSource != null || _canRequest || _holyArrsAskSource != null || _hasTrailer;
 
   bool get _hasLibraryMatches => _libraryMatchFocusNodes.isNotEmpty;
 
@@ -1388,6 +1420,9 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     // the permission mask (grant/revoke), both adopted in place upstream.
     context.select<CatalogSourcesProvider, SeerrCatalogSource?>((sources) => sources.seerrSource);
     context.select<SeerrAccountProvider?, int?>((account) => account?.permissions);
+    context.select<CatalogSourcesProvider, HolyArrsCatalogSource?>(
+      (sources) => sources.connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull,
+    );
     // The backdrop strip spans the full screen width (Positioned left/right: 0
     // below), and backdropFor is width-keyed: target the rendered width, not
     // the 320px slot height.
@@ -1536,6 +1571,13 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                                                       title: item.title,
                                                     ),
                                                   ),
+                                                ),
+                                              if (_holyArrsAskSource case final HolyArrsCatalogSource holyArrs)
+                                                FocusableAction(
+                                                  debugLabel: 'catalog_holyarrs_ask',
+                                                  icon: Symbols.download_rounded,
+                                                  tooltip: t.holyarrs.ask.action,
+                                                  onPressed: () => unawaited(_askHolyArrs(hostContext, holyArrs)),
                                                 ),
                                               if (_hasTrailer)
                                                 FocusableAction(

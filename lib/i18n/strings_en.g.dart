@@ -6237,6 +6237,8 @@ class Translations$holyarrs$en {
 
 	/// en: 'Your selection is being prepared, try again in a moment'
 	String get errorBuilding => 'Your selection is being prepared, try again in a moment';
+
+	late final Translations$holyarrs$ask$en ask = Translations$holyarrs$ask$en.internal(_root);
 }
 
 // Path: appIcon.names
@@ -8211,6 +8213,66 @@ class Translations$holyarrs$rows$en {
 
 	/// en: 'Because you have ${title}'
 	String becauseHave({required Object title}) => 'Because you have ${title}';
+}
+
+// Path: holyarrs.ask
+class Translations$holyarrs$ask$en {
+	Translations$holyarrs$ask$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Ask'
+	String get action => 'Ask';
+
+	/// en: 'Ask for ${title}'
+	String title({required Object title}) => 'Ask for ${title}';
+
+	/// en: 'Checking your weekly limit…'
+	String get loading => 'Checking your weekly limit…';
+
+	/// en: 'Movie asks left this week: ${left} of ${perWeek}'
+	String leftMovies({required Object left, required Object perWeek}) => 'Movie asks left this week: ${left} of ${perWeek}';
+
+	/// en: 'Show asks left this week: ${left} of ${perWeek}'
+	String leftShows({required Object left, required Object perWeek}) => 'Show asks left this week: ${left} of ${perWeek}';
+
+	/// en: 'No weekly limit'
+	String get noLimit => 'No weekly limit';
+
+	/// en: 'Weekly limit reached (${perWeek} per week)'
+	String exhausted({required Object perWeek}) => 'Weekly limit reached (${perWeek} per week)';
+
+	/// en: 'Standard'
+	String get standard => 'Standard';
+
+	/// en: '4K'
+	String get fourK => '4K';
+
+	/// en: 'Ask'
+	String get confirm => 'Ask';
+
+	/// en: 'Ask sent'
+	String get created => 'Ask sent';
+
+	/// en: 'Already asked'
+	String get already => 'Already asked';
+
+	/// en: 'Already in the library'
+	String get inLibrary => 'Already in the library';
+
+	/// en: 'Weekly limit reached (${perWeek} per week)'
+	String limitReached({required Object perWeek}) => 'Weekly limit reached (${perWeek} per week)';
+
+	/// en: 'HolyArrs did not accept this ask'
+	String get refused => 'HolyArrs did not accept this ask';
+
+	/// en: 'The ask could not be sent: ${error}'
+	String failed({required Object error}) => 'The ask could not be sent: ${error}';
+
+	/// en: 'My asks'
+	String get myAsks => 'My asks';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -10585,6 +10647,23 @@ extension on Translations {
 			'holyarrs.rows.npSeries' => 'First seasons',
 			'holyarrs.rows.becauseHave' => ({required Object title}) => 'Because you have ${title}',
 			'holyarrs.errorBuilding' => 'Your selection is being prepared, try again in a moment',
+			'holyarrs.ask.action' => 'Ask',
+			'holyarrs.ask.title' => ({required Object title}) => 'Ask for ${title}',
+			'holyarrs.ask.loading' => 'Checking your weekly limit…',
+			'holyarrs.ask.leftMovies' => ({required Object left, required Object perWeek}) => 'Movie asks left this week: ${left} of ${perWeek}',
+			'holyarrs.ask.leftShows' => ({required Object left, required Object perWeek}) => 'Show asks left this week: ${left} of ${perWeek}',
+			'holyarrs.ask.noLimit' => 'No weekly limit',
+			'holyarrs.ask.exhausted' => ({required Object perWeek}) => 'Weekly limit reached (${perWeek} per week)',
+			'holyarrs.ask.standard' => 'Standard',
+			'holyarrs.ask.fourK' => '4K',
+			'holyarrs.ask.confirm' => 'Ask',
+			'holyarrs.ask.created' => 'Ask sent',
+			'holyarrs.ask.already' => 'Already asked',
+			'holyarrs.ask.inLibrary' => 'Already in the library',
+			'holyarrs.ask.limitReached' => ({required Object perWeek}) => 'Weekly limit reached (${perWeek} per week)',
+			'holyarrs.ask.refused' => 'HolyArrs did not accept this ask',
+			'holyarrs.ask.failed' => ({required Object error}) => 'The ask could not be sent: ${error}',
+			'holyarrs.ask.myAsks' => 'My asks',
 			_ => null,
 		};
 	}

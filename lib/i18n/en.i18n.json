@@ -2598,6 +2598,25 @@
       "npSeries": "First seasons",
       "becauseHave": "Because you have ${title}"
     },
-    "errorBuilding": "Your selection is being prepared, try again in a moment"
+    "errorBuilding": "Your selection is being prepared, try again in a moment",
+    "ask": {
+      "action": "Ask",
+      "title": "Ask for ${title}",
+      "loading": "Checking your weekly limit…",
+      "leftMovies": "Movie asks left this week: ${left} of ${perWeek}",
+      "leftShows": "Show asks left this week: ${left} of ${perWeek}",
+      "noLimit": "No weekly limit",
+      "exhausted": "Weekly limit reached (${perWeek} per week)",
+      "standard": "Standard",
+      "fourK": "4K",
+      "confirm": "Ask",
+      "created": "Ask sent",
+      "already": "Already asked",
+      "inLibrary": "Already in the library",
+      "limitReached": "Weekly limit reached (${perWeek} per week)",
+      "refused": "HolyArrs did not accept this ask",
+      "failed": "The ask could not be sent: ${error}",
+      "myAsks": "My asks"
+    }
   }
 }

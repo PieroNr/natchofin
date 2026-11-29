@@ -2485,6 +2485,7 @@ class _Translations$holyarrs$fr extends Translations$holyarrs$en {
 	@override String get errorOther => 'une erreur est survenue';
 	@override late final _Translations$holyarrs$rows$fr rows = _Translations$holyarrs$rows$fr._(_root);
 	@override String get errorBuilding => 'Votre sélection est en préparation, réessayez dans un instant';
+	@override late final _Translations$holyarrs$ask$fr ask = _Translations$holyarrs$ask$fr._(_root);
 }
 
 // Path: appIcon.names
@@ -3434,6 +3435,32 @@ class _Translations$holyarrs$rows$fr extends Translations$holyarrs$rows$en {
 	@override String get npPicks => 'Pour vous, tout juste sortis';
 	@override String get npSeries => 'Premières saisons';
 	@override String becauseHave({required Object title}) => 'Parce que vous avez ${title}';
+}
+
+// Path: holyarrs.ask
+class _Translations$holyarrs$ask$fr extends Translations$holyarrs$ask$en {
+	_Translations$holyarrs$ask$fr._(TranslationsFr root) : this._root = root, super.internal(root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'Demander';
+	@override String title({required Object title}) => 'Demander « ${title} »';
+	@override String get loading => 'Vérification de votre quota…';
+	@override String leftMovies({required Object left, required Object perWeek}) => 'Demandes de films restantes cette semaine : ${left} sur ${perWeek}';
+	@override String leftShows({required Object left, required Object perWeek}) => 'Demandes de séries restantes cette semaine : ${left} sur ${perWeek}';
+	@override String get noLimit => 'Aucune limite de demandes';
+	@override String exhausted({required Object perWeek}) => 'Quota de la semaine atteint (${perWeek} par semaine)';
+	@override String get standard => 'Standard';
+	@override String get fourK => '4K';
+	@override String get confirm => 'Demander';
+	@override String get created => 'Demande envoyée';
+	@override String get already => 'Déjà demandé';
+	@override String get inLibrary => 'Déjà dans la bibliothèque';
+	@override String limitReached({required Object perWeek}) => 'Quota de la semaine atteint (${perWeek} par semaine)';
+	@override String get refused => 'HolyArrs n\'a pas accepté cette demande';
+	@override String failed({required Object error}) => 'La demande n\'a pas pu être envoyée : ${error}';
+	@override String get myAsks => 'Mes demandes';
 }
 
 /// The flat map containing all translations for locale <fr>.
@@ -5781,6 +5808,23 @@ extension on TranslationsFr {
 			'holyarrs.rows.npSeries' => 'Premières saisons',
 			'holyarrs.rows.becauseHave' => ({required Object title}) => 'Parce que vous avez ${title}',
 			'holyarrs.errorBuilding' => 'Votre sélection est en préparation, réessayez dans un instant',
+			'holyarrs.ask.action' => 'Demander',
+			'holyarrs.ask.title' => ({required Object title}) => 'Demander « ${title} »',
+			'holyarrs.ask.loading' => 'Vérification de votre quota…',
+			'holyarrs.ask.leftMovies' => ({required Object left, required Object perWeek}) => 'Demandes de films restantes cette semaine : ${left} sur ${perWeek}',
+			'holyarrs.ask.leftShows' => ({required Object left, required Object perWeek}) => 'Demandes de séries restantes cette semaine : ${left} sur ${perWeek}',
+			'holyarrs.ask.noLimit' => 'Aucune limite de demandes',
+			'holyarrs.ask.exhausted' => ({required Object perWeek}) => 'Quota de la semaine atteint (${perWeek} par semaine)',
+			'holyarrs.ask.standard' => 'Standard',
+			'holyarrs.ask.fourK' => '4K',
+			'holyarrs.ask.confirm' => 'Demander',
+			'holyarrs.ask.created' => 'Demande envoyée',
+			'holyarrs.ask.already' => 'Déjà demandé',
+			'holyarrs.ask.inLibrary' => 'Déjà dans la bibliothèque',
+			'holyarrs.ask.limitReached' => ({required Object perWeek}) => 'Quota de la semaine atteint (${perWeek} par semaine)',
+			'holyarrs.ask.refused' => 'HolyArrs n\'a pas accepté cette demande',
+			'holyarrs.ask.failed' => ({required Object error}) => 'La demande n\'a pas pu être envoyée : ${error}',
+			'holyarrs.ask.myAsks' => 'Mes demandes',
 			_ => null,
 		};
 	}

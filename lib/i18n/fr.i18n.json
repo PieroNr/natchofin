@@ -2598,6 +2598,25 @@
       "npSeries": "Premières saisons",
       "becauseHave": "Parce que vous avez ${title}"
     },
-    "errorBuilding": "Votre sélection est en préparation, réessayez dans un instant"
+    "errorBuilding": "Votre sélection est en préparation, réessayez dans un instant",
+    "ask": {
+      "action": "Demander",
+      "title": "Demander « ${title} »",
+      "loading": "Vérification de votre quota…",
+      "leftMovies": "Demandes de films restantes cette semaine : ${left} sur ${perWeek}",
+      "leftShows": "Demandes de séries restantes cette semaine : ${left} sur ${perWeek}",
+      "noLimit": "Aucune limite de demandes",
+      "exhausted": "Quota de la semaine atteint (${perWeek} par semaine)",
+      "standard": "Standard",
+      "fourK": "4K",
+      "confirm": "Demander",
+      "created": "Demande envoyée",
+      "already": "Déjà demandé",
+      "inLibrary": "Déjà dans la bibliothèque",
+      "limitReached": "Quota de la semaine atteint (${perWeek} par semaine)",
+      "refused": "HolyArrs n'a pas accepté cette demande",
+      "failed": "La demande n'a pas pu être envoyée : ${error}",
+      "myAsks": "Mes demandes"
+    }
   }
 }
