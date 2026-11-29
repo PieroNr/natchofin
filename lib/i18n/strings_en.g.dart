@@ -6239,6 +6239,7 @@ class Translations$holyarrs$en {
 	String get errorBuilding => 'Your selection is being prepared, try again in a moment';
 
 	late final Translations$holyarrs$ask$en ask = Translations$holyarrs$ask$en.internal(_root);
+	late final Translations$holyarrs$search$en search = Translations$holyarrs$search$en.internal(_root);
 }
 
 // Path: appIcon.names
@@ -8273,6 +8274,24 @@ class Translations$holyarrs$ask$en {
 
 	/// en: 'My asks'
 	String get myAsks => 'My asks';
+}
+
+// Path: holyarrs.search
+class Translations$holyarrs$search$en {
+	Translations$holyarrs$search$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'In my library'
+	String get inLibrary => 'In my library';
+
+	/// en: 'All titles'
+	String get allTitles => 'All titles';
+
+	/// en: 'A movie or a show'
+	String get hint => 'A movie or a show';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -10664,6 +10683,9 @@ extension on Translations {
 			'holyarrs.ask.refused' => 'HolyArrs did not accept this ask',
 			'holyarrs.ask.failed' => ({required Object error}) => 'The ask could not be sent: ${error}',
 			'holyarrs.ask.myAsks' => 'My asks',
+			'holyarrs.search.inLibrary' => 'In my library',
+			'holyarrs.search.allTitles' => 'All titles',
+			'holyarrs.search.hint' => 'A movie or a show',
 			_ => null,
 		};
 	}

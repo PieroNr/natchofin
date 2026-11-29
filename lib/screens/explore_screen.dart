@@ -300,6 +300,9 @@ class ExploreScreenState extends State<ExploreScreen>
     // mutates the render tree mid-layout and asserts. Floating behaves
     // identically to pinned over the non-scrolling state widgets, so nothing
     // is lost by unifying.
+    // HolyArrs se cherche depuis la Recherche du menu, pas d'ici.
+    final inlineSearch = sources.activeSource?.id != CatalogSourceId.holyarrs;
+
     Widget appBar() => DesktopSliverAppBar(
       title: _buildTitle(sources),
       pinned: false,
@@ -312,7 +315,7 @@ class ExploreScreenState extends State<ExploreScreen>
       actions: [
         FocusableActionBar(
           key: _actionBarKey,
-          onNavigateDown: searchFocusNode.requestFocus,
+          onNavigateDown: inlineSearch ? searchFocusNode.requestFocus : _searchFieldDownTarget(),
           actions: [
             FocusableAction(icon: Symbols.refresh_rounded, tooltip: t.common.refresh, onPressed: manualRefresh),
           ],
@@ -339,7 +342,7 @@ class ExploreScreenState extends State<ExploreScreen>
       // content, killing pull-to-refresh in the loading/empty/error
       // states without this.
       physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [appBar(), searchField(), ...body],
+      slivers: [appBar(), if (inlineSearch) searchField(), ...body],
     );
 
     Widget content;
@@ -476,7 +479,9 @@ class ExploreScreenState extends State<ExploreScreen>
                     parentOwnsFocus: true,
                   ),
                 ),
-              if (active != null)
+              // HolyArrs se cherche depuis la Recherche du menu : une seule
+              // recherche dans l'app.
+              if (active != null && active.id != CatalogSourceId.holyarrs)
                 FocusableAction(
                   icon: Symbols.search_rounded,
                   iconColor: foregroundColor,

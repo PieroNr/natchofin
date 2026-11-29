@@ -2486,6 +2486,7 @@ class _Translations$holyarrs$fr extends Translations$holyarrs$en {
 	@override late final _Translations$holyarrs$rows$fr rows = _Translations$holyarrs$rows$fr._(_root);
 	@override String get errorBuilding => 'Votre sélection est en préparation, réessayez dans un instant';
 	@override late final _Translations$holyarrs$ask$fr ask = _Translations$holyarrs$ask$fr._(_root);
+	@override late final _Translations$holyarrs$search$fr search = _Translations$holyarrs$search$fr._(_root);
 }
 
 // Path: appIcon.names
@@ -3461,6 +3462,18 @@ class _Translations$holyarrs$ask$fr extends Translations$holyarrs$ask$en {
 	@override String get refused => 'HolyArrs n\'a pas accepté cette demande';
 	@override String failed({required Object error}) => 'La demande n\'a pas pu être envoyée : ${error}';
 	@override String get myAsks => 'Mes demandes';
+}
+
+// Path: holyarrs.search
+class _Translations$holyarrs$search$fr extends Translations$holyarrs$search$en {
+	_Translations$holyarrs$search$fr._(TranslationsFr root) : this._root = root, super.internal(root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get inLibrary => 'Dans ma bibliothèque';
+	@override String get allTitles => 'Tous les titres';
+	@override String get hint => 'Un film ou une série';
 }
 
 /// The flat map containing all translations for locale <fr>.
@@ -5825,6 +5838,9 @@ extension on TranslationsFr {
 			'holyarrs.ask.refused' => 'HolyArrs n\'a pas accepté cette demande',
 			'holyarrs.ask.failed' => ({required Object error}) => 'La demande n\'a pas pu être envoyée : ${error}',
 			'holyarrs.ask.myAsks' => 'Mes demandes',
+			'holyarrs.search.inLibrary' => 'Dans ma bibliothèque',
+			'holyarrs.search.allTitles' => 'Tous les titres',
+			'holyarrs.search.hint' => 'Un film ou une série',
 			_ => null,
 		};
 	}

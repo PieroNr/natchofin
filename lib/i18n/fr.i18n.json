@@ -2617,6 +2617,11 @@
       "refused": "HolyArrs n'a pas accepté cette demande",
       "failed": "La demande n'a pas pu être envoyée : ${error}",
       "myAsks": "Mes demandes"
+    },
+    "search": {
+      "inLibrary": "Dans ma bibliothèque",
+      "allTitles": "Tous les titres",
+      "hint": "Un film ou une série"
     }
   }
 }

@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:plezy/exceptions/media_server_exceptions.dart';
 import 'package:plezy/focus/dpad_navigator.dart';
@@ -19,11 +21,14 @@ import 'package:plezy/media/media_person.dart';
 import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/media/server_capabilities.dart';
 import 'package:plezy/mixins/refreshable.dart';
+import 'package:plezy/providers/catalog_sources_provider.dart';
 import 'package:plezy/providers/hidden_libraries_provider.dart';
 import 'package:plezy/providers/libraries_provider.dart';
 import 'package:plezy/providers/multi_server_provider.dart';
 import 'package:plezy/screens/actor_media_screen.dart';
 import 'package:plezy/screens/search_screen.dart';
+import 'package:plezy/services/catalog/catalog_source.dart';
+import 'package:plezy/services/catalog/holyarrs_catalog_source.dart';
 import 'package:plezy/services/multi_server_manager.dart';
 import 'package:plezy/services/storage_service.dart';
 import 'package:plezy/services/settings_service.dart';
@@ -33,6 +38,7 @@ import 'package:plezy/utils/media_server_http_client.dart';
 import 'package:plezy/widgets/backend_badge.dart';
 import 'package:plezy/widgets/focusable_media_card.dart';
 import 'package:plezy/widgets/focusable_tab_chip.dart';
+import 'package:plezy/widgets/hub_section.dart';
 import 'package:plezy/widgets/loading_indicator_box.dart';
 import 'package:plezy/widgets/person_search_row.dart';
 import 'package:provider/provider.dart';
@@ -59,6 +65,86 @@ void main() {
   });
 
   tearDown(_resetGlobalTestState);
+
+  group('with HolyArrs', () {
+    final movies = [
+      {
+        'name': 'Catalog Movie',
+        'year': 2021,
+        'ids': {'tmdb': '10'},
+        'title_id': 3,
+      },
+      {
+        'name': 'Asked Movie',
+        'year': 2022,
+        'ids': {'tmdb': '11'},
+        'ask': {'state': 'asked'},
+      },
+    ];
+    final shows = [
+      {
+        'name': 'Catalog Show',
+        'year': 2019,
+        'ids': {'tmdb': '20'},
+      },
+    ];
+
+    testWidgets('shows the library row above a grid of every catalog title', (tester) async {
+      await _pumpTvSearchScreen(tester, holyArrs: _holyArrsSearching(movies, shows));
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.holyarrs.search.inLibrary), findsOneWidget);
+      expect(find.text('Movie 1'), findsOneWidget);
+      expect(find.text(t.holyarrs.search.allTitles), findsOneWidget);
+      expect(find.text('Catalog Movie'), findsOneWidget);
+      expect(find.text('Catalog Show'), findsOneWidget);
+      expect(find.text(t.explore.badge.available), findsOneWidget);
+      expect(find.text(t.explore.badge.pendingApproval), findsOneWidget);
+
+      await tester.tap(find.text(t.libraries.groupings.shows));
+      await tester.pumpAndSettle();
+      expect(find.text('Catalog Movie'), findsNothing);
+      expect(find.text('Catalog Show'), findsOneWidget);
+    });
+
+    testWidgets('a failing library search still shows the catalog', (tester) async {
+      await _pumpTvSearchScreen(
+        tester,
+        holyArrs: _holyArrsSearching(movies, shows),
+        searchError: Exception('library down'),
+      );
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.holyarrs.search.inLibrary), findsNothing);
+      expect(find.text('Catalog Movie'), findsOneWidget);
+    });
+
+    testWidgets('down from the field reaches the library row, then the filters', (tester) async {
+      await _pumpTvSearchScreen(tester, holyArrs: _holyArrsSearching(movies, shows));
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<HubSection>(), isNotNull);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchCatalogAll');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchCatalogFirst');
+    });
+  });
 
   testWidgets('stale callbacks are no-ops after SearchScreen is disposed', (tester) async {
     final key = GlobalKey<State<SearchScreen>>();
@@ -831,6 +917,7 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
   List<_FakeMediaServerClient> additionalClients = const [],
   HiddenLibrariesProvider? hiddenLibraries,
   List<MediaLibrary> libraries = const [],
+  HolyArrsCatalogSource? holyArrs,
 }) async {
   TvDetectionService.debugSetAppleTVOverride(tv);
   tester.view.devicePixelRatio = 1.0;
@@ -879,6 +966,8 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
           ChangeNotifierProvider<MultiServerProvider>.value(value: provider),
           ChangeNotifierProvider<HiddenLibrariesProvider>.value(value: hidden),
           ChangeNotifierProvider<LibrariesProvider>.value(value: librariesProvider),
+          if (holyArrs != null)
+            ChangeNotifierProvider<CatalogSourcesProvider>.value(value: _HolyArrsOnlySources(holyArrs)),
         ],
         child: MaterialApp(
           theme: monoTheme(MonoPalette.dark),
@@ -977,6 +1066,22 @@ void _resetGlobalTestState() {
   TvDetectionService.setForceTVSync(false);
   SettingsService.resetForTesting();
 }
+
+class _HolyArrsOnlySources extends CatalogSourcesProvider {
+  _HolyArrsOnlySources(this.holyArrs);
+
+  final HolyArrsCatalogSource holyArrs;
+
+  @override
+  List<CatalogSource> get connectedSources => [holyArrs];
+}
+
+HolyArrsCatalogSource _holyArrsSearching(List<Map<String, dynamic>> movies, List<Map<String, dynamic>> shows) =>
+    HolyArrsCatalogSource((method, path, {Object? jsonBody, Map<String, String>? query}) async {
+      if (path == '/api/v1/titles/lookup') return http.Response(jsonEncode({'movies': movies}), 200);
+      if (path == '/api/v1/shows/lookup') return http.Response(jsonEncode({'shows': shows}), 200);
+      return http.Response('{}', 404);
+    });
 
 class _FakeMediaServerClient implements MediaServerClient {
   final String serverIdValue;

@@ -6,8 +6,10 @@ import 'package:provider/provider.dart';
 
 import '../exceptions/media_server_exceptions.dart';
 import '../focus/focusable_text_field.dart';
+import '../focus/locked_hub_controller.dart';
 import '../i18n/strings.g.dart';
 import '../media/ids.dart';
+import '../media/media_hub.dart';
 import '../media/media_item.dart';
 import '../media/media_kind.dart';
 import '../media/media_item_merge.dart';
@@ -16,12 +18,19 @@ import '../media/search_hit.dart';
 import '../mixins/debounced_media_search.dart';
 import '../mixins/mounted_set_state_mixin.dart';
 import '../mixins/refreshable.dart';
+import '../models/catalog/catalog_item.dart';
+import '../models/catalog/catalog_metadata.dart';
+import '../providers/catalog_sources_provider.dart';
 import '../providers/hidden_libraries_provider.dart';
 import '../providers/libraries_provider.dart';
 import '../providers/multi_server_provider.dart';
+import '../services/catalog/catalog_library_matcher.dart';
+import '../services/catalog/holyarrs_catalog_source.dart';
 import '../services/data_aggregation_service.dart';
 import '../services/settings_service.dart';
 import '../utils/app_logger.dart';
+import '../utils/catalog_navigation_helper.dart';
+import '../utils/media_navigation_helper.dart';
 import '../utils/platform_detector.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/media_server_http_client.dart';
@@ -31,6 +40,8 @@ import '../widgets/loading_indicator_box.dart';
 import '../widgets/search_input_field.dart';
 import '../widgets/focusable_media_card.dart';
 import '../widgets/focusable_tab_chip.dart';
+import '../widgets/hub_section.dart';
+import '../widgets/media_card_sliver_layout.dart';
 import '../widgets/person_search_row.dart';
 import '../utils/focus_utils.dart';
 import 'libraries/state_messages.dart';
@@ -74,6 +85,20 @@ class _SearchScreenState extends State<SearchScreen>
   HiddenLibrariesProvider? _hiddenLibraries;
   Set<String> _lastSeenHiddenKeys = const {};
 
+  /// Avec HolyArrs, la recherche porte sur tout le catalogue (films et
+  /// séries) et montre une grille ; les résultats Jellyfin restent dans une
+  /// rangée « Dans ma bibliothèque » au-dessus.
+  List<CatalogItem> _catalogResults = const [];
+  ({String query, List<CatalogItem> items})? _pendingCatalog;
+  MediaKind? _catalogKind;
+  bool _opening = false;
+  final _libraryRowKey = GlobalKey<HubSectionState>();
+  final _hubFocusMemory = HubFocusMemory();
+  late final FocusNode _firstCatalogNode = FocusNode(debugLabel: 'SearchCatalogFirst');
+  late final FocusNode _catalogAllChip = FocusNode(debugLabel: 'SearchCatalogAll');
+  late final FocusNode _catalogMoviesChip = FocusNode(debugLabel: 'SearchCatalogMovies');
+  late final FocusNode _catalogShowsChip = FocusNode(debugLabel: 'SearchCatalogShows');
+
   @override
   void initState() {
     super.initState();
@@ -86,6 +111,10 @@ class _SearchScreenState extends State<SearchScreen>
     _hiddenLibraries?.removeListener(_onHiddenLibrariesChanged);
     _allChipFocusNode.dispose();
     _peopleChipFocusNode.dispose();
+    _firstCatalogNode.dispose();
+    _catalogAllChip.dispose();
+    _catalogMoviesChip.dispose();
+    _catalogShowsChip.dispose();
     for (final node in _kindChipFocusNodes.values) {
       node.dispose();
     }
@@ -120,8 +149,38 @@ class _SearchScreenState extends State<SearchScreen>
   @override
   String get searchDebugLabel => 'Search';
 
+  /// La source HolyArrs connectée, absente des arbres qui n'en fournissent
+  /// pas (les tests de la recherche Jellyfin seule).
+  HolyArrsCatalogSource? get _holyArrs {
+    try {
+      return context.read<CatalogSourcesProvider>().connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull;
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  /// La bibliothèque et le catalogue sont cherchés ensemble ; l'un en échec
+  /// n'efface pas l'autre.
   @override
   Future<List<SearchHit>> performSearchQuery(String query) async {
+    final holyArrs = _holyArrs;
+    if (holyArrs == null) return _searchLibrary(query);
+    final catalog = holyArrs.search(query).then<List<CatalogItem>?>((items) => items, onError: (Object _) => null);
+    List<SearchHit> hits;
+    Object? libraryError;
+    try {
+      hits = await _searchLibrary(query);
+    } catch (e) {
+      libraryError = e;
+      hits = const [];
+    }
+    final items = await catalog;
+    if (items == null && libraryError != null) throw libraryError;
+    _pendingCatalog = (query: query, items: items ?? const []);
+    return hits;
+  }
+
+  Future<List<SearchHit>> _searchLibrary(String query) async {
     final multiServerProvider = Provider.of<MultiServerProvider>(context, listen: false);
     if (!multiServerProvider.hasConnectedServers) {
       throw const _SearchUnavailableException();
@@ -164,12 +223,15 @@ class _SearchScreenState extends State<SearchScreen>
     _activeSearchAbort?.abort();
     _activeSearchAbort = null;
     _pendingSearchOutcome = null;
+    _pendingCatalog = null;
   }
 
   @override
   void onSearchError(Object error) {
     _focusResultsForQuery = null;
     _pendingSearchOutcome = null;
+    _pendingCatalog = null;
+    _catalogResults = const [];
     _resetFilter();
     final message = error is _SearchUnavailableException
         ? t.errors.searchUnavailable
@@ -181,6 +243,9 @@ class _SearchScreenState extends State<SearchScreen>
   void onSearchCleared() {
     _focusResultsForQuery = null;
     _pendingSearchOutcome = null;
+    _pendingCatalog = null;
+    _catalogResults = const [];
+    _catalogKind = null;
     _resetFilter();
   }
 
@@ -189,6 +254,10 @@ class _SearchScreenState extends State<SearchScreen>
     final outcome = _pendingSearchOutcome;
     _pendingSearchOutcome = null;
     final matched = outcome != null && outcome.query == query ? outcome.result : null;
+    final catalog = _pendingCatalog;
+    _pendingCatalog = null;
+    _catalogResults = catalog != null && catalog.query == query ? catalog.items : const [];
+    if (_catalogKind != null && !_catalogResults.any((i) => i.kind == _catalogKind)) _catalogKind = null;
 
     // Committed alongside the results the pending setState renders (build has
     // not run yet): the pre-rank pools the filter chips derive from. A selected
@@ -216,9 +285,15 @@ class _SearchScreenState extends State<SearchScreen>
 
     if (_focusResultsForQuery == null || _focusResultsForQuery != query) return;
     _focusResultsForQuery = null;
-    if (results.isEmpty) return;
+    if (results.isEmpty && _catalogResults.isEmpty) return;
     if (searchController.text.trim() != query) return; // user kept editing
-    FocusUtils.requestFocusAfterBuild(this, firstResultFocusNode);
+    if (_catalogLayout) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusFirstAnyResult();
+      });
+    } else {
+      FocusUtils.requestFocusAfterBuild(this, firstResultFocusNode);
+    }
   }
 
   /// OSK "Search" / hardware Enter on TV additionally focuses the results
@@ -227,7 +302,7 @@ class _SearchScreenState extends State<SearchScreen>
   void handleSearchSubmit() {
     final query = searchController.text.trim();
     if (query.isEmpty) return;
-    if (searchResults.isEmpty || isSearching || query != lastSearchedQuery) {
+    if ((searchResults.isEmpty && _catalogResults.isEmpty) || isSearching || query != lastSearchedQuery) {
       _focusResultsForQuery = query;
     }
     super.handleSearchSubmit();
@@ -325,6 +400,105 @@ class _SearchScreenState extends State<SearchScreen>
 
   void _navigateToSidebar() {
     MainScreenFocusScope.focusSidebarOf(context);
+  }
+
+  bool get _catalogLayout => _holyArrs != null;
+
+  List<MediaItem> get _libraryItems => [
+    for (final hit in searchResults)
+      if (hit case MediaSearchHit(:final item)) item,
+  ];
+
+  List<CatalogItem> get _visibleCatalog => _catalogKind == null
+      ? _catalogResults
+      : [
+          for (final item in _catalogResults)
+            if (item.kind == _catalogKind) item,
+        ];
+
+  bool get _showCatalogChips =>
+      _catalogResults.any((i) => i.kind == MediaKind.movie) && _catalogResults.any((i) => i.kind == MediaKind.show);
+
+  bool get _hasAnyResults => searchResults.isNotEmpty || _catalogResults.isNotEmpty;
+
+  FocusNode get _selectedCatalogChip => switch (_catalogKind) {
+    MediaKind.movie => _catalogMoviesChip,
+    MediaKind.show => _catalogShowsChip,
+    _ => _catalogAllChip,
+  };
+
+  void _focusLibraryRow() => _libraryRowKey.currentState?.requestFocusFromMemory();
+
+  /// Sous la rangée de la bibliothèque : les filtres, sinon la grille.
+  void _focusCatalog() {
+    if (_showCatalogChips) {
+      _selectedCatalogChip.requestFocus();
+    } else if (_visibleCatalog.isNotEmpty) {
+      _firstCatalogNode.requestFocus();
+    }
+  }
+
+  void _focusFirstAnyResult() {
+    if (_libraryItems.isNotEmpty) {
+      _focusLibraryRow();
+    } else {
+      _focusCatalog();
+    }
+  }
+
+  /// Au-dessus de la grille : les filtres, la rangée, puis le champ.
+  void _focusAboveGrid() {
+    if (_showCatalogChips) {
+      _selectedCatalogChip.requestFocus();
+    } else {
+      _focusAboveChips();
+    }
+  }
+
+  void _focusAboveChips() {
+    if (_libraryItems.isNotEmpty) {
+      _focusLibraryRow();
+    } else {
+      focusSearchInput();
+    }
+  }
+
+  void _selectCatalogKind(MediaKind? kind) {
+    if (kind == _catalogKind) return;
+    setState(() => _catalogKind = kind);
+  }
+
+  /// Un titre disponible s'ouvre directement dans la bibliothèque ; sinon
+  /// sa fiche HolyArrs, où se trouvent Demander et la bande-annonce.
+  Future<void> _openCatalogItem(CatalogItem item) async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      if (item.serverState?.availability == CatalogAvailability.available ||
+          item.serverState?.request == CatalogRequestState.approved) {
+        MediaItem? match;
+        try {
+          final result = await context.read<CatalogLibraryMatcher>().match(item);
+          match = result.items.where((m) => m.kind == item.kind).firstOrNull ?? result.items.firstOrNull;
+        } catch (e) {
+          appLogger.d('Library match failed for ${item.title}', error: e);
+        }
+        if (!mounted) return;
+        if (match != null) {
+          await navigateToMediaItemDetails(context, match);
+          return;
+        }
+      }
+      if (!mounted) return;
+      await navigateToCatalogItem(context, item);
+      // Une demande faite depuis la fiche se voit au retour.
+      final holyArrs = _holyArrs;
+      if (mounted && holyArrs != null) {
+        setState(() => _catalogResults = [for (final i in _catalogResults) holyArrs.withKnownAsk(i)]);
+      }
+    } finally {
+      _opening = false;
+    }
   }
 
   /// Chip display order. `folder`/`unknown` are never search kinds, and
@@ -539,8 +713,116 @@ class _SearchScreenState extends State<SearchScreen>
     );
   }
 
+  List<Widget> _buildCatalogResults(BuildContext context) {
+    final library = _libraryItems;
+    final catalog = _visibleCatalog;
+    final theme = Theme.of(context);
+    return [
+      if (library.isNotEmpty)
+        SliverToBoxAdapter(
+          child: HubSection(
+            key: _libraryRowKey,
+            hub: MediaHub(
+              id: 'search-library',
+              identifier: 'search.library',
+              title: t.holyarrs.search.inLibrary,
+              type: 'mixed',
+              items: library,
+              size: library.length,
+            ),
+            focusMemory: _hubFocusMemory,
+            icon: Symbols.video_library_rounded,
+            onNavigateUp: focusSearchInput,
+            onNavigateToSidebar: _navigateToSidebar,
+            onVerticalNavigation: (isUp) {
+              if (isUp) return false;
+              _focusCatalog();
+              return true;
+            },
+            onBack: _navigateToSidebar,
+            cardSizing: HubCardSizing.grid,
+          ),
+        ),
+      if (_catalogResults.isNotEmpty) ...[
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(t.holyarrs.search.allTitles, style: theme.textTheme.titleLarge),
+          ),
+        ),
+        if (_showCatalogChips) _buildCatalogChips(),
+        MediaCardSliverLayout(
+          viewMode: ViewMode.grid,
+          itemCount: catalog.length,
+          density: SettingsService.instance.read(SettingsService.libraryDensity),
+          padding: const EdgeInsets.all(8),
+          findChildIndexCallback: (key) {
+            final id = (key as ValueKey<String>).value;
+            final index = catalog.indexWhere((item) => item.toMediaItem().globalKey == id);
+            return index < 0 ? null : index;
+          },
+          itemBuilder: (context, position) {
+            final item = catalog[position.index];
+            final media = item.toMediaItem();
+            return FocusableMediaCard(
+              key: Key(media.globalKey),
+              item: media,
+              focusNode: position.index == 0 ? _firstCatalogNode : null,
+              disableScale: position.disableScale,
+              onTap: () => _openCatalogItem(item),
+              onNavigateUp: position.isFirstRow ? _focusAboveGrid : null,
+              onNavigateLeft: position.isGrid && position.isFirstColumn ? _navigateToSidebar : null,
+              onBack: _navigateToSidebar,
+            );
+          },
+        ),
+      ],
+    ];
+  }
+
+  Widget _buildCatalogChips() {
+    final chips = [
+      (null, t.libraries.groupings.all, _catalogAllChip),
+      (MediaKind.movie, t.libraries.groupings.movies, _catalogMoviesChip),
+      (MediaKind.show, t.libraries.groupings.shows, _catalogShowsChip),
+    ];
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: TabChipStrip(
+          children: [
+            for (final (index, (kind, label, node)) in chips.indexed) ...[
+              if (index > 0) const SizedBox(width: 8),
+              FocusableTabChip(
+                label: label,
+                isSelected: _catalogKind == kind,
+                focusNode: node,
+                onSelect: () => _selectCatalogKind(kind),
+                onNavigateLeft: index == 0 ? _navigateToSidebar : () => chips[index - 1].$3.requestFocus(),
+                onNavigateRight: index < chips.length - 1 ? () => chips[index + 1].$3.requestFocus() : null,
+                onNavigateUp: _focusAboveChips,
+                onNavigateDown: () {
+                  if (_visibleCatalog.isNotEmpty) _firstCatalogNode.requestFocus();
+                },
+                onBack: _navigateToSidebar,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // HolyArrs qui se connecte ou se déconnecte change la mise en page.
+    try {
+      context.select<CatalogSourcesProvider, HolyArrsCatalogSource?>(
+        (sources) => sources.connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull,
+      );
+    } on ProviderNotFoundException {
+      // Pas de catalogue : recherche dans la bibliothèque seule.
+    }
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
@@ -552,10 +834,12 @@ class _SearchScreenState extends State<SearchScreen>
                 controller: searchController,
                 focusNode: searchFocusNode,
                 debugLabel: searchDebugLabel,
-                hintText: t.search.hint,
+                hintText: _catalogLayout ? t.holyarrs.search.hint : t.search.hint,
                 tvTextInputController: _tvTextInputController,
                 onNavigateLeft: _navigateToSidebar,
-                onNavigateDown: searchResults.isNotEmpty && !isSearching
+                onNavigateDown: _catalogLayout
+                    ? (_hasAnyResults && !isSearching ? _focusFirstAnyResult : null)
+                    : searchResults.isNotEmpty && !isSearching
                     ? (_showFilterChips ? _focusFilterChips : firstResultFocusNode.requestFocus)
                     : null,
                 onEditingComplete: PlatformDetector.isTV() ? handleSearchSubmit : null,
@@ -583,7 +867,7 @@ class _SearchScreenState extends State<SearchScreen>
               SliverFillRemaining(
                 child: StateMessageWidget(message: t.explore.searchFailed, icon: Symbols.error_rounded, iconSize: 80),
               )
-            else if (searchResults.isEmpty)
+            else if (!_hasAnyResults)
               SliverFillRemaining(
                 child: StateMessageWidget(
                   message: t.messages.noResultsFound,
@@ -592,6 +876,8 @@ class _SearchScreenState extends State<SearchScreen>
                   iconSize: 80,
                 ),
               )
+            else if (_catalogLayout)
+              ..._buildCatalogResults(context)
             else ...[
               if (_showFilterChips) _buildFilterChips(),
               _buildResultsList(context),

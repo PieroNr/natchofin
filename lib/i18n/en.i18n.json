@@ -2617,6 +2617,11 @@
       "refused": "HolyArrs did not accept this ask",
       "failed": "The ask could not be sent: ${error}",
       "myAsks": "My asks"
+    },
+    "search": {
+      "inLibrary": "In my library",
+      "allTitles": "All titles",
+      "hint": "A movie or a show"
     }
   }
 }
