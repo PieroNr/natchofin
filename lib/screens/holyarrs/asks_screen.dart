@@ -38,6 +38,8 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
   String? _error;
   AsksFilter _filter = AsksFilter.all;
   bool _opening = false;
+  // Focus demandé avant la fin du premier chargement : posé dès l'arrivée des données.
+  bool _focusWhenLoaded = false;
   int _loadGeneration = 0;
 
   final _firstNode = FocusNode(debugLabel: 'AsksFirst');
@@ -89,6 +91,12 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
       // Une liste déjà affichée vaut mieux qu'un écran d'erreur.
       if (_items == null) setState(() => _error = holyArrsErrorMessage(e));
     }
+    if (_focusWhenLoaded) {
+      _focusWhenLoaded = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) focusActiveTabIfReady();
+      });
+    }
   }
 
   Future<void> _retry() async {
@@ -101,7 +109,7 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
   void onTabShown() => unawaited(_load());
 
   @override
-  void onTabHidden() {}
+  void onTabHidden() => _focusWhenLoaded = false;
 
   @override
   void focusActiveTabIfReady() {
@@ -111,6 +119,8 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
       _firstNode.requestFocus();
     } else if (_items != null) {
       _chipNodes[_filter]!.requestFocus();
+    } else {
+      _focusWhenLoaded = true;
     }
   }
 

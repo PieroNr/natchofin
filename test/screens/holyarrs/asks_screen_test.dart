@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -33,13 +34,17 @@ Map<String, dynamic> _ask(int tmdb, String name, String state) => {
   'state': state,
 };
 
-HolyArrsCatalogSource _source(http.Response Function() asks) =>
+HolyArrsCatalogSource _source(FutureOr<http.Response> Function() asks) =>
     HolyArrsCatalogSource((method, path, {Object? jsonBody, Map<String, String>? query}) async {
       if (path == '/api/v1/asks') return asks();
       return http.Response('{}', 404);
     });
 
-Future<GlobalKey<AsksScreenState>> _pump(WidgetTester tester, HolyArrsCatalogSource source) async {
+Future<GlobalKey<AsksScreenState>> _pump(
+  WidgetTester tester,
+  HolyArrsCatalogSource source, {
+  bool settle = true,
+}) async {
   tester.view.devicePixelRatio = 1.0;
   tester.view.physicalSize = const Size(1280, 720);
   addTearDown(() {
@@ -60,7 +65,11 @@ Future<GlobalKey<AsksScreenState>> _pump(WidgetTester tester, HolyArrsCatalogSou
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
   return key;
 }
 
@@ -126,6 +135,17 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
     expect(find.byType(FocusableMediaCard), findsNWidgets(3));
+  });
+
+  testWidgets('focus asked for while loading lands on the first poster once loaded', (tester) async {
+    final response = Completer<http.Response>();
+    final key = await _pump(tester, _source(() => response.future), settle: false);
+    key.currentState!.focusActiveTabIfReady();
+    await tester.pump();
+
+    response.complete(three());
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'AsksFirst');
   });
 
   testWidgets('Up from the first poster reaches the selected filter', (tester) async {
