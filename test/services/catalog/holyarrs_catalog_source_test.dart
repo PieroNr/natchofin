@@ -1,3 +1,8 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:plezy/models/catalog/catalog_metadata.dart';
+import 'package:plezy/i18n/strings.g.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/media/media_kind.dart';
@@ -76,6 +81,36 @@ void main() {
     expect(hubs.first.page.items.map((i) => i.title), ['One', 'Two']);
     expect((await source.fetchHub('np_series')).items.single.title, 'Three');
     expect(source.id, CatalogSourceId.holyarrs);
+  });
+
+  test('my asks come first, as their own row', () async {
+    final (source, server) = await signedIn();
+    server.rawRoutes['GET /api/v1/asks'] = (r) {
+      expect(r.url.queryParameters['mine'], '1');
+      return http.Response(
+        jsonEncode({
+          'asks': [
+            {'id': 4, 'kind': 'movie', 'ref': 'tmdb:42', 'name': 'Asked', 'state': 'asked'},
+          ],
+        }),
+        200,
+      );
+    };
+    final hubs = await source.fetchHubs();
+
+    expect(hubs.map((h) => h.id), ['my_asks', 'trending', 'np_series']);
+    expect(hubs.first.title, t.holyarrs.ask.myAsks);
+    expect(hubs.first.page.items.single.serverState?.request, CatalogRequestState.pending);
+    expect((await source.fetchHub('my_asks')).items.single.title, 'Asked');
+  });
+
+  test('no asks, or asks failing to load, adds no row', () async {
+    final (source, server) = await signedIn();
+    server.rawRoutes['GET /api/v1/asks'] = (_) => http.Response(jsonEncode({'asks': []}), 200);
+    expect((await source.fetchHubs()).map((h) => h.id), ['trending', 'np_series']);
+
+    server.rawRoutes['GET /api/v1/asks'] = (_) => http.Response('{"error":"broken"}', 500);
+    expect((await source.fetchHubs()).map((h) => h.id), ['trending', 'np_series']);
   });
 
   test('every request names the app language', () async {

@@ -99,10 +99,23 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
   Future<List<CatalogHub>> fetchHubs({int limit = 25}) async {
     // Les deux pages sont indépendantes : en parallèle, et l'échec de l'une
     // ne cache pas l'autre.
+    // Mes demandes s'ajoutent en tête quand il y en a ; leur échec ne
+    // bloque pas l'Explorateur.
+    final myAsks = _tryMyAsks();
     final results = await Future.wait([_tryGet('/api/v1/explore/head'), _tryGet('/api/v1/explore/new')]);
     final (head, headError) = results[0];
     final (fresh, freshError) = results[1];
-    final hubs = [..._hubsOf(head?['head']), ..._hubsOf(fresh?['rows'])];
+    final asked = await myAsks;
+    final hubs = [
+      if (asked.isNotEmpty)
+        CatalogHub(
+          id: myAsksHubId,
+          title: t.holyarrs.ask.myAsks,
+          page: CatalogPage(items: asked),
+        ),
+      ..._hubsOf(head?['head']),
+      ..._hubsOf(fresh?['rows']),
+    ];
     if (hubs.isEmpty) {
       final error = headError ?? freshError;
       if (error != null) throw HolyArrsCatalogError(holyArrsErrorMessage(error));
@@ -217,6 +230,17 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
   }
 
   /// Mes demandes, les plus récentes d'abord, avec leur état.
+  /// Identifiant de la rangée « Mes demandes ».
+  static const myAsksHubId = 'my_asks';
+
+  Future<List<CatalogItem>> _tryMyAsks() async {
+    try {
+      return await fetchMyAsks();
+    } catch (_) {
+      return const [];
+    }
+  }
+
   Future<List<CatalogItem>> fetchMyAsks() async {
     final body = await _get('/api/v1/asks', query: {'mine': '1'});
     final asks = body['asks'];
