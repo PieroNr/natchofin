@@ -111,6 +111,53 @@ void main() {
       expect(find.text('Catalog Show'), findsOneWidget);
     });
 
+    testWidgets('a title in the library row is not repeated in the grid', (tester) async {
+      final withLibraryCopy = [
+        ...movies,
+        {
+          'name': 'Movie 1',
+          'ids': {'tmdb': '12'},
+          'title_id': 4,
+        },
+      ];
+      await _pumpTvSearchScreen(tester, holyArrs: _holyArrsSearching(withLibraryCopy, shows));
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Movie 1'), findsOneWidget);
+      expect(find.text('Catalog Movie'), findsOneWidget);
+    });
+
+    testWidgets('quick suggestions fill the grid until the full search answers', (tester) async {
+      final gate = Completer<void>();
+      await _pumpTvSearchScreen(
+        tester,
+        holyArrs: _holyArrsSearching(
+          movies,
+          shows,
+          suggestions: [
+            {'kind': 'movie', 'name': 'Suggested Movie', 'tmdb': '30'},
+          ],
+          lookupGate: gate,
+        ),
+      );
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Suggested Movie'), findsOneWidget);
+      expect(find.text('Catalog Movie'), findsNothing);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Suggested Movie'), findsNothing);
+      expect(find.text('Catalog Movie'), findsOneWidget);
+    });
+
     testWidgets('a failing library search still shows the catalog', (tester) async {
       await _pumpTvSearchScreen(
         tester,
@@ -1217,12 +1264,20 @@ class _ExpiredHolyArrsSources extends CatalogSourcesProvider {
   HolyArrsAccountProvider? get holyArrsAccount => _account;
 }
 
-HolyArrsCatalogSource _holyArrsSearching(List<Map<String, dynamic>> movies, List<Map<String, dynamic>> shows) =>
-    HolyArrsCatalogSource((method, path, {Object? jsonBody, Map<String, String>? query}) async {
-      if (path == '/api/v1/titles/lookup') return http.Response(jsonEncode({'movies': movies}), 200);
-      if (path == '/api/v1/shows/lookup') return http.Response(jsonEncode({'shows': shows}), 200);
-      return http.Response('{}', 404);
-    });
+HolyArrsCatalogSource _holyArrsSearching(
+  List<Map<String, dynamic>> movies,
+  List<Map<String, dynamic>> shows, {
+  List<Map<String, dynamic>>? suggestions,
+  Completer<void>? lookupGate,
+}) => HolyArrsCatalogSource((method, path, {Object? jsonBody, Map<String, String>? query}) async {
+  if (path == '/api/v1/search/suggest' && suggestions != null) {
+    return http.Response(jsonEncode({'items': suggestions}), 200);
+  }
+  if (path.endsWith('/lookup')) await lookupGate?.future;
+  if (path == '/api/v1/titles/lookup') return http.Response(jsonEncode({'movies': movies}), 200);
+  if (path == '/api/v1/shows/lookup') return http.Response(jsonEncode({'shows': shows}), 200);
+  return http.Response('{}', 404);
+});
 
 class _FakeMediaServerClient implements MediaServerClient {
   final String serverIdValue;

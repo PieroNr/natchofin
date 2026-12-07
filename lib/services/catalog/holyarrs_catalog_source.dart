@@ -193,6 +193,20 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
   /// recherches TMDB partent ensemble, une seule en échec n'efface pas
   /// l'autre. Titres exacts d'abord (casse et accents ignorés), puis films
   /// et séries alternés dans l'ordre de pertinence de TMDB.
+  /// Suggestions en direct (`/search/suggest`), rapides mais courtes :
+  /// quelques films et séries dès deux caractères, en attendant la recherche
+  /// complète.
+  Future<List<CatalogItem>> suggest(String query) async {
+    final q = query.trim();
+    if (q.length < 2) return const [];
+    final items = (await _get('/api/v1/search/suggest', query: {'q': q, 'kind': 'all'}))['items'];
+    if (items is! List) return const [];
+    return [
+      for (final i in items)
+        if (i is Map<String, dynamic>) ?holyArrsSuggestItem(i, baseUrl: baseUrl),
+    ].map(withKnownAsk).toList();
+  }
+
   @override
   Future<List<CatalogItem>> search(String query, {int limit = 40}) async {
     final q = query.trim();

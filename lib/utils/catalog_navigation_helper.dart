@@ -6,6 +6,7 @@ import '../models/catalog/catalog_item.dart';
 import '../models/catalog/catalog_metadata.dart';
 import '../screens/catalog_item_detail_screen.dart';
 import '../services/catalog/catalog_library_matcher.dart';
+import '../widgets/wait_indicator.dart';
 import 'app_logger.dart';
 import 'media_navigation_helper.dart';
 
@@ -27,7 +28,7 @@ Future<void> openHolyArrsCatalogItem(BuildContext context, CatalogItem item) asy
       item.serverState?.request == CatalogRequestState.approved) {
     MediaItem? match;
     try {
-      final result = await context.read<CatalogLibraryMatcher>().match(item);
+      final result = await runWithWaitIndicator(context, context.read<CatalogLibraryMatcher>().match(item));
       match = result.items.where((m) => m.kind == item.kind).firstOrNull ?? result.items.firstOrNull;
     } catch (e) {
       appLogger.d('Library match failed for ${item.title}', error: e);

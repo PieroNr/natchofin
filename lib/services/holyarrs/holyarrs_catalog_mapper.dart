@@ -113,6 +113,10 @@ CatalogItem? holyArrsSuggestItem(Map<String, dynamic> json, {String? baseUrl}) {
     year: year == null ? null : int.tryParse(year),
     ids: CatalogItemIds(tmdb: tmdb),
     posterUrl: _image(json['art'], baseUrl),
+    serverState: holyArrsServerState({
+      'in_library': json['state'] == 'have',
+      'ask': {'state': json['state'] == 'asked' ? 'asked' : null},
+    }),
   );
 }
 

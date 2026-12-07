@@ -23,6 +23,7 @@ import '../providers/catalog_sources_provider.dart';
 import '../providers/hidden_libraries_provider.dart';
 import '../providers/libraries_provider.dart';
 import '../providers/multi_server_provider.dart';
+import '../services/catalog/catalog_library_dedupe.dart';
 import '../services/catalog/holyarrs_catalog_source.dart';
 import '../services/data_aggregation_service.dart';
 import '../services/settings_service.dart';
@@ -225,6 +226,7 @@ class _SearchScreenState extends State<SearchScreen>
     final holyArrs = _holyArrs;
     if (holyArrs == null) return _searchLibrary(query);
     final catalog = holyArrs.search(query).then<List<CatalogItem>?>((items) => items, onError: (Object _) => null);
+    unawaited(_showSuggestions(holyArrs, query));
     List<SearchHit> hits;
     Object? libraryError;
     try {
@@ -238,6 +240,31 @@ class _SearchScreenState extends State<SearchScreen>
     _pendingCatalog = (query: query, items: items ?? const [], failed: items == null);
     return hits;
   }
+
+  /// Les suggestions répondent en moins d'une seconde : elles remplissent la
+  /// grille tant que la recherche complète de [query] n'a pas répondu.
+  Future<void> _showSuggestions(HolyArrsCatalogSource holyArrs, String query) async {
+    final List<CatalogItem> items;
+    try {
+      items = await holyArrs.suggest(query);
+    } catch (_) {
+      return;
+    }
+    if (!mounted || items.isEmpty || !isSearching || searchController.text.trim() != query) return;
+    if (_pendingCatalog != null) return;
+    setState(() {
+      _suggestionsQuery = query;
+      _catalogResults = items;
+      _catalogFailed = false;
+      _catalogKind = null;
+    });
+  }
+
+  /// Requête dont les suggestions occupent la grille pendant la recherche.
+  String? _suggestionsQuery;
+
+  bool get _showingSuggestions =>
+      _catalogLayout && isSearching && _suggestionsQuery != null && _suggestionsQuery == searchController.text.trim();
 
   Future<List<SearchHit>> _searchLibrary(String query) async {
     final multiServerProvider = Provider.of<MultiServerProvider>(context, listen: false);
@@ -279,6 +306,7 @@ class _SearchScreenState extends State<SearchScreen>
 
   @override
   void onSearchInvalidated() {
+    _suggestionsQuery = null;
     _activeSearchAbort?.abort();
     _activeSearchAbort = null;
     _pendingSearchOutcome = null;
@@ -287,6 +315,7 @@ class _SearchScreenState extends State<SearchScreen>
 
   @override
   void onSearchError(Object error) {
+    _suggestionsQuery = null;
     _focusResultsForQuery = null;
     _refocusCatalogForQuery = null;
     _pendingSearchOutcome = null;
@@ -302,6 +331,7 @@ class _SearchScreenState extends State<SearchScreen>
 
   @override
   void onSearchCleared() {
+    _suggestionsQuery = null;
     _focusResultsForQuery = null;
     _refocusCatalogForQuery = null;
     _pendingSearchOutcome = null;
@@ -314,12 +344,19 @@ class _SearchScreenState extends State<SearchScreen>
 
   @override
   void onSearchCompleted(String query, List<SearchHit> results) {
+    _suggestionsQuery = null;
     final outcome = _pendingSearchOutcome;
     _pendingSearchOutcome = null;
     final matched = outcome != null && outcome.query == query ? outcome.result : null;
     final catalog = _pendingCatalog;
     _pendingCatalog = null;
-    _catalogResults = catalog != null && catalog.query == query ? catalog.items : const [];
+    // Un titre déjà dans la rangée Bibliothèque ne se répète pas dans la grille.
+    _catalogResults = catalog != null && catalog.query == query
+        ? withoutLibraryCopies(catalog.items, [
+            for (final hit in results)
+              if (hit case MediaSearchHit(:final item)) item,
+          ])
+        : const [];
     _catalogFailed = catalog != null && catalog.query == query && catalog.failed;
     if (_catalogKind != null && !_catalogResults.any((i) => i.kind == _catalogKind)) _catalogKind = null;
 
@@ -941,7 +978,10 @@ class _SearchScreenState extends State<SearchScreen>
               ),
             ),
             if (needsSignIn) _buildSignInAgain(Theme.of(context)),
-            if (isSearching)
+            if (_showingSuggestions) ...[
+              const SliverToBoxAdapter(child: LinearProgressIndicator()),
+              ..._buildCatalogResults(context),
+            ] else if (isSearching)
               LoadingIndicatorBox.sliver
             else if (!hasSearched)
               SliverFillRemaining(
