@@ -1338,6 +1338,7 @@ String? _catalogRankBadge(CatalogItem item) {
 String? _catalogAvailabilityBadge(CatalogServerState? state) {
   if (state == null) return null;
   if (state.availability4k == CatalogAvailability.available) return t.explore.badge.availableIn4k;
+  if (state.askReady) return t.explore.badge.ready;
   if (state.availability == CatalogAvailability.available) return t.explore.badge.available;
 
   final availableSeasons = state.availableSeasons;

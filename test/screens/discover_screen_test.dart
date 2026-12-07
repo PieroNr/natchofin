@@ -6,6 +6,8 @@ import 'package:plezy/media/ids.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plezy/models/catalog/catalog_item.dart';
+import 'package:plezy/providers/ready_asks_provider.dart';
 import 'package:plezy/connection/connection.dart';
 import 'package:plezy/focus/covered_route_focus_boundary.dart';
 import 'package:plezy/focus/input_mode_tracker.dart';
@@ -768,6 +770,42 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('my ready requests lead the Home rows once Home loads', (tester) async {
+    final ready = testMediaItem(id: 'dune', backend: MediaBackend.jellyfin, kind: MediaKind.movie, title: 'Dune');
+    var fetched = 0;
+    final readyAsks = ReadyAsksProvider(
+      readyAsks: () => () async {
+        fetched++;
+        return [
+          const CatalogItem(
+            source: CatalogSourceId.holyarrs,
+            kind: MediaKind.movie,
+            title: 'Dune',
+            ids: CatalogItemIds(tmdb: 1),
+          ),
+        ];
+      },
+      match: (_) async => (
+        items: [ready],
+        succeededServerIds: const <String>{},
+        cancelledServerIds: const <String>{},
+        failedServerIds: const <String>{},
+        unqueriedServerIds: const <String>{},
+      ),
+    );
+    addTearDown(readyAsks.dispose);
+
+    final gated = await _pumpGatedDiscover(tester, readyAsks: readyAsks);
+    await gated.landItems(tester);
+    await tester.pump();
+
+    expect(fetched, greaterThan(0));
+    final hubs = tester.widget<TvBrowseRail>(find.byType(TvBrowseRail)).hubs;
+    expect(hubs.first.title, t.holyarrs.readyAsks);
+    expect(hubs.first.items.single.id, 'dune');
+    expect(hubs.map((h) => h.title), contains('Recommended'));
+  });
+
   testWidgets('a pending TV rail focus is dropped once the user has moved to the sidebar', (tester) async {
     // The first load arms "focus the rail when it has hubs"; an empty-items
     // hub keeps it armed because the rail has nothing to render yet. Items
@@ -1025,6 +1063,7 @@ Future<_GatedDiscover> _pumpGatedDiscover(
   WidgetTester tester, {
   bool underRootCover = false,
   bool serverOnline = true,
+  ReadyAsksProvider? readyAsks,
 }) async {
   await SettingsService.getInstance();
   tester.view.devicePixelRatio = 1.0;
@@ -1116,6 +1155,7 @@ Future<_GatedDiscover> _pumpGatedDiscover(
           ChangeNotifierProvider<WatchTogetherProvider>.value(value: watchTogetherProvider),
           ChangeNotifierProvider<CompanionRemoteProvider>.value(value: companionRemoteProvider),
           ChangeNotifierProvider<ActiveProfileProvider>.value(value: activeProfileProvider),
+          if (readyAsks != null) ChangeNotifierProvider<ReadyAsksProvider>.value(value: readyAsks),
         ],
         child: InputModeTracker(
           child: MaterialApp(
@@ -1144,11 +1184,13 @@ Future<_GatedDiscover> _pumpGatedDiscover(
   client.release();
   await tester.pump();
   await tester.pump();
-  expect(
-    find.byType(TvBrowseRail, skipOffstage: false),
-    findsNothing,
-    reason: 'an empty-items hub gives the rail nothing to show',
-  );
+  if (readyAsks == null) {
+    expect(
+      find.byType(TvBrowseRail, skipOffstage: false),
+      findsNothing,
+      reason: 'an empty-items hub gives the rail nothing to show',
+    );
+  }
   return _GatedDiscover(
     client: client,
     manager: multiServer.manager,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plezy/services/holyarrs/holyarrs_catalog_mapper.dart';
 import 'package:http/http.dart' as http;
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/models/catalog/catalog_metadata.dart';
@@ -106,5 +107,36 @@ void main() {
     expect(asks.single.title, 'Iron Man');
     expect(asks.single.ids.tmdb, 1726);
     expect(asks.single.serverState?.request, CatalogRequestState.pending);
+  });
+
+  test('ready asks ask the server for my available asks only, marked ready', () async {
+    final (source, server) = await signedIn();
+    server.rawRoutes['GET /api/v1/asks'] = (r) {
+      expect(r.url.queryParameters['mine'], '1');
+      expect(r.url.queryParameters['state'], 'available');
+      return _json(200, {
+        'asks': [
+          {'id': 1, 'kind': 'movie', 'ref': 'tmdb:1726', 'name': 'Iron Man', 'year': 2008, 'state': 'available'},
+        ],
+      });
+    };
+
+    final ready = await source.fetchReadyAsks();
+    expect(ready.single.title, 'Iron Man');
+    expect(ready.single.serverState?.availability, CatalogAvailability.available);
+    expect(ready.single.serverState?.askReady, isTrue);
+  });
+
+  test('an available ask in my asks is marked ready, a library title is not', () async {
+    final (source, server) = await signedIn();
+    server.rawRoutes['GET /api/v1/asks'] = (_) => _json(200, {
+      'asks': [
+        {'id': 1, 'kind': 'movie', 'ref': 'tmdb:1726', 'name': 'Iron Man', 'state': 'available'},
+        {'id': 2, 'kind': 'movie', 'ref': 'tmdb:10138', 'name': 'Iron Man 2', 'state': 'approved'},
+      ],
+    });
+    final asks = await source.fetchMyAsks();
+    expect(asks.map((a) => a.serverState?.askReady), [true, false]);
+    expect(holyArrsServerState({'in_library': true})?.askReady, isFalse);
   });
 }

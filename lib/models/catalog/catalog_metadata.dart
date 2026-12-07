@@ -278,6 +278,9 @@ class CatalogServerState {
   final int? availableSeasons;
   final int? totalSeasons;
 
+  /// Demande de l'utilisateur arrivée en bibliothèque : la carte dit « Prêt ».
+  final bool askReady;
+
   const CatalogServerState({
     this.availability,
     this.availability4k,
@@ -285,6 +288,7 @@ class CatalogServerState {
     this.request4k,
     this.availableSeasons,
     this.totalSeasons,
+    this.askReady = false,
   });
 
   bool get isEmpty =>
@@ -293,7 +297,8 @@ class CatalogServerState {
       request == null &&
       request4k == null &&
       availableSeasons == null &&
-      totalSeasons == null;
+      totalSeasons == null &&
+      !askReady;
 
   Map<String, Object?> toJson() => {
     if (availability != null) 'availability': availability!.name,
@@ -302,6 +307,7 @@ class CatalogServerState {
     if (request4k != null) 'request4k': request4k!.name,
     if (availableSeasons != null) 'availableSeasons': availableSeasons,
     if (totalSeasons != null) 'totalSeasons': totalSeasons,
+    if (askReady) 'askReady': true,
   };
 
   factory CatalogServerState.fromJson(Map<String, Object?> json) => CatalogServerState(
@@ -311,6 +317,7 @@ class CatalogServerState {
     request4k: CatalogRequestState.values.asNameMap()[json['request4k']],
     availableSeasons: json['availableSeasons'] as int?,
     totalSeasons: json['totalSeasons'] as int?,
+    askReady: json['askReady'] == true,
   );
 }
 

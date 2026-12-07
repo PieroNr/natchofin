@@ -6250,6 +6250,9 @@ class Translations$holyarrs$en {
 	late final Translations$holyarrs$ask$en ask = Translations$holyarrs$ask$en.internal(_root);
 	late final Translations$holyarrs$search$en search = Translations$holyarrs$search$en.internal(_root);
 	late final Translations$holyarrs$asks$en asks = Translations$holyarrs$asks$en.internal(_root);
+
+	/// en: 'Your requests, ready to watch'
+	String get readyAsks => 'Your requests, ready to watch';
 }
 
 // Path: appIcon.names
@@ -7150,6 +7153,9 @@ class Translations$explore$badge$en {
 
 	/// en: 'Available'
 	String get available => 'Available';
+
+	/// en: 'Ready'
+	String get ready => 'Ready';
 
 	/// en: 'Partly available'
 	String get partiallyAvailable => 'Partly available';
@@ -9737,6 +9743,7 @@ extension on Translations {
 			'explore.badge.rankSeasonal' => ({required Object n, required Object season}) => '#${n} in ${season}',
 			'explore.badge.watchingNow' => ({required Object n}) => '${n} watching',
 			'explore.badge.available' => 'Available',
+			'explore.badge.ready' => 'Ready',
 			'explore.badge.partiallyAvailable' => 'Partly available',
 			'explore.badge.availableIn4k' => '4K available',
 			'explore.badge.requested' => 'Requested',
@@ -9911,9 +9918,9 @@ extension on Translations {
 			'liveTv.recordingsCount' => ({required Object count}) => '${count} scheduled',
 			'liveTv.editRule' => 'Edit rule',
 			'liveTv.editRuleAction' => 'Edit',
-			'liveTv.recordingRuleUpdated' => 'Recording rule updated',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.recordingRuleUpdated' => 'Recording rule updated',
 			'liveTv.guideReloadRequested' => 'Guide refresh requested',
 			'liveTv.guideReloadFailed' => 'Couldn\'t refresh the guide',
 			'liveTv.rulesProcessRequested' => 'Rule re-evaluation requested',
@@ -10425,9 +10432,9 @@ extension on Translations {
 			'performanceOverlay.minLuma' => 'Min Luma',
 			'performanceOverlay.maxCll' => 'MaxCLL',
 			'performanceOverlay.maxFall' => 'MaxFALL',
-			'performanceOverlay.cacheUsed' => 'Cache Used',
 			_ => null,
 		} ?? switch (path) {
+			'performanceOverlay.cacheUsed' => 'Cache Used',
 			'performanceOverlay.cacheLimit' => 'Cache Limit',
 			'performanceOverlay.speed' => 'Speed',
 			'performanceOverlay.player' => 'Player',
@@ -10776,6 +10783,7 @@ extension on Translations {
 			'holyarrs.asks.declined' => 'Declined',
 			'holyarrs.asks.empty' => 'No requests yet',
 			'holyarrs.asks.emptyFilter' => 'No requests in this category',
+			'holyarrs.readyAsks' => 'Your requests, ready to watch',
 			_ => null,
 		};
 	}

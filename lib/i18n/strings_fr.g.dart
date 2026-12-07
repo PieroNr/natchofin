@@ -2491,6 +2491,7 @@ class _Translations$holyarrs$fr extends Translations$holyarrs$en {
 	@override late final _Translations$holyarrs$ask$fr ask = _Translations$holyarrs$ask$fr._(_root);
 	@override late final _Translations$holyarrs$search$fr search = _Translations$holyarrs$search$fr._(_root);
 	@override late final _Translations$holyarrs$asks$fr asks = _Translations$holyarrs$asks$fr._(_root);
+	@override String get readyAsks => 'Vos demandes prêtes';
 }
 
 // Path: appIcon.names
@@ -2928,6 +2929,7 @@ class _Translations$explore$badge$fr extends Translations$explore$badge$en {
 	@override String rankSeasonal({required Object n, required Object season}) => '#${n} de ${season}';
 	@override String watchingNow({required Object n}) => '${n} regardent';
 	@override String get available => 'Disponible';
+	@override String get ready => 'Prêt';
 	@override String get partiallyAvailable => 'Partiellement disponible';
 	@override String get availableIn4k => '4K disponible';
 	@override String get requested => 'Demandé';
@@ -4871,6 +4873,7 @@ extension on TranslationsFr {
 			'explore.badge.rankSeasonal' => ({required Object n, required Object season}) => '#${n} de ${season}',
 			'explore.badge.watchingNow' => ({required Object n}) => '${n} regardent',
 			'explore.badge.available' => 'Disponible',
+			'explore.badge.ready' => 'Prêt',
 			'explore.badge.partiallyAvailable' => 'Partiellement disponible',
 			'explore.badge.availableIn4k' => '4K disponible',
 			'explore.badge.requested' => 'Demandé',
@@ -5053,9 +5056,9 @@ extension on TranslationsFr {
 			'liveTv.recordSettings.startEarly' => 'Démarrer en avance (secondes)',
 			'liveTv.recordSettings.endLate' => 'Terminer en retard (secondes)',
 			'liveTv.recordSettings.newOnly' => 'Uniquement les nouveaux épisodes',
-			'liveTv.recordSettings.anyChannel' => 'Enregistrer sur n’importe quelle chaîne',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.recordSettings.anyChannel' => 'Enregistrer sur n’importe quelle chaîne',
 			'liveTv.recordSettings.anyTime' => 'Enregistrer à n’importe quelle heure',
 			'liveTv.recordSettings.skipInLibrary' => 'Ignorer les épisodes déjà présents dans la bibliothèque',
 			'liveTv.recordSettings.keepUpTo' => 'Épisodes à conserver',
@@ -5567,9 +5570,9 @@ extension on TranslationsFr {
 			'performanceOverlay.fps' => 'FPS',
 			'performanceOverlay.decoderAndroidHw' => 'Matériel Android',
 			'performanceOverlay.decoderNvidiaHw' => 'Matériel NVIDIA',
-			'performanceOverlay.decoderQualcommHw' => 'Matériel Qualcomm',
 			_ => null,
 		} ?? switch (path) {
+			'performanceOverlay.decoderQualcommHw' => 'Matériel Qualcomm',
 			'performanceOverlay.decoderMediatekHw' => 'Matériel MediaTek',
 			'performanceOverlay.decoderExynosHw' => 'Matériel Exynos',
 			'performanceOverlay.decoderSoftware' => 'Logiciel',
@@ -5891,6 +5894,7 @@ extension on TranslationsFr {
 			'holyarrs.asks.declined' => 'Refusées',
 			'holyarrs.asks.empty' => 'Aucune demande pour l\'instant',
 			'holyarrs.asks.emptyFilter' => 'Aucune demande dans cette catégorie',
+			'holyarrs.readyAsks' => 'Vos demandes prêtes',
 			_ => null,
 		};
 	}

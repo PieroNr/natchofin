@@ -28,6 +28,7 @@ import '../widgets/rasterized_gradient.dart';
 import '../widgets/toolbar_scrim.dart';
 import '../widgets/system_clock.dart';
 import '../providers/discover_provider.dart';
+import '../providers/ready_asks_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../providers/watch_state_store.dart';
 import '../widgets/hub_section.dart';
@@ -89,7 +90,33 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   int _seenLoadGeneration = 0;
 
   List<MediaItem> get _onDeck => _discover.onDeck;
-  List<MediaHub> get _hubs => _discover.hubs;
+
+  /// Rangées de l'Accueil, précédées de « Vos demandes prêtes » quand
+  /// HolyArrs en a. Mémorisée sur l'identité des listes : les deux
+  /// fournisseurs remplacent leurs listes à chaque changement.
+  List<MediaHub> get _hubs {
+    final ready = _readyAsks?.items ?? const <MediaItem>[];
+    final key = (ready, _discover.hubs);
+    if (_hubsCache != null && key == _hubsCacheKey) return _hubsCache!;
+    _hubsCacheKey = key;
+    return _hubsCache = [
+      if (ready.isNotEmpty)
+        MediaHub(
+          id: readyAsksHubId,
+          identifier: readyAsksHubId,
+          title: t.holyarrs.readyAsks,
+          type: 'mixed',
+          items: ready,
+          size: ready.length,
+        ),
+      ..._discover.hubs,
+    ];
+  }
+
+  static const readyAsksHubId = 'natchofin.ready_asks';
+  ReadyAsksProvider? _readyAsks;
+  List<MediaHub>? _hubsCache;
+  (List<MediaItem>, List<MediaHub>)? _hubsCacheKey;
   bool get _hasMoreContinueWatching => _discover.hasMoreContinueWatching;
   bool get _isLoading => _discover.isLoading;
   bool get _areHubsLoading => _discover.areHubsLoading;
@@ -398,8 +425,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _discover = context.read<DiscoverProvider>();
     _seenLoadGeneration = _discover.loadGeneration;
     _discover.addListener(_onDiscoverChanged);
+    _readyAsks = context.read<ReadyAsksProvider?>();
+    _readyAsks?.addListener(_onDiscoverChanged);
     _updateHubKeys();
     unawaited(_discover.load());
+    unawaited(_readyAsks?.refresh());
     _startAutoScroll();
   }
 
@@ -422,6 +452,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final generation = _discover.loadGeneration;
     final isNewLoad = generation != _seenLoadGeneration;
     _seenLoadGeneration = generation;
+    // Chaque nouveau passage de l'Accueil relit aussi les demandes prêtes.
+    if (isNewLoad) unawaited(_readyAsks?.refresh());
     final heroOutOfBounds = _heroIndex.value >= _onDeck.length;
     final signature = _renderSignature;
     final renderChanged = isNewLoad || heroOutOfBounds || signature != _seenRenderSignature;
@@ -515,6 +547,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   @override
   void dispose() {
     _discover.removeListener(_onDiscoverChanged);
+    _readyAsks?.removeListener(_onDiscoverChanged);
     WidgetsBinding.instance.removeObserver(this);
     _autoScrollTimer?.cancel();
     _indicatorTimer?.cancel();

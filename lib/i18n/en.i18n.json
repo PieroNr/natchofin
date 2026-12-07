@@ -1498,6 +1498,7 @@
       "rankSeasonal": "#${n} in ${season}",
       "watchingNow": "${n} watching",
       "available": "Available",
+      "ready": "Ready",
       "partiallyAvailable": "Partly available",
       "availableIn4k": "4K available",
       "requested": "Requested",
@@ -2644,6 +2645,7 @@
       "declined": "Declined",
       "empty": "No requests yet",
       "emptyFilter": "No requests in this category"
-    }
+    },
+    "readyAsks": "Your requests, ready to watch"
   }
 }

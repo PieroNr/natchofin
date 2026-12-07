@@ -13,6 +13,8 @@ import '../profiles/active_profile_provider.dart';
 import '../profiles/plex_home_service.dart';
 import '../profiles/profile_connection_registry.dart';
 import '../profiles/profile_selection_policy.dart';
+import '../services/catalog/holyarrs_catalog_source.dart';
+import '../providers/ready_asks_provider.dart';
 import '../providers/catalog_sources_provider.dart';
 import '../providers/companion_remote_provider.dart';
 import '../providers/discover_provider.dart';
@@ -263,6 +265,19 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
               Provider(
                 create: (context) => CatalogLibraryMatcher(context.read<MultiServerProvider>()),
                 dispose: (_, matcher) => matcher.dispose(),
+                lazy: true,
+              ),
+              ChangeNotifierProvider(
+                create: (context) {
+                  final sources = context.read<CatalogSourcesProvider>();
+                  final matcher = context.read<CatalogLibraryMatcher>();
+                  return ReadyAsksProvider(
+                    readyAsks: () =>
+                        sources.connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull?.fetchReadyAsks,
+                    match: matcher.match,
+                    changes: sources,
+                  );
+                },
                 lazy: true,
               ),
               ChangeNotifierProvider(

@@ -127,6 +127,7 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
           serverState: CatalogServerState(
             availability: current?.availability ?? state.availability,
             request: state.request,
+            askReady: state.askReady,
           ),
         ),
       );
@@ -370,8 +371,14 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     }
   }
 
-  Future<List<CatalogItem>> fetchMyAsks() async {
-    final body = await _get('/api/v1/asks', query: {'mine': '1'});
+  Future<List<CatalogItem>> fetchMyAsks() => _fetchAsks({'mine': '1'});
+
+  /// Mes demandes arrivées en bibliothèque, les plus récentes d'abord.
+  Future<List<CatalogItem>> fetchReadyAsks({int limit = 20}) =>
+      _fetchAsks({'mine': '1', 'state': 'available', 'limit': '$limit'});
+
+  Future<List<CatalogItem>> _fetchAsks(Map<String, String> query) async {
+    final body = await _get('/api/v1/asks', query: query);
     final asks = body['asks'];
     if (asks is! List) return const [];
     final items = <CatalogItem>[];

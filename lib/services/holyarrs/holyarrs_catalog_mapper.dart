@@ -66,7 +66,11 @@ CatalogServerState? holyArrsServerState(Map<String, dynamic> json) {
     _ => null,
   };
   if (!available && request == null) return null;
-  return CatalogServerState(availability: available ? CatalogAvailability.available : null, request: request);
+  return CatalogServerState(
+    availability: available ? CatalogAvailability.available : null,
+    request: request,
+    askReady: askState == 'available',
+  );
 }
 
 /// Une tuile de rangée, un hero ou un titre similaire.

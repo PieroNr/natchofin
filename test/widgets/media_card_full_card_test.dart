@@ -245,6 +245,21 @@ void main() {
     expect(find.text(t.explore.badge.pendingApproval), findsOneWidget);
   });
 
+  testWidgets('my ask that reached the library reads Ready, in green', (tester) async {
+    final item = CatalogItem(
+      source: CatalogSourceId.holyarrs,
+      kind: MediaKind.movie,
+      title: 'Asked Movie',
+      ids: const CatalogItemIds(tmdb: 1),
+      serverState: const CatalogServerState(availability: CatalogAvailability.available, askReady: true),
+    ).toMediaItem();
+
+    await tester.pumpWidget(_catalogGridHarness(item));
+
+    expect(find.text(t.explore.badge.ready), findsOneWidget);
+    expect(find.text(t.explore.badge.available), findsNothing);
+  });
+
   testWidgets('state badges read by colour: available green, pending violet, declined red', (tester) async {
     Color? toneOf(String label) {
       final box = tester.widget<DecoratedBox>(
