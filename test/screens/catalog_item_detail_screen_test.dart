@@ -21,10 +21,14 @@ import 'package:plezy/models/catalog/catalog_item.dart';
 import 'package:plezy/models/catalog/catalog_labels.dart';
 import 'package:plezy/models/catalog/catalog_metadata.dart';
 import 'package:plezy/models/seerr/seerr_session.dart';
+import 'package:plezy/mpv/models.dart';
+import 'package:plezy/mpv/player/player.dart';
+import 'package:plezy/mpv/player/player_streams.dart';
 import 'package:plezy/providers/catalog_sources_provider.dart';
 import 'package:plezy/providers/multi_server_provider.dart';
 import 'package:plezy/providers/seerr_account_provider.dart';
 import 'package:plezy/screens/catalog_item_detail_screen.dart';
+import 'package:plezy/screens/trailer_player_screen.dart';
 import 'package:plezy/widgets/labeled_action_button.dart';
 import 'package:plezy/services/catalog/catalog_source.dart';
 import 'package:plezy/services/catalog/catalog_library_matcher.dart';
@@ -398,6 +402,99 @@ Future<void> _pumpDetail(
     await tester.pumpAndSettle();
   }
 }
+
+/// Un lecteur de bande-annonce qui démarre, ou échoue, à chaque ouverture.
+class _TrailerPlayer implements Player {
+  _TrailerPlayer({required this.plays});
+
+  final bool plays;
+  final opened = <Media>[];
+  final _restart = StreamController<void>.broadcast();
+  final _failed = StreamController<void>.broadcast();
+
+  @override
+  late final PlayerStreams streams = PlayerStreams(
+    playing: const Stream.empty(),
+    completed: const Stream.empty(),
+    buffering: const Stream.empty(),
+    position: const Stream.empty(),
+    duration: const Stream.empty(),
+    seekable: const Stream.empty(),
+    buffer: const Stream.empty(),
+    volume: const Stream.empty(),
+    rate: const Stream.empty(),
+    tracks: const Stream.empty(),
+    track: const Stream.empty(),
+    log: const Stream.empty(),
+    error: const Stream.empty(),
+    audioDevice: const Stream.empty(),
+    audioDevices: const Stream.empty(),
+    bufferRanges: const Stream.empty(),
+    playbackRestart: _restart.stream,
+    fileLoadFailed: _failed.stream,
+    backendSwitched: const Stream.empty(),
+  );
+
+  @override
+  Future<void> open(
+    Media media, {
+    bool play = true,
+    bool isLive = false,
+    List<SubtitleTrack>? externalSubtitles,
+    Duration? timelineDuration,
+    Duration timelineOffset = Duration.zero,
+  }) async {
+    opened.add(media);
+    scheduleMicrotask(() => plays ? _restart.add(null) : _failed.add(null));
+  }
+
+  @override
+  Future<void> dispose({bool preserveDisplayMode = false}) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+HolyArrsCatalogSource _holyArrsWithTrailer(List<String> calls, {bool silentOnly = false}) =>
+    HolyArrsCatalogSource((method, path, {Object? jsonBody, Map<String, String>? query}) async {
+      calls.add('$method $path');
+      if (path == '/api/v1/trailer/movie/77') {
+        return http.Response(
+          jsonEncode(
+            silentOnly
+                ? {'type': 'mp4', 'url': 'https://rr2.googlevideo.com/v.mp4', 'audio': false, 'key': 'dQw4w9WgXcQ'}
+                : {
+                    'type': 'hls',
+                    'url': 'https://rr1.googlevideo.com/manifest.m3u8',
+                    'proxy_url': '/api/v1/trailer/stream/r1/manifest.m3u8',
+                    'key': 'dQw4w9WgXcQ',
+                  },
+          ),
+          200,
+        );
+      }
+      return http.Response('{}', 404);
+    }, baseUrl: 'https://holyarrs.example:8443');
+
+/// Les appels `launch` du plugin url_launcher, qui répond [opens].
+List<Object?> _mockUrlLauncher({required bool opens}) {
+  const channel = MethodChannel('plugins.flutter.io/url_launcher');
+  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final launched = <Object?>[];
+  messenger.setMockMethodCallHandler(channel, (call) async {
+    if (call.method == 'launch') launched.add((call.arguments as Map)['url']);
+    return call.method == 'launch' ? opens : null;
+  });
+  addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+  return launched;
+}
+
+const _holyArrsTrailerItem = CatalogItem(
+  source: CatalogSourceId.holyarrs,
+  kind: MediaKind.movie,
+  title: 'Relayed Movie',
+  ids: CatalogItemIds(tmdb: 77),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -1469,6 +1566,101 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(t.explore.detail.trailerUnavailable), findsOneWidget);
+  });
+
+  testWidgets('a trailer that arrives as the only action takes the focus', (tester) async {
+    const asked = CatalogItem(
+      source: CatalogSourceId.holyarrs,
+      kind: MediaKind.movie,
+      title: 'Relayed Movie',
+      ids: CatalogItemIds(tmdb: 77),
+      serverState: CatalogServerState(request: CatalogRequestState.pending),
+    );
+    await _pumpDetail(tester, _FakeCatalogSource(), item: asked, holyArrs: _holyArrsWithTrailer([]));
+    expect(find.byTooltip(t.explore.detail.trailer), findsOneWidget);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_trailer');
+  });
+
+  testWidgets('Ask keeps the focus when the HolyArrs trailer arrives after it', (tester) async {
+    await _pumpDetail(tester, _FakeCatalogSource(), item: _holyArrsTrailerItem, holyArrs: _holyArrsWithTrailer([]));
+    expect(find.byTooltip(t.explore.detail.trailer), findsOneWidget);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_holyarrs_ask');
+  });
+
+  testWidgets('a HolyArrs trailer plays in the app, through the relay first', (tester) async {
+    final player = _TrailerPlayer(plays: true);
+    TrailerPlayerScreen.debugPlayerFactory = () => player;
+    addTearDown(() => TrailerPlayerScreen.debugPlayerFactory = null);
+    final calls = <String>[];
+
+    await _pumpDetail(tester, _FakeCatalogSource(), item: _holyArrsTrailerItem, holyArrs: _holyArrsWithTrailer(calls));
+    expect(calls, contains('GET /api/v1/trailer/movie/77'));
+    await tester.tap(find.byTooltip(t.explore.detail.trailer));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TrailerPlayerScreen), findsOneWidget);
+    expect(player.opened.map((m) => m.uri), ['https://holyarrs.example:8443/api/v1/trailer/stream/r1/manifest.m3u8']);
+  });
+
+  testWidgets('when no HolyArrs stream plays, the trailer goes to YouTube', (tester) async {
+    final player = _TrailerPlayer(plays: false);
+    TrailerPlayerScreen.debugPlayerFactory = () => player;
+    addTearDown(() => TrailerPlayerScreen.debugPlayerFactory = null);
+    const urlLauncherChannel = MethodChannel('plugins.flutter.io/url_launcher');
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final launched = <Object?>[];
+    messenger.setMockMethodCallHandler(urlLauncherChannel, (call) async {
+      if (call.method == 'launch') launched.add((call.arguments as Map)['url']);
+      return call.method == 'launch' ? true : null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(urlLauncherChannel, null));
+
+    await _pumpDetail(tester, _FakeCatalogSource(), item: _holyArrsTrailerItem, holyArrs: _holyArrsWithTrailer([]));
+    await tester.tap(find.byTooltip(t.explore.detail.trailer));
+    await tester.pumpAndSettle();
+
+    expect(player.opened, hasLength(2));
+    expect(find.byType(TrailerPlayerScreen), findsNothing);
+    expect(launched, ['https://www.youtube.com/watch?v=dQw4w9WgXcQ']);
+  });
+
+  testWidgets('a picture-only stream gives way to YouTube, which has the sound', (tester) async {
+    final player = _TrailerPlayer(plays: true);
+    TrailerPlayerScreen.debugPlayerFactory = () => player;
+    addTearDown(() => TrailerPlayerScreen.debugPlayerFactory = null);
+    final launched = _mockUrlLauncher(opens: true);
+
+    await _pumpDetail(
+      tester,
+      _FakeCatalogSource(),
+      item: _holyArrsTrailerItem,
+      holyArrs: _holyArrsWithTrailer([], silentOnly: true),
+    );
+    await tester.tap(find.byTooltip(t.explore.detail.trailer));
+    await tester.pumpAndSettle();
+
+    expect(launched, ['https://www.youtube.com/watch?v=dQw4w9WgXcQ']);
+    expect(player.opened, isEmpty);
+  });
+
+  testWidgets('without YouTube, the picture-only stream still plays', (tester) async {
+    final player = _TrailerPlayer(plays: true);
+    TrailerPlayerScreen.debugPlayerFactory = () => player;
+    addTearDown(() => TrailerPlayerScreen.debugPlayerFactory = null);
+    _mockUrlLauncher(opens: false);
+
+    await _pumpDetail(
+      tester,
+      _FakeCatalogSource(),
+      item: _holyArrsTrailerItem,
+      holyArrs: _holyArrsWithTrailer([], silentOnly: true),
+    );
+    await tester.tap(find.byTooltip(t.explore.detail.trailer));
+    await tester.pumpAndSettle();
+
+    expect(player.opened.map((m) => m.uri), ['https://rr2.googlevideo.com/v.mp4']);
+    expect(find.byType(TrailerPlayerScreen), findsOneWidget);
+    expect(find.text(t.explore.detail.trailerUnavailable), findsNothing);
   });
 
   group('tvOS runner', () {

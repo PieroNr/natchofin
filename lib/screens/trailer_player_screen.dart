@@ -1,0 +1,197 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../mpv/models.dart';
+import '../mpv/player/player.dart';
+import '../mpv/video.dart';
+import '../services/holyarrs/holyarrs_image_auth.dart';
+import '../services/playback_coordinator.dart';
+import '../services/settings_service.dart';
+import '../utils/app_logger.dart';
+
+/// Lecture plein écran d'une bande-annonce depuis des adresses externes.
+///
+/// Essaie [sources] dans l'ordre : une adresse qui échoue, ou qui n'a pas
+/// démarré après [attemptTimeout], passe la main à la suivante. Se ferme sur
+/// `true` à la fin ou au Retour, sur `false` quand aucune n'a joué, pour que
+/// l'appelant passe à YouTube.
+class TrailerPlayerScreen extends StatefulWidget {
+  const TrailerPlayerScreen({
+    super.key,
+    required this.sources,
+    this.createPlayer,
+    this.videoBuilder,
+    this.headersFor,
+    this.attemptTimeout = const Duration(seconds: 8),
+  });
+
+  final List<Uri> sources;
+
+  /// Pour les tests ; par défaut le moteur choisi dans les réglages.
+  final Player Function()? createPlayer;
+  final Widget Function(Player player)? videoBuilder;
+
+  /// En-têtes par adresse ; par défaut le cookie de session pour HolyArrs
+  /// seulement, rien pour YouTube.
+  final Map<String, String> Function(Uri uri)? headersFor;
+  final Duration attemptTimeout;
+
+  /// Le fond, noir jusqu'à l'image puis transparent : sur Android la surface
+  /// vidéo native est derrière la vue Flutter.
+  @visibleForTesting
+  static const backgroundKey = ValueKey('trailer_background');
+
+  /// Lecteur des tests qui passent par un autre écran ; sans surface vidéo.
+  @visibleForTesting
+  static Player Function()? debugPlayerFactory;
+
+  @override
+  State<TrailerPlayerScreen> createState() => _TrailerPlayerScreenState();
+}
+
+class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
+  Player? _player;
+  bool _started = false;
+  bool _closing = false;
+  final List<StreamSubscription<Object?>> _subscriptions = [];
+
+  /// Rang de l'adresse en cours ; un signal d'une adresse abandonnée ne
+  /// compte plus.
+  int _attempt = -1;
+  Timer? _attemptTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_start());
+  }
+
+  Future<void> _start() async {
+    final create = widget.createPlayer ?? TrailerPlayerScreen.debugPlayerFactory;
+    if (create == null) await PlaybackCoordinator.instance.claimVideo();
+    if (!mounted) return;
+    final player = (create ?? _defaultPlayer)();
+    setState(() => _player = player);
+    _subscriptions
+      ..add(player.streams.playbackRestart.listen((_) => _onStarted()))
+      ..add(player.streams.fileLoadFailed.listen((_) => _onFailed()))
+      ..add(player.streams.error.listen((e) => _onFailed(e)))
+      ..add(
+        player.streams.completed.listen((done) {
+          if (done && _started) _close(true);
+        }),
+      );
+    await _next();
+  }
+
+  static Player _defaultPlayer() {
+    final settings = SettingsService.instance;
+    return Player(
+      useExoPlayer: settings.read(SettingsService.useExoPlayer),
+      hardwareDecoding: settings.read(SettingsService.enableHardwareDecoding),
+    );
+  }
+
+  Future<void> _next() async {
+    _attemptTimer?.cancel();
+    final player = _player;
+    if (player == null || _closing) return;
+    final index = ++_attempt;
+    if (index >= widget.sources.length) {
+      _close(false);
+      return;
+    }
+    final uri = widget.sources[index];
+    final headers = (widget.headersFor ?? (u) => HolyArrsImageAuth.headersFor(u.toString()))(uri);
+    _attemptTimer = Timer(widget.attemptTimeout, () {
+      if (_attempt == index && !_started) _onFailed('timeout');
+    });
+    try {
+      await player.open(Media(uri.toString(), headers: headers.isEmpty ? null : headers));
+    } catch (e) {
+      if (_attempt == index) _onFailed(e);
+    }
+  }
+
+  void _onStarted() {
+    if (_started || _closing) return;
+    _attemptTimer?.cancel();
+    setState(() => _started = true);
+  }
+
+  void _onFailed([Object? reason]) {
+    if (_started || _closing) return;
+    appLogger.d('Trailer source ${_attempt + 1}/${widget.sources.length} did not play', error: reason);
+    unawaited(_next());
+  }
+
+  void _close(bool played) {
+    if (_closing) return;
+    _closing = true;
+    _attemptTimer?.cancel();
+    if (mounted) Navigator.of(context).pop(played);
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.goBack || key == LogicalKeyboardKey.escape || key == LogicalKeyboardKey.browserBack) {
+      _close(true);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.select ||
+        key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.space ||
+        key == LogicalKeyboardKey.mediaPlayPause) {
+      if (_started) unawaited(_player?.playOrPause());
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  void dispose() {
+    _attemptTimer?.cancel();
+    for (final s in _subscriptions) {
+      unawaited(s.cancel());
+    }
+    final player = _player;
+    if (player != null) unawaited(player.dispose());
+    super.dispose();
+  }
+
+  Widget _video(Player player) {
+    if (widget.videoBuilder case final builder?) return builder(player);
+    if (TrailerPlayerScreen.debugPlayerFactory != null) return const SizedBox.expand();
+    return Video(player: player);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final player = _player;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close(true);
+      },
+      child: Focus(
+        autofocus: true,
+        onKeyEvent: _onKey,
+        child: ColoredBox(
+          key: TrailerPlayerScreen.backgroundKey,
+          color: _started ? Colors.transparent : Colors.black,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (player != null) _video(player),
+              if (!_started) const Center(child: CircularProgressIndicator()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../media/media_kind.dart';
 import '../../models/catalog/catalog_item.dart';
 import '../../models/catalog/catalog_metadata.dart';
+import '../../utils/app_logger.dart';
 import '../../utils/external_ids.dart';
 import '../../utils/search_relevance.dart';
 import '../holyarrs/holyarrs_asks.dart';
@@ -13,6 +14,7 @@ import '../holyarrs/holyarrs_catalog_mapper.dart';
 import '../holyarrs/holyarrs_exceptions.dart';
 import '../holyarrs/holyarrs_messages.dart';
 import '../holyarrs/holyarrs_row_titles.dart';
+import '../holyarrs/holyarrs_trailer.dart';
 import '../../i18n/strings.g.dart';
 import 'catalog_source.dart';
 
@@ -265,6 +267,33 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
       cast: detail.cast.take(castLimit).toList(),
       related: detail.related.take(relatedLimit).toList(),
     );
+  }
+
+  /// La bande-annonce d'un film ou d'une série ; null quand HolyArrs n'en a
+  /// aucune, les a désactivées, ou ne répond pas. Un refus sans flux garde
+  /// la clé YouTube qu'il donne.
+  Future<HolyArrsTrailer?> fetchTrailer(MediaKind kind, int tmdb) async {
+    final path = switch (kind) {
+      MediaKind.movie => 'movie',
+      MediaKind.show => 'show',
+      _ => null,
+    };
+    final base = Uri.tryParse(baseUrl ?? '');
+    if (path == null || base == null) return null;
+    try {
+      final response = await _request('GET', '/api/v1/trailer/$path/$tmdb');
+      if (response.statusCode != 200 && response.statusCode != 404) return null;
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! Map<String, dynamic>) return null;
+      final trailer = HolyArrsTrailer.fromJson(
+        response.statusCode == 200 ? decoded : {'key': decoded['key']},
+        base: base,
+      );
+      return trailer.isEmpty ? null : trailer;
+    } catch (e) {
+      appLogger.d('HolyArrs trailer unavailable', error: e);
+      return null;
+    }
   }
 
   /// Quotas hebdomadaires de l'utilisateur.

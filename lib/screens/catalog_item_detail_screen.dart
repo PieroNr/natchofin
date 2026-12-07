@@ -51,6 +51,8 @@ import '../utils/platform_detector.dart';
 import '../utils/rating_utils.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/trailer_urls.dart';
+import '../services/holyarrs/holyarrs_trailer.dart';
+import 'trailer_player_screen.dart';
 import '../utils/video_player_navigation.dart';
 import '../services/holyarrs/holyarrs_exceptions.dart';
 import '../widgets/labeled_action_button.dart';
@@ -130,6 +132,11 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   /// tvOS only: the YouTube app is installed, so a YouTube trailer can be
   /// handed to it. There is no browser to open the link in otherwise.
   bool _youTubeAppInstalled = false;
+
+  /// La bande-annonce selon HolyArrs : jouée dans l'app (relais, puis flux
+  /// direct), sa clé YouTube en dernier recours.
+  HolyArrsTrailer? _holyArrsTrailer;
+  int? _holyArrsTrailerTmdb;
 
   /// Coverage belongs to the newest launched (detail-enriched) query, not the
   /// union of historical successes. Verified copies are merged independently.
@@ -303,7 +310,9 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
           final trailer = primaryTrailer(match, await client.fetchExtras(match.id));
           if (trailer != null && mounted) {
             // The player resolves its client from the extra's own server.
-            setState(() => _libraryTrailer = trailer.copyWith(serverId: match.serverId, serverName: match.serverName));
+            _setStateRevealingActions(
+              () => _libraryTrailer = trailer.copyWith(serverId: match.serverId, serverName: match.serverName),
+            );
           }
         } catch (e) {
           appLogger.d('Catalog library trailer lookup failed for ${match.globalKey}', error: e);
@@ -312,6 +321,39 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     } finally {
       _lookingUpLibraryTrailer = false;
     }
+  }
+
+  /// [setState] pour un changement qui peut faire apparaître la barre
+  /// d'actions : si elle était vide et que le focus n'est nulle part sur
+  /// l'écran, son premier bouton le prend (télécommande).
+  void _setStateRevealingActions(VoidCallback change) {
+    final hadActions = _hasActions;
+    final primary = FocusManager.instance.primaryFocus;
+    final nowhere = primary == null || primary is FocusScopeNode;
+    setState(change);
+    if (hadActions || !_hasActions || !nowhere) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+      final current = FocusManager.instance.primaryFocus;
+      if (current != null && current is! FocusScopeNode) return;
+      _actionBarKey.currentState?.requestFocusOnFirst();
+    });
+  }
+
+  HolyArrsCatalogSource? get _holyArrsSource =>
+      context.read<CatalogSourcesProvider>().connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull;
+
+  /// Lit la bande-annonce HolyArrs du titre, une fois par identifiant TMDB.
+  Future<HolyArrsTrailer?> _loadHolyArrsTrailer({bool force = false}) async {
+    final tmdb = _item.ids.tmdb;
+    final source = _holyArrsSource;
+    if (tmdb == null || source == null) return null;
+    if (!force && _holyArrsTrailerTmdb == tmdb) return _holyArrsTrailer;
+    _holyArrsTrailerTmdb = tmdb;
+    final trailer = await source.fetchTrailer(_item.kind, tmdb);
+    if (!mounted || _holyArrsTrailerTmdb != tmdb) return null;
+    if (trailer != null || force) _setStateRevealingActions(() => _holyArrsTrailer = trailer);
+    return trailer;
   }
 
   Future<void> _checkYouTubeApp() async {
@@ -391,7 +433,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         ];
         _syncDetailCollections(detail.item);
         _replaceRelationFocusNodes(relationEntries.length);
-        setState(() {
+        _setStateRevealingActions(() {
           _detailFailed = false;
           _detailItem = _withAskedState(detail.item);
           _cast = detail.cast;
@@ -421,6 +463,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         if (mounted && !missing) setState(() => _detailFailed = true);
       }
     }
+    if (mounted) unawaited(_loadHolyArrsTrailer());
     if (!mounted || !subscribeRatings) return;
     _communityRatingsSubscription = context.read<CatalogSourcesProvider>().communityRatingsForCatalogItem(_item).listen(
       (ratings) {
@@ -442,14 +485,18 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   /// or on tvOS, which has no browser, a YouTube-app link once the app is
   /// known to be installed (#2877).
   Uri? get _externalTrailerUri {
-    final url = _item.trailerUrl?.trim();
+    final url = (_item.trailerUrl ?? youTubeTrailerUrl(_holyArrsTrailer?.youTubeKey))?.trim();
     if (url == null || url.isEmpty) return null;
     if (isTvosRunner) return _youTubeAppInstalled ? youTubeAppUrl(url) : null;
     final uri = Uri.tryParse(url);
     return uri != null && uri.hasScheme ? uri : null;
   }
 
-  bool get _hasTrailer => _libraryTrailer != null || _externalTrailerUri != null;
+  bool get _hasTrailer =>
+      _libraryTrailer != null ||
+      _holyArrsTrailer?.streams.isNotEmpty == true ||
+      _holyArrsTrailer?.silentStreams.isNotEmpty == true ||
+      _externalTrailerUri != null;
 
   /// The Seerr source when the signed-in user may request this kind. Read
   /// live rather than captured in initState: the account provider adopts
@@ -814,9 +861,24 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       await navigateToVideoPlayer(context, metadata: trailer, isLaunchCurrent: () => mounted);
       return;
     }
+    var holyArrs = _holyArrsTrailer;
+    if (holyArrs != null && holyArrs.isStale(DateTime.now())) holyArrs = await _loadHolyArrsTrailer(force: true);
+    if (!mounted) return;
+    // Avec le son dans l'app, puis l'app YouTube, puis l'image seule.
+    if (await _playTrailerStreams(holyArrs?.streams) || !mounted) return;
     final uri = _externalTrailerUri;
-    if (uri == null || await openExternalUrl(uri)) return;
-    if (mounted) showErrorSnackBar(context, t.explore.detail.trailerUnavailable);
+    if (uri != null && await openExternalUrl(uri)) return;
+    if (!mounted || await _playTrailerStreams(holyArrs?.silentStreams) || !mounted) return;
+    showErrorSnackBar(context, t.explore.detail.trailerUnavailable);
+  }
+
+  /// Vrai quand une des adresses a joué, ou que l'écran a été quitté avant.
+  Future<bool> _playTrailerStreams(List<Uri>? sources) async {
+    if (sources == null || sources.isEmpty) return false;
+    final played = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => TrailerPlayerScreen(sources: sources)));
+    return played != false;
   }
 
   bool? get _isOnWatchlist => _watchlistSource?.isOnWatchlist(_item.kind, _item.ids);
