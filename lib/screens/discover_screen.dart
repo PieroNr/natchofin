@@ -96,7 +96,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   /// fournisseurs remplacent leurs listes à chaque changement.
   List<MediaHub> get _hubs {
     final ready = _readyAsks?.items ?? const <MediaItem>[];
-    final key = (ready, _discover.hubs);
+    final key = (ready, _discover.hubs, t.holyarrs.readyAsks);
     if (_hubsCache != null && key == _hubsCacheKey) return _hubsCache!;
     _hubsCacheKey = key;
     return _hubsCache = [
@@ -116,7 +116,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   static const readyAsksHubId = 'natchofin.ready_asks';
   ReadyAsksProvider? _readyAsks;
   List<MediaHub>? _hubsCache;
-  (List<MediaItem>, List<MediaHub>)? _hubsCacheKey;
+  (List<MediaItem>, List<MediaHub>, String)? _hubsCacheKey;
   bool get _hasMoreContinueWatching => _discover.hasMoreContinueWatching;
   bool get _isLoading => _discover.isLoading;
   bool get _areHubsLoading => _discover.areHubsLoading;

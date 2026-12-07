@@ -84,7 +84,7 @@ void main() {
     expect(provider.items.map((i) => i.id), ['dune']);
   });
 
-  test('refreshes asked together share one pass', () async {
+  test('refreshes asked during a pass add a single extra pass', () async {
     var calls = 0;
     final gate = Completer<void>();
     final provider = ReadyAsksProvider(
@@ -97,9 +97,11 @@ void main() {
     );
     final first = provider.refresh();
     final second = provider.refresh();
+    final third = provider.refresh();
     gate.complete();
-    await Future.wait([first, second]);
-    expect(calls, 1);
+    await Future.wait([first, second, third]);
+    expect(calls, 2);
+    expect(provider.items.map((i) => i.id), ['dune']);
   });
 
   test('losing HolyArrs empties the row', () async {
@@ -139,6 +141,45 @@ void main() {
     changes.notifyListeners();
     await pumpEventQueue();
     expect(calls, 1);
+    provider.dispose();
+  });
+
+  test('a refresh asked during a pass runs again, and the older pass does not publish', () async {
+    final gate = Completer<void>();
+    var user = 'a';
+    final provider = ReadyAsksProvider(
+      readyAsks: () {
+        final asked = user;
+        return () async {
+          if (asked == 'a') await gate.future;
+          return [_ask(asked, asked.codeUnitAt(0))];
+        };
+      },
+      match: (item) async => _found([_copy(item.title)]),
+    );
+    final first = provider.refresh();
+    user = 'b';
+    final second = provider.refresh();
+    gate.complete();
+    await Future.wait([first, second]);
+    expect(provider.items.map((i) => i.id), ['b']);
+  });
+
+  test('a new HolyArrs account on the same source refreshes the row', () async {
+    final changes = ChangeNotifier();
+    var user = 'a';
+    final provider = ReadyAsksProvider(
+      readyAsks: () =>
+          () async => [_ask(user, user.codeUnitAt(0))],
+      match: (item) async => _found([_copy(item.title)]),
+      changes: changes,
+      scope: () => user,
+    );
+    await provider.refresh();
+    user = 'b';
+    changes.notifyListeners();
+    await pumpEventQueue();
+    expect(provider.items.map((i) => i.id), ['b']);
     provider.dispose();
   });
 }

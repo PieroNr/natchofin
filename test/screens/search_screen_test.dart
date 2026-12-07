@@ -140,7 +140,7 @@ void main() {
           suggestions: [
             {'kind': 'movie', 'name': 'Suggested Movie', 'tmdb': '30'},
           ],
-          lookupGate: gate,
+          lookupGate: () => gate,
         ),
       );
       await tester.pumpAndSettle();
@@ -156,6 +156,82 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Suggested Movie'), findsNothing);
       expect(find.text('Catalog Movie'), findsOneWidget);
+    });
+
+    testWidgets('suggestions for an abandoned query never stay on screen', (tester) async {
+      Completer<void>? gate;
+      await _pumpTvSearchScreen(
+        tester,
+        holyArrs: _holyArrsSearching(
+          movies,
+          shows,
+          suggestions: [
+            {'kind': 'movie', 'name': 'Suggested Movie', 'tmdb': '30'},
+          ],
+          lookupGate: () => gate,
+        ),
+      );
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.text('Catalog Movie'), findsOneWidget);
+
+      gate = Completer<void>();
+      _searchController(tester).text = 'movies';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Suggested Movie'), findsOneWidget);
+      expect(find.text(t.holyarrs.search.inLibrary), findsNothing, reason: 'the row belongs to the last query');
+
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      expect(find.text('Suggested Movie'), findsNothing);
+      expect(find.text('Catalog Movie'), findsOneWidget);
+      gate.complete();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a focused suggestion that moves to the library row keeps the remote there', (tester) async {
+      final gate = Completer<void>();
+      await _pumpTvSearchScreen(
+        tester,
+        holyArrs: _holyArrsSearching(
+          [
+            ...movies,
+            {
+              'name': 'Movie 1',
+              'ids': {'tmdb': '12'},
+              'title_id': 4,
+            },
+          ],
+          shows,
+          suggestions: [
+            {'kind': 'movie', 'name': 'Movie 1', 'tmdb': '12', 'state': 'have'},
+            {'kind': 'movie', 'name': 'Suggested Movie', 'tmdb': '30'},
+          ],
+          lookupGate: () => gate,
+        ),
+      );
+      await tester.pumpAndSettle();
+      _searchController(tester).text = 'movie';
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      await tester.pump();
+      final suggestion = tester.widget<FocusableMediaCard>(
+        find.ancestor(of: find.text('Movie 1'), matching: find.byType(FocusableMediaCard)),
+      );
+      suggestion.focusNode!.requestFocus();
+      await tester.pump();
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      // Sur TV, la rangée garde le focus sur son propre nœud ; Movie 1 est son
+      // seul titre.
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'hub_search-library');
     });
 
     testWidgets('a failing library search still shows the catalog', (tester) async {
@@ -1268,12 +1344,12 @@ HolyArrsCatalogSource _holyArrsSearching(
   List<Map<String, dynamic>> movies,
   List<Map<String, dynamic>> shows, {
   List<Map<String, dynamic>>? suggestions,
-  Completer<void>? lookupGate,
+  Completer<void>? Function()? lookupGate,
 }) => HolyArrsCatalogSource((method, path, {Object? jsonBody, Map<String, String>? query}) async {
   if (path == '/api/v1/search/suggest' && suggestions != null) {
     return http.Response(jsonEncode({'items': suggestions}), 200);
   }
-  if (path.endsWith('/lookup')) await lookupGate?.future;
+  if (path.endsWith('/lookup')) await lookupGate?.call()?.future;
   if (path == '/api/v1/titles/lookup') return http.Response(jsonEncode({'movies': movies}), 200);
   if (path == '/api/v1/shows/lookup') return http.Response(jsonEncode({'shows': shows}), 200);
   return http.Response('{}', 404);

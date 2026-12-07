@@ -32,6 +32,8 @@ Future<T> runWithWaitIndicator<T>(
     return await work;
   } finally {
     timer?.cancel();
-    entry?.remove();
+    entry
+      ?..remove()
+      ..dispose();
   }
 }

@@ -251,17 +251,46 @@ class _SearchScreenState extends State<SearchScreen>
       return;
     }
     if (!mounted || items.isEmpty || !isSearching || searchController.text.trim() != query) return;
-    if (_pendingCatalog != null) return;
+    if (_pendingCatalog?.query == query) return;
     setState(() {
       _suggestionsQuery = query;
-      _catalogResults = items;
-      _catalogFailed = false;
-      _catalogKind = null;
+      _suggestions = items;
     });
   }
 
-  /// Requête dont les suggestions occupent la grille pendant la recherche.
+  /// La suggestion qui a le focus, quand la grille montre les suggestions.
+  CatalogItem? _focusedSuggestion() {
+    if (_suggestions.isEmpty) return null;
+    final card = FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<FocusableMediaCard>();
+    final key = card?.item is MediaItem ? (card!.item as MediaItem).globalKey : null;
+    if (key == null) return null;
+    for (final s in _suggestions) {
+      if (s.toMediaItem().globalKey == key) return s;
+    }
+    return null;
+  }
+
+  /// Remet le focus sur la suggestion suivie : sa copie de la rangée
+  /// Bibliothèque, sinon la grille.
+  void _followSuggestion(CatalogItem item) {
+    final title = foldSearchText(item.title);
+    final index = _libraryItems.indexWhere((m) => m.kind == item.kind && foldSearchText(m.title) == title);
+    final row = _libraryRowKey.currentState;
+    if (index >= 0 && row != null) {
+      row.requestFocusAt(index);
+    } else if (_catalogFailed || _visibleCatalog.isNotEmpty || _showCatalogChips) {
+      _focusCatalog();
+    } else if (_libraryItems.isNotEmpty) {
+      _focusLibraryRow();
+    } else {
+      focusSearchInput();
+    }
+  }
+
+  /// Requête dont les suggestions occupent la grille pendant la recherche,
+  /// à part des résultats : une requête abandonnée ne les laisse pas derrière.
   String? _suggestionsQuery;
+  List<CatalogItem> _suggestions = const [];
 
   bool get _showingSuggestions =>
       _catalogLayout && isSearching && _suggestionsQuery != null && _suggestionsQuery == searchController.text.trim();
@@ -307,6 +336,7 @@ class _SearchScreenState extends State<SearchScreen>
   @override
   void onSearchInvalidated() {
     _suggestionsQuery = null;
+    _suggestions = const [];
     _activeSearchAbort?.abort();
     _activeSearchAbort = null;
     _pendingSearchOutcome = null;
@@ -316,6 +346,7 @@ class _SearchScreenState extends State<SearchScreen>
   @override
   void onSearchError(Object error) {
     _suggestionsQuery = null;
+    _suggestions = const [];
     _focusResultsForQuery = null;
     _refocusCatalogForQuery = null;
     _pendingSearchOutcome = null;
@@ -332,6 +363,7 @@ class _SearchScreenState extends State<SearchScreen>
   @override
   void onSearchCleared() {
     _suggestionsQuery = null;
+    _suggestions = const [];
     _focusResultsForQuery = null;
     _refocusCatalogForQuery = null;
     _pendingSearchOutcome = null;
@@ -344,7 +376,11 @@ class _SearchScreenState extends State<SearchScreen>
 
   @override
   void onSearchCompleted(String query, List<SearchHit> results) {
+    // Une suggestion qui a le focus peut disparaître de la grille (elle passe
+    // dans la rangée Bibliothèque) : la télécommande la suit.
+    final focusedSuggestion = _focusedSuggestion();
     _suggestionsQuery = null;
+    _suggestions = const [];
     final outcome = _pendingSearchOutcome;
     _pendingSearchOutcome = null;
     final matched = outcome != null && outcome.query == query ? outcome.result : null;
@@ -382,6 +418,15 @@ class _SearchScreenState extends State<SearchScreen>
 
     if (matched != null && matched.failedServerIds.isNotEmpty) {
       showAppSnackBar(context, t.messages.searchPartialResults);
+    }
+
+    if (focusedSuggestion != null) {
+      _focusResultsForQuery = null;
+      _refocusCatalogForQuery = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _followSuggestion(focusedSuggestion);
+      });
+      return;
     }
 
     if (_refocusCatalogForQuery == query) {
@@ -819,9 +864,13 @@ class _SearchScreenState extends State<SearchScreen>
     );
   }
 
-  List<Widget> _buildCatalogResults(BuildContext context) {
-    final library = _libraryItems;
-    final catalog = _visibleCatalog;
+  /// [suggestions] remplace la grille pendant la recherche, sans la rangée
+  /// Bibliothèque ni l'erreur du catalogue, qui datent de la requête d'avant.
+  List<Widget> _buildCatalogResults(BuildContext context, {List<CatalogItem>? suggestions}) {
+    final library = suggestions != null ? const <MediaItem>[] : _libraryItems;
+    final catalog = suggestions ?? _visibleCatalog;
+    final catalogFailed = suggestions == null && _catalogFailed;
+    final showChips = suggestions == null && _showCatalogChips;
     final theme = Theme.of(context);
     return [
       if (library.isNotEmpty)
@@ -849,7 +898,7 @@ class _SearchScreenState extends State<SearchScreen>
             cardSizing: HubCardSizing.grid,
           ),
         ),
-      if (_catalogFailed)
+      if (catalogFailed)
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -864,14 +913,14 @@ class _SearchScreenState extends State<SearchScreen>
             ),
           ),
         ),
-      if (_catalogResults.isNotEmpty) ...[
+      if (catalog.isNotEmpty) ...[
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(t.holyarrs.search.allTitles, style: theme.textTheme.titleLarge),
           ),
         ),
-        if (_showCatalogChips) _buildCatalogChips(),
+        if (showChips) _buildCatalogChips(),
         MediaCardSliverLayout(
           viewMode: ViewMode.grid,
           itemCount: catalog.length,
@@ -891,7 +940,7 @@ class _SearchScreenState extends State<SearchScreen>
               focusNode: position.index == 0 ? _firstCatalogNode : null,
               disableScale: position.disableScale,
               onTap: () => _openCatalogItem(item),
-              onNavigateUp: position.isFirstRow ? _focusAboveGrid : null,
+              onNavigateUp: position.isFirstRow ? (suggestions != null ? focusSearchInput : _focusAboveGrid) : null,
               onNavigateLeft: position.isGrid && position.isFirstColumn ? _navigateToSidebar : null,
               onBack: _navigateToSidebar,
             );
@@ -980,7 +1029,7 @@ class _SearchScreenState extends State<SearchScreen>
             if (needsSignIn) _buildSignInAgain(Theme.of(context)),
             if (_showingSuggestions) ...[
               const SliverToBoxAdapter(child: LinearProgressIndicator()),
-              ..._buildCatalogResults(context),
+              ..._buildCatalogResults(context, suggestions: _suggestions),
             ] else if (isSearching)
               LoadingIndicatorBox.sliver
             else if (!hasSearched)

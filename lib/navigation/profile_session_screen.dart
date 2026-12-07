@@ -271,11 +271,16 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                 create: (context) {
                   final sources = context.read<CatalogSourcesProvider>();
                   final matcher = context.read<CatalogLibraryMatcher>();
+                  final account = Provider.of<HolyArrsAccountProvider?>(context, listen: false);
+                  HolyArrsCatalogSource? holyArrs() =>
+                      sources.connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull;
                   return ReadyAsksProvider(
-                    readyAsks: () =>
-                        sources.connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull?.fetchReadyAsks,
+                    readyAsks: () => holyArrs()?.fetchReadyAsks,
                     match: matcher.match,
-                    changes: sources,
+                    // Une autre session HolyArrs (déconnexion, autre compte,
+                    // autre profil) relit la rangée, même sur la même source.
+                    changes: Listenable.merge([sources, ?account]),
+                    scope: () => (holyArrs(), account?.status, account?.lastUserName),
                   );
                 },
                 lazy: true,
