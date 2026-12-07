@@ -1663,6 +1663,33 @@ void main() {
     expect(find.text(t.explore.detail.trailerUnavailable), findsNothing);
   });
 
+  testWidgets('an expired trailer that cannot be refreshed still goes to YouTube', (tester) async {
+    final launched = _mockUrlLauncher(opens: true);
+    var calls = 0;
+    final holyArrs = HolyArrsCatalogSource((method, path, {Object? jsonBody, Map<String, String>? query}) async {
+      if (path != '/api/v1/trailer/movie/77') return http.Response('{}', 404);
+      calls++;
+      if (calls > 1) return http.Response('{}', 503);
+      return http.Response(
+        jsonEncode({
+          'type': 'hls',
+          'url': 'https://rr1.googlevideo.com/manifest.m3u8',
+          'key': 'dQw4w9WgXcQ',
+          'expires_at': '2000-01-01T00:00:00Z',
+        }),
+        200,
+      );
+    }, baseUrl: 'https://holyarrs.example:8443');
+
+    await _pumpDetail(tester, _FakeCatalogSource(), item: _holyArrsTrailerItem, holyArrs: holyArrs);
+    await tester.tap(find.byTooltip(t.explore.detail.trailer));
+    await tester.pumpAndSettle();
+
+    expect(calls, 2);
+    expect(launched, ['https://www.youtube.com/watch?v=dQw4w9WgXcQ']);
+    expect(find.text(t.explore.detail.trailerUnavailable), findsNothing);
+  });
+
   group('tvOS runner', () {
     const handoffChannel = MethodChannel('com.plezy/external_player');
     const trailerItem = CatalogItem(

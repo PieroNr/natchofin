@@ -350,8 +350,11 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     if (tmdb == null || source == null) return null;
     if (!force && _holyArrsTrailerTmdb == tmdb) return _holyArrsTrailer;
     _holyArrsTrailerTmdb = tmdb;
-    final trailer = await source.fetchTrailer(_item.kind, tmdb);
+    final previousKey = _holyArrsTrailer?.youTubeKey;
+    var trailer = await source.fetchTrailer(_item.kind, tmdb);
     if (!mounted || _holyArrsTrailerTmdb != tmdb) return null;
+    // Un rafraîchissement raté garde la clé YouTube, qui n'expire pas.
+    if (trailer == null && force && previousKey != null) trailer = HolyArrsTrailer(youTubeKey: previousKey);
     if (trailer != null || force) _setStateRevealingActions(() => _holyArrsTrailer = trailer);
     return trailer;
   }
@@ -856,7 +859,20 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
 
   /// A library copy's trailer plays in the player; otherwise the provider's
   /// link goes to another app, and a refusal says so instead of doing nothing.
+  bool _launchingTrailer = false;
+
+  /// Un second appui pendant le lancement n'ouvre pas un second lecteur.
   Future<void> _playTrailer() async {
+    if (_launchingTrailer) return;
+    _launchingTrailer = true;
+    try {
+      await _launchTrailer();
+    } finally {
+      _launchingTrailer = false;
+    }
+  }
+
+  Future<void> _launchTrailer() async {
     if (_libraryTrailer case final trailer?) {
       await navigateToVideoPlayer(context, metadata: trailer, isLaunchCurrent: () => mounted);
       return;

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -61,6 +60,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
   /// Rang de l'adresse en cours ; un signal d'une adresse abandonnée ne
   /// compte plus.
   int _attempt = -1;
+  int _failedAttempt = -1;
   Timer? _attemptTimer;
 
   @override
@@ -77,8 +77,9 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
     setState(() => _player = player);
     _subscriptions
       ..add(player.streams.playbackRestart.listen((_) => _onStarted()))
-      ..add(player.streams.fileLoadFailed.listen((_) => _onFailed()))
-      ..add(player.streams.error.listen((e) => _onFailed(e)))
+      // Seul l'échec de chargement compte : le lecteur le double d'une
+      // erreur, et d'autres erreurs sans gravité arrivent pendant la lecture.
+      ..add(player.streams.fileLoadFailed.listen((_) => _onFailed(_attempt)))
       ..add(
         player.streams.completed.listen((done) {
           if (done && _started) _close(true);
@@ -107,12 +108,12 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
     final uri = widget.sources[index];
     final headers = (widget.headersFor ?? (u) => HolyArrsImageAuth.headersFor(u.toString()))(uri);
     _attemptTimer = Timer(widget.attemptTimeout, () {
-      if (_attempt == index && !_started) _onFailed('timeout');
+      if (!_started) _onFailed(index, 'timeout');
     });
     try {
       await player.open(Media(uri.toString(), headers: headers.isEmpty ? null : headers));
     } catch (e) {
-      if (_attempt == index) _onFailed(e);
+      _onFailed(index, e);
     }
   }
 
@@ -122,9 +123,11 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
     setState(() => _started = true);
   }
 
-  void _onFailed([Object? reason]) {
-    if (_started || _closing) return;
-    appLogger.d('Trailer source ${_attempt + 1}/${widget.sources.length} did not play', error: reason);
+  /// Un échec ne compte qu'une fois, et seulement pour l'adresse en cours.
+  void _onFailed(int index, [Object? reason]) {
+    if (_started || _closing || index != _attempt || index <= _failedAttempt) return;
+    _failedAttempt = index;
+    appLogger.d('Trailer source ${index + 1}/${widget.sources.length} did not play', error: reason);
     unawaited(_next());
   }
 
@@ -154,6 +157,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
 
   @override
   void dispose() {
+    _closing = true;
     _attemptTimer?.cancel();
     for (final s in _subscriptions) {
       unawaited(s.cancel());

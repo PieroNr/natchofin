@@ -15,6 +15,7 @@ class _FakePlayer implements Player {
   final completed = StreamController<bool>.broadcast();
   final errors = StreamController<PlayerError>.broadcast();
   var toggles = 0;
+  @override
   var disposed = false;
 
   /// What each open does: start playing, fail, or nothing (left hanging).
@@ -58,6 +59,12 @@ class _FakePlayer implements Player {
     scheduleMicrotask(() {
       if (outcome == 'play') restart.add(null);
       if (outcome == 'fail') failed.add(null);
+      // Comme le lecteur réel : un échec de chargement émet aussi une erreur.
+      if (outcome == 'failWithError') {
+        failed.add(null);
+        errors.add(const PlayerError('HTTP 502'));
+      }
+      if (outcome == 'errorOnly') errors.add(const PlayerError('Failed to set video rect'));
     });
   }
 
@@ -152,6 +159,25 @@ void main() {
 
     expect(player.opened.map((m) => m.uri), [_relay, _direct, _mp4].map((u) => u.toString()));
     expect(find.byType(TrailerPlayerScreen), findsOneWidget);
+  });
+
+  testWidgets('one failure reported twice by the player moves on by one source only', (tester) async {
+    final player = _FakePlayer(['failWithError', 'play']);
+    await _play(tester, player, [_relay, _direct]);
+    await tester.pump();
+    await tester.pump();
+
+    expect(player.opened.map((m) => m.uri), [_relay.toString(), _direct.toString()]);
+    expect(find.byType(TrailerPlayerScreen), findsOneWidget);
+  });
+
+  testWidgets('an error that is not a load failure leaves the source loading', (tester) async {
+    final player = _FakePlayer(['errorOnly']);
+    await _play(tester, player, [_relay, _direct]);
+    await tester.pump();
+    await tester.pump();
+
+    expect(player.opened, hasLength(1));
   });
 
   testWidgets('when nothing plays, the screen closes and says so', (tester) async {
