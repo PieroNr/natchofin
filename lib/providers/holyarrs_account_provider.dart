@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../services/holyarrs/holyarrs_auth_service.dart';
 import '../services/holyarrs/holyarrs_config.dart';
 import '../services/holyarrs/holyarrs_exceptions.dart';
+import '../services/holyarrs/holyarrs_http_client.dart';
 import '../services/holyarrs/holyarrs_image_auth.dart';
 import '../services/holyarrs/holyarrs_session.dart';
 import '../services/holyarrs/holyarrs_session_store.dart';
@@ -49,6 +50,9 @@ class HolyArrsAccountProvider extends ChangeNotifier {
   HolyArrsAccountStatus _status = HolyArrsAccountStatus.signedOut;
   String? _lastUserName;
 
+  /// Langue déjà envoyée pour la session en cours.
+  String? _languageSent;
+
   HolyArrsAccountStatus get status => _baseUrl.isEmpty ? HolyArrsAccountStatus.unconfigured : _status;
   String? get displayName => _session?.displayName;
   String? get lastUserName => _session?.userName ?? _lastUserName;
@@ -62,6 +66,7 @@ class HolyArrsAccountProvider extends ChangeNotifier {
       appLogger.w('Session HolyArrs illisible', error: e, stackTrace: st);
     }
     notifyListeners();
+    _sendLanguage();
   }
 
   /// Le profil actif change : sa session remplace celle du précédent. La
@@ -92,9 +97,11 @@ class HolyArrsAccountProvider extends ChangeNotifier {
     _adopt(saved);
     if (saved == null) _shareImageCookie(null);
     notifyListeners();
+    _sendLanguage();
   }
 
   void _adopt(HolyArrsSession? saved) {
+    _languageSent = null;
     if (saved == null || saved.baseUrl != _baseUrl) return;
     _session = saved;
     _shareImageCookie(saved);
@@ -130,7 +137,9 @@ class HolyArrsAccountProvider extends ChangeNotifier {
     _generation++;
     await _keep(session);
     _status = HolyArrsAccountStatus.signedIn;
+    _languageSent = null;
     notifyListeners();
+    _sendLanguage();
     return true;
   }
 
@@ -217,6 +226,21 @@ class HolyArrsAccountProvider extends ChangeNotifier {
       notifyListeners();
       rethrow;
     }
+  }
+
+  /// HolyArrs garde la langue de chaque membre et compose ses rangées dans
+  /// celle-ci : il reçoit celle de l'app une fois par session. Un échec ne
+  /// gêne rien, l'envoi reprend à la session suivante.
+  void _sendLanguage() {
+    if (_session == null) return;
+    final language = HolyArrsHttpClient.acceptLanguage();
+    if (language.isEmpty || language == _languageSent) return;
+    _languageSent = language;
+    unawaited(
+      request('PUT', '/api/v1/my/language', jsonBody: {'language': language}).then((response) {
+        if (response.statusCode >= 400) appLogger.d('Langue HolyArrs refusée: ${response.statusCode}');
+      }, onError: (Object e) => appLogger.d('Langue HolyArrs non envoyée', error: e)),
+    );
   }
 
   Future<void> _keep(HolyArrsSession session) async {

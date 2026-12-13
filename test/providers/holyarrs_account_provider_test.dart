@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'dart:async';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/providers/holyarrs_account_provider.dart';
 import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
+import 'package:plezy/services/holyarrs/holyarrs_http_client.dart';
 import 'package:plezy/services/holyarrs/holyarrs_image_auth.dart';
 import 'package:plezy/services/holyarrs/holyarrs_session_store.dart';
 
@@ -43,6 +45,30 @@ void main() {
     await restarted.load();
     expect(restarted.status, HolyArrsAccountStatus.signedIn);
     expect(restarted.displayName, 'Alice');
+  });
+
+  test('the app language reaches HolyArrs once per session, so its rows follow it', () async {
+    final previous = HolyArrsHttpClient.acceptLanguage;
+    HolyArrsHttpClient.acceptLanguage = () => 'fr';
+    addTearDown(() => HolyArrsHttpClient.acceptLanguage = previous);
+    final server = FakeHolyArrs();
+    final account = provider(server);
+    await account.load();
+    await account.signIn('alice', 'pw');
+    await pumpEventQueue();
+    await account.request('GET', '/api/v1/asks');
+    await pumpEventQueue();
+
+    final sent = server.requests.where((r) => r.url.path == '/api/v1/my/language').toList();
+    expect(sent, hasLength(1));
+    expect(sent.single.method, 'PUT');
+    expect(jsonDecode(sent.single.body), {'language': 'fr'});
+
+    // Au redémarrage, la session gardée renvoie la langue une fois.
+    final restarted = provider(server);
+    await restarted.load();
+    await pumpEventQueue();
+    expect(server.requests.where((r) => r.url.path == '/api/v1/my/language'), hasLength(2));
   });
 
   test('a session HolyArrs no longer accepts asks to sign in again', () async {
