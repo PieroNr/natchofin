@@ -5062,8 +5062,9 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
       }
     }
 
-    // For movies or episodes - NO TEXT, just icon
-    return '';
+    // Films et épisodes : le geste nommé, comme les boutons des fiches du
+    // catalogue, plutôt qu'une icône seule.
+    return _getPlayButtonIcon(metadata) == Symbols.resume_rounded ? t.common.resume : t.common.play;
   }
 
   IconData _getPlayButtonIcon(MediaItem metadata) {

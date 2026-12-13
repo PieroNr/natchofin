@@ -231,6 +231,29 @@ void main() {
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_detail_info');
   });
 
+  testWidgets('TV movie detail names its Play button instead of a bare icon', (tester) async {
+    await SettingsService.getInstance();
+
+    final movie = testMediaItem(
+      id: 'movie_play_label',
+      backend: MediaBackend.jellyfin,
+      kind: MediaKind.movie,
+      title: 'Labelled Movie',
+    );
+
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.dark),
+          home: withProfileNavigationScope(child: MediaDetailScreen(metadata: movie)),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.descendant(of: find.byType(FilledButton), matching: find.text(t.common.play)), findsWidgets);
+  });
+
   testWidgets('TV detail reveals without waiting for directional input', (tester) async {
     await SettingsService.getInstance();
 
