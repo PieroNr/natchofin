@@ -168,7 +168,13 @@ class ExploreScreenState extends State<ExploreScreen>
       } else {
         _actionBarKey.currentState?.requestFocusOnFirst();
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _focusParkedOnToolbar = FocusManager.instance.primaryFocus;
+          if (!mounted) return;
+          // Rangées arrivées avant cette image : le focus descend tout de suite.
+          if (!_explore.isLoading) {
+            if (_explore.rowHubs.isNotEmpty || _explore.state == ExploreLoadState.error) focusActiveTabIfReady();
+            return;
+          }
+          _focusParkedOnToolbar = FocusManager.instance.primaryFocus;
         });
       }
       return;
