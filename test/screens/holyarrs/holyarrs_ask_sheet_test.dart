@@ -110,6 +110,43 @@ void main() {
     expect(jsonDecode(sent!.body), {'id': 'tmdb:1726', 'kind': 'movie'});
   });
 
+  testWidgets('the remote climbs from Ask to the quality choice and asks in 4K', (tester) async {
+    final (source, server) = await signedIn(tester);
+    server.rawRoutes['GET /api/v1/asks/limit'] = (_) => _json(200, _limit());
+    http.Request? sent;
+    server.rawRoutes['POST /api/v1/asks'] = (r) {
+      sent = r;
+      return _json(201, {'ask': {}});
+    };
+    final result = await open(tester, source);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'holyarrs_ask_confirm');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    final chip = FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<ChoiceChip>();
+    expect(chip, isNotNull, reason: 'Up from Ask lands on a quality choice');
+
+    // Aller sur 4K quel que soit le choix atteint, puis le prendre.
+    if ((chip!.label as Text).data != t.holyarrs.ask.fourK) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+    }
+    final fourK = FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<ChoiceChip>();
+    expect((fourK?.label as Text?)?.data, t.holyarrs.ask.fourK);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'holyarrs_ask_confirm');
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+
+    expect(await result, isA<HolyArrsAskCreated>());
+    expect(jsonDecode(sent!.body), {'id': 'tmdb:1726', 'kind': 'movie', 'four_k': true});
+  });
+
   testWidgets('an exhausted quota cannot be asked for', (tester) async {
     final (source, server) = await signedIn(tester);
     server.rawRoutes['GET /api/v1/asks/limit'] = (_) => _json(200, _limit(left: 0, fourK: false));

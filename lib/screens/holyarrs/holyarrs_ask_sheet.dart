@@ -171,6 +171,10 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
     return PopScope(
       canPop: !_sending,
       child: Focus(
+        // Écoute seulement : la flèche Haut doit atteindre les choix, pas
+        // la fenêtre entière.
+        canRequestFocus: false,
+        skipTraversal: true,
         onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
         child: _buildDialog(theme, limit, quota, canAsk),
       ),
