@@ -23,6 +23,8 @@ import '../services/settings_service.dart';
 import '../utils/platform_detector.dart';
 import '../utils/provider_extensions.dart';
 import 'settings/holyarrs_sign_in_dialog.dart';
+import '../widgets/media_card.dart' show SkeletonLoader;
+import '../widgets/skeleton_media_card.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/app_menu.dart';
 import '../widgets/catalog_source_logo.dart';
@@ -579,7 +581,7 @@ class ExploreScreenState extends State<ExploreScreen>
           if (tvHubs.isEmpty && _needsSignIn(sources))
             Center(child: _signInAgain(tv: true))
           else if (tvHubs.isEmpty && _explore.isLoading)
-            const Center(child: CircularProgressIndicator())
+            const _TvExploreSkeleton()
           else if (tvHubs.isEmpty && _explore.state == ExploreLoadState.error)
             Center(
               child: ErrorStateWidget(
@@ -624,6 +626,65 @@ class ExploreScreenState extends State<ExploreScreen>
           TvToolbarOverlay(child: _buildTvToolbar(sources)),
         ],
       ),
+    );
+  }
+}
+
+/// Silhouette de l'Explorateur sur télé pendant le premier chargement : le
+/// titre à gauche et une rangée d'affiches, là où elles vont arriver.
+class _TvExploreSkeleton extends StatelessWidget {
+  const _TvExploreSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardWidth = constraints.maxWidth / 8.5;
+        final left = constraints.maxWidth * 0.07;
+        return Stack(
+          children: [
+            Positioned(
+              left: left,
+              top: constraints.maxHeight * 0.18,
+              width: constraints.maxWidth * 0.4,
+              child: const Column(
+                crossAxisAlignment: .start,
+                children: [
+                  SkeletonLoader(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    child: SizedBox(height: 44, width: double.infinity),
+                  ),
+                  SizedBox(height: 16),
+                  FractionallySizedBox(
+                    widthFactor: 0.5,
+                    child: SkeletonLoader(
+                      borderRadius: BorderRadius.all(Radius.circular(4)),
+                      child: SizedBox(height: 16),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Positioned(
+              left: left - 8,
+              right: 0,
+              bottom: constraints.maxHeight * 0.06,
+              height: cardWidth * 1.5 + 40,
+              child: ClipRect(
+                child: OverflowBox(
+                  alignment: Alignment.centerLeft,
+                  maxWidth: double.infinity,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < 9; i++) SizedBox(width: cardWidth, child: const SkeletonMediaCard()),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

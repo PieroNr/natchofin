@@ -2,6 +2,7 @@ import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:plezy/widgets/skeleton_media_card.dart';
 import 'package:plezy/focus/focusable_action_bar.dart';
 import 'package:plezy/mixins/refreshable.dart';
 import 'package:plezy/screens/libraries/state_messages.dart';
@@ -540,6 +541,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ErrorStateWidget), findsNothing);
       expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_browse_rail');
+    });
+
+    testWidgets('TV: while the rows load, the screen shows their outline instead of a bare spinner', (tester) async {
+      _rowsDelay = const Duration(seconds: 1);
+      await _pumpExplore(tester, tv: true, settle: false);
+      await tester.pump();
+
+      expect(find.byType(SkeletonMediaCard), findsWidgets);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.byType(SkeletonMediaCard), findsNothing);
     });
 
     testWidgets('TV: the focus parked on the toolbar while loading moves to the rows when they arrive', (tester) async {
