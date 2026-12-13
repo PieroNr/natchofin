@@ -63,6 +63,10 @@ class ExploreScreenState extends State<ExploreScreen>
         FocusableTab,
         DebouncedMediaSearch<ExploreScreen, MediaItem> {
   late ExploreProvider _explore;
+
+  /// Focus posé sur la barre faute de rangées : il descend sur les rangées
+  /// à leur arrivée, sauf si l'utilisateur l'a déplacé entre-temps.
+  FocusNode? _focusParkedOnToolbar;
   late CatalogSourcesProvider _sources;
   CatalogSourceId? _activeSourceId;
 
@@ -97,6 +101,7 @@ class ExploreScreenState extends State<ExploreScreen>
   void initState() {
     super.initState();
     _explore = context.read<ExploreProvider>();
+    _explore.addListener(_onExploreChanged);
     _explore.ensureFresh();
     _sources = context.read<CatalogSourcesProvider>();
     _activeSourceId = _sources.activeSource?.id;
@@ -145,6 +150,7 @@ class ExploreScreenState extends State<ExploreScreen>
   @override
   void dispose() {
     _sources.removeListener(_onActiveSourceChanged);
+    _explore.removeListener(_onExploreChanged);
     _spotlight.dispose();
     _retryFocusNode.dispose();
     super.dispose();
@@ -159,6 +165,9 @@ class ExploreScreenState extends State<ExploreScreen>
         _retryFocusNode.requestFocus();
       } else {
         _actionBarKey.currentState?.requestFocusOnFirst();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _focusParkedOnToolbar = FocusManager.instance.primaryFocus;
+        });
       }
       return;
     }
@@ -173,6 +182,15 @@ class ExploreScreenState extends State<ExploreScreen>
       return;
     }
     _orderedHubKeys.firstOrNull?.currentState?.requestFocusFromMemory();
+  }
+
+  void _onExploreChanged() {
+    final parked = _focusParkedOnToolbar;
+    if (parked == null || _explore.isLoading) return;
+    _focusParkedOnToolbar = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && FocusManager.instance.primaryFocus == parked) focusActiveTabIfReady();
+    });
   }
 
   void _setSpotlightItem(MediaItem item) => _spotlight.select(item);

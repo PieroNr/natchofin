@@ -184,6 +184,7 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
   int? traktTotalResults,
   CatalogHubStyle? plexHubStyle,
   bool expiredHolyArrs = false,
+  bool settle = true,
 }) async {
   if (tv != null) TvDetectionService.debugSetAppleTVOverride(tv);
   tester.view.devicePixelRatio = 1;
@@ -237,7 +238,7 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
   return sources;
 }
 
@@ -539,6 +540,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ErrorStateWidget), findsNothing);
       expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_browse_rail');
+    });
+
+    testWidgets('TV: the focus parked on the toolbar while loading moves to the rows when they arrive', (tester) async {
+      _rowsDelay = const Duration(seconds: 1);
+      await _pumpExplore(tester, tv: true, settle: false);
+      await tester.pump();
+      (tester.state(find.byType(ExploreScreen)) as FocusableTab).focusActiveTabIfReady();
+      await tester.pump();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, isNot('tv_browse_rail'));
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_browse_rail');
+    });
+
+    testWidgets('TV: rows arriving late leave alone a focus the user moved', (tester) async {
+      _rowsDelay = const Duration(seconds: 1);
+      await _pumpExplore(tester, tv: true, settle: false);
+      await tester.pump();
+      (tester.state(find.byType(ExploreScreen)) as FocusableTab).focusActiveTabIfReady();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      final elsewhere = FocusManager.instance.primaryFocus;
+      expect(elsewhere?.debugLabel, isNot('ExploreSourceSwitcher'));
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus, same(elsewhere));
     });
 
     testWidgets('TV: a slow Retry does not pull the focus back once the user moved on', (tester) async {
