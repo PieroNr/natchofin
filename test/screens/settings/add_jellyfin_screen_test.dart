@@ -365,6 +365,40 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).keyboardType, TextInputType.url);
   });
 
+  testWidgets('Android TV sign-in opens on the user name without a keyboard over the form', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(null);
+    await TvDetectionService.getInstance(forceTv: true);
+    TvDetectionService.setForceTVSync(true);
+
+    await tester.pumpWidget(
+      InputModeTracker(
+        child: _testApp(
+          AddJellyfinScreen(
+            lockedUrl: 'https://media.invalid',
+            authServiceFactory: () => _successfulAuthService(quickConnect: false),
+            localDiscoveryFactory: _noLocalServers,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'AddJellyfin:Username');
+    expect(tester.widget<TextField>(find.byType(TextField).first).readOnly, isTrue);
+
+    // Le mot de passe et le bouton restent atteignables, puis un retour
+    // volontaire sur le nom ouvre le clavier.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'AddJellyfin:Password');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'AddJellyfin:Username');
+    expect(tester.widget<TextField>(find.byType(TextField).first).readOnly, isFalse);
+  });
+
   testWidgets('Android TV D-pad can leave initial URL focus before keyboard opens', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(null);
     await TvDetectionService.getInstance(forceTv: true);

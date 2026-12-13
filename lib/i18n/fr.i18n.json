@@ -2636,7 +2636,9 @@
       "inLibrary": "Dans ma bibliothèque",
       "allTitles": "Tous les titres",
       "catalogUnavailable": "Le catalogue HolyArrs ne répond pas, seuls les titres de ta bibliothèque s'affichent.",
-      "hint": "Un film ou une série"
+      "hint": "Un film ou une série",
+      "emptyTitle": "Trouver un film ou une série",
+      "emptySubtitle": "Dans ta bibliothèque et le catalogue, pour le regarder ou le demander"
     },
     "asks": {
       "all": "Toutes",

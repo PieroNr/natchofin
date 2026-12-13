@@ -612,6 +612,9 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
         enabled: !busy,
         onNavigateUp: _isLocked ? null : () => _changeServerFocus.requestFocus(),
         autofocus: autofocusUser,
+        // Le focus d'arrivée vient de l'écran : le clavier attend un geste,
+        // sinon il cache le mot de passe et le bouton.
+        tvTextInputAutoOpenBehavior: autofocusUser ? deferredUrlFieldAutoOpen : TvTextInputAutoOpenBehavior.automatic,
         textInputAction: TextInputAction.next,
         onFieldSubmitted: busy ? null : (_) => _passwordFocus.requestFocus(),
         decoration: InputDecoration(

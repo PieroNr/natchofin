@@ -90,6 +90,15 @@ void main() {
       },
     ];
 
+    testWidgets('before any query, the screen says it searches the catalog too', (tester) async {
+      await _pumpTvSearchScreen(tester, holyArrs: _holyArrsSearching(movies, shows));
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.holyarrs.search.emptyTitle), findsOneWidget);
+      expect(find.text(t.holyarrs.search.emptySubtitle), findsOneWidget);
+      expect(find.text(t.search.searchYourMedia), findsNothing);
+    });
+
     testWidgets('shows the library row above a grid of every catalog title', (tester) async {
       await _pumpTvSearchScreen(tester, holyArrs: _holyArrsSearching(movies, shows));
       await tester.pumpAndSettle();

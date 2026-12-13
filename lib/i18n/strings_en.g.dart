@@ -8341,6 +8341,12 @@ class Translations$holyarrs$search$en {
 
 	/// en: 'A movie or a show'
 	String get hint => 'A movie or a show';
+
+	/// en: 'Find a movie or a show'
+	String get emptyTitle => 'Find a movie or a show';
+
+	/// en: 'In your library and the catalog, to watch it or ask for it'
+	String get emptySubtitle => 'In your library and the catalog, to watch it or ask for it';
 }
 
 // Path: holyarrs.asks
@@ -10777,6 +10783,8 @@ extension on Translations {
 			'holyarrs.search.allTitles' => 'All titles',
 			'holyarrs.search.catalogUnavailable' => 'The HolyArrs catalog is not answering, only your library titles are shown.',
 			'holyarrs.search.hint' => 'A movie or a show',
+			'holyarrs.search.emptyTitle' => 'Find a movie or a show',
+			'holyarrs.search.emptySubtitle' => 'In your library and the catalog, to watch it or ask for it',
 			'holyarrs.asks.all' => 'All',
 			'holyarrs.asks.pending' => 'Pending',
 			'holyarrs.asks.approved' => 'Approved',

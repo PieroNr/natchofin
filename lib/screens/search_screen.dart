@@ -1035,8 +1035,8 @@ class _SearchScreenState extends State<SearchScreen>
             else if (!hasSearched)
               SliverFillRemaining(
                 child: StateMessageWidget(
-                  message: t.search.searchYourMedia,
-                  subtitle: t.search.enterTitleActorOrKeyword,
+                  message: _catalogLayout ? t.holyarrs.search.emptyTitle : t.search.searchYourMedia,
+                  subtitle: _catalogLayout ? t.holyarrs.search.emptySubtitle : t.search.enterTitleActorOrKeyword,
                   icon: Symbols.search_rounded,
                   iconSize: 80,
                 ),
