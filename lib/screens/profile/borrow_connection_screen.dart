@@ -418,7 +418,7 @@ class _BorrowTile extends StatelessWidget {
                       ),
                       if (candidate.source.isPinProtected) ...[
                         const SizedBox(width: 6),
-                        AppIcon(Symbols.lock_rounded, fill: 1, size: 12, color: theme.colorScheme.onSurfaceVariant),
+                        AppIcon(Symbols.lock_rounded, size: 12, color: theme.colorScheme.onSurfaceVariant),
                       ],
                     ],
                   ),
@@ -433,7 +433,7 @@ class _BorrowTile extends StatelessWidget {
                 ],
               ),
             ),
-            const Padding(padding: .only(left: 8, top: 4), child: AppIcon(Symbols.add_rounded, fill: 1)),
+            const Padding(padding: .only(left: 8, top: 4), child: AppIcon(Symbols.add_rounded)),
           ],
         ),
       ),

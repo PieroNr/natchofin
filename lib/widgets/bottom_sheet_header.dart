@@ -76,11 +76,11 @@ class BottomSheetHeader extends StatelessWidget {
         height: kMinInteractiveDimension,
         child: Align(
           alignment: Alignment.centerLeft,
-          child: ExcludeSemantics(child: AppIcon(Symbols.arrow_back_rounded, fill: 1, color: iconColor)),
+          child: ExcludeSemantics(child: AppIcon(Symbols.arrow_back_rounded, color: iconColor)),
         ),
       );
     } else if (icon != null) {
-      resolvedLeading = AppIcon(icon!, fill: 1, color: iconColor);
+      resolvedLeading = AppIcon(icon!, color: iconColor);
     }
 
     final effectiveTitleStyle = titleStyle ?? TextStyle(fontSize: 18, fontWeight: .bold, color: titleColor);
@@ -105,7 +105,7 @@ class BottomSheetHeader extends StatelessWidget {
                   child: IconButton(
                     focusNode: closeFocusNode,
                     tooltip: t.common.close,
-                    icon: AppIcon(Symbols.close_rounded, fill: 1, color: iconColor),
+                    icon: AppIcon(Symbols.close_rounded, color: iconColor),
                     onPressed: onClose ?? () => OverlaySheetController.closeAdaptive(context),
                   ),
                 ),

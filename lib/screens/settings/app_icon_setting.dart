@@ -299,7 +299,7 @@ class _Badge extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(3),
-        child: AppIcon(icon, fill: 1, size: 14, color: foreground),
+        child: AppIcon(icon, size: 14, color: foreground),
       ),
     );
   }

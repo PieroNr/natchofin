@@ -323,7 +323,7 @@ class _MetadataEditScreenState extends State<MetadataEditScreen> {
               onPressed: _hasChanges ? _save : null,
               child: IconButton(
                 onPressed: _hasChanges ? _save : null,
-                icon: const AppIcon(Symbols.check_rounded, fill: 1),
+                icon: const AppIcon(Symbols.check_rounded),
                 tooltip: t.common.save,
               ),
             ),

@@ -369,7 +369,7 @@ class _MpvConfigScreenState extends State<MpvConfigScreen> with ListenableBindin
         children: [
           FocusableListTile(
             focusNode: _savePresetFocusNode,
-            leading: const AppIcon(Symbols.save_rounded, fill: 1),
+            leading: const AppIcon(Symbols.save_rounded),
             title: Text(t.mpvConfig.saveAsPreset),
             enabled: _textController.text.trim().isNotEmpty,
             onTap: _textController.text.trim().isNotEmpty ? _showSavePresetDialog : null,
@@ -377,10 +377,10 @@ class _MpvConfigScreenState extends State<MpvConfigScreen> with ListenableBindin
           if (presets.isNotEmpty)
             ...presets.map(
               (preset) => FocusableListTile(
-                leading: const AppIcon(Symbols.folder_rounded, fill: 1),
+                leading: const AppIcon(Symbols.folder_rounded),
                 title: Text(preset.name),
                 trailing: FocusablePopupMenuButton<String>(
-                  icon: const AppIcon(Symbols.more_vert_rounded, fill: 1),
+                  icon: const AppIcon(Symbols.more_vert_rounded),
                   onSelected: (value) {
                     if (value == 'load') {
                       _loadPreset(preset);

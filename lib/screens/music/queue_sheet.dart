@@ -227,7 +227,7 @@ class _QueueListState extends State<QueueList> {
               alignment: .centerRight,
               padding: const EdgeInsets.only(right: 20),
               color: Colors.red,
-              child: const AppIcon(Symbols.delete_rounded, fill: 1, color: Colors.white, size: 20),
+              child: const AppIcon(Symbols.delete_rounded, color: Colors.white, size: 20),
             ),
             onDismissed: (_) => service.removeAt(index),
             child: row,

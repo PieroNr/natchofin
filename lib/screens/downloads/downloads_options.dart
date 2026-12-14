@@ -254,23 +254,23 @@ mixin DownloadsTabOptionsMixin<T extends StatefulWidget> on State<T> implements 
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           FocusableListTile(
-            leading: const AppIcon(Symbols.category_rounded, fill: 1),
+            leading: const AppIcon(Symbols.category_rounded),
             title: Text(t.libraries.groupings.title),
             subtitle: Text(_groupingLabel(_grouping)),
-            trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+            trailing: const AppIcon(Symbols.chevron_right_rounded),
             onTap: () => _showGroupingOptionsPage(controller),
           ),
           FocusableListTile(
-            leading: const AppIcon(Symbols.filter_alt_rounded, fill: 1),
+            leading: const AppIcon(Symbols.filter_alt_rounded),
             title: Text(_filters.isEmpty ? t.libraries.filters : t.libraries.filtersWithCount(count: _filters.length)),
-            trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+            trailing: const AppIcon(Symbols.chevron_right_rounded),
             onTap: () => _showFiltersOptionsPage(controller),
           ),
           FocusableListTile(
-            leading: const AppIcon(Symbols.sort_rounded, fill: 1),
+            leading: const AppIcon(Symbols.sort_rounded),
             title: Text(t.libraries.sort),
             subtitle: _sort == null ? null : Text(_sort!.title),
-            trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+            trailing: const AppIcon(Symbols.chevron_right_rounded),
             onTap: () => _showSortOptionsPage(controller),
           ),
         ],
@@ -327,7 +327,6 @@ mixin DownloadsTabOptionsMixin<T extends StatefulWidget> on State<T> implements 
               dense: true,
               leading: AppIcon(
                 _grouping == grouping ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
-                fill: 1,
               ),
               title: Text(_groupingLabel(grouping)),
               onTap: () => onSelected(grouping),
@@ -678,7 +677,7 @@ class DownloadsLibrarySectionHeader extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(color: tk.surface, borderRadius: BorderRadius.circular(tk.radiusSm)),
-            child: AppIcon(Symbols.video_library_rounded, fill: 1, size: 24, color: tk.textMuted),
+            child: AppIcon(Symbols.video_library_rounded, size: 24, color: tk.textMuted),
           ),
           const SizedBox(width: 12),
           Expanded(

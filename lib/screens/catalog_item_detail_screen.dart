@@ -934,7 +934,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       leading: BackendBadge(backend: match.backend, size: 24),
       title: Text(match.libraryTitle ?? match.serverName ?? match.backend.dialect?.productName ?? 'Plex'),
       subtitle: details.isEmpty ? null : Text(details.join(' • ')),
-      trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+      trailing: const AppIcon(Symbols.chevron_right_rounded),
       onTap: () => unawaited(navigateToMediaItemDetails(context, match)),
     );
   }
@@ -964,7 +964,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     final unchecked = _uncheckedServerIds.length;
     Widget note(String text, {required IconData icon}) => Row(
       children: [
-        AppIcon(icon, fill: 1, size: 18, color: mutedColor),
+        AppIcon(icon, size: 18, color: mutedColor),
         const SizedBox(width: 8),
         Expanded(child: Text(text, style: mutedStyle)),
       ],
@@ -1333,7 +1333,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
             onNavigateDown: _linkFocusNodes.isNotEmpty ? () => _requestLinkFocus(0) : _focusSectionBelowDetailActions,
             child: OutlinedButton.icon(
               onPressed: _revealSpoilerTags,
-              icon: const AppIcon(Symbols.visibility_rounded, fill: 1),
+              icon: const AppIcon(Symbols.visibility_rounded),
               label: Text(t.explore.detail.revealSpoilerTags),
             ),
           ),
@@ -1384,7 +1384,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                 onNavigateDown: () => _focusBelowLinkGroup(endIndex),
                 child: OutlinedButton.icon(
                   onPressed: () => unawaited(_openExternalUrl(links[localIndex].url)),
-                  icon: const AppIcon(Symbols.open_in_new_rounded, fill: 1),
+                  icon: const AppIcon(Symbols.open_in_new_rounded),
                   label: Text(t.explore.detail.openOn(site: links[localIndex].label)),
                 ),
               ),
@@ -1544,7 +1544,6 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
               ),
               AppIcon(
                 Symbols.chevron_right_rounded,
-                fill: 1,
                 size: 18,
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
               ),

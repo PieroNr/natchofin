@@ -172,7 +172,6 @@ class _ReorderFavoritesSheetState extends State<ReorderFavoritesSheet>
             index: index,
             child: AppIcon(
               isMoving ? Symbols.swap_vert_rounded : Symbols.drag_indicator_rounded,
-              fill: 1,
               color: isMoving ? colorScheme.primary : IconTheme.of(context).color?.withValues(alpha: 0.5),
             ),
           ),
@@ -189,7 +188,7 @@ class _ReorderFavoritesSheetState extends State<ReorderFavoritesSheet>
                     fit: BoxFit.contain,
                     logoToneTarget: logoToneTargetFor(surface: colorScheme.surface, foreground: colorScheme.onSurface),
                   )
-                : Center(child: AppIcon(Symbols.live_tv_rounded, fill: 1, color: colorScheme.onSurfaceVariant)),
+                : Center(child: AppIcon(Symbols.live_tv_rounded, color: colorScheme.onSurfaceVariant)),
           ),
         ],
       ),
@@ -205,10 +204,7 @@ class _ReorderFavoritesSheetState extends State<ReorderFavoritesSheet>
           : null,
       trailing: Container(
         decoration: FocusTheme.focusBackgroundDecoration(context, isFocused: isRemoveButtonFocused, borderRadius: 20),
-        child: IconButton(
-          icon: const AppIcon(Symbols.close_rounded, fill: 1, size: 20),
-          onPressed: () => _removeItem(index),
-        ),
+        child: IconButton(icon: const AppIcon(Symbols.close_rounded, size: 20), onPressed: () => _removeItem(index)),
       ),
     );
   }

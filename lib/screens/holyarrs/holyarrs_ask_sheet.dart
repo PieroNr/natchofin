@@ -298,7 +298,6 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
             : selected
             ? Symbols.radio_button_checked_rounded
             : Symbols.radio_button_unchecked_rounded,
-        fill: 1,
       ),
       title: Text(label),
       subtitle: asked ? Text(t.holyarrs.ask.alreadyAsked) : (detail == null || detail.isEmpty ? null : Text(detail)),

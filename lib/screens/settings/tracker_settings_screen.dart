@@ -139,7 +139,7 @@ class TrackerConfig {
     accountActions: (context, a) => [
       if (a.isSimklLegacy)
         FocusableListTile(
-          leading: const AppIcon(Symbols.sync_rounded, fill: 1),
+          leading: const AppIcon(Symbols.sync_rounded),
           title: Text(t.services.simklReconnect.title),
           subtitle: Text(t.services.simklReconnect.subtitle),
           onTap: () => unawaited(startSimklReconnection(context)),

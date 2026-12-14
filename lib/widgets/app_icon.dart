@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Wrapper around [Icon] that centralizes our Material Symbols defaults.
-/// Defaults: fill=1 (filled) and weight=700 (bold). Update [AppIconDefaults]
-/// to tweak app-wide icon appearance from one place.
+/// Natchofin : contours fins (fill 0, weight 400) pour une allure moderne ;
+/// seules les marques à lire d'un coup d'œil ([AppIconDefaults.solid])
+/// restent pleines. Un [fill] explicite, pour montrer un état, est respecté.
 class AppIcon extends StatelessWidget {
   const AppIcon(
     this.icon, {
@@ -36,7 +38,7 @@ class AppIcon extends StatelessWidget {
       icon,
       size: size,
       color: color,
-      fill: fill ?? AppIconDefaults.fill,
+      fill: fill ?? (AppIconDefaults.solid.contains(icon) ? 1 : AppIconDefaults.fill),
       weight: weight ?? AppIconDefaults.weight,
       grade: grade ?? AppIconDefaults.grade,
       opticalSize: opticalSize ?? AppIconDefaults.opticalSize,
@@ -49,8 +51,27 @@ class AppIcon extends StatelessWidget {
 
 /// Central place to adjust default Material Symbol variations.
 class AppIconDefaults {
-  static double fill = 1;
-  static double weight = 700;
+  static double fill = 0;
+  static double weight = 400;
+
+  /// Lecture, étoiles, coches : pleines, sinon elles se lisent mal de loin.
+  static final Set<IconData> solid = {
+    Symbols.play_arrow_rounded,
+    Symbols.pause_rounded,
+    Symbols.resume_rounded,
+    Symbols.stop_rounded,
+    Symbols.skip_next_rounded,
+    Symbols.skip_previous_rounded,
+    Symbols.fast_forward_rounded,
+    Symbols.fast_rewind_rounded,
+    Symbols.play_circle_rounded,
+    Symbols.pause_circle_rounded,
+    Symbols.star_rounded,
+    Symbols.star_half_rounded,
+    Symbols.check_circle_rounded,
+    Symbols.radio_button_checked_rounded,
+    Symbols.circle_rounded,
+  };
   static double? grade;
   static double? opticalSize;
   static Color? color;

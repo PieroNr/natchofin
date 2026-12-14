@@ -117,7 +117,6 @@ class PlaylistItemCardState extends State<PlaylistItemCard> with ContextMenuTapM
                               : null,
                           child: AppIcon(
                             widget.isMoving ? Symbols.swap_vert_rounded : Symbols.drag_indicator_rounded,
-                            fill: 1,
                             color: (widget.isMoving || isDragHandleFocused) ? colorScheme.primary : textMuted,
                           ),
                         ),
@@ -168,7 +167,7 @@ class PlaylistItemCardState extends State<PlaylistItemCard> with ContextMenuTapM
                         )
                       : null,
                   child: IconButton(
-                    icon: const AppIcon(Symbols.close_rounded, fill: 1, size: 20),
+                    icon: const AppIcon(Symbols.close_rounded, size: 20),
                     onPressed: widget.onRemove,
                     tooltip: t.playlists.removeItem,
                     color: isRemoveButtonFocused ? colorScheme.primary : textMuted,
@@ -223,7 +222,7 @@ class PlaylistItemCardState extends State<PlaylistItemCard> with ContextMenuTapM
       width: size.width,
       height: size.height,
       decoration: BoxDecoration(color: Colors.grey[850], borderRadius: const BorderRadius.all(Radius.circular(6))),
-      child: AppIcon(_fallbackIcon(item), fill: 1, color: Colors.grey, size: 24),
+      child: AppIcon(_fallbackIcon(item), color: Colors.grey, size: 24),
     );
   }
 

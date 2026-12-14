@@ -1554,7 +1554,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
           alignment: .centerLeft,
           child: Row(
             children: [
-              AppIcon(widget.iconForHub(hub, hubIndex), fill: 1, size: 20 * scale, color: iconColor),
+              AppIcon(widget.iconForHub(hub, hubIndex), size: 20 * scale, color: iconColor),
               SizedBox(width: 8 * scale),
               Expanded(
                 child: Row(
@@ -1585,7 +1585,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
               ),
               if (_trailingFor(hub) == TvRailTrailing.viewAll) ...[
                 SizedBox(width: 8 * scale),
-                AppIcon(Symbols.chevron_right_rounded, fill: 1, size: 20 * scale, color: iconColor),
+                AppIcon(Symbols.chevron_right_rounded, size: 20 * scale, color: iconColor),
                 SizedBox(width: 30 * scale),
               ],
             ],
@@ -2199,7 +2199,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
                 child: Column(
                   mainAxisSize: .min,
                   children: [
-                    AppIcon(icon!, fill: 1, size: (26 * scale).clamp(22, 32).toDouble(), color: foreground),
+                    AppIcon(icon!, size: (26 * scale).clamp(22, 32).toDouble(), color: foreground),
                     SizedBox(height: (6 * scale).clamp(4, 9).toDouble()),
                     Padding(
                       padding: .symmetric(horizontal: (10 * scale).clamp(8, 14).toDouble()),

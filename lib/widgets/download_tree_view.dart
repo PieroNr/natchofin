@@ -682,7 +682,7 @@ class _DownloadTreeItemState extends State<_DownloadTreeItem> {
     return Row(
       children: [
         if (canExpand)
-          AppIcon(widget.isExpanded ? Symbols.expand_more_rounded : Symbols.chevron_right_rounded, fill: 1, size: 20)
+          AppIcon(widget.isExpanded ? Symbols.expand_more_rounded : Symbols.chevron_right_rounded, size: 20)
         else
           const SizedBox(width: 20),
 
@@ -894,7 +894,7 @@ class _DownloadTreeItemState extends State<_DownloadTreeItem> {
         message: action.tooltip,
         child: GestureDetector(
           onTap: action.onPressed,
-          child: Padding(padding: const EdgeInsets.all(8.0), child: AppIcon(action.icon, fill: 1, size: 20)),
+          child: Padding(padding: const EdgeInsets.all(8.0), child: AppIcon(action.icon, size: 20)),
         ),
       ),
     );

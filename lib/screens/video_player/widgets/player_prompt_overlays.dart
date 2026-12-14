@@ -270,7 +270,7 @@ class _WatchPlayBlockedPromptState extends State<_WatchPlayBlockedPrompt> {
                       foregroundColor: Colors.black,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
-                    icon: const AppIcon(Symbols.play_arrow_rounded, fill: 1),
+                    icon: const AppIcon(Symbols.play_arrow_rounded),
                     label: Text(t.common.play),
                   ),
                 ),
@@ -356,7 +356,7 @@ class VideoPlayerPlayNextOverlay extends StatelessWidget {
                   children: [
                     Text('$countdown'),
                     const SizedBox(width: 4),
-                    const AppIcon(Symbols.play_arrow_rounded, fill: 1, size: 18),
+                    const AppIcon(Symbols.play_arrow_rounded, size: 18),
                   ],
                 );
               },
@@ -429,7 +429,7 @@ class _PlayNextEpisodeHeader extends StatelessWidget {
                       ),
                       if (isShuffleActive) ...[
                         const SizedBox(width: 4),
-                        AppIcon(Symbols.shuffle_rounded, fill: 1, size: 12, color: Colors.white.withValues(alpha: 0.7)),
+                        AppIcon(Symbols.shuffle_rounded, size: 12, color: Colors.white.withValues(alpha: 0.7)),
                       ],
                     ],
                   );

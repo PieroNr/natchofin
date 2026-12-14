@@ -697,12 +697,7 @@ class _TrailingStatus extends StatelessWidget {
     final color = status.isError ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary;
     return Tooltip(
       message: status.text,
-      child: AppIcon(
-        status.isError ? Symbols.error_rounded : Symbols.check_circle_rounded,
-        fill: 1,
-        color: color,
-        size: 18,
-      ),
+      child: AppIcon(status.isError ? Symbols.error_rounded : Symbols.check_circle_rounded, color: color, size: 18),
     );
   }
 }

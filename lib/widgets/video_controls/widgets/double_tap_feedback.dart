@@ -132,7 +132,6 @@ class _DoubleTapFeedbackState extends State<DoubleTapFeedback> with SingleTicker
       },
       child: AppIcon(
         widget.isForward ? Symbols.chevron_right_rounded : Symbols.chevron_left_rounded,
-        fill: 1,
         color: Colors.white,
         size: DoubleTapFeedback._chevronSize(context),
         shadows: _legibility,

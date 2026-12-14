@@ -141,7 +141,7 @@ class _ChapterSheetState extends State<ChapterSheet> {
                           height: 34,
                           fit: BoxFit.cover,
                           errorWidget: (context, url, error) =>
-                              const AppIcon(Symbols.image_rounded, fill: 1, color: Colors.white54, size: 34),
+                              const AppIcon(Symbols.image_rounded, color: Colors.white54, size: 34),
                         ),
                         isCurrent: isCurrentChapter,
                         borderColor: Theme.of(context).colorScheme.primary,
@@ -164,7 +164,7 @@ class _ChapterSheetState extends State<ChapterSheet> {
                   ),
                 ),
                 trailing: isCurrentChapter
-                    ? AppIcon(Symbols.play_circle_rounded, fill: 1, color: Theme.of(context).colorScheme.primary)
+                    ? AppIcon(Symbols.play_circle_rounded, color: Theme.of(context).colorScheme.primary)
                     : null,
                 onTap: widget.canControl ? () => unawaited(_handleChapterTap(chapter.startTime)) : null,
               );

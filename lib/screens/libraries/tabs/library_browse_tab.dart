@@ -1044,29 +1044,29 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           FocusableListTile(
-            leading: const AppIcon(Symbols.category_rounded, fill: 1),
+            leading: const AppIcon(Symbols.category_rounded),
             title: Text(t.libraries.groupings.title),
             subtitle: Text(_getGroupingLabel(_selectedGrouping)),
-            trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+            trailing: const AppIcon(Symbols.chevron_right_rounded),
             onTap: () => _showGroupingOptionsPage(controller),
           ),
           if (_isFiltersChipVisible)
             FocusableListTile(
-              leading: const AppIcon(Symbols.filter_alt_rounded, fill: 1),
+              leading: const AppIcon(Symbols.filter_alt_rounded),
               title: Text(
                 _selectedFilters.isEmpty
                     ? t.libraries.filters
                     : t.libraries.filtersWithCount(count: _activeFilterFieldCount),
               ),
-              trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+              trailing: const AppIcon(Symbols.chevron_right_rounded),
               onTap: () => _showFiltersOptionsPage(controller),
             ),
           if (_isSortChipVisible)
             FocusableListTile(
-              leading: const AppIcon(Symbols.sort_rounded, fill: 1),
+              leading: const AppIcon(Symbols.sort_rounded),
               title: Text(t.libraries.sort),
               subtitle: _selectedSort == null ? null : Text(_selectedSort!.title),
-              trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+              trailing: const AppIcon(Symbols.chevron_right_rounded),
               onTap: () => _showSortOptionsPage(controller),
             ),
         ],
@@ -1124,10 +1124,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
       return FocusableListTile(
         key: ValueKey(grouping),
         dense: true,
-        leading: AppIcon(
-          isSelected ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
-          fill: 1,
-        ),
+        leading: AppIcon(isSelected ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded),
         title: Text(_getGroupingLabel(grouping)),
         onTap: () => onSelected(grouping),
       );

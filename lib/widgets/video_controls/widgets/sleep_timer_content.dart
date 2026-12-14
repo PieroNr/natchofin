@@ -82,7 +82,6 @@ class _SleepTimerEventColumn extends StatelessWidget {
               FocusableListTile(
                 leading: AppIcon(
                   Symbols.hourglass_bottom_rounded,
-                  fill: 1,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 title: Text(label),
@@ -139,7 +138,7 @@ class _SleepTimerDurationColumn extends StatelessWidget {
               );
 
               return FocusableListTile(
-                leading: AppIcon(Symbols.timer_rounded, fill: 1, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                leading: AppIcon(Symbols.timer_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 title: Text(label),
                 selected: minutes == activeMinutes,
                 onTap: () {

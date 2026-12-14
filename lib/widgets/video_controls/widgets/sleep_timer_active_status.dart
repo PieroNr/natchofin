@@ -57,7 +57,7 @@ class SleepTimerActiveStatus extends StatelessWidget {
                 FocusableButton(
                   onPressed: extend,
                   child: OutlinedButton.icon(
-                    icon: const AppIcon(Symbols.add_rounded, fill: 1),
+                    icon: const AppIcon(Symbols.add_rounded),
                     label: Text(t.videoControls.addTime(amount: "15", unit: " min")),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Theme.of(context).colorScheme.onSurface,
@@ -72,7 +72,7 @@ class SleepTimerActiveStatus extends StatelessWidget {
                 onPressed: cancel,
                 useBackgroundFocus: true,
                 child: FilledButton.icon(
-                  icon: const AppIcon(Symbols.cancel_rounded, fill: 1),
+                  icon: const AppIcon(Symbols.cancel_rounded),
                   label: Text(t.common.cancel),
                   style: FilledButton.styleFrom(backgroundColor: Colors.red),
                   onPressed: cancel,

@@ -152,7 +152,6 @@ class _ScreenLockOverlayState extends State<ScreenLockOverlay> {
                                 children: [
                                   AppIcon(
                                     armed ? Symbols.lock_open_rounded : Symbols.lock_rounded,
-                                    fill: 1,
                                     color: foreground,
                                     size: 20,
                                   ),

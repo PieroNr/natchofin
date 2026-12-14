@@ -87,7 +87,7 @@ class TrackSelectionHelper {
     if (badge != null) {
       trailing = badge;
     } else if (isSelected) {
-      trailing = AppIcon(Symbols.check_rounded, fill: 1, color: primaryColor);
+      trailing = AppIcon(Symbols.check_rounded, color: primaryColor);
     }
 
     Widget tile = FocusableListTile(

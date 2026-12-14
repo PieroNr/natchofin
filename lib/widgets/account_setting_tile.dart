@@ -116,7 +116,7 @@ class _AccountSettingSwitchTileState extends State<AccountSettingSwitchTile>
   Widget build(BuildContext context) {
     return FocusableSwitchListTile(
       focusNode: widget.focusNode,
-      secondary: AppIcon(widget.icon, fill: 1),
+      secondary: AppIcon(widget.icon),
       title: Text(widget.title),
       subtitle: widget.subtitle != null ? Text(widget.subtitle!) : null,
       value: shownValue ?? false,
@@ -186,10 +186,10 @@ class _AccountSettingSelectionTileState<T extends Object> extends State<AccountS
   Widget build(BuildContext context) {
     return FocusableListTile(
       focusNode: widget.focusNode,
-      leading: AppIcon(widget.icon, fill: 1),
+      leading: AppIcon(widget.icon),
       title: Text(widget.title),
       subtitle: Text(widget.subtitleBuilder(shownValue)),
-      trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+      trailing: const AppIcon(Symbols.chevron_right_rounded),
       onTap: _pick,
     );
   }

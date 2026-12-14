@@ -60,12 +60,12 @@ class DownloadStatusIcon extends StatelessWidget {
 
     switch (s) {
       case DownloadStatus.queued:
-        return AppIcon(Symbols.schedule_rounded, fill: 1, size: size, color: _tint(Colors.orange));
+        return AppIcon(Symbols.schedule_rounded, size: size, color: _tint(Colors.orange));
       case DownloadStatus.downloading:
         // No progress value — render a static "downloading" icon (callers
         // without per-item progress, e.g. the download tree view).
         if (progress == null) {
-          return AppIcon(Symbols.downloading_rounded, fill: 1, size: size, color: _tint(overrideColor ?? Colors.blue));
+          return AppIcon(Symbols.downloading_rounded, size: size, color: _tint(overrideColor ?? Colors.blue));
         }
         final primary = overrideColor ?? Theme.of(context).colorScheme.primary;
         final tinted = _tint(primary);
@@ -91,30 +91,27 @@ class DownloadStatusIcon extends StatelessWidget {
       case DownloadStatus.paused:
         return AppIcon(
           Symbols.pause_circle_outline_rounded,
-          fill: 1,
           size: size,
           color: _tint(variant == DownloadStatusIconVariant.muted ? Colors.amber : Colors.grey),
         );
       case DownloadStatus.failed:
         return AppIcon(
           variant == DownloadStatusIconVariant.muted ? Symbols.error_outline_rounded : Symbols.error_rounded,
-          fill: 1,
           size: size,
           color: _tint(Colors.red),
         );
       case DownloadStatus.cancelled:
-        return AppIcon(Symbols.cancel_rounded, fill: 1, size: size, color: _tint(Colors.grey));
+        return AppIcon(Symbols.cancel_rounded, size: size, color: _tint(Colors.grey));
       case DownloadStatus.completed:
         return AppIcon(
           variant == DownloadStatusIconVariant.muted
               ? Symbols.file_download_done_rounded
               : Symbols.check_circle_rounded,
-          fill: 1,
           size: size,
           color: _tint(Colors.green),
         );
       case DownloadStatus.partial:
-        return AppIcon(Symbols.downloading_rounded, fill: 1, size: size, color: _tint(Colors.orange));
+        return AppIcon(Symbols.downloading_rounded, size: size, color: _tint(Colors.orange));
     }
   }
 }

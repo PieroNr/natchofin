@@ -61,7 +61,7 @@ class _MusicPlayButton extends StatelessWidget {
               foregroundColor: colorScheme.onInverseSurface,
             )
           : null,
-      icon: const AppIcon(Symbols.play_arrow_rounded, fill: 1, size: 20),
+      icon: const AppIcon(Symbols.play_arrow_rounded, size: 20),
       label: Text(t.common.play, style: const TextStyle(fontWeight: .w700)),
     );
   }

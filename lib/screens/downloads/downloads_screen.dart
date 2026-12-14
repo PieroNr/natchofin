@@ -654,7 +654,7 @@ class _DownloadedMusicContentState extends State<_DownloadedMusicContent>
       width: 48,
       height: 48,
       color: tk.surface,
-      child: AppIcon(Symbols.album_rounded, fill: 1, size: 24, color: tk.textMuted),
+      child: AppIcon(Symbols.album_rounded, size: 24, color: tk.textMuted),
     );
 
     return Padding(

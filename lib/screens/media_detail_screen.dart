@@ -1243,7 +1243,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
               if (leading != null)
                 leading
               else
-                AppIcon(icon!, fill: 1, color: colorScheme.onSecondaryContainer, size: isTv ? 20 : 16),
+                AppIcon(icon!, color: colorScheme.onSecondaryContainer, size: isTv ? 20 : 16),
               SizedBox(width: isTv ? 6 : 4),
               textWidget,
             ],

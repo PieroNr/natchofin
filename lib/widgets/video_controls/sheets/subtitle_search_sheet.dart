@@ -353,7 +353,7 @@ class _SubtitleSearchSheetState extends State<SubtitleSearchSheet> with Controll
         } else {
           final trailingChildren = <Widget>[];
           if (result.perfectMatch) {
-            trailingChildren.add(const AppIcon(Symbols.star_rounded, fill: 1, color: Color(0xFFCC7B19), size: 16));
+            trailingChildren.add(const AppIcon(Symbols.star_rounded, color: Color(0xFFCC7B19), size: 16));
           }
           if (result.score != null) {
             trailingChildren.add(
@@ -487,7 +487,7 @@ class _LanguagePickerViewState extends State<_LanguagePickerView> with Controlle
                     style: TextStyle(color: isSelected ? Theme.of(context).colorScheme.primary : null),
                   ),
                   trailing: isSelected
-                      ? AppIcon(Symbols.check_rounded, fill: 1, color: Theme.of(context).colorScheme.primary)
+                      ? AppIcon(Symbols.check_rounded, color: Theme.of(context).colorScheme.primary)
                       : null,
                   onTap: () => widget.onSelected(lang.code, lang.name),
                 );

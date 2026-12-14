@@ -163,7 +163,7 @@ class _PinEntryDialogState extends State<PinEntryDialog> with SingleTickerProvid
   Widget _buildTitle(ThemeData theme) {
     return Row(
       children: [
-        AppIcon(Symbols.lock_outline_rounded, fill: 1, size: 24, color: theme.colorScheme.primary),
+        AppIcon(Symbols.lock_outline_rounded, size: 24, color: theme.colorScheme.primary),
         const SizedBox(width: 12),
         Expanded(child: Text(widget.userName, overflow: .ellipsis)),
       ],

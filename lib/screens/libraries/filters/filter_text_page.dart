@@ -131,7 +131,7 @@ class _FilterTextPageState extends State<FilterTextPage> {
               itemBuilder: (context, index) {
                 final mode = modes[index];
                 return FocusableListTile(
-                  leading: AppIcon(filterRadioIcon(mode == _operator), fill: 1),
+                  leading: AppIcon(filterRadioIcon(mode == _operator)),
                   title: Text(_label(mode)),
                   selected: mode == _operator,
                   onTap: () {

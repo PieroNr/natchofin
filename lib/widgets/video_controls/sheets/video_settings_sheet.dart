@@ -90,14 +90,14 @@ class _SettingsMenuItem extends StatelessWidget {
     );
 
     return FocusableListTile(
-      leading: AppIcon(icon, fill: 1, color: isHighlighted ? Colors.amber : t.textMuted),
+      leading: AppIcon(icon, color: isHighlighted ? Colors.amber : t.textMuted),
       title: Text(title),
       trailing: Row(
         mainAxisSize: .min,
         children: [
           if (allowValueOverflow) Flexible(child: valueWidget) else valueWidget,
           const SizedBox(width: 8),
-          AppIcon(Symbols.chevron_right_rounded, fill: 1, color: t.textMuted),
+          AppIcon(Symbols.chevron_right_rounded, color: t.textMuted),
         ],
       ),
       onTap: onTap,
@@ -259,7 +259,7 @@ class _SettingsToggleItemState extends State<_SettingsToggleItem> {
         final displayedValue = _pendingValue ?? value;
         final isPending = _pendingValue != null;
         return FocusableListTile(
-          leading: AppIcon(widget.icon, fill: 1, color: displayedValue ? Colors.amber : tokens(context).textMuted),
+          leading: AppIcon(widget.icon, color: displayedValue ? Colors.amber : tokens(context).textMuted),
           title: Text(widget.title),
           subtitle: widget.subtitle == null
               ? null
@@ -323,11 +323,7 @@ class _AudioRenderingModeItemState extends State<_AudioRenderingModeItem> {
     };
     final highlighted = mode.isDolbyAtmos || mode.isDolbyAudio;
     return FocusableListTile(
-      leading: AppIcon(
-        Symbols.spatial_audio_rounded,
-        fill: 1,
-        color: highlighted ? Colors.amber : tokens(context).textMuted,
-      ),
+      leading: AppIcon(Symbols.spatial_audio_rounded, color: highlighted ? Colors.amber : tokens(context).textMuted),
       title: Text(t.videoSettings.audioOutput),
       trailing: Text(label, style: TextStyle(color: tokens(context).textMuted)),
     );
@@ -972,7 +968,6 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
           FocusableListTile(
             leading: AppIcon(
               Symbols.blur_on_rounded,
-              fill: 1,
               color: _state.isAmbientLightingEnabled ? Colors.amber : tokens(context).textMuted,
             ),
             title: Text(t.videoControls.ambientLighting),
@@ -1034,7 +1029,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
         // Debug: Trigger MPV Fallback (Android ExoPlayer only)
         if (kDebugMode && Platform.isAndroid && widget.player.playerType == 'exoplayer')
           FocusableListTile(
-            leading: AppIcon(Symbols.swap_horiz_rounded, fill: 1, color: tokens(context).textMuted),
+            leading: AppIcon(Symbols.swap_horiz_rounded, color: tokens(context).textMuted),
             title: const Text('Trigger MPV Fallback'),
             onTap: () {
               const MethodChannel('com.plezy/exo_player').invokeMethod('triggerFallback');
@@ -1045,7 +1040,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
         if (kDebugMode)
           for (final status in const [403, 500, 404, 503])
             FocusableListTile(
-              leading: AppIcon(Symbols.bug_report_rounded, fill: 1, color: tokens(context).textMuted),
+              leading: AppIcon(Symbols.bug_report_rounded, color: tokens(context).textMuted),
               title: Text('Simulate HTTP $status from server'),
               onTap: () {
                 final player = widget.player;
@@ -1079,7 +1074,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
           FocusableListTile(
             title: Text(mode.title, style: TextStyle(color: _dvConversionMode == mode.value ? primary : null)),
             subtitle: Text(mode.subtitle, style: TextStyle(color: tokens(context).textMuted, fontSize: 12)),
-            trailing: _dvConversionMode == mode.value ? AppIcon(Symbols.check_rounded, fill: 1, color: primary) : null,
+            trailing: _dvConversionMode == mode.value ? AppIcon(Symbols.check_rounded, color: primary) : null,
             onTap: () => _setDebugDvConversionMode(mode.value),
           ),
       ],
@@ -1102,7 +1097,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
               style: TextStyle(color: _hdrToneMapping == mode.value ? primary : null),
             ),
             subtitle: Text(mode.subtitle, style: TextStyle(color: tokens(context).textMuted, fontSize: 12)),
-            trailing: _hdrToneMapping == mode.value ? AppIcon(Symbols.check_rounded, fill: 1, color: primary) : null,
+            trailing: _hdrToneMapping == mode.value ? AppIcon(Symbols.check_rounded, color: primary) : null,
             onTap: () => _setHdrToneMapping(mode.value),
           ),
       ],
@@ -1122,7 +1117,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
               audioChannelLimitDescription(limit),
               style: TextStyle(color: tokens(context).textMuted, fontSize: 12),
             ),
-            trailing: selected == limit ? AppIcon(Symbols.check_rounded, fill: 1, color: primary) : null,
+            trailing: selected == limit ? AppIcon(Symbols.check_rounded, color: primary) : null,
             onTap: () => _setAudioChannelLimit(limit),
           ),
       ],
@@ -1179,7 +1174,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
             final primary = Theme.of(context).colorScheme.primary;
             return FocusableListTile(
               title: Text(label, style: TextStyle(color: isSelected ? primary : null)),
-              trailing: isSelected ? AppIcon(Symbols.check_rounded, fill: 1, color: primary) : null,
+              trailing: isSelected ? AppIcon(Symbols.check_rounded, color: primary) : null,
               onTap: () async {
                 await (_state.onRateRequested ?? widget.player.setRate)(speed);
                 // Save at the configured persistence scope (global by default).
@@ -1203,7 +1198,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
       shrinkWrap: true,
       children: [
         FocusableListTile(
-          leading: AppIcon(Symbols.restart_alt_rounded, fill: 1, color: tokens(context).textMuted),
+          leading: AppIcon(Symbols.restart_alt_rounded, color: tokens(context).textMuted),
           title: Text(t.common.reset),
           onTap: _resetZoomScale,
         ),
@@ -1213,9 +1208,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
               _formatZoomScale(scale),
               style: TextStyle(color: (_zoomScale - scale).abs() < 0.005 ? primary : null),
             ),
-            trailing: (_zoomScale - scale).abs() < 0.005
-                ? AppIcon(Symbols.check_rounded, fill: 1, color: primary)
-                : null,
+            trailing: (_zoomScale - scale).abs() < 0.005 ? AppIcon(Symbols.check_rounded, color: primary) : null,
             onTap: () => _setZoomScale(scale),
           ),
       ],
@@ -1351,7 +1344,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
     final primary = Theme.of(context).colorScheme.primary;
     return FocusableListTile(
       title: Text(label, style: TextStyle(color: isSelected ? primary : null)),
-      trailing: isSelected ? AppIcon(Symbols.check_rounded, fill: 1, color: primary) : null,
+      trailing: isSelected ? AppIcon(Symbols.check_rounded, color: primary) : null,
       onTap: () => _setAudioDevice(device),
     );
   }
@@ -1371,7 +1364,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
           itemBuilder: (context, index) {
             if (index == presets.length) {
               return FocusableListTile(
-                leading: AppIcon(Symbols.add_rounded, fill: 1, color: tokens(context).textMuted),
+                leading: AppIcon(Symbols.add_rounded, color: tokens(context).textMuted),
                 title: Text(t.shaders.importShader),
                 onTap: () => _importCustomShader(shaderProvider),
               );
@@ -1390,12 +1383,12 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
               trailing: Row(
                 mainAxisSize: .min,
                 children: [
-                  if (isSelected) const AppIcon(Symbols.check_rounded, fill: 1, color: Colors.amber),
+                  if (isSelected) const AppIcon(Symbols.check_rounded, color: Colors.amber),
                   if (isCustom) ...[
                     if (isSelected) const SizedBox(width: 8),
                     GestureDetector(
                       onTap: () => _deleteCustomShader(shaderProvider, preset),
-                      child: AppIcon(Symbols.delete_rounded, fill: 1, color: tokens(context).textMuted, size: 20),
+                      child: AppIcon(Symbols.delete_rounded, color: tokens(context).textMuted, size: 20),
                     ),
                   ],
                 ],
@@ -1679,7 +1672,7 @@ class _CompactSyncBarState extends State<_CompactSyncBar> {
     return Row(
       children: [
         const SizedBox(width: 16),
-        AppIcon(widget.icon, fill: 1, color: tokens(context).textMuted, size: 20),
+        AppIcon(widget.icon, color: tokens(context).textMuted, size: 20),
         const SizedBox(width: 8),
         Text(widget.title, style: const TextStyle(fontWeight: .w600, fontSize: 14)),
         Expanded(
@@ -1707,7 +1700,7 @@ class _CompactSyncBarState extends State<_CompactSyncBar> {
               width: 36,
               height: 36,
               alignment: .center,
-              child: AppIcon(Symbols.close_rounded, fill: 1, color: tokens(context).textMuted, size: 22),
+              child: AppIcon(Symbols.close_rounded, color: tokens(context).textMuted, size: 22),
             ),
           ),
         ),

@@ -196,7 +196,7 @@ class _SupporterSheetState extends State<SupporterSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppIcon(Symbols.favorite_rounded, fill: 1, size: 48, color: theme.colorScheme.primary),
+        AppIcon(Symbols.favorite_rounded, size: 48, color: theme.colorScheme.primary),
         const SizedBox(height: 12),
         Text(t.supporter.thankYouTitle, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
         const SizedBox(height: 4),
@@ -267,7 +267,7 @@ class _SupporterSheetState extends State<SupporterSheet> {
       onNavigateUp: _scrollToTop,
       child: FilledButton.icon(
         onPressed: onBuy,
-        icon: showSpinner ? const LoadingIndicatorBox() : const AppIcon(Symbols.favorite_rounded, fill: 1),
+        icon: showSpinner ? const LoadingIndicatorBox() : const AppIcon(Symbols.favorite_rounded),
         label: Text(price != null ? t.supporter.buy(price: price) : t.supporter.loadingPrice),
       ),
     );
@@ -282,7 +282,7 @@ class _SupporterSheetState extends State<SupporterSheet> {
       onNavigateUp: _scrollToTop,
       child: FilledButton.tonalIcon(
         onPressed: _retryProduct,
-        icon: const AppIcon(Symbols.refresh_rounded, fill: 1),
+        icon: const AppIcon(Symbols.refresh_rounded),
         label: Text(t.common.retry),
       ),
     );
@@ -298,7 +298,7 @@ class _SupporterSheetState extends State<SupporterSheet> {
         onPressed: onRestore,
         icon: state.status == SupporterPurchaseStatus.restoring
             ? const LoadingIndicatorBox()
-            : const AppIcon(Symbols.restore_rounded, fill: 1),
+            : const AppIcon(Symbols.restore_rounded),
         label: Text(t.supporter.restore),
       ),
     );
@@ -319,7 +319,7 @@ class _Perk extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          AppIcon(icon, fill: 1, color: theme.colorScheme.primary),
+          AppIcon(icon, color: theme.colorScheme.primary),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -371,7 +371,7 @@ class _Notice extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppIcon(icon, fill: 1, size: 20, color: color),
+          AppIcon(icon, size: 20, color: color),
           const SizedBox(width: 12),
           Expanded(
             child: Text(message, style: theme.textTheme.bodyMedium?.copyWith(color: color)),

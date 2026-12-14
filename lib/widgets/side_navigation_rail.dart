@@ -187,7 +187,6 @@ class NavigationRailItem extends StatelessWidget {
       iconWidget ??
       AppIcon(
         isSelected && selectedIcon != null ? selectedIcon! : icon,
-        fill: 1,
         size: iconSize,
         color: isSelected ? t.accent : t.textMuted,
       );
@@ -1300,7 +1299,6 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
     Widget buildChevron(double opacity) {
       return AppIcon(
         _librariesExpanded ? Symbols.expand_less_rounded : Symbols.expand_more_rounded,
-        fill: 1,
         size: 18,
         color: t.textMuted.withValues(alpha: t.textMuted.a * opacity),
       );
@@ -1506,14 +1504,13 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
                     padding: .symmetric(vertical: verticalPadding, horizontal: 17),
                     child: Row(
                       children: [
-                        leading ?? AppIcon(icon, fill: 1, size: iconSize, color: t.textMuted),
+                        leading ?? AppIcon(icon, size: iconSize, color: t.textMuted),
                         const SizedBox(width: 11),
                         Expanded(
                           child: Text(label, style: labelStyle, overflow: .ellipsis),
                         ),
                         AppIcon(
                           isExpanded ? Symbols.expand_less_rounded : Symbols.expand_more_rounded,
-                          fill: 1,
                           size: 16,
                           color: t.textMuted,
                         ),

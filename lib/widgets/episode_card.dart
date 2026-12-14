@@ -92,7 +92,7 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
           children: [
             const Padding(
               padding: .only(top: 2),
-              child: AppIcon(Symbols.star_rounded, size: 12, fill: 1, color: Colors.amber),
+              child: AppIcon(Symbols.star_rounded, size: 12, color: Colors.amber),
             ),
             const SizedBox(width: 2),
             Text(
@@ -202,12 +202,7 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
                                     color: Colors.black.withValues(alpha: 0.6),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const AppIcon(
-                                    Symbols.play_arrow_rounded,
-                                    fill: 1,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
+                                  child: const AppIcon(Symbols.play_arrow_rounded, color: Colors.white, size: 20),
                                 ),
                               ),
                             ),
@@ -318,7 +313,7 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
         localFilePath: widget.localPosterPath,
         fit: BoxFit.cover,
         errorWidget: (context, url, error) =>
-            const PlaceholderContainer(child: AppIcon(Symbols.movie_rounded, fill: 1, size: 32)),
+            const PlaceholderContainer(child: AppIcon(Symbols.movie_rounded, size: 32)),
       );
     }
     if (episode.thumbPath != null) {
@@ -328,10 +323,10 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
         fit: BoxFit.cover,
         placeholder: (context, url) => const PlaceholderContainer(),
         errorWidget: (context, url, error) =>
-            const PlaceholderContainer(child: AppIcon(Symbols.movie_rounded, fill: 1, size: 32)),
+            const PlaceholderContainer(child: AppIcon(Symbols.movie_rounded, size: 32)),
       );
     }
-    return const PlaceholderContainer(child: AppIcon(Symbols.movie_rounded, fill: 1, size: 32));
+    return const PlaceholderContainer(child: AppIcon(Symbols.movie_rounded, size: 32));
   }
 }
 

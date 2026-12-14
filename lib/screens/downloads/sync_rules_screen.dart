@@ -293,7 +293,7 @@ class _SyncRuleTileState extends State<_SyncRuleTile> {
                     child: IconButton(
                       key: const ValueKey('sync_rule_remove'),
                       tooltip: t.downloads.removeSyncRule,
-                      icon: const AppIcon(Symbols.delete_rounded, fill: 1, size: 20),
+                      icon: const AppIcon(Symbols.delete_rounded, size: 20),
                       onPressed: () => _removeRule(context),
                     ),
                   ),

@@ -73,10 +73,10 @@ class GeneralSettingsScreen extends StatelessWidget {
 
   Widget _languageSelector(BuildContext context) {
     return FocusableListTile(
-      leading: const AppIcon(Symbols.language_rounded, fill: 1),
+      leading: const AppIcon(Symbols.language_rounded),
       title: Text(t.settings.language),
       subtitle: Text(_getLanguageDisplayName(LocaleSettings.currentLocale)),
-      trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+      trailing: const AppIcon(Symbols.chevron_right_rounded),
       onTap: () async {
         final picked = await showSelectionDialog<AppLocale>(
           context: context,

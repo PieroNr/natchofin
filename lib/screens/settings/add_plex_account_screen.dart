@@ -169,7 +169,7 @@ class _AddPlexAccountScreenState extends State<AddPlexAccountScreen> with AsyncF
                             onPressed: busy || this.busy ? null : qr,
                             child: OutlinedButton.icon(
                               onPressed: busy || this.busy ? null : qr,
-                              icon: const AppIcon(Symbols.qr_code_rounded, fill: 1),
+                              icon: const AppIcon(Symbols.qr_code_rounded),
                               label: Text(t.auth.showQRCode),
                             ),
                           ),

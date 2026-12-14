@@ -112,7 +112,7 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
                     onSelect: _switching ? null : _addLocalProfile,
                     child: OutlinedButton.icon(
                       onPressed: _switching ? null : _addLocalProfile,
-                      icon: const AppIcon(Symbols.person_add_rounded, fill: 1),
+                      icon: const AppIcon(Symbols.person_add_rounded),
                       label: Text(t.profiles.addPlezyProfile),
                     ),
                   ),
@@ -496,7 +496,7 @@ class _ProfileTile extends StatelessWidget {
                         const SizedBox(width: 8),
                         // Plain inline indicator instead of a boxed badge: a
                         // filled pill fights the tile's own focus fill.
-                        AppIcon(Symbols.check_circle_rounded, fill: 1, size: 16, color: tokens(context).textMuted),
+                        AppIcon(Symbols.check_circle_rounded, size: 16, color: tokens(context).textMuted),
                         const SizedBox(width: 4),
                         Text(
                           t.profiles.active,
@@ -526,7 +526,7 @@ class _ProfileTile extends StatelessWidget {
                 ],
               )
             else if (!isActive)
-              const Padding(padding: .only(left: 8), child: AppIcon(Symbols.chevron_right_rounded, fill: 1)),
+              const Padding(padding: .only(left: 8), child: AppIcon(Symbols.chevron_right_rounded)),
           ],
         ),
       ),
@@ -575,7 +575,7 @@ class _ProfileActionsButton extends StatelessWidget {
       focusNode: focusNode,
       semanticLabel: t.profiles.manage,
       onNavigateLeft: onNavigateLeft,
-      icon: const AppIcon(Symbols.more_vert_rounded, fill: 1),
+      icon: const AppIcon(Symbols.more_vert_rounded),
       tooltip: t.profiles.manage,
       onSelected: onSelected,
       itemBuilder: (_) => [for (final action in actions) AppMenuItem(value: action, label: action.label)],

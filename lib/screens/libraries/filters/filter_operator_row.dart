@@ -52,7 +52,7 @@ class FilterClearRow extends StatelessWidget {
     return FocusableListTile(
       focusNode: focusNode,
       autofocus: autofocus,
-      leading: showRadio ? AppIcon(filterRadioIcon(selected), fill: 1) : null,
+      leading: showRadio ? AppIcon(filterRadioIcon(selected)) : null,
       title: Text(t.libraries.all),
       selected: selected,
       onTap: onPressed,
@@ -119,7 +119,7 @@ class FilterIncludeExcludeRow extends StatelessWidget {
       child: FocusableListTile(
         focusNode: focusNode,
         autofocus: autofocus,
-        leading: AppIcon(excluded ? Symbols.block_rounded : Symbols.check_circle_rounded, fill: 1),
+        leading: AppIcon(excluded ? Symbols.block_rounded : Symbols.check_circle_rounded),
         title: Text(excluded ? t.libraries.advancedFilters.exclude : t.libraries.advancedFilters.include),
         trailing: ExcludeFocus(
           child: SegmentedButton<bool>(

@@ -56,7 +56,7 @@ class LibraryQuickPickerSheet extends StatelessWidget {
       visualDensity: VisualDensity.standard,
       selected: isSelected,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: AppIcon(ContentTypeHelper.getLibraryIcon(library.kind.id), fill: 1, size: 22, color: foregroundColor),
+      leading: AppIcon(ContentTypeHelper.getLibraryIcon(library.kind.id), size: 22, color: foregroundColor),
       title: Text(
         library.title,
         maxLines: 1,
@@ -73,7 +73,7 @@ class LibraryQuickPickerSheet extends StatelessWidget {
               constrainText: true,
             )
           : null,
-      trailing: isSelected ? AppIcon(Symbols.check_rounded, fill: 1, color: colorScheme.primary) : null,
+      trailing: isSelected ? AppIcon(Symbols.check_rounded, color: colorScheme.primary) : null,
       onTap: () => onSelected(library.globalKey),
     );
   }

@@ -69,7 +69,7 @@ class WatchTogetherSessionIndicator extends StatelessWidget {
                         : const CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                   )
                 else
-                  AppIcon(Symbols.group_rounded, size: 18, fill: 1, color: isHost ? Colors.amber : Colors.white),
+                  AppIcon(Symbols.group_rounded, size: 18, color: isHost ? Colors.amber : Colors.white),
                 const SizedBox(width: 6),
                 Text(
                   '$count',

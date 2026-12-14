@@ -148,7 +148,6 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                       : null,
                   leading: AppIcon(
                     isSelected ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
-                    fill: 1,
                   ),
                   title: Text(sort.title),
                   trailing: Visibility(

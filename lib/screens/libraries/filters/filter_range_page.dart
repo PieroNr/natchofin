@@ -197,7 +197,7 @@ class FilterDatePage extends StatelessWidget {
         final option = options[index - 1];
         final selected = current != null && current.op == option.op && current.value == option.value;
         return FocusableListTile(
-          leading: AppIcon(filterRadioIcon(selected), fill: 1),
+          leading: AppIcon(filterRadioIcon(selected)),
           title: Text(relativeDateLabel(option.value, older: option.op == LibraryFilterOperator.atMost)),
           selected: selected,
           onTap: () => _select(option.op, option.value),

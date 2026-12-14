@@ -85,7 +85,7 @@ Future<AnchoredSortResult?> showAnchoredSortMenu(
           value: sort,
           label: sort.title,
           selected: sort.key == selectedKey,
-          trailing: sort.key == selectedKey ? AppIcon(directionIcon, fill: 1, size: 18) : null,
+          trailing: sort.key == selectedKey ? AppIcon(directionIcon, size: 18) : null,
         ),
       const AppMenuDivider(),
       AppMenuItem(value: _clearSortValue, label: clearLabel),

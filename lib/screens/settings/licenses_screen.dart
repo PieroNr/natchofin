@@ -76,7 +76,7 @@ class LicensesScreen extends StatelessWidget {
                       subtitle: mergedLicense.licenseEntries.length > 1
                           ? Text(t.licenses.licensesCount(count: mergedLicense.licenseEntries.length))
                           : null,
-                      trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+                      trailing: const AppIcon(Symbols.chevron_right_rounded),
                       onTap: () => _showLicenseDetail(context, mergedLicense),
                     ),
                   );

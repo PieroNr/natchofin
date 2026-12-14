@@ -70,7 +70,7 @@ class AccountPreferencesScreen extends StatelessWidget {
                 leading: BackendBadge(backend: target.backend, size: 24),
                 title: Text(target.label),
                 subtitle: target.subtitle != null ? Text(target.subtitle!) : null,
-                trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+                trailing: const AppIcon(Symbols.chevron_right_rounded),
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => AccountPreferencesDetailScreen(target: target)),

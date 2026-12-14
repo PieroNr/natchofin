@@ -55,7 +55,7 @@ class LabeledActionButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppIcon(icon, size: 22, fill: 1, color: foreground),
+              AppIcon(icon, size: 22, color: foreground),
               const SizedBox(width: 8),
               Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ],

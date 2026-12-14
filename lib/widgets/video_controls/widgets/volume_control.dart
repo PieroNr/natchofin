@@ -136,7 +136,7 @@ class _VolumeControlState extends State<VolumeControl> {
               onTap: widget.volumeController.toggleMute,
               excludeSemantics: true,
               child: IconButton(
-                icon: AppIcon(muteIcon, fill: 1, color: iconColor),
+                icon: AppIcon(muteIcon, color: iconColor),
                 onPressed: widget.volumeController.toggleMute,
               ),
             );

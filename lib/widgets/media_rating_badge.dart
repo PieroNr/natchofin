@@ -156,7 +156,7 @@ Widget _buildContent({
           child: SvgPicture.asset(info.assetPath, theme: SvgTheme(currentColor: foreground)),
         )
       else
-        AppIcon(fallbackIcon, fill: 1, color: foreground, size: size),
+        AppIcon(fallbackIcon, color: foreground, size: size),
       SizedBox(width: spacing ?? 4),
       Text(info?.formattedValue ?? formatRating(value), maxLines: 1, overflow: TextOverflow.clip, style: style),
     ],

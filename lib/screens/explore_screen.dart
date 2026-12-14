@@ -306,7 +306,7 @@ class ExploreScreenState extends State<ExploreScreen>
           const SizedBox(width: 8),
           Text(active.displayName, style: textStyle ?? Theme.of(context).textTheme.titleLarge),
           const SizedBox(width: 4),
-          const AppIcon(Symbols.arrow_drop_down_rounded, fill: 1, size: 24),
+          const AppIcon(Symbols.arrow_drop_down_rounded, size: 24),
         ],
       ),
     );

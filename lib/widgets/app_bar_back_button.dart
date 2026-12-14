@@ -127,7 +127,7 @@ class _AppBarBackButtonState extends State<AppBarBackButton> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(color: _hovered ? hover : base, shape: BoxShape.circle),
-              child: AppIcon(Symbols.arrow_back_rounded, fill: 1, color: icon, size: 20),
+              child: AppIcon(Symbols.arrow_back_rounded, color: icon, size: 20),
             ),
           ),
         ),

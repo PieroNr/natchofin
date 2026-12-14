@@ -124,7 +124,7 @@ class _AddLocalProfileScreenState extends State<AddLocalProfileScreen> with Cont
                   onPressed: _setPin,
                   child: OutlinedButton.icon(
                     onPressed: _setPin,
-                    icon: const AppIcon(Symbols.lock_outline_rounded, fill: 1),
+                    icon: const AppIcon(Symbols.lock_outline_rounded),
                     label: Text(t.profiles.setPin),
                   ),
                 )

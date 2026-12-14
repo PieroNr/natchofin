@@ -432,17 +432,14 @@ class _LibraryManagementSheetState extends State<_LibraryManagementSheet>
             appBar: AppBar(
               title: Row(
                 children: [
-                  const AppIcon(Symbols.edit_rounded, fill: 1),
+                  const AppIcon(Symbols.edit_rounded),
                   const SizedBox(width: 12),
                   Text(t.libraries.manageLibraries),
                 ],
               ),
               automaticallyImplyLeading: false,
               actions: [
-                IconButton(
-                  icon: const AppIcon(Symbols.close_rounded, fill: 1),
-                  onPressed: () => Navigator.pop(context),
-                ),
+                IconButton(icon: const AppIcon(Symbols.close_rounded), onPressed: () => Navigator.pop(context)),
               ],
             ),
             body: Focus(
@@ -541,12 +538,11 @@ class _LibraryManagementSheetState extends State<_LibraryManagementSheet>
               index: index,
               child: AppIcon(
                 isMoving ? Symbols.swap_vert_rounded : Symbols.drag_indicator_rounded,
-                fill: 1,
                 color: isMoving ? colorScheme.primary : IconTheme.of(context).color?.withValues(alpha: 0.5),
               ),
             ),
             const SizedBox(width: 8),
-            AppIcon(ContentTypeHelper.getLibraryIcon(library.kind.id), fill: 1),
+            AppIcon(ContentTypeHelper.getLibraryIcon(library.kind.id)),
           ],
         ),
         title: Text(library.title),
@@ -569,7 +565,7 @@ class _LibraryManagementSheetState extends State<_LibraryManagementSheet>
                 borderRadius: 20,
               ),
               child: IconButton(
-                icon: AppIcon(isHidden ? Symbols.visibility_off_rounded : Symbols.visibility_rounded, fill: 1),
+                icon: AppIcon(isHidden ? Symbols.visibility_off_rounded : Symbols.visibility_rounded),
                 tooltip: isHidden ? t.libraries.showLibrary : t.libraries.hideLibrary,
                 onPressed: () => widget.onToggleVisibility(library),
               ),
@@ -582,7 +578,7 @@ class _LibraryManagementSheetState extends State<_LibraryManagementSheet>
                   borderRadius: 20,
                 ),
                 child: IconButton(
-                  icon: const AppIcon(Symbols.more_vert_rounded, fill: 1),
+                  icon: const AppIcon(Symbols.more_vert_rounded),
                   tooltip: t.libraries.libraryOptions,
                   onPressed: () => _showLibraryMenuBottomSheet(context, library),
                 ),

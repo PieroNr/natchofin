@@ -51,7 +51,7 @@ class WatchButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = busy ? const LoadingIndicatorBox() : (this.icon == null ? null : AppIcon(this.icon!, fill: 1));
+    final icon = busy ? const LoadingIndicatorBox() : (this.icon == null ? null : AppIcon(this.icon!));
     final text = Text(label);
     final button = switch ((style, icon)) {
       (WatchButtonStyle.filled, final Widget icon) => FilledButton.icon(onPressed: onPressed, icon: icon, label: text),
@@ -575,10 +575,7 @@ class WatchCandidatesPage extends StatelessWidget {
       children: [
         for (final ranked in state.candidates)
           FocusableListTile(
-            leading: AppIcon(
-              ranked.candidate.ref == current ? Symbols.check_circle_rounded : Symbols.movie_rounded,
-              fill: 1,
-            ),
+            leading: AppIcon(ranked.candidate.ref == current ? Symbols.check_circle_rounded : Symbols.movie_rounded),
             title: Text(watchCopyTitle(ranked.candidate.ref)),
             subtitle: Text(
               [
@@ -605,7 +602,7 @@ class WatchCandidatesPage extends StatelessWidget {
             ),
           ),
         FocusableListTile(
-          leading: const AppIcon(Symbols.refresh_rounded, fill: 1),
+          leading: const AppIcon(Symbols.refresh_rounded),
           title: Text(t.watchTogether.searchAgain),
           onTap: searching ? null : provider.searchAgain,
         ),
@@ -724,7 +721,7 @@ class WatchParticipantTile extends StatelessWidget {
       if (participant.offsetMs != 0) t.watchTogether.participantOffset(offset: watchOffsetText(participant.offsetMs)),
     ].join(' · ');
     return FocusableListTile(
-      leading: AppIcon(participant.connected ? Symbols.person_rounded : Symbols.person_off_rounded, fill: 1),
+      leading: AppIcon(participant.connected ? Symbols.person_rounded : Symbols.person_off_rounded),
       title: Row(
         children: [
           Flexible(
@@ -738,7 +735,7 @@ class WatchParticipantTile extends StatelessWidget {
         ],
       ),
       subtitle: Text(details),
-      trailing: canManage ? const AppIcon(Symbols.chevron_right_rounded, fill: 1) : null,
+      trailing: canManage ? const AppIcon(Symbols.chevron_right_rounded) : null,
       onTap: canManage ? () => unawaited(showWatchParticipantActions(context, participant.peerId)) : null,
     );
   }
@@ -782,12 +779,12 @@ class WatchParticipantActionsPage extends StatelessWidget {
       children: [
         if (canManage) ...[
           FocusableListTile(
-            leading: const AppIcon(Symbols.star_rounded, fill: 1),
+            leading: const AppIcon(Symbols.star_rounded),
             title: Text(t.watchTogether.makeHost),
             onTap: () => unawaited(_makeHost(context, provider, participant)),
           ),
           FocusableListTile(
-            leading: const AppIcon(Symbols.person_remove_rounded, fill: 1),
+            leading: const AppIcon(Symbols.person_remove_rounded),
             title: Text(t.watchTogether.removeParticipant),
             onTap: () => unawaited(_remove(context, provider, participant)),
           ),
@@ -838,14 +835,14 @@ class WatchHostSettingsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FocusableSwitchListTile(
-          secondary: const AppIcon(Symbols.sports_esports_rounded, fill: 1),
+          secondary: const AppIcon(Symbols.sports_esports_rounded),
           title: Text(t.watchTogether.letEveryoneControl),
           subtitle: Text(everyone ? t.watchTogether.anyoneCanControl : t.watchTogether.hostControlsPlayback),
           value: everyone,
           onChanged: (value) => provider.setControl(value ? owp.Control.everyone : owp.Control.host),
         ),
         FocusableSwitchListTile(
-          secondary: const AppIcon(Symbols.lock_rounded, fill: 1),
+          secondary: const AppIcon(Symbols.lock_rounded),
           title: Text(t.watchTogether.lockRoom),
           subtitle: Text(t.watchTogether.lockRoomDescription),
           value: provider.isLocked,

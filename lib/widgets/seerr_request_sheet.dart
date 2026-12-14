@@ -622,7 +622,7 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
                   value: _is4k,
                   onChanged: _submitting ? null : _toggle4k,
                   title: Text(t.seerr.request4k),
-                  secondary: const AppIcon(Symbols.four_k_rounded, fill: 1),
+                  secondary: const AppIcon(Symbols.four_k_rounded),
                   contentPadding: EdgeInsets.zero,
                 ),
               if (_advancedAllowed && _serversForVariant.isNotEmpty)
@@ -642,7 +642,7 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
                 onPressed: _canSubmit ? _submit : null,
                 child: FilledButton.icon(
                   onPressed: _canSubmit ? _submit : null,
-                  icon: _submitting ? const LoadingIndicatorBox() : const AppIcon(Symbols.download_rounded, fill: 1),
+                  icon: _submitting ? const LoadingIndicatorBox() : const AppIcon(Symbols.download_rounded),
                   label: Text(t.seerr.request),
                 ),
               ),
@@ -674,7 +674,7 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Row(
         children: [
-          AppIcon(Symbols.check_circle_rounded, fill: 1, color: theme.colorScheme.primary),
+          AppIcon(Symbols.check_circle_rounded, color: theme.colorScheme.primary),
           const SizedBox(width: 10),
           Expanded(child: Text(label ?? t.seerr.nothingToRequest, style: theme.textTheme.bodyMedium)),
         ],
@@ -852,10 +852,10 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
       // the season/4K/picker selections on the way back.
       if (tags.isNotEmpty) ...[
         FocusableListTile(
-          leading: const AppIcon(Symbols.label_rounded, fill: 1),
+          leading: const AppIcon(Symbols.label_rounded),
           title: Text(t.seerr.tags),
           subtitle: Text(_tagsSummary(tags), maxLines: 1, overflow: TextOverflow.ellipsis),
-          trailing: AppIcon(_tagsExpanded ? Symbols.expand_less_rounded : Symbols.expand_more_rounded, fill: 1),
+          trailing: AppIcon(_tagsExpanded ? Symbols.expand_less_rounded : Symbols.expand_more_rounded),
           contentPadding: EdgeInsets.zero,
           enabled: !_submitting,
           onTap: () => setState(() => _tagsExpanded = !_tagsExpanded),
@@ -927,10 +927,10 @@ class _PickerTile<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FocusableListTile(
-      leading: AppIcon(icon, fill: 1),
+      leading: AppIcon(icon),
       title: Text(label),
       subtitle: value.isEmpty ? null : Text(value, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: const AppIcon(Symbols.unfold_more_rounded, fill: 1),
+      trailing: const AppIcon(Symbols.unfold_more_rounded),
       contentPadding: EdgeInsets.zero,
       enabled: enabled,
       onTap: () => unawaited(_open(context)),

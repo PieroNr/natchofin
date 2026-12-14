@@ -73,12 +73,7 @@ class StateMessageWidget extends StatelessWidget {
           mainAxisAlignment: .center,
           children: [
             if (icon != null) ...[
-              AppIcon(
-                icon,
-                fill: 1,
-                size: iconSize,
-                color: iconColor ?? theme.colorScheme.onSurface.withValues(alpha: 0.4),
-              ),
+              AppIcon(icon, size: iconSize, color: iconColor ?? theme.colorScheme.onSurface.withValues(alpha: 0.4)),
               const SizedBox(height: 16),
             ],
             Text(
@@ -108,7 +103,7 @@ class StateMessageWidget extends StatelessWidget {
                 useBackgroundFocus: actionUseBackgroundFocus,
                 child: FilledButton.icon(
                   onPressed: onAction,
-                  icon: AppIcon(actionIcon ?? Symbols.refresh_rounded, fill: 1),
+                  icon: AppIcon(actionIcon ?? Symbols.refresh_rounded),
                   label: Text(actionLabel!),
                 ),
               ),

@@ -273,12 +273,7 @@ class _TrackRowState extends State<TrackRow> with ContextMenuTapMixin<TrackRow>,
                   ),
                   child: Builder(
                     builder: (buttonContext) => IconButton(
-                      icon: AppIcon(
-                        widget.trailingIcon ?? Symbols.more_vert_rounded,
-                        fill: 1,
-                        size: 20,
-                        color: tk.textMuted,
-                      ),
+                      icon: AppIcon(widget.trailingIcon ?? Symbols.more_vert_rounded, size: 20, color: tk.textMuted),
                       onPressed: widget.onTrailingTap ?? () => _showMenuAt(buttonContext),
                     ),
                   ),

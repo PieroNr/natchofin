@@ -319,7 +319,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
                   onPressed: _setPin,
                   child: OutlinedButton.icon(
                     onPressed: _setPin,
-                    icon: const AppIcon(Symbols.lock_outline_rounded, fill: 1),
+                    icon: const AppIcon(Symbols.lock_outline_rounded),
                     label: Text(t.profiles.setPin),
                   ),
                 )
@@ -335,7 +335,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
                     onPressed: _addConnection,
                     child: TextButton.icon(
                       onPressed: _addConnection,
-                      icon: const AppIcon(Symbols.add_rounded, fill: 1),
+                      icon: const AppIcon(Symbols.add_rounded),
                       label: Text(t.profiles.add),
                     ),
                   ),
@@ -356,7 +356,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
                   onPressed: _deleteProfile,
                   child: OutlinedButton.icon(
                     onPressed: _deleteProfile,
-                    icon: AppIcon(Symbols.delete_outline_rounded, fill: 1, color: theme.colorScheme.error),
+                    icon: AppIcon(Symbols.delete_outline_rounded, color: theme.colorScheme.error),
                     label: Text(t.profiles.deleteProfileButton, style: TextStyle(color: theme.colorScheme.error)),
                   ),
                 ),
@@ -457,7 +457,7 @@ class _ConnectionsListState extends State<_ConnectionsList> {
                         title: Text(parentConn.displayLabel),
                         subtitle: Text(t.profiles.plexHomeAccount),
                         trailing: FocusablePopupMenuButton<String>(
-                          icon: const AppIcon(Symbols.more_vert_rounded, fill: 1),
+                          icon: const AppIcon(Symbols.more_vert_rounded),
                           tooltip: t.profiles.manage,
                           onSelected: (value) {
                             if (value == 'sign_out') {
@@ -474,7 +474,7 @@ class _ConnectionsListState extends State<_ConnectionsList> {
                           title: Text(conn.displayLabel),
                           subtitle: _ConnectionSubtitle.build(conn: conn, pc: pc, homeCache: homeCache, theme: theme),
                           trailing: FocusablePopupMenuButton<String>(
-                            icon: const AppIcon(Symbols.more_vert_rounded, fill: 1),
+                            icon: const AppIcon(Symbols.more_vert_rounded),
                             tooltip: t.profiles.manage,
                             onSelected: (value) {
                               if (value == 'default') {

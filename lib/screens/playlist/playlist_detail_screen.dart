@@ -703,12 +703,7 @@ class _PlaylistDetailScreenState extends BaseMediaListDetailScreen<PlaylistDetai
                 Row(
                   mainAxisSize: .min,
                   children: [
-                    AppIcon(
-                      Symbols.auto_awesome_rounded,
-                      fill: 1,
-                      size: 12,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
+                    AppIcon(Symbols.auto_awesome_rounded, size: 12, color: Theme.of(context).colorScheme.primary),
                     const SizedBox(width: 4),
                     Text(
                       t.playlists.smartPlaylist,

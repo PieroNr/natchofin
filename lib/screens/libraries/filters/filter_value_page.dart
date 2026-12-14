@@ -167,7 +167,7 @@ class _FilterValuePageState extends State<FilterValuePage> {
             controller: _searchController,
             decoration: InputDecoration(
               isDense: true,
-              prefixIcon: const AppIcon(Symbols.search_rounded, fill: 1, size: 20),
+              prefixIcon: const AppIcon(Symbols.search_rounded, size: 20),
               hintText: t.libraries.advancedFilters.searchValues,
               border: const OutlineInputBorder(),
             ),

@@ -344,10 +344,10 @@ class _CustomThemeEditorScreenState extends State<CustomThemeEditorScreen>
         children: [
           FocusableListTile(
             key: const ValueKey('custom_theme_start_from'),
-            leading: const AppIcon(Symbols.palette_rounded, fill: 1),
+            leading: const AppIcon(Symbols.palette_rounded),
             title: Text(t.themeEditor.startFrom),
             subtitle: Text(t.themeEditor.startFromDescription),
-            trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+            trailing: const AppIcon(Symbols.chevron_right_rounded),
             onTap: _startFrom,
           ),
         ],
@@ -491,7 +491,7 @@ class _CustomThemeEditorScreenState extends State<CustomThemeEditorScreen>
                     onPressed: reset,
                     child: TextButton.icon(
                       onPressed: reset,
-                      icon: const AppIcon(Symbols.restart_alt_rounded, fill: 1),
+                      icon: const AppIcon(Symbols.restart_alt_rounded),
                       label: Text(t.common.reset, maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
                   ),
@@ -569,11 +569,10 @@ class _SlotTile extends StatelessWidget {
           if (warning)
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: AppIcon(Symbols.warning_rounded, fill: 1, size: 20, color: scheme.error),
+              child: AppIcon(Symbols.warning_rounded, size: 20, color: scheme.error),
             ),
           AppIcon(
             selected ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
-            fill: 1,
             color: selected ? scheme.primary : null,
           ),
         ],
@@ -704,7 +703,7 @@ class _ContrastWarning extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppIcon(Symbols.warning_rounded, fill: 1, size: 18, color: theme.colorScheme.error),
+          AppIcon(Symbols.warning_rounded, size: 18, color: theme.colorScheme.error),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -794,7 +793,7 @@ class _ThemePreview extends StatelessWidget {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   ),
-                  icon: const AppIcon(Symbols.play_arrow_rounded, fill: 1, size: 20),
+                  icon: const AppIcon(Symbols.play_arrow_rounded, size: 20),
                   label: Text(t.common.play),
                 ),
                 const Spacer(),

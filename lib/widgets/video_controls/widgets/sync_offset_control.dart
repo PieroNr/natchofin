@@ -286,7 +286,6 @@ class _SyncOffsetControlState extends State<SyncOffsetControl> {
                 alignment: .center,
                 child: AppIcon(
                   Symbols.restart_alt_rounded,
-                  fill: 1,
                   color: _currentOffset != 0 ? tokens(context).text : tokens(context).textMuted,
                   size: 22,
                 ),

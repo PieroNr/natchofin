@@ -677,7 +677,7 @@ class _LibrariesScreenState extends State<LibrariesScreen>
       onPressed: () => _toolbarMenuKey.currentState?.showButtonMenu(focusFirstItem: true),
       child: AppMenuButton<_LibrariesToolbarAction>(
         key: _toolbarMenuKey,
-        icon: const AppIcon(Symbols.more_vert_rounded, fill: 1),
+        icon: const AppIcon(Symbols.more_vert_rounded),
         tooltip: t.common.options,
         adaptiveSheet: true,
         anchorAlignment: AppMenuAnchorAlignment.end,
@@ -800,7 +800,7 @@ class _LibrariesScreenState extends State<LibrariesScreen>
         child: Row(
           mainAxisSize: .min,
           children: [
-            AppIcon(ContentTypeHelper.getLibraryIcon(selectedLibrary.kind.id), fill: 1, size: 20),
+            AppIcon(ContentTypeHelper.getLibraryIcon(selectedLibrary.kind.id), size: 20),
             const SizedBox(width: 8),
             // Flexible bounds the name to the space the toolbar actions leave,
             // so a long name ellipsizes instead of painting under them (#3021).
@@ -839,7 +839,7 @@ class _LibrariesScreenState extends State<LibrariesScreen>
                 ),
               ),
             const SizedBox(width: 4),
-            const AppIcon(Symbols.arrow_drop_down_rounded, fill: 1, size: 24),
+            const AppIcon(Symbols.arrow_drop_down_rounded, size: 24),
           ],
         ),
       ),
@@ -919,7 +919,7 @@ class _LibrariesScreenState extends State<LibrariesScreen>
                   icon: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      const AppIcon(Symbols.tune_rounded, fill: 1),
+                      const AppIcon(Symbols.tune_rounded),
                       Positioned(
                         top: -2,
                         right: -2,

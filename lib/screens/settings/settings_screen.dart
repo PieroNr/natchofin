@@ -442,10 +442,10 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
               final currentPath = snapshot.data ?? '...';
               return FocusableListTile(
                 focusNode: _focusTracker.get(_kDownloadLocation),
-                leading: const AppIcon(Symbols.folder_rounded, fill: 1),
+                leading: const AppIcon(Symbols.folder_rounded),
                 title: Text(isCustom ? t.settings.downloadLocationCustom : t.settings.downloadLocationDefault),
                 subtitle: Text(currentPath, maxLines: 2, overflow: .ellipsis),
-                trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+                trailing: const AppIcon(Symbols.chevron_right_rounded),
                 onTap: () => _showDownloadLocationDialog(),
               );
             },
@@ -496,10 +496,10 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
         };
         return FocusableListTile(
           focusNode: _focusTracker.get(_kBackgroundDownloads),
-          leading: AppIcon(icon, fill: 1, color: color),
+          leading: AppIcon(icon, color: color),
           title: Text(t.downloads.backgroundWarning.statusTile),
           subtitle: Text(summary),
-          trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+          trailing: const AppIcon(Symbols.chevron_right_rounded),
           onTap: () async {
             await diagnostics.refresh();
             if (!context.mounted) return;
@@ -690,14 +690,13 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           focusNode: _focusTracker.get(_kCheckForUpdates),
           leading: AppIcon(
             hasUpdate ? Symbols.system_update_rounded : Symbols.check_circle_rounded,
-            fill: 1,
             color: hasUpdate ? Colors.orange : null,
           ),
           title: Text(hasUpdate ? t.settings.updateAvailable : t.settings.checkForUpdates),
           subtitle: hasUpdate ? Text(t.update.versionAvailable(version: _updateInfo!['latestVersion'])) : null,
           trailing: _isCheckingForUpdate
               ? const LoadingIndicatorBox(size: 24)
-              : const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+              : const AppIcon(Symbols.chevron_right_rounded),
           onTap: _isCheckingForUpdate
               ? null
               : () {

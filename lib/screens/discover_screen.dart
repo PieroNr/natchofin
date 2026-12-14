@@ -809,7 +809,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         enabled: !_switchingProfile,
         icon: active != null
             ? ProfileAvatar(profile: active, size: 32, avatarUrl: activeProvider.avatarUrlFor(active.id))
-            : const AppIcon(Symbols.account_circle_rounded, fill: 1, size: 32, color: Colors.white),
+            : const AppIcon(Symbols.account_circle_rounded, size: 32, color: Colors.white),
         tooltip: t.profiles.sectionTitle,
         adaptiveSheet: true,
         anchorAlignment: AppMenuAnchorAlignment.end,
@@ -836,7 +836,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           leading: ProfileAvatar(profile: p, size: 24, avatarUrl: activeProvider.avatarUrlFor(p.id)),
           label: p.displayName,
           trailing: p.isPinProtected
-              ? AppIcon(Symbols.lock_rounded, fill: 1, size: 14, color: theme.colorScheme.onSurfaceVariant)
+              ? AppIcon(Symbols.lock_rounded, size: 14, color: theme.colorScheme.onSurfaceVariant)
               : null,
         ),
       if (switchable.isNotEmpty) const AppMenuDivider(),
@@ -1319,7 +1319,6 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                             },
                             child: AppIcon(
                               _isAutoScrollPaused ? Symbols.play_arrow_rounded : Symbols.pause_rounded,
-                              fill: 1,
                               color: Theme.of(context).colorScheme.onSurface,
                               size: 18,
                               semanticLabel: _isAutoScrollPaused
@@ -1730,7 +1729,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                 child: Row(
                   mainAxisSize: .min,
                   children: [
-                    AppIcon(Symbols.play_arrow_rounded, fill: 1, size: isTv ? 28 : 20, color: foregroundColor),
+                    AppIcon(Symbols.play_arrow_rounded, size: isTv ? 28 : 20, color: foregroundColor),
                     SizedBox(width: isTv ? 12 : 8),
                     if (hasProgress) ...[
                       // Progress bar

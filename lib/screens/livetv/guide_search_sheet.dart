@@ -306,9 +306,7 @@ class _GuideSearchSheetState extends State<GuideSearchSheet> with ControllerDisp
                   foreground: Theme.of(context).colorScheme.onSurface,
                 ),
               )
-            : Center(
-                child: AppIcon(Symbols.live_tv_rounded, fill: 1, color: Theme.of(context).colorScheme.onSurfaceVariant),
-              ),
+            : Center(child: AppIcon(Symbols.live_tv_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant)),
       ),
       title: Text(channel.displayName, maxLines: 1, overflow: .ellipsis),
       subtitle: channel.number != null
@@ -329,9 +327,7 @@ class _GuideSearchSheetState extends State<GuideSearchSheet> with ControllerDisp
       leading: SizedBox(
         width: 40,
         height: 40,
-        child: Center(
-          child: AppIcon(Symbols.schedule_rounded, fill: 1, color: Theme.of(context).colorScheme.onSurfaceVariant),
-        ),
+        child: Center(child: AppIcon(Symbols.schedule_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant)),
       ),
       title: Text(entry.program.displayTitle, maxLines: 1, overflow: .ellipsis),
       subtitle: Text(toBulletedString([entry.channel.displayName, ?airTime]), maxLines: 1, overflow: .ellipsis),

@@ -58,10 +58,10 @@ class AboutScreen extends StatelessWidget {
                     margin: EdgeInsets.zero,
                     children: [
                       FocusableListTile(
-                        leading: const AppIcon(Symbols.description_rounded, fill: 1),
+                        leading: const AppIcon(Symbols.description_rounded),
                         title: Text(t.about.openSourceLicenses),
                         subtitle: Text(t.about.viewLicensesDescription),
-                        trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+                        trailing: const AppIcon(Symbols.chevron_right_rounded),
                         onTap: () {
                           Navigator.push(context, MaterialPageRoute(builder: (context) => const LicensesScreen()));
                         },

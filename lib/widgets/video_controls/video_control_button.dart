@@ -82,7 +82,7 @@ class VideoControlButton extends StatelessWidget {
 
     Widget button(Color iconColor) => label == null
         ? IconButton(
-            icon: AppIcon(icon, fill: 1, color: iconColor, size: iconSize),
+            icon: AppIcon(icon, color: iconColor, size: iconSize),
             iconSize: iconSize,
             onPressed: onPressed,
             tooltip: tooltip,
@@ -100,7 +100,7 @@ class VideoControlButton extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      AppIcon(icon, fill: 1, color: iconColor, size: iconSize),
+                      AppIcon(icon, color: iconColor, size: iconSize),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(

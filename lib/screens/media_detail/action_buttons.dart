@@ -32,7 +32,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
         : '$playActionLabel $playButtonLabel';
     final playIconSize = isTv ? 22 * tvScale : 20.0;
     final playTextStyle = TextStyle(fontSize: isTv ? 17 * tvScale : 16, fontWeight: .w700);
-    final playButtonIcon = AppIcon(playIcon, fill: 1, size: playIconSize);
+    final playButtonIcon = AppIcon(playIcon, size: playIconSize);
 
     // Split "Play Version" segment (#1881): a visible second Play segment
     // that surfaces multiple versions without opening the ⋮ menu. Only when
@@ -224,7 +224,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
                   borderRadius: BorderRadiusDirectional.horizontal(start: splitInnerRadius, end: splitOuterRadius),
                 ),
               ),
-              child: AppIcon(Symbols.keyboard_arrow_down_rounded, fill: 1, size: playIconSize),
+              child: AppIcon(Symbols.keyboard_arrow_down_rounded, size: playIconSize),
             ),
           ),
         ),
@@ -272,7 +272,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
             builder: (context, state) => iconActionButton(
               state,
               onPressed: onPlayTrailer,
-              icon: const AppIcon(Symbols.theaters_rounded, fill: 1),
+              icon: const AppIcon(Symbols.theaters_rounded),
               tooltip: t.tooltips.playTrailer,
             ),
           );
@@ -288,7 +288,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
               onPressed: () async {
                 await _handleShufflePlayWithQueue(context, metadata);
               },
-              icon: const AppIcon(Symbols.shuffle_rounded, fill: 1),
+              icon: const AppIcon(Symbols.shuffle_rounded),
               tooltip: t.tooltips.shufflePlay,
             ),
           )
@@ -334,10 +334,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
               child: iconActionButton(
                 state,
                 onPressed: onWatchlist == null ? null : () => unawaited(_handleWatchlistTogglePressed(metadata)),
-                icon: AppIcon(
-                  (onWatchlist ?? false) ? Symbols.bookmark_added_rounded : Symbols.bookmark_add_rounded,
-                  fill: 1,
-                ),
+                icon: AppIcon((onWatchlist ?? false) ? Symbols.bookmark_added_rounded : Symbols.bookmark_add_rounded),
                 tooltip: (onWatchlist ?? false) ? t.explore.removeFromWatchlist : t.explore.addToWatchlist,
               ),
             ),
@@ -538,7 +535,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
   }) {
     return IconButton.filledTonal(
       onPressed: () => unawaited(_handleWatchedTogglePressed(metadata)),
-      icon: AppIcon(metadata.isWatched ? Symbols.remove_done_rounded : Symbols.check_rounded, fill: 1),
+      icon: AppIcon(metadata.isWatched ? Symbols.remove_done_rounded : Symbols.check_rounded),
       tooltip: metadata.isWatched ? t.tooltips.markAsUnwatched : t.tooltips.markAsWatched,
       iconSize: PlatformDetector.isTV() ? 21 * tvScale : 20,
       style: actionButtonStyle(showFocus: showFocus),
@@ -568,7 +565,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
               _contextMenuKey.currentState?.showContextMenu(buttonContext, position: position);
             }
           },
-          icon: const AppIcon(Symbols.more_vert_rounded, fill: 1),
+          icon: const AppIcon(Symbols.more_vert_rounded),
           iconSize: PlatformDetector.isTV() ? 21 * tvScale : 20,
           style: actionButtonStyle(showFocus: showFocus),
         ),
@@ -758,7 +755,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     // Queued (waiting to download)
     if (progress?.status == DownloadStatus.queued) {
       return _DownloadButtonSpec(
-        icon: const AppIcon(Symbols.schedule_rounded, fill: 1),
+        icon: const AppIcon(Symbols.schedule_rounded),
         tooltip: currentFile != null && currentFile.contains('episodes')
             ? t.downloads.queuedFilesTooltip(files: currentFile)
             : t.downloads.queuedTooltip,
@@ -781,7 +778,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     // Paused (can resume)
     if (progress?.status == DownloadStatus.paused) {
       return _DownloadButtonSpec(
-        icon: const AppIcon(Symbols.pause_circle_outline_rounded, fill: 1),
+        icon: const AppIcon(Symbols.pause_circle_outline_rounded),
         tooltip: t.downloads.resumeDownload,
         foregroundColor: Colors.amber,
       );
@@ -790,7 +787,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     // Failed (can retry)
     if (progress?.status == DownloadStatus.failed) {
       return _DownloadButtonSpec(
-        icon: const AppIcon(Symbols.error_outline_rounded, fill: 1),
+        icon: const AppIcon(Symbols.error_outline_rounded),
         tooltip: t.downloads.retryDownload,
         foregroundColor: Colors.red,
       );
@@ -799,7 +796,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     // Cancelled (can delete or retry)
     if (progress?.status == DownloadStatus.cancelled) {
       return _DownloadButtonSpec(
-        icon: const AppIcon(Symbols.cancel_rounded, fill: 1),
+        icon: const AppIcon(Symbols.cancel_rounded),
         tooltip: t.downloads.cancelledDownload,
         foregroundColor: Colors.grey,
       );
@@ -820,7 +817,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
         tooltip = t.downloads.keepSynced;
       }
       return _DownloadButtonSpec(
-        icon: AppIcon(isEnabled ? Symbols.sync_rounded : Symbols.sync_disabled_rounded, fill: 1),
+        icon: AppIcon(isEnabled ? Symbols.sync_rounded : Symbols.sync_disabled_rounded),
         tooltip: tooltip,
         foregroundColor: isEnabled ? Colors.teal : Colors.grey,
       );
@@ -830,7 +827,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     if (progress?.status == DownloadStatus.partial) {
       if (downloadProvider.hasSyncRule(ruleKey)) return syncRuleSpec(complete: false);
       return _DownloadButtonSpec(
-        icon: const AppIcon(Symbols.downloading_rounded, fill: 1),
+        icon: const AppIcon(Symbols.downloading_rounded),
         tooltip: currentFile != null
             ? t.downloads.downloadedFileClickToComplete(file: currentFile)
             : t.downloads.partialDownloadClickToComplete,
@@ -844,16 +841,13 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
       // Shows/seasons may have more episodes to fetch; movies/episodes don't.
       final canDownloadMore = metadata.isShow || metadata.isSeason;
       return _DownloadButtonSpec(
-        icon: const AppIcon(Symbols.download_rounded, fill: 1),
+        icon: const AppIcon(Symbols.download_rounded),
         tooltip: canDownloadMore ? t.downloads.manage : t.downloads.deleteDownload,
         foregroundColor: Colors.orange,
       );
     }
 
     // Not downloaded (default - can download)
-    return _DownloadButtonSpec(
-      icon: const AppIcon(Symbols.download_rounded, fill: 1),
-      tooltip: t.downloads.downloadNow,
-    );
+    return _DownloadButtonSpec(icon: const AppIcon(Symbols.download_rounded), tooltip: t.downloads.downloadNow);
   }
 }

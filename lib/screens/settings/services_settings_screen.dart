@@ -101,12 +101,10 @@ class _HolyArrsRow extends StatelessWidget {
       HolyArrsAccountStatus.signedIn => t.holyarrs.signedInAs(name: account.displayName ?? ''),
     };
     return FocusableListTile(
-      leading: const AppIcon(Symbols.movie_filter_rounded, fill: 1, size: 24),
+      leading: const AppIcon(Symbols.movie_filter_rounded, size: 24),
       title: Text(t.holyarrs.title),
       subtitle: Text(subtitle),
-      trailing: status == HolyArrsAccountStatus.unconfigured
-          ? null
-          : const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+      trailing: status == HolyArrsAccountStatus.unconfigured ? null : const AppIcon(Symbols.chevron_right_rounded),
       onTap: switch (status) {
         HolyArrsAccountStatus.unconfigured => null,
         HolyArrsAccountStatus.signedIn => () => _confirmSignOut(context, account),
@@ -173,7 +171,7 @@ class _ServiceHubRow extends StatelessWidget {
       leading: leading,
       title: Text(title),
       subtitle: Text(username != null ? t.services.connectedAs(username: username!) : t.services.notConnected),
-      trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+      trailing: const AppIcon(Symbols.chevron_right_rounded),
       onTap: onTap,
     );
   }

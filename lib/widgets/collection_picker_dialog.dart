@@ -177,7 +177,7 @@ class _PickerDialogScaffoldState<T> extends State<_PickerDialogScaffold<T>> {
                       if (index == 0) {
                         return FocusableListTile(
                           focusNode: _firstItemFocusNode,
-                          leading: const AppIcon(Symbols.add_rounded, fill: 1),
+                          leading: const AppIcon(Symbols.add_rounded),
                           title: Text(t.common.createNew),
                           onTap: () => Navigator.pop(context, '_create_new'),
                         );
@@ -189,7 +189,7 @@ class _PickerDialogScaffoldState<T> extends State<_PickerDialogScaffold<T>> {
 
                       if (_errorMessage != null) {
                         return FocusableListTile(
-                          leading: const AppIcon(Symbols.error_rounded, fill: 1),
+                          leading: const AppIcon(Symbols.error_rounded),
                           title: Text(t.messages.errorLoading(error: _errorMessage!)),
                           onTap: _loadNextPage,
                         );
@@ -242,8 +242,8 @@ class PlaylistSelectionDialog extends StatelessWidget {
         final subtitleText = leafCount == 1 ? t.playlists.oneItem : t.playlists.itemCount(count: leafCount ?? 0);
         return FocusableListTile(
           leading: playlist.smart
-              ? const AppIcon(Symbols.auto_awesome_rounded, fill: 1)
-              : const AppIcon(Symbols.playlist_play_rounded, fill: 1),
+              ? const AppIcon(Symbols.auto_awesome_rounded)
+              : const AppIcon(Symbols.playlist_play_rounded),
           title: Text(playlist.title),
           subtitle: playlist.leafCount != null ? Text(subtitleText) : null,
           onTap: playlist.smart
@@ -272,7 +272,7 @@ class CollectionSelectionDialog extends StatelessWidget {
       loadPage: (start, size, abort) => client.fetchCollectionsPage(libraryId, start: start, size: size, abort: abort),
       itemTitle: (collection) => collection.title ?? '',
       itemBuilder: (context, collection) => FocusableListTile(
-        leading: const AppIcon(Symbols.collections_rounded, fill: 1),
+        leading: const AppIcon(Symbols.collections_rounded),
         title: Text(collection.title ?? ''),
         subtitle: collection.childCount != null ? Text(t.playlists.itemCount(count: collection.childCount!)) : null,
         onTap: () => Navigator.pop(context, collection.id),

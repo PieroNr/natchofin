@@ -207,7 +207,7 @@ class _NavigationArrowState extends State<_NavigationArrow> {
             color: Colors.black.withValues(alpha: _isPressed ? 0.9 : 0.7),
             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 8, spreadRadius: 0)],
           ),
-          child: AppIcon(widget.icon, fill: 1, color: Colors.white, size: 32),
+          child: AppIcon(widget.icon, color: Colors.white, size: 32),
         ),
       ),
     );

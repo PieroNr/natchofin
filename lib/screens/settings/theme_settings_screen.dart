@@ -106,10 +106,10 @@ class ThemeSettingsScreen extends StatelessWidget {
               option(settings.ThemeMode.custom),
               FocusableListTile(
                 key: const ValueKey('theme_edit_custom'),
-                leading: const AppIcon(Symbols.edit_rounded, fill: 1),
+                leading: const AppIcon(Symbols.edit_rounded),
                 title: Text(t.themeEditor.editCustom),
                 subtitle: Text(t.themeEditor.editCustomDescription),
-                trailing: AppIcon(locked ? Symbols.lock_rounded : Symbols.chevron_right_rounded, fill: 1),
+                trailing: AppIcon(locked ? Symbols.lock_rounded : Symbols.chevron_right_rounded),
                 onTap: () => _editCustom(context),
               ),
             ],
@@ -199,14 +199,10 @@ class _ThemeOptionTile extends StatelessWidget {
           if (locked)
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: Semantics(
-                label: t.themeEditor.locked,
-                child: const AppIcon(Symbols.lock_rounded, fill: 1, size: 20),
-              ),
+              child: Semantics(label: t.themeEditor.locked, child: const AppIcon(Symbols.lock_rounded, size: 20)),
             ),
           AppIcon(
             selected ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
-            fill: 1,
             color: selected ? primary : null,
           ),
         ],
@@ -229,7 +225,7 @@ class _EmptySwatch extends StatelessWidget {
         borderRadius: BorderRadius.circular(9),
         border: Border.all(color: tokens(context).outline),
       ),
-      child: const AppIcon(Symbols.add_rounded, fill: 1, size: 20),
+      child: const AppIcon(Symbols.add_rounded, size: 20),
     );
   }
 }

@@ -20,7 +20,7 @@ class FocusableActionBuildState {
 class FocusableAction {
   final IconData icon;
   final Color? iconColor;
-  final double iconFill;
+  final double? iconFill;
   final double iconSize;
 
   final String? debugLabel;
@@ -41,7 +41,7 @@ class FocusableAction {
   const FocusableAction({
     this.icon = Symbols.circle_rounded,
     this.iconColor,
-    this.iconFill = 1.0,
+    this.iconFill,
     this.iconSize = 24,
     this.debugLabel,
     this.focusNode,

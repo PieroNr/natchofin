@@ -32,11 +32,7 @@ class NavigationTab {
       maxLines: 1,
       softWrap: false,
       overflow: TextOverflow.ellipsis,
-      child: NavigationDestination(
-        icon: AppIcon(icon, fill: 1),
-        selectedIcon: AppIcon(icon, fill: 1),
-        label: getLabel(),
-      ),
+      child: NavigationDestination(icon: AppIcon(icon), selectedIcon: AppIcon(icon), label: getLabel()),
     );
   }
 

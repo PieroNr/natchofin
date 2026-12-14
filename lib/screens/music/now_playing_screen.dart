@@ -494,7 +494,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
               FocusableButton(
                 onPressed: _pop,
                 child: IconButton(
-                  icon: AppIcon(Symbols.keyboard_arrow_down_rounded, fill: 1, color: tk.text),
+                  icon: AppIcon(Symbols.keyboard_arrow_down_rounded, color: tk.text),
                   tooltip: t.common.close,
                   onPressed: _pop,
                 ),
@@ -546,12 +546,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
         FocusableButton(
           onPressed: _toggleLyrics,
           child: IconButton(
-            icon: AppIcon(
-              Symbols.lyrics_rounded,
-              fill: 1,
-              size: 22,
-              color: _showLyrics ? colorScheme.primary : tk.textMuted,
-            ),
+            icon: AppIcon(Symbols.lyrics_rounded, size: 22, color: _showLyrics ? colorScheme.primary : tk.textMuted),
             tooltip: t.music.lyrics,
             onPressed: _toggleLyrics,
           ),
@@ -590,7 +585,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
         return Row(
           mainAxisSize: .min,
           children: [
-            AppIcon(icon, fill: 1, size: 20, color: tk.textMuted),
+            AppIcon(icon, size: 20, color: tk.textMuted),
             SizedBox(
               width: 140,
               child: SliderTheme(
@@ -638,7 +633,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
         onBack: focusable ? _pop : null,
         useBackgroundFocus: focusable,
         child: IconButton(
-          icon: AppIcon(Symbols.more_vert_rounded, fill: 1, color: tk.text),
+          icon: AppIcon(Symbols.more_vert_rounded, color: tk.text),
           onPressed: showMenu,
           tooltip: MaterialLocalizations.of(context).showMenuTooltip,
         ),
@@ -734,7 +729,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
         borderRadius: MonoTokens.radiusFull,
       ),
       child: IconButton(
-        icon: AppIcon(icon, fill: 1, size: size, color: active ? tk.text : tk.textMuted),
+        icon: AppIcon(icon, size: size, color: active ? tk.text : tk.textMuted),
         tooltip: tooltip,
         onPressed: onPressed,
       ),
@@ -992,7 +987,6 @@ class _PlayPauseButton extends StatelessWidget {
                     )
                   : AppIcon(
                       isPlaying ? Symbols.pause_rounded : Symbols.play_arrow_rounded,
-                      fill: 1,
                       size: 36,
                       color: colorScheme.onInverseSurface,
                     ),

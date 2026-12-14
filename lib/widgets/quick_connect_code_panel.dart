@@ -81,7 +81,7 @@ class QuickConnectCodePanel extends StatelessWidget {
             onPressed: onCancel,
             child: OutlinedButton.icon(
               onPressed: onCancel,
-              icon: const AppIcon(Symbols.close_rounded, fill: 1),
+              icon: const AppIcon(Symbols.close_rounded),
               label: Text(t.auth.quickConnectCancel),
             ),
           ),

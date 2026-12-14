@@ -96,7 +96,7 @@ class _BannerRow extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(16, 8, action == null ? 16 : 8, 8),
       child: Row(
         children: [
-          AppIcon(icon, fill: 1, color: scheme.onErrorContainer),
+          AppIcon(icon, color: scheme.onErrorContainer),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
