@@ -63,10 +63,18 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
   /// Annuler a le focus pendant le chargement (Demander est alors désactivé
   /// et ne peut pas le prendre), puis Demander quand le quota le permet.
   final _confirmFocus = FocusNode(debugLabel: 'holyarrs_ask_confirm');
+  late final _standardFocus = FocusNode(debugLabel: 'holyarrs_ask_standard')..addListener(_onChipFocus);
+  late final _fourKFocus = FocusNode(debugLabel: 'holyarrs_ask_4k')..addListener(_onChipFocus);
+
+  void _onChipFocus() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
     _confirmFocus.dispose();
+    _standardFocus.dispose();
+    _fourKFocus.dispose();
     super.dispose();
   }
 
@@ -196,16 +204,8 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
             Wrap(
               spacing: 8,
               children: [
-                ChoiceChip(
-                  label: Text(t.holyarrs.ask.standard),
-                  selected: !_fourK,
-                  onSelected: _sending ? null : (_) => setState(() => _fourK = false),
-                ),
-                ChoiceChip(
-                  label: Text(t.holyarrs.ask.fourK),
-                  selected: _fourK,
-                  onSelected: _sending ? null : (_) => setState(() => _fourK = true),
-                ),
+                _qualityChip(theme, t.holyarrs.ask.standard, selected: !_fourK, fourK: false),
+                _qualityChip(theme, t.holyarrs.ask.fourK, selected: _fourK, fourK: true),
               ],
             ),
           ],
@@ -223,6 +223,23 @@ class _HolyArrsAskDialogState extends State<_HolyArrsAskDialog> {
         ),
         FilledButton(focusNode: _confirmFocus, onPressed: canAsk ? _send : null, child: Text(t.holyarrs.ask.confirm)),
       ],
+    );
+  }
+
+  /// Un choix de qualité ; le focus de la télécommande le remplit de la
+  /// couleur du texte, comme les boutons, pour qu'on voie où l'on est.
+  Widget _qualityChip(ThemeData theme, String label, {required bool selected, required bool fourK}) {
+    final scheme = theme.colorScheme;
+    final node = fourK ? _fourKFocus : _standardFocus;
+    final focused = node.hasFocus;
+    final foreground = focused ? scheme.surface : scheme.onSurface;
+    return ChoiceChip(
+      focusNode: node,
+      label: Text(label, style: TextStyle(color: foreground)),
+      selected: selected,
+      color: focused ? WidgetStatePropertyAll(scheme.onSurface) : null,
+      checkmarkColor: foreground,
+      onSelected: _sending ? null : (_) => setState(() => _fourK = fourK),
     );
   }
 
