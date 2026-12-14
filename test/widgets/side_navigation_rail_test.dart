@@ -481,6 +481,15 @@ void main() {
     expect(find.widgetWithText(NavigationRailItem, 'Explore'), findsOneWidget);
   });
 
+  testWidgets('an Android TV rail has no Downloads entry', (tester) async {
+    await TvDetectionService.getInstance(forceTv: true);
+    TvDetectionService.setForceTVSync(true);
+    await _pumpBasicRail(tester, alwaysExpanded: true);
+
+    expect(find.widgetWithText(NavigationRailItem, 'Downloads'), findsNothing);
+    expect(find.widgetWithText(NavigationRailItem, 'Settings'), findsOneWidget);
+  });
+
   testWidgets('Requests stay hidden without HolyArrs even when Explore shows', (tester) async {
     final catalogSources = _FakeCatalogSourcesProvider(holyArrs: false);
     addTearDown(catalogSources.dispose);
