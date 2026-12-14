@@ -109,4 +109,26 @@ void main() {
       expect(offline.map((tab) => tab.id), isNot(contains(NavigationTabId.explore)));
     });
   });
+
+  group('NavigationTab.offlineSwitchIsAutomatic', () {
+    test('a move to Settings because Downloads is hidden is restored on reconnect', () {
+      expect(
+        NavigationTab.offlineSwitchIsAutomatic(
+          previousTab: NavigationTabId.discover,
+          offlineTab: NavigationTabId.settings,
+        ),
+        isTrue,
+      );
+    });
+
+    test('staying on a tab that survives offline is not an automatic switch', () {
+      expect(
+        NavigationTab.offlineSwitchIsAutomatic(
+          previousTab: NavigationTabId.settings,
+          offlineTab: NavigationTabId.settings,
+        ),
+        isFalse,
+      );
+    });
+  });
 }

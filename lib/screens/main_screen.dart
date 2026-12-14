@@ -431,8 +431,9 @@ class _MainScreenState extends State<MainScreen>
   /// [_applyPendingStartupTab]); cleared on any explicit selection.
   NavigationTabId? _pendingStartupTab;
 
-  /// Whether we auto-switched to Downloads because the previous tab was unavailable offline
-  bool _autoSwitchedToDownloads = false;
+  /// Whether going offline moved us off the previous tab (to Downloads, or to
+  /// Settings where Downloads is hidden), so reconnecting restores it.
+  bool _autoSwitchedOffline = false;
 
   OfflineModeProvider? _offlineModeProvider;
   MultiServerProvider? _multiServerProvider;
@@ -576,7 +577,7 @@ class _MainScreenState extends State<MainScreen>
     _showExploreTabListenable?.addListener(_handleCatalogSourcesChanged);
     _currentTab = _defaultTabForMode(_isOffline);
     _lastOnlineTabId = _isOffline ? null : NavigationTabId.discover;
-    _autoSwitchedToDownloads = _isOffline && _currentTab == NavigationTabId.downloads;
+    _autoSwitchedOffline = _isOffline;
     // If the preferred startup section isn't visible yet (e.g. Live TV before
     // servers finish binding), remember it and switch once it becomes available.
     final preferredStartup = SettingsService.instanceOrNull?.read(SettingsService.startupSection);
@@ -1405,18 +1406,20 @@ class _MainScreenState extends State<MainScreen>
         final normalizedTab = _normalizeTabForMode(_currentTab, _isOffline);
         _currentTab = normalizedTab;
 
-        // Track if we auto-switched to Downloads because the previous tab was unavailable.
-        _autoSwitchedToDownloads =
-            previousTab != NavigationTabId.downloads && normalizedTab == NavigationTabId.downloads;
+        // Track if going offline forced us off the previous tab.
+        _autoSwitchedOffline = NavigationTab.offlineSwitchIsAutomatic(
+          previousTab: previousTab,
+          offlineTab: normalizedTab,
+        );
       } else {
-        // Coming back online: restore the last online tab if we forced a switch to Downloads.
-        if (_autoSwitchedToDownloads) {
+        // Coming back online: restore the last online tab if going offline forced a switch.
+        if (_autoSwitchedOffline) {
           final restoredTab = _lastOnlineTabId ?? NavigationTabId.discover;
           _currentTab = _normalizeTabForMode(restoredTab, _isOffline);
         } else {
           _currentTab = _normalizeTabForMode(_currentTab, _isOffline);
         }
-        _autoSwitchedToDownloads = false;
+        _autoSwitchedOffline = false;
       }
       _mountedTabs.add(_currentTab);
       _screens = _buildScreens(_isOffline);
@@ -1824,7 +1827,7 @@ class _MainScreenState extends State<MainScreen>
         _lastOnlineTabId = tab;
       } else if (previousTab != tab) {
         // User made an explicit offline selection, so don't auto-restore later.
-        _autoSwitchedToDownloads = false;
+        _autoSwitchedOffline = false;
       }
     });
     _updateTvosMenuPassthrough();

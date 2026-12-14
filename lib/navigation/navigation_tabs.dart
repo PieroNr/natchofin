@@ -77,6 +77,13 @@ class NavigationTab {
     }
     return tabs.first.id;
   }
+
+  /// Whether going offline moved the user off [previousTab] onto [offlineTab].
+  /// Any forced move counts, not only one to Downloads: on a TV without
+  /// Downloads the offline fallback is Settings, and reconnecting must still
+  /// bring the user back.
+  static bool offlineSwitchIsAutomatic({required NavigationTabId previousTab, required NavigationTabId offlineTab}) =>
+      previousTab != offlineTab;
 }
 
 /// Sections offered as a startup destination, in navigation order. Live TV and
