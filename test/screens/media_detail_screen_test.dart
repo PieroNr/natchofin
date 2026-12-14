@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:drift/native.dart';
+import 'package:plezy/widgets/app_bar_back_button.dart';
 import 'package:plezy/media/ids.dart';
 
 import 'package:flutter/material.dart';
@@ -279,6 +280,37 @@ void main() {
 
     expect(find.byTooltip(t.downloads.downloadNow), findsNothing);
     expect(find.byIcon(Symbols.download_rounded), findsNothing);
+  });
+
+  testWidgets('TV detail back arrow stays hidden over the logo until the remote focuses it', (tester) async {
+    await SettingsService.getInstance();
+    final movie = testMediaItem(
+      id: 'movie_back_arrow',
+      backend: MediaBackend.jellyfin,
+      kind: MediaKind.movie,
+      title: 'Logo Movie',
+    );
+
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.dark),
+          home: withProfileNavigationScope(child: MediaDetailScreen(metadata: movie)),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final backButton = find.byType(AppBarBackButton);
+    expect(backButton, findsOneWidget);
+    final gate = find.ancestor(of: backButton, matching: find.byType(AnimatedOpacity)).first;
+    expect(tester.widget<AnimatedOpacity>(gate).opacity, 0);
+
+    final backFocus = tester.widget<AppBarBackButton>(backButton).focusNode!;
+    backFocus.requestFocus();
+    await tester.pump();
+
+    expect(tester.widget<AnimatedOpacity>(gate).opacity, 1);
   });
 
   testWidgets('TV detail reveals without waiting for directional input', (tester) async {

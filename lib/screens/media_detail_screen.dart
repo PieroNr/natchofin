@@ -3825,14 +3825,24 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
         Positioned(
           top: 0,
           left: 0,
-          child: DesktopAppBarHelper.buildAdjustedLeading(
-            AppBarBackButton(
-              style: BackButtonStyle.circular,
-              onPressed: _popMediaDetail,
-              focusNode: _backButtonFocusNode,
+          // The title logo sits under this corner; the remote's BACK key is
+          // the usual way out, so the arrow only shows once D-pad Up lands on it.
+          child: ListenableBuilder(
+            listenable: _backButtonFocusNode,
+            builder: (context, child) => AnimatedOpacity(
+              opacity: _backButtonFocusNode.hasFocus ? 1 : 0,
+              duration: const Duration(milliseconds: 120),
+              child: child,
             ),
-            context: context,
-          )!,
+            child: DesktopAppBarHelper.buildAdjustedLeading(
+              AppBarBackButton(
+                style: BackButtonStyle.circular,
+                onPressed: _popMediaDetail,
+                focusNode: _backButtonFocusNode,
+              ),
+              context: context,
+            )!,
+          ),
         ),
         if (buildHiddenContent && detailHubs.isNotEmpty)
           Positioned(
