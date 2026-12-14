@@ -1371,8 +1371,8 @@ class Translations$settings$en {
 	/// en: 'Show Explore Tab'
 	String get showExploreTab => 'Show Explore Tab';
 
-	/// en: 'Display the Explore tab with content from Plex Discover and connected trackers'
-	String get showExploreTabDescription => 'Display the Explore tab with content from Plex Discover and connected trackers';
+	/// en: 'Display the Explore tab with the HolyArrs catalog'
+	String get showExploreTabDescription => 'Display the Explore tab with the HolyArrs catalog';
 
 	/// en: 'Default to Favorite Channels'
 	String get liveTvDefaultFavorites => 'Default to Favorite Channels';
@@ -1383,8 +1383,8 @@ class Translations$settings$en {
 	/// en: 'General'
 	String get general => 'General';
 
-	/// en: 'Language, startup, and window behavior'
-	String get generalDescription => 'Language, startup, and window behavior';
+	/// en: 'Language, startup, and display'
+	String get generalDescription => 'Language, startup, and display';
 
 	/// en: 'Language & Region'
 	String get languageAndRegion => 'Language & Region';
@@ -8836,11 +8836,11 @@ extension on Translations {
 			'settings.showNavBarLabelsDescription' => 'Display text labels under navigation bar icons',
 			'settings.startupSection' => 'Startup Section',
 			'settings.showExploreTab' => 'Show Explore Tab',
-			'settings.showExploreTabDescription' => 'Display the Explore tab with content from Plex Discover and connected trackers',
+			'settings.showExploreTabDescription' => 'Display the Explore tab with the HolyArrs catalog',
 			'settings.liveTvDefaultFavorites' => 'Default to Favorite Channels',
 			'settings.liveTvDefaultFavoritesDescription' => 'Show only favorite channels when opening Live TV',
 			'settings.general' => 'General',
-			'settings.generalDescription' => 'Language, startup, and window behavior',
+			'settings.generalDescription' => 'Language, startup, and display',
 			'settings.languageAndRegion' => 'Language & Region',
 			'settings.startup' => 'Startup',
 			'settings.display' => 'Display',

@@ -568,11 +568,11 @@ class _Translations$settings$fr extends Translations$settings$en {
 	@override String get showNavBarLabelsDescription => 'Afficher les libellés sous les icônes de la barre de navigation';
 	@override String get startupSection => 'Section de démarrage';
 	@override String get showExploreTab => 'Afficher l’onglet Explorer';
-	@override String get showExploreTabDescription => 'Afficher l’onglet Explorer avec le contenu de Plex Discover et des services de suivi connectés';
+	@override String get showExploreTabDescription => 'Afficher l’onglet Explorer avec le catalogue HolyArrs';
 	@override String get liveTvDefaultFavorites => 'Chaînes favorites par défaut';
 	@override String get liveTvDefaultFavoritesDescription => 'Afficher uniquement les chaînes favorites à l\'ouverture de la TV en direct';
 	@override String get general => 'Général';
-	@override String get generalDescription => 'Langue, démarrage et comportement de la fenêtre';
+	@override String get generalDescription => 'Langue, démarrage et affichage';
 	@override String get languageAndRegion => 'Langue et région';
 	@override String get startup => 'Démarrage';
 	@override String get display => 'Affichage';
@@ -3970,11 +3970,11 @@ extension on TranslationsFr {
 			'settings.showNavBarLabelsDescription' => 'Afficher les libellés sous les icônes de la barre de navigation',
 			'settings.startupSection' => 'Section de démarrage',
 			'settings.showExploreTab' => 'Afficher l’onglet Explorer',
-			'settings.showExploreTabDescription' => 'Afficher l’onglet Explorer avec le contenu de Plex Discover et des services de suivi connectés',
+			'settings.showExploreTabDescription' => 'Afficher l’onglet Explorer avec le catalogue HolyArrs',
 			'settings.liveTvDefaultFavorites' => 'Chaînes favorites par défaut',
 			'settings.liveTvDefaultFavoritesDescription' => 'Afficher uniquement les chaînes favorites à l\'ouverture de la TV en direct',
 			'settings.general' => 'Général',
-			'settings.generalDescription' => 'Langue, démarrage et comportement de la fenêtre',
+			'settings.generalDescription' => 'Langue, démarrage et affichage',
 			'settings.languageAndRegion' => 'Langue et région',
 			'settings.startup' => 'Démarrage',
 			'settings.display' => 'Affichage',
