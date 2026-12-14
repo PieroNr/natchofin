@@ -230,7 +230,7 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
 
                   _buildConnectionsSection(sheetContext),
 
-                  if (!PlatformDetector.isAppleTV()) _buildDownloadsSection(),
+                  if (downloadsAvailableHere()) _buildDownloadsSection(),
 
                   if (_keyboardShortcutsSupported || PlatformDetector.shouldActAsRemoteHost(sheetContext))
                     _buildControlsSection(sheetContext),

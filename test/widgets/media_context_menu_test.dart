@@ -1527,6 +1527,29 @@ void main() {
       expect(find.text('picker target'), findsOneWidget);
     });
 
+    testWidgets('an Android TV album menu offers no download', (tester) async {
+      TvDetectionService.debugSetAppleTVOverride(null);
+      await TvDetectionService.getInstance(forceTv: true);
+      TvDetectionService.setForceTVSync(true);
+      addTearDown(() => TvDetectionService.setForceTVSync(false));
+      final album = testMediaItem(
+        id: 'album-1',
+        backend: MediaBackend.jellyfin,
+        kind: MediaKind.album,
+        title: 'Album',
+        parentId: 'artist-1',
+        parentTitle: 'Artist',
+        serverId: 'srv-1',
+      );
+      final harness = await _pumpSiblingMusicMenu(tester, item: album, relatedItems: const []);
+
+      harness.menuKey.currentState!.showContextMenu(tester.element(find.text('mini-player menu target')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.music.instantMix), findsOneWidget);
+      expect(find.text(t.downloads.downloadNow), findsNothing);
+    });
+
     testWidgets('the music menu gives Instant Mix an icon it shares with no sibling row', (tester) async {
       final track = testMediaItem(
         id: 'track-1',

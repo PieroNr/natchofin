@@ -4,6 +4,8 @@
 /// des fusions simples avec le dépôt amont.
 library;
 
+import 'utils/platform_detector.dart';
+
 /// Nom affiché partout dans l'application et envoyé aux serveurs.
 const String appDisplayName = 'Natchofin';
 
@@ -32,6 +34,11 @@ const bool seerrEnabled = false;
 
 /// Téléchargements hors ligne sur télé : rien à garder pour un écran de salon.
 const bool downloadsOnTvEnabled = false;
+
+/// Les téléchargements sont-ils proposés sur cet appareil : jamais sur Apple TV
+/// (pas de stockage accessible), et sur les autres télés selon
+/// [downloadsOnTvEnabled].
+bool downloadsAvailableHere() => !PlatformDetector.isAppleTV() && (downloadsOnTvEnabled || !PlatformDetector.isTV());
 
 /// « Regarder ensemble » et la télécommande compagnon de Plezy, qui passent
 /// par des services Plezy.
