@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:plezy/widgets/app_icon.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../branding.dart';
 import '../i18n/strings.g.dart';
 import '../utils/platform_detector.dart';
 
@@ -50,6 +51,7 @@ class NavigationTab {
       // Les demandes n'existent que si HolyArrs est connecté.
       if (tab.id == NavigationTabId.asks && !hasAsks) return false;
       if (tab.id == NavigationTabId.downloads && PlatformDetector.isAppleTV()) return false;
+      if (tab.id == NavigationTabId.downloads && !downloadsOnTvEnabled && PlatformDetector.isTV()) return false;
       return true;
     }).toList();
   }

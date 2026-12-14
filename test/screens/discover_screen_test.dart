@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:drift/native.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:plezy/branding.dart';
 import 'package:plezy/media/ids.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -757,18 +758,30 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('clicking the Watch Together participant count opens Watch Together (#2846)', (tester) async {
-    await _pumpDiscoverShell(tester, isTv: false, watchTogether: _InSessionWatchTogether(participantCount: 3));
-    final badge = find.descendant(of: find.byType(FocusableActionBar), matching: find.text('3'));
-    expect(badge, findsOneWidget);
-
-    // Click where the badge is drawn; the button underneath must take it.
-    await tester.tapAt(tester.getCenter(badge));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(WatchTogetherScreen), findsOneWidget, reason: 'the badge sits on the button it labels');
+  testWidgets('Home offers neither Watch Together nor the companion remote', (tester) async {
+    await _pumpDiscoverShell(tester, isTv: true);
+    final bar = find.byType(FocusableActionBar).first;
+    expect(find.descendant(of: bar, matching: find.byTooltip(t.watchTogether.title)), findsNothing);
+    expect(find.descendant(of: bar, matching: find.byTooltip(t.companionRemote.title)), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets(
+    'clicking the Watch Together participant count opens Watch Together (#2846)',
+    skip: !watchTogetherEnabled,
+    (tester) async {
+      await _pumpDiscoverShell(tester, isTv: false, watchTogether: _InSessionWatchTogether(participantCount: 3));
+      final badge = find.descendant(of: find.byType(FocusableActionBar), matching: find.text('3'));
+      expect(badge, findsOneWidget);
+
+      // Click where the badge is drawn; the button underneath must take it.
+      await tester.tapAt(tester.getCenter(badge));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(WatchTogetherScreen), findsOneWidget, reason: 'the badge sits on the button it labels');
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets('my ready requests lead the Home rows once Home loads', (tester) async {
     final ready = testMediaItem(id: 'dune', backend: MediaBackend.jellyfin, kind: MediaKind.movie, title: 'Dune');

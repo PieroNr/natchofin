@@ -254,6 +254,33 @@ void main() {
     expect(find.descendant(of: find.byType(FilledButton), matching: find.text(t.common.play)), findsWidgets);
   });
 
+  testWidgets('Android TV movie detail offers no download button', (tester) async {
+    await SettingsService.getInstance();
+    TvDetectionService.debugSetAppleTVOverride(null);
+    await TvDetectionService.getInstance(forceTv: true);
+    TvDetectionService.setForceTVSync(true);
+    addTearDown(() => TvDetectionService.setForceTVSync(false));
+    final movie = testMediaItem(
+      id: 'movie_no_download',
+      backend: MediaBackend.jellyfin,
+      kind: MediaKind.movie,
+      title: 'Streamed Movie',
+    );
+
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.dark),
+          home: withProfileNavigationScope(child: MediaDetailScreen(metadata: movie)),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byTooltip(t.downloads.downloadNow), findsNothing);
+    expect(find.byIcon(Symbols.download_rounded), findsNothing);
+  });
+
   testWidgets('TV detail reveals without waiting for directional input', (tester) async {
     await SettingsService.getInstance();
 

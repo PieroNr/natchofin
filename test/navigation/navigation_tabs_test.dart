@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/navigation/navigation_tabs.dart';
+import 'package:plezy/utils/platform_detector.dart';
 
 void main() {
   group('NavigationTab.resolveDefaultTab', () {
@@ -60,6 +61,17 @@ void main() {
   });
 
   group('NavigationTab.getVisibleTabs', () {
+    test('a TV has no Downloads entry: nothing to keep offline on a living-room screen', () async {
+      TvDetectionService.debugSetAppleTVOverride(null);
+      await TvDetectionService.getInstance(forceTv: true);
+      TvDetectionService.setForceTVSync(true);
+      addTearDown(() => TvDetectionService.setForceTVSync(false));
+
+      final ids = NavigationTab.getVisibleTabs(isOffline: false).map((tab) => tab.id);
+      expect(ids, isNot(contains(NavigationTabId.downloads)));
+      expect(ids, contains(NavigationTabId.settings));
+    });
+
     test('hides Explore until a catalog source is connected', () {
       final without = NavigationTab.getVisibleTabs(isOffline: false);
       expect(without.map((tab) => tab.id), isNot(contains(NavigationTabId.explore)));
