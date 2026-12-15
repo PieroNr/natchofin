@@ -38,6 +38,7 @@ import '../widgets/settings_builder.dart';
 import '../widgets/toolbar_scrim.dart';
 import '../widgets/tv_browse_rail.dart';
 import '../widgets/tv_spotlight_scaffold.dart';
+import '../widgets/system_clock.dart';
 import 'catalog_search_screen.dart';
 import 'libraries/state_messages.dart';
 
@@ -528,6 +529,7 @@ class ExploreScreenState extends State<ExploreScreen>
       child: Row(
         children: [
           const Spacer(),
+          const TvToolbarClock(),
           FocusableActionBar(
             key: _actionBarKey,
             onNavigateLeft: _navigateToSidebar,

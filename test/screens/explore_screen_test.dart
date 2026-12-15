@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:plezy/widgets/skeleton_media_card.dart';
 import 'package:plezy/focus/focusable_action_bar.dart';
 import 'package:plezy/mixins/refreshable.dart';
+import 'package:plezy/widgets/system_clock.dart';
 import 'package:plezy/screens/libraries/state_messages.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -554,6 +555,11 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(find.byType(SkeletonMediaCard), findsNothing);
+    });
+
+    testWidgets('TV: the toolbar shows the time, as on Home', (tester) async {
+      await _pumpExplore(tester, tv: true);
+      expect(find.byType(SystemClock), findsOneWidget);
     });
 
     testWidgets('TV: the focus parked on the toolbar while loading moves to the rows when they arrive', (tester) async {

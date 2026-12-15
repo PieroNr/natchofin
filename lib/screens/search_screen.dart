@@ -42,6 +42,7 @@ import '../widgets/focusable_tab_chip.dart';
 import '../widgets/hub_section.dart';
 import '../widgets/media_card_sliver_layout.dart';
 import '../widgets/person_search_row.dart';
+import '../widgets/system_clock.dart';
 import '../utils/focus_utils.dart';
 import 'libraries/state_messages.dart';
 import 'main_screen.dart';
@@ -1000,7 +1001,7 @@ class _SearchScreenState extends State<SearchScreen>
         child: CustomScrollView(
           primary: false,
           slivers: [
-            DesktopSliverAppBar(title: Text(t.common.search), floating: true),
+            DesktopSliverAppBar(title: Text(t.common.search), floating: true, actions: const [TvToolbarClock()]),
             SliverToBoxAdapter(
               child: SearchInputField(
                 controller: searchController,

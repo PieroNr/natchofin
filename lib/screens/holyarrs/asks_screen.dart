@@ -19,6 +19,7 @@ import '../../widgets/desktop_app_bar.dart';
 import '../../widgets/focusable_media_card.dart';
 import '../../widgets/focusable_tab_chip.dart';
 import '../../widgets/media_card_sliver_layout.dart';
+import '../../widgets/system_clock.dart';
 import '../libraries/state_messages.dart';
 import '../main_screen.dart';
 
@@ -244,7 +245,7 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
         child: CustomScrollView(
           primary: false,
           slivers: [
-            DesktopSliverAppBar(title: Text(t.navigation.asks), floating: true),
+            DesktopSliverAppBar(title: Text(t.navigation.asks), floating: true, actions: const [TvToolbarClock()]),
             if (needsSignIn)
               SliverFillRemaining(
                 hasScrollBody: false,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../utils/formatters.dart';
+import '../utils/platform_detector.dart';
 
 /// Live wall-clock label that follows the system 12/24-hour preference.
 ///
@@ -74,6 +75,28 @@ class _SystemClockState extends State<SystemClock> with WidgetsBindingObserver {
       style: widget.style,
       maxLines: 1,
       softWrap: false,
+    );
+  }
+}
+
+/// Heure dans la barre du haut des écrans principaux, sur télé seulement :
+/// l'app en plein écran y cache l'horloge du système.
+class TvToolbarClock extends StatelessWidget {
+  const TvToolbarClock({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!PlatformDetector.isTV()) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: SystemClock(
+          style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.onSurface, fontWeight: .w500),
+        ),
+      ),
     );
   }
 }
