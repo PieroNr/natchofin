@@ -55,6 +55,7 @@ class CatalogTitleLocalizer {
   /// Un film à venir reçoit souvent son titre français après coup.
   static const _freshFor = Duration(days: 30);
   static final _latin = RegExp('[A-Za-zÀ-ɏ]');
+  static const _otherAlphabets = {'ar', 'bg', 'el', 'fa', 'he', 'hi', 'ja', 'kk', 'ko', 'ru', 'th', 'uk', 'zh'};
 
   final LinkedHashMap<String, _CachedTitle> _titles = LinkedHashMap();
   final Set<String> _unknown = {};
@@ -62,7 +63,10 @@ class CatalogTitleLocalizer {
   final Queue<_Job> _waiting = Queue();
   int _running = 0;
   int _failuresInARow = 0;
-  Future<void> _writing = Future.value();
+
+  /// Commune à toutes les instances : chaque profil a la sienne, sur le même
+  /// fichier.
+  static Future<void> _writing = Future.value();
 
   /// Titres relus depuis l'appareil ; ne lève jamais.
   late final Future<void> ready = _load();
@@ -76,11 +80,12 @@ class CatalogTitleLocalizer {
 
   /// [item] sous son titre traduit s'il est déjà connu.
   CatalogItem apply(CatalogItem item) {
-    final name = _titles[_keyOf(item, language())]?.name;
+    final lang = language();
+    final name = _titles[_keyOf(item, lang)]?.name;
     if (name == null || name == item.title) return item;
     // TMDB rend le titre d'origine faute de traduction : un titre coréen ou
     // japonais serait moins lisible que celui de HolyArrs.
-    if (!_latin.hasMatch(name) && _latin.hasMatch(item.title)) return item;
+    if (!_otherAlphabets.contains(lang) && !_latin.hasMatch(name) && _latin.hasMatch(item.title)) return item;
     return item.enrichedWith(
       CatalogItem(source: item.source, kind: item.kind, title: name, ids: item.ids, altTitles: [item.title]),
     );
@@ -168,25 +173,40 @@ class CatalogTitleLocalizer {
 
   Future<void> _load() async {
     try {
-      final file = await cacheFile();
-      if (!await file.exists()) return;
-      final decoded = jsonDecode(await file.readAsString());
-      if (decoded is! Map<String, dynamic>) return;
-      for (final MapEntry(:key, :value) in decoded.entries) {
-        if (value case [final String name, final int at]) {
-          _titles[key] = _CachedTitle(name, DateTime.fromMillisecondsSinceEpoch(at));
-        }
-      }
+      _titles.addAll(await _read(await cacheFile()));
     } catch (e) {
       appLogger.d('Catalog titles unreadable', error: e);
     }
   }
 
+  static Future<Map<String, _CachedTitle>> _read(File file) async {
+    if (!await file.exists()) return const {};
+    final decoded = jsonDecode(await file.readAsString());
+    return {
+      if (decoded is Map<String, dynamic>)
+        for (final MapEntry(:key, :value) in decoded.entries)
+          if (value case [final String name, final int at])
+            key: _CachedTitle(name, DateTime.fromMillisecondsSinceEpoch(at)),
+    };
+  }
+
   Future<void> _save() => _writing = _writing.then((_) async {
     try {
-      final extra = _titles.length - maxEntries;
-      final kept = _titles.entries.skip(extra > 0 ? extra : 0);
       final file = await cacheFile();
+      // Un autre profil a pu écrire depuis : ses titres sont repris.
+      var stored = const <String, _CachedTitle>{};
+      try {
+        stored = await _read(file);
+      } catch (_) {
+        // Fichier abîmé : il est réécrit en entier.
+      }
+      final all = {
+        for (final e in stored.entries)
+          if (!_titles.containsKey(e.key)) e.key: e.value,
+        ..._titles,
+      };
+      final extra = all.length - maxEntries;
+      final kept = all.entries.skip(extra > 0 ? extra : 0);
       final temporary = File('${file.path}.tmp');
       await temporary.writeAsString(
         jsonEncode({

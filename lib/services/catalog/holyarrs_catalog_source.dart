@@ -17,6 +17,7 @@ import '../holyarrs/holyarrs_messages.dart';
 import '../holyarrs/holyarrs_row_titles.dart';
 import '../holyarrs/holyarrs_trailer.dart';
 import '../../i18n/strings.g.dart';
+import 'catalog_library_dedupe.dart';
 import 'catalog_source.dart';
 import 'catalog_title_localizer.dart';
 
@@ -69,7 +70,7 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
   /// [patience] ; passé ce délai, le titre de HolyArrs reste.
   Future<List<CatalogItem>> _localize(
     List<CatalogItem> items, {
-    Duration patience = const Duration(milliseconds: 2500),
+    Duration patience = const Duration(milliseconds: 1500),
   }) async {
     final titles = this.titles;
     if (titles == null || items.isEmpty) return items;
@@ -279,7 +280,7 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     final key = foldSearchText(q);
     final exact = [
       for (final item in mixed)
-        if ([item.title, ?item.originalTitle, ...item.altTitles].any((title) => foldSearchText(title) == key)) item,
+        if (foldedTitlesOf(item).contains(key)) item,
     ];
     return [
       ...exact,
@@ -301,7 +302,7 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     final [localized, ...related] = await _localize([
       detail.item,
       ...detail.related.take(relatedLimit),
-    ], patience: const Duration(milliseconds: 1500));
+    ], patience: const Duration(milliseconds: 700));
     return CatalogDetail(item: localized, cast: detail.cast.take(castLimit).toList(), related: related);
   }
 

@@ -274,8 +274,8 @@ class _SearchScreenState extends State<SearchScreen>
   /// Remet le focus sur la suggestion suivie : sa copie de la rangée
   /// Bibliothèque, sinon la grille.
   void _followSuggestion(CatalogItem item) {
-    final title = foldSearchText(item.title);
-    final index = _libraryItems.indexWhere((m) => m.kind == item.kind && foldSearchText(m.title) == title);
+    final titles = foldedTitlesOf(item);
+    final index = _libraryItems.indexWhere((m) => m.kind == item.kind && titles.contains(foldSearchText(m.title)));
     final row = _libraryRowKey.currentState;
     if (index >= 0 && row != null) {
       row.requestFocusAt(index);

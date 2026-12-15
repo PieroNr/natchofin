@@ -166,4 +166,31 @@ void main() {
     final localizer = build((_, _, _) async => 'Étapes');
     expect(await localizer.resolve([_item(1, 'Steps')]), isTrue);
   });
+
+  test('a reader of another alphabet gets titles in it', () async {
+    final localizer = build((_, _, _) async => 'Паразиты', language: 'ru');
+    expect(await localizer.resolve([_item(1, 'Parasite')]), isTrue);
+    expect(localizer.apply(_item(1, 'Parasite')).title, 'Паразиты');
+  });
+
+  test('two profiles saving together leave a readable file holding both', () async {
+    final a = build((_, tmdb, _) async => 'Titre $tmdb');
+    final b = build((_, tmdb, _) async => 'Titre $tmdb');
+    await (a.ready, b.ready).wait;
+    await [
+      for (var i = 0; i < 20; i++) a.resolve([_item(i, 'T')]),
+      for (var i = 100; i < 120; i++) b.resolve([_item(i, 'T')]),
+    ].wait;
+
+    final reopened = build((_, _, _) async => fail('everything is already known'));
+    expect(
+      await reopened.resolve([
+        for (var i = 0; i < 20; i++) _item(i, 'T'),
+        for (var i = 100; i < 120; i++) _item(i, 'T'),
+      ]),
+      isFalse,
+    );
+    expect(reopened.apply(_item(3, 'T')).title, 'Titre 3');
+    expect(reopened.apply(_item(110, 'T')).title, 'Titre 110');
+  });
 }

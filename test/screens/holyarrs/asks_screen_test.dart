@@ -103,7 +103,8 @@ void main() {
 
   testWidgets('the Pending filter keeps only pending asks', (tester) async {
     await _pump(tester, _source(three));
-    await tester.tap(find.text(t.holyarrs.asks.pending));
+    // Le filtre, au-dessus des pastilles qui portent le même mot.
+    await tester.tap(find.text(t.holyarrs.asks.pending).first);
     await tester.pumpAndSettle();
     expect(find.byType(FocusableMediaCard), findsOneWidget);
     expect(find.text('Pending'), findsOneWidget);
