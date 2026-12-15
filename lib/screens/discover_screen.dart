@@ -1599,7 +1599,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                                 alignment: alignLeft ? Alignment.bottomLeft : Alignment.bottomCenter,
                                 // The hero scrim washes artwork toward the scaffold
                                 // background; light themes recolor light-toned logos.
-                                logoToneTarget: logoToneTargetFor(
+                                logoToneTarget: heroLogoToneTargetFor(
                                   surface: theme.scaffoldBackgroundColor,
                                   foreground: colorScheme.onSurface,
                                 ),

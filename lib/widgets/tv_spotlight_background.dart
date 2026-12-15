@@ -242,7 +242,7 @@ class TvSpotlightBackground extends StatelessWidget {
     final theme = Theme.of(context);
     // The spotlight scrim washes artwork toward the scaffold background, so
     // light themes recolor light-toned logos to stay visible.
-    final logoToneTarget = logoToneTargetFor(
+    final logoToneTarget = heroLogoToneTargetFor(
       surface: theme.scaffoldBackgroundColor,
       foreground: theme.colorScheme.onSurface,
     );

@@ -118,6 +118,38 @@ void main() {
     aggressive.dispose();
   });
 
+  Future<Uint8List> blackWordmarkPng({bool redAccent = false}) => encodePng((c) {
+    for (var i = 0; i < 4; i++) {
+      c.drawRect(Rect.fromLTWH(30.0 + i * 65, 40, 45, 70), Paint()..color = Colors.black);
+    }
+    if (redAccent) c.drawRect(const Rect.fromLTWH(30, 115, 240, 30), Paint()..color = Colors.red);
+  });
+
+  test('a light target recolors a black wordmark so it shows on a dark backdrop', () async {
+    final png = await blackWordmarkPng();
+    final image = await resolveImage(ToneMappedLogoImage(bounded(png), target: const Color(0xFFEDEDED)));
+    final px = await straightPixels(image);
+    image.dispose();
+
+    var opaque = 0;
+    for (var i = 0; i < px.length; i += 4) {
+      if (px[i + 3] != 255) continue;
+      opaque++;
+      expect(px[i], greaterThan(220), reason: 'opaque pixel at byte $i should match the light target');
+    }
+    expect(opaque, greaterThan(0));
+  });
+
+  test('a light target leaves white, self-backed and partly colored logos unchanged', () async {
+    for (final png in [await whiteWordmarkPng(), await selfBackedDiscPng(), await blackWordmarkPng(redAccent: true)]) {
+      final mapped = await resolveImage(ToneMappedLogoImage(bounded(png), target: const Color(0xFFEDEDED)));
+      final plain = await resolveImage(bounded(png));
+      expect(await straightPixels(mapped), await straightPixels(plain));
+      mapped.dispose();
+      plain.dispose();
+    }
+  });
+
   test('plain and tone-mapped variants occupy distinct cache entries', () async {
     final png = await whiteWordmarkPng();
     final inner = bounded(png);

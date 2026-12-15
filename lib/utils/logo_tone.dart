@@ -125,6 +125,54 @@ LogoTone analyzeLogoTone(ByteData rgba, int width, int height, {int stride = 1})
   return LogoTone.backed;
 }
 
+/// Whether a logo is dark ink on transparency, with nothing light or colored
+/// of its own: black on a dark backdrop it vanishes. Same **straight-alpha**
+/// input and [stride] as [analyzeLogoTone].
+///
+/// Deliberately strict. A dark disc or plate carries light text, and a colored
+/// mark stays readable, so either one disqualifies the frame.
+bool isDarkInkLogo(ByteData rgba, int width, int height, {int stride = 1}) {
+  final bytes = rgba.buffer.asUint8List(rgba.offsetInBytes, rgba.lengthInBytes);
+  var sampled = 0, opaque = 0, dark = 0, light = 0;
+  for (var y = 0; y < height; y += stride) {
+    for (var x = 0; x < width; x += stride) {
+      sampled++;
+      final i = (y * width + x) * 4;
+      if (bytes[i + 3] < 32) continue;
+      opaque++;
+      final luma = _luma(bytes[i], bytes[i + 1], bytes[i + 2]);
+      if (luma < 64) {
+        dark++;
+      } else if (luma >= 153) {
+        light++;
+      }
+    }
+  }
+  if (opaque * 50 < sampled) return false; // <2% coverage
+  return dark * 100 >= opaque * 90 && light * 100 <= opaque * 2;
+}
+
+/// Bakes a dark-surface-adapted copy of a [isDarkInkLogo] frame: straight-alpha
+/// RGBA in, premultiplied RGBA out, dark pixels moved to [targetArgb] with a
+/// smooth ramp over the mid tones. Alpha is preserved.
+Uint8List remapDarkInk(ByteData rgba, {required int targetArgb}) {
+  final out = Uint8List.fromList(rgba.buffer.asUint8List(rgba.offsetInBytes, rgba.lengthInBytes));
+  final target = [(targetArgb >> 16) & 0xFF, (targetArgb >> 8) & 0xFF, targetArgb & 0xFF];
+  for (var i = 0; i < out.length; i += 4) {
+    final a = out[i + 3];
+    // Full weight up to 64 luma, none from 128.
+    final w = ((128 - _luma(out[i], out[i + 1], out[i + 2])) * 4).clamp(0, 255);
+    for (var c = 0; c < 3; c++) {
+      final value = out[i + c] + (target[c] - out[i + c]) * w ~/ 255;
+      out[i + c] = value * a ~/ 255;
+    }
+  }
+  return out;
+}
+
+/// Rec.601 integer luma.
+int _luma(int r, int g, int b) => (r * 77 + g * 150 + b * 29) >> 8;
+
 /// Whether most of either neutral tone is enclosed by the opposite one.
 ///
 /// Four scans (left, right, up, down) each record, per neutral pixel, the

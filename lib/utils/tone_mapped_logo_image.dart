@@ -19,6 +19,16 @@ Color? logoToneTargetFor({required Color surface, required Color foreground}) {
   return surface.computeLuminance() > 0.5 ? foreground : null;
 }
 
+/// Remap target for a title logo in a hero, over [surface].
+///
+/// Same as [logoToneTargetFor] on a light backdrop. On a dark one the target is
+/// the light [foreground], so a black title logo, which Jellyfin serves for
+/// some films, is recolored instead of vanishing.
+Color? heroLogoToneTargetFor({required Color surface, required Color foreground}) {
+  if (surface.computeLuminance() > 0.5) return foreground;
+  return foreground.computeLuminance() > 0.5 ? foreground : null;
+}
+
 /// Cache key for [ToneMappedLogoImage]: the wrapped provider's key plus the
 /// remap target and policy, so plain, light-adapted, and
 /// differently-configured variants of the same artwork occupy distinct
@@ -55,6 +65,9 @@ class ToneMappedLogoKey {
 /// [remapLightNeutral] copy targeting [target]. Backed logos ([LogoTone.backed]:
 /// dark, colored, or carrying their own light/dark contrast), animated
 /// images, and anything that fails to analyze decode unchanged.
+///
+/// A light [target] means a dark backdrop and reverses the job: only logos in
+/// dark ink ([isDarkInkLogo]) are recolored.
 ///
 /// The readback and remap are a one-time per-entry cost at logo decode sizes
 /// (≈65k pixels bounded by the guide cell budget); nothing runs per frame.
@@ -152,14 +165,20 @@ class ToneMappedLogoImage extends ImageProvider<ToneMappedLogoKey> {
     if (image.width * image.height > _maxRemapPixels) return null;
     final data = await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
     if (data == null) return null;
-    final tone = analyzeLogoTone(data, image.width, image.height, stride: 2);
-    final remappable =
-        tone == LogoTone.lightMonochrome ||
-        tone == LogoTone.lightAccented ||
-        (remapMixed && tone == LogoTone.lightMixed);
-    if (!remappable) return null;
+    final Uint8List mapped;
+    if (target.computeLuminance() > 0.5) {
+      if (!isDarkInkLogo(data, image.width, image.height, stride: 2)) return null;
+      mapped = remapDarkInk(data, targetArgb: target.toARGB32());
+    } else {
+      final tone = analyzeLogoTone(data, image.width, image.height, stride: 2);
+      final remappable =
+          tone == LogoTone.lightMonochrome ||
+          tone == LogoTone.lightAccented ||
+          (remapMixed && tone == LogoTone.lightMixed);
+      if (!remappable) return null;
 
-    final mapped = remapLightNeutral(data, targetArgb: target.toARGB32());
+      mapped = remapLightNeutral(data, targetArgb: target.toARGB32());
+    }
     final buffer = await ui.ImmutableBuffer.fromUint8List(mapped);
     final descriptor = ui.ImageDescriptor.raw(
       buffer,

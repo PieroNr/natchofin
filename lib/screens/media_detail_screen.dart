@@ -4223,7 +4223,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     // The hero scrim washes the backdrop toward the scaffold background, so a
     // light theme needs light-toned clear logos recolored to stay visible.
     final theme = Theme.of(context);
-    final logoToneTarget = logoToneTargetFor(
+    final logoToneTarget = heroLogoToneTargetFor(
       surface: theme.scaffoldBackgroundColor,
       foreground: theme.colorScheme.onSurface,
     );
