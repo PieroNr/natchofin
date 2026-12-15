@@ -25,6 +25,7 @@ import '../providers/watch_state_store.dart';
 import '../services/download_storage_service.dart';
 import '../services/settings_service.dart';
 import 'catalog_context_menu.dart';
+import 'focus_scrolling_text.dart';
 import 'settings_builder.dart';
 import 'watched_indicator.dart';
 import '../utils/content_utils.dart';
@@ -713,16 +714,11 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
                 )
               else
                 ExcludeSemantics(
-                  child: Text(
-                    switch (item) {
-                      MediaPlaylist(:final title) => title,
-                      final MediaItem episode when _impliesShowTitle(episode) => episode.title ?? episode.displayTitle,
-                      _ => (item as MediaItem).displayTitle,
-                    },
-                    maxLines: 1,
-                    overflow: .ellipsis,
-                    style: MediaCard._gridTitleStyle,
-                  ),
+                  child: FocusScrollingText(switch (item) {
+                    MediaPlaylist(:final title) => title,
+                    final MediaItem episode when _impliesShowTitle(episode) => episode.title ?? episode.displayTitle,
+                    _ => (item as MediaItem).displayTitle,
+                  }, style: MediaCard._gridTitleStyle),
                 ),
               if (item is MediaPlaylist)
                 _MediaCardHelpers.buildPlaylistMeta(context, item)
@@ -1607,17 +1603,17 @@ class _ClickableTextState extends State<_ClickableText> {
       button: true,
       onTap: widget.onTap,
       excludeSemantics: true,
-      child: Text(
-        widget.text,
-        maxLines: 1,
-        overflow: .ellipsis,
-        style: isKeyboard
-            ? baseStyle
-            : baseStyle.copyWith(
+      child: isKeyboard
+          ? FocusScrollingText(widget.text, style: baseStyle)
+          : Text(
+              widget.text,
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: baseStyle.copyWith(
                 decoration: _isHovered ? TextDecoration.underline : null,
                 decorationColor: baseStyle.color,
               ),
-      ),
+            ),
     );
 
     if (isKeyboard) return text;
