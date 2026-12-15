@@ -1502,7 +1502,7 @@
       "partiallyAvailable": "Partiellement disponible",
       "availableIn4k": "4K disponible",
       "requested": "Demandé",
-      "pendingApproval": "En attente d'approbation",
+      "pendingApproval": "En attente",
       "processing": "En cours de traitement",
       "declined": "Refusé",
       "requestFailed": "Échec de la demande",

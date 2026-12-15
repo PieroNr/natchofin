@@ -2933,7 +2933,7 @@ class _Translations$explore$badge$fr extends Translations$explore$badge$en {
 	@override String get partiallyAvailable => 'Partiellement disponible';
 	@override String get availableIn4k => '4K disponible';
 	@override String get requested => 'Demandé';
-	@override String get pendingApproval => 'En attente d\'approbation';
+	@override String get pendingApproval => 'En attente';
 	@override String get processing => 'En cours de traitement';
 	@override String get declined => 'Refusé';
 	@override String get requestFailed => 'Échec de la demande';
@@ -4879,7 +4879,7 @@ extension on TranslationsFr {
 			'explore.badge.partiallyAvailable' => 'Partiellement disponible',
 			'explore.badge.availableIn4k' => '4K disponible',
 			'explore.badge.requested' => 'Demandé',
-			'explore.badge.pendingApproval' => 'En attente d\'approbation',
+			'explore.badge.pendingApproval' => 'En attente',
 			'explore.badge.processing' => 'En cours de traitement',
 			'explore.badge.declined' => 'Refusé',
 			'explore.badge.requestFailed' => 'Échec de la demande',
