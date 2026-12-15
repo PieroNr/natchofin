@@ -13,6 +13,7 @@ void main() {
   test('foldSearchText ignores case and accents', () {
     expect(foldSearchText("L'Odyssée"), foldSearchText("l'odyssee"));
     expect(foldSearchText('Amélie'), 'amelie');
+    expect(foldSearchText('Sœurs'), 'soeurs');
   });
 
   group('normalizeSearchText', () {

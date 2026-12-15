@@ -39,4 +39,20 @@ void main() {
     ], library);
     expect(kept, hasLength(3));
   });
+
+  test('a copy known under its original title is recognised', () {
+    final copies = [
+      testMediaItem(id: 'c', backend: MediaBackend.jellyfin, kind: MediaKind.movie, title: 'Steps', year: 2026),
+    ];
+    final item = CatalogItem(
+      source: CatalogSourceId.holyarrs,
+      kind: MediaKind.movie,
+      title: 'Sœurs de sort',
+      altTitles: const ['Steps'],
+      year: 2026,
+      ids: const CatalogItemIds(tmdb: 1),
+      serverState: const CatalogServerState(availability: CatalogAvailability.available),
+    );
+    expect(withoutLibraryCopies([item], copies), isEmpty);
+  });
 }

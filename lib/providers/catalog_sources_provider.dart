@@ -38,6 +38,7 @@ import 'trackers_provider.dart';
 import '../utils/platform_detector.dart';
 import '../utils/app_logger.dart';
 import 'holyarrs_account_provider.dart';
+import '../services/catalog/catalog_title_localizer.dart';
 import '../services/catalog/holyarrs_catalog_source.dart';
 
 typedef PlexDiscoverSessionSupplier = Future<PlexDiscoverSession?> Function();
@@ -99,7 +100,10 @@ class _CatalogSourceBinding<Client extends Object, Source extends CatalogSource>
 /// every source appears and disappears with its owning account connection
 /// (which also drives the Explore tab's visibility).
 class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifierMixin {
-  CatalogSourcesProvider({this.plexSessionSupplier});
+  CatalogSourcesProvider({this.plexSessionSupplier, this.titleLocalizer});
+
+  /// Titres du catalogue HolyArrs dans la langue de l'app.
+  final CatalogTitleLocalizer? titleLocalizer;
 
   final PlexDiscoverSessionSupplier? plexSessionSupplier;
   final _CatalogSourceBinding<PlexDiscoverSession, PlexCatalogSource> _plex = _CatalogSourceBinding(
@@ -120,8 +124,8 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
     MdblistCatalogSource.new,
   );
   final _CatalogSourceBinding<SeerrClient, SeerrCatalogSource> _seerr = _CatalogSourceBinding(SeerrCatalogSource.new);
-  final _CatalogSourceBinding<HolyArrsAccountProvider, HolyArrsCatalogSource> _holyArrs = _CatalogSourceBinding(
-    (account) => HolyArrsCatalogSource(account.request, baseUrl: account.baseUrl),
+  late final _CatalogSourceBinding<HolyArrsAccountProvider, HolyArrsCatalogSource> _holyArrs = _CatalogSourceBinding(
+    (account) => HolyArrsCatalogSource(account.request, baseUrl: account.baseUrl, titles: titleLocalizer),
   );
   HolyArrsAccountProvider? _holyArrsAccount;
   int _profileBindingGeneration = 0;

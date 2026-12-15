@@ -1,13 +1,18 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../connection/connection_registry.dart';
 import '../focus/covered_route_focus_boundary.dart';
 import '../focus/key_event_utils.dart';
+import '../i18n/strings.g.dart';
 import '../media/ids.dart';
+import '../media/media_backend.dart';
 import '../media/media_server_client.dart';
 import '../profiles/active_profile_provider.dart';
 import '../profiles/plex_home_service.dart';
@@ -32,6 +37,9 @@ import '../screens/video_player_screen.dart';
 import '../services/api_cache.dart';
 import '../services/agent_control_service.dart';
 import '../services/catalog/catalog_library_matcher.dart';
+import '../services/catalog/catalog_title_localizer.dart';
+import '../services/jellyfin_client.dart';
+import '../services/multi_server_manager.dart';
 import '../services/music/music_playback_service.dart';
 import '../services/music/music_playback_service_impl.dart';
 import '../services/music/music_session_store.dart';
@@ -49,8 +57,27 @@ import 'settings_shortcut.dart';
 import '../branding.dart';
 import '../providers/holyarrs_account_provider.dart';
 
+/// Les titres du catalogue dans la langue de l'app, demandés au Jellyfin du
+/// profil : HolyArrs ne les donne qu'en anglais.
+CatalogTitleLocalizer _createTitleLocalizer(MultiServerManager servers) => CatalogTitleLocalizer(
+  language: () {
+    final code = LocaleSettings.currentLocale.languageCode;
+    return code == 'en' ? null : code;
+  },
+  cacheFile: () async => File(p.join((await getApplicationSupportDirectory()).path, 'catalog_titles.json')),
+  lookup: (kind, tmdb, language) {
+    final jellyfin = servers.visibleOnlineClients.values
+        .whereType<JellyfinClient>()
+        .where((client) => client.backend == MediaBackend.jellyfin)
+        .firstOrNull;
+    if (jellyfin == null) throw StateError('no Jellyfin server online');
+    return jellyfin.fetchLocalizedTitle(kind, tmdb, language: language, country: language == 'fr' ? 'FR' : null);
+  },
+);
+
 CatalogSourcesProvider _createCatalogSourcesProvider(BuildContext context) {
   return CatalogSourcesProvider(
+    titleLocalizer: _createTitleLocalizer(context.read<MultiServerProvider>().serverManager),
     plexSessionSupplier: () => resolvePlexDiscoverSession(
       activeProfile: context.read<ActiveProfileProvider>(),
       connections: context.read<ConnectionRegistry>(),

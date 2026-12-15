@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,7 @@ import '../holyarrs/holyarrs_row_titles.dart';
 import '../holyarrs/holyarrs_trailer.dart';
 import '../../i18n/strings.g.dart';
 import 'catalog_source.dart';
+import 'catalog_title_localizer.dart';
 
 /// Erreur de l'Explorateur dont le texte s'affiche tel quel à l'écran.
 class HolyArrsCatalogError implements Exception {
@@ -37,12 +39,15 @@ typedef HolyArrsRequest =
 /// détaillée par `/metadata`. Pas de liste de suivi (les demandes arrivent
 /// par leur propre parcours).
 class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
-  HolyArrsCatalogSource(this._request, {this.baseUrl});
+  HolyArrsCatalogSource(this._request, {this.baseUrl, this.titles});
 
   final HolyArrsRequest _request;
 
   /// Adresse de HolyArrs, pour rendre absolues ses images `/api/v1/artwork/…`.
   final String? baseUrl;
+
+  /// Titres dans la langue de l'app ; absent, ceux de HolyArrs restent.
+  final CatalogTitleLocalizer? titles;
   final WatchlistChangeNotifier _watchlist = WatchlistChangeNotifier();
   final Map<String, CatalogPage> _hubCache = {};
 
@@ -57,6 +62,26 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
 
   @override
   bool get supportsWatchlist => false;
+
+  CatalogItem _localized(CatalogItem item) => titles?.apply(item) ?? item;
+
+  /// [items] sous leur titre traduit, en attendant les manquants au plus
+  /// [patience] ; passé ce délai, le titre de HolyArrs reste.
+  Future<List<CatalogItem>> _localize(
+    List<CatalogItem> items, {
+    Duration patience = const Duration(milliseconds: 2500),
+  }) async {
+    final titles = this.titles;
+    if (titles == null || items.isEmpty) return items;
+    await titles.resolve(items, urgent: true).timeout(patience, onTimeout: () => false);
+    return titles.applyAll(items);
+  }
+
+  /// Les rangées s'affichent tout de suite ; leurs titres manquants arrivent
+  /// ensuite, en un seul rechargement.
+  Future<void> _localizeInBackground(List<CatalogItem> items) async {
+    if (await titles?.resolve(items) ?? false) _watchlist.notify();
+  }
 
   Future<(Map<String, dynamic>?, Object?)> _tryGet(String path) async {
     try {
@@ -106,6 +131,7 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     // Mes demandes s'ajoutent en tête quand il y en a ; leur échec ne
     // bloque pas l'Explorateur.
     final myAsks = _tryMyAsks();
+    await titles?.ready;
     final results = await Future.wait([_tryGet('/api/v1/explore/head'), _tryGet('/api/v1/explore/new')]);
     final (head, headError) = results[0];
     final (fresh, freshError) = results[1];
@@ -140,13 +166,13 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
         CatalogHub(
           id: myAsksHubId,
           title: t.holyarrs.ask.myAsks,
-          page: CatalogPage(items: asked),
+          page: CatalogPage(items: asked.map(_localized).toList()),
         ),
       for (final hub in [..._hubsOf(head?['head']), ..._hubsOf(fresh?['rows'])])
         CatalogHub(
           id: hub.id,
           title: hub.title,
-          page: CatalogPage(items: hub.page.items.map(withAskState).toList()),
+          page: CatalogPage(items: hub.page.items.map(withAskState).map(_localized).toList()),
           style: hub.style,
         ),
     ];
@@ -168,6 +194,7 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     _hubCache
       ..clear()
       ..addEntries(unique.map((h) => MapEntry(h.id, h.page)));
+    unawaited(_localizeInBackground([for (final hub in unique) ...hub.page.items]));
     return [
       for (final hub in unique)
         CatalogHub(
@@ -185,7 +212,11 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     final start = (page - 1) * limit;
     if (start >= all.length) return const CatalogPage(items: []);
     final end = (start + limit).clamp(0, all.length);
-    return CatalogPage(items: all.sublist(start, end), hasMore: end < all.length, totalResults: all.length);
+    return CatalogPage(
+      items: all.sublist(start, end).map(_localized).toList(),
+      hasMore: end < all.length,
+      totalResults: all.length,
+    );
   }
 
   @override
@@ -203,10 +234,13 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     if (q.length < 2) return const [];
     final items = (await _get('/api/v1/search/suggest', query: {'q': q, 'kind': 'all'}))['items'];
     if (items is! List) return const [];
-    return [
-      for (final i in items)
-        if (i is Map<String, dynamic>) ?holyArrsSuggestItem(i, baseUrl: baseUrl),
-    ].map(withKnownAsk).toList();
+    return _localize(
+      [
+        for (final i in items)
+          if (i is Map<String, dynamic>) ?holyArrsSuggestItem(i, baseUrl: baseUrl),
+      ].map(withKnownAsk).toList(),
+      patience: const Duration(seconds: 1),
+    );
   }
 
   @override
@@ -233,17 +267,19 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
       lookup('/api/v1/shows/lookup', 'shows', MediaKind.show),
     ).wait;
     if (movies == null && shows == null) throw HolyArrsCatalogError(holyArrsErrorMessage(failure!));
-    final mixed = <CatalogItem>[];
+    final found = <CatalogItem>[];
     final m = movies ?? const <CatalogItem>[];
     final s = shows ?? const <CatalogItem>[];
     for (var i = 0; i < m.length || i < s.length; i++) {
-      if (i < m.length) mixed.add(m[i]);
-      if (i < s.length) mixed.add(s[i]);
+      if (i < m.length) found.add(m[i]);
+      if (i < s.length) found.add(s[i]);
     }
+    final mixed = await _localize(found);
+    // Le titre exact compte dans toutes ses langues.
     final key = foldSearchText(q);
     final exact = [
       for (final item in mixed)
-        if (foldSearchText(item.title) == key) item,
+        if ([item.title, ?item.originalTitle, ...item.altTitles].any((title) => foldSearchText(title) == key)) item,
     ];
     return [
       ...exact,
@@ -262,11 +298,11 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
     };
     if (tmdb == null || kind == null) return CatalogDetail(item: item);
     final detail = holyArrsDetail(item, await _get('/api/v1/metadata/$kind/$tmdb'), baseUrl: baseUrl);
-    return CatalogDetail(
-      item: detail.item,
-      cast: detail.cast.take(castLimit).toList(),
-      related: detail.related.take(relatedLimit).toList(),
-    );
+    final [localized, ...related] = await _localize([
+      detail.item,
+      ...detail.related.take(relatedLimit),
+    ], patience: const Duration(milliseconds: 1500));
+    return CatalogDetail(item: localized, cast: detail.cast.take(castLimit).toList(), related: related);
   }
 
   /// La bande-annonce d'un film ou d'une série ; null quand HolyArrs n'en a
@@ -408,17 +444,17 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
 
   Future<List<CatalogItem>> _tryMyAsks() async {
     try {
-      return await fetchMyAsks();
+      return await _fetchAsks({'mine': '1'});
     } catch (_) {
       return const [];
     }
   }
 
-  Future<List<CatalogItem>> fetchMyAsks() => _fetchAsks({'mine': '1'});
+  Future<List<CatalogItem>> fetchMyAsks() async => _localize(await _fetchAsks({'mine': '1'}));
 
   /// Mes demandes arrivées en bibliothèque, les plus récentes d'abord.
-  Future<List<CatalogItem>> fetchReadyAsks({int limit = 20}) =>
-      _fetchAsks({'mine': '1', 'state': 'available', 'limit': '$limit'});
+  Future<List<CatalogItem>> fetchReadyAsks({int limit = 20}) async =>
+      _localize(await _fetchAsks({'mine': '1', 'state': 'available', 'limit': '$limit'}));
 
   Future<List<CatalogItem>> _fetchAsks(Map<String, String> query) async {
     final body = await _get('/api/v1/asks', query: query);

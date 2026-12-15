@@ -104,9 +104,11 @@ String normalizeSearchText(String? value) {
   return nfkc(value).toLowerCase().replaceAll(_searchSeparatorPattern, ' ').trim();
 }
 
-/// [normalizeSearchText] sans les accents : « Odyssée » et « odyssee »
-/// donnent la même clé.
-String foldSearchText(String? value) => nfkd(normalizeSearchText(value)).replaceAll(RegExp(r'[\u0300-\u036f]'), '');
+/// [normalizeSearchText] sans les accents ni les ligatures : « Odyssée » et
+/// « odyssee », « Sœurs » et « soeurs » donnent la même clé.
+String foldSearchText(String? value) => nfkd(
+  normalizeSearchText(value),
+).replaceAll(RegExp(r'[\u0300-\u036f]'), '').replaceAll('œ', 'oe').replaceAll('æ', 'ae');
 
 double _scoreNormalizedField(_NormalizedSearchQuery query, String candidate) {
   if (candidate == query.text) return 1000;
