@@ -40,6 +40,12 @@ const bool downloadsOnTvEnabled = false;
 /// [downloadsOnTvEnabled].
 bool downloadsAvailableHere() => !PlatformDetector.isAppleTV() && (downloadsOnTvEnabled || !PlatformDetector.isTV());
 
+/// Sur télé, une bibliothèque se limite à ce qui sert depuis le canapé : ni
+/// collections, ni listes de lecture, ni gestion des bibliothèques, ni lecture
+/// aléatoire. Ailleurs, tout reste.
+const bool fullLibraryToolsOnTvEnabled = false;
+bool fullLibraryToolsHere() => fullLibraryToolsOnTvEnabled || !PlatformDetector.isTV();
+
 /// « Regarder ensemble » et la télécommande compagnon de Plezy, qui passent
 /// par des services Plezy.
 const bool watchTogetherEnabled = false;

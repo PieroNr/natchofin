@@ -715,7 +715,7 @@ void main() {
     expect(find.byTooltip(t.common.options), findsNothing);
   });
 
-  testWidgets('TV keeps Manage, Shuffle and Refresh direct', (tester) async {
+  testWidgets('TV shows Refresh alone, and neither collections nor playlists', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     final harness = await _Harness.create(
       _GatedPreferences({
@@ -729,9 +729,31 @@ void main() {
     await harness.pump(tester, viewport: const Size(960, 540));
 
     expect(tester.takeException(), isNull);
-    _expectActionOrder(tester, [t.libraries.manageLibraries, t.libraries.shuffleLibrary, t.common.refresh]);
+    _expectActionOrder(tester, [t.common.refresh]);
+    expect(find.byTooltip(t.libraries.manageLibraries), findsNothing);
+    expect(find.byTooltip(t.libraries.shuffleLibrary), findsNothing);
     expect(find.byTooltip(t.libraries.libraryOptions), findsNothing);
+    expect(find.widgetWithText(FocusableTabChip, t.libraries.tabs.browse), findsOneWidget);
+    expect(find.widgetWithText(FocusableTabChip, t.libraries.tabs.collections), findsNothing);
+    expect(find.widgetWithText(FocusableTabChip, t.libraries.tabs.playlists), findsNothing);
     expect(find.byTooltip(t.common.options), findsNothing);
+  });
+
+  testWidgets('TV opens the first tab when the remembered one is hidden', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    final harness = await _Harness.create(
+      _GatedPreferences({
+        'selected_library_key': _libraryA.globalKey,
+        'library_tab_${_libraryA.globalKey}': LibraryTabType.playlists.name,
+      }),
+      libraryOrder: const [_libraryA],
+    );
+    addTearDown(harness.dispose);
+
+    await harness.pump(tester, viewport: const Size(960, 540));
+
+    expect(tester.takeException(), isNull);
+    expect(harness.controller(tester).index, 0);
   });
 
   testWidgets('keyboard Select on the narrow toolbar menu focuses its first entry and Back returns to it', (

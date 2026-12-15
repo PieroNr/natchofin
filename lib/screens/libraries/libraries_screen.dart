@@ -33,6 +33,7 @@ import '../../services/storage_service.dart';
 import '../../mixins/refreshable.dart';
 import '../../i18n/strings.g.dart';
 import 'library_server_label.dart';
+import '../../branding.dart';
 import 'state_messages.dart';
 import 'tabs/library_browse_tab.dart';
 import 'tabs/library_recommended_tab.dart';
@@ -44,13 +45,19 @@ import 'tabs/base_library_tab.dart';
 enum LibraryTabType { recommended, browse, collections, playlists, genres }
 
 List<LibraryTabType> visibleLibraryTabs(MediaLibrary library) {
-  if (library.isShared) return [LibraryTabType.browse, LibraryTabType.playlists];
+  final fullTools = fullLibraryToolsHere();
+  if (library.isShared) return [LibraryTabType.browse, if (fullTools) LibraryTabType.playlists];
   // Genres filter the library's own type; only movie and show libraries
   // browse a type both backends tag with genres.
   final hasGenres = library.kind == MediaKind.movie || library.kind == MediaKind.show;
   return [
     for (final tab in LibraryTabType.values)
-      if (tab != LibraryTabType.genres || hasGenres) tab,
+      if (switch (tab) {
+        LibraryTabType.genres => hasGenres,
+        LibraryTabType.collections || LibraryTabType.playlists => fullTools,
+        LibraryTabType.recommended || LibraryTabType.browse => true,
+      })
+        tab,
   ];
 }
 
@@ -898,7 +905,7 @@ class _LibrariesScreenState extends State<LibrariesScreen>
     // the list changes shape: Library options comes and goes with Browse, and
     // Manage and Refresh with the window width.
     List<FocusableAction> appBarActions() => [
-      if (allLibraries.isNotEmpty && !collapseSecondaryActions)
+      if (allLibraries.isNotEmpty && !collapseSecondaryActions && fullLibraryToolsHere())
         FocusableAction(
           debugLabel: 'libraries_manage',
           icon: Symbols.edit_rounded,
@@ -938,7 +945,9 @@ class _LibrariesScreenState extends State<LibrariesScreen>
                 )
               : null,
         ),
-      if (selectedLibrary != null && MediaListPlaybackLauncher.canShuffleLibrary(selectedLibrary))
+      if (fullLibraryToolsHere() &&
+          selectedLibrary != null &&
+          MediaListPlaybackLauncher.canShuffleLibrary(selectedLibrary))
         FocusableAction(
           debugLabel: 'libraries_shuffle',
           icon: Symbols.shuffle_rounded,
