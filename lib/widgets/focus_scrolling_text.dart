@@ -89,17 +89,20 @@ class _ScrollingLineState extends State<_ScrollingLine> with SingleTickerProvide
   Widget build(BuildContext context) {
     if (_done) return Text(widget.text, maxLines: 1, overflow: .ellipsis, style: widget.style);
     final direction = Directionality.of(context) == TextDirection.ltr ? -1.0 : 1.0;
-    return ClipRect(
-      child: AnimatedBuilder(
-        animation: _progress,
-        builder: (context, child) =>
-            Transform.translate(offset: Offset(direction * _progress.value * widget.distance, 0), child: child),
-        child: OverflowBox(
-          alignment: AlignmentDirectional.centerStart,
-          minWidth: 0,
-          maxWidth: double.infinity,
-          fit: OverflowBoxFit.deferToChild,
-          child: Text(widget.text, maxLines: 1, softWrap: false, style: widget.style),
+    // Le défilement ne redessine que cette ligne, pas l'affiche au-dessus.
+    return RepaintBoundary(
+      child: ClipRect(
+        child: AnimatedBuilder(
+          animation: _progress,
+          builder: (context, child) =>
+              Transform.translate(offset: Offset(direction * _progress.value * widget.distance, 0), child: child),
+          child: OverflowBox(
+            alignment: AlignmentDirectional.centerStart,
+            minWidth: 0,
+            maxWidth: double.infinity,
+            fit: OverflowBoxFit.deferToChild,
+            child: Text(widget.text, maxLines: 1, softWrap: false, style: widget.style),
+          ),
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 /// Classification of a channel-logo frame for theme-adaptive rendering.
@@ -133,35 +134,40 @@ LogoTone analyzeLogoTone(ByteData rgba, int width, int height, {int stride = 1})
 /// mark stays readable, so either one disqualifies the frame.
 bool isDarkInkLogo(ByteData rgba, int width, int height, {int stride = 1}) {
   final bytes = rgba.buffer.asUint8List(rgba.offsetInBytes, rgba.lengthInBytes);
-  var sampled = 0, opaque = 0, dark = 0, light = 0;
+  final total = ((width + stride - 1) ~/ stride) * ((height + stride - 1) ~/ stride);
+  var opaque = 0, dark = 0, other = 0;
   for (var y = 0; y < height; y += stride) {
     for (var x = 0; x < width; x += stride) {
-      sampled++;
       final i = (y * width + x) * 4;
       if (bytes[i + 3] < 32) continue;
       opaque++;
       final luma = _luma(bytes[i], bytes[i + 1], bytes[i + 2]);
-      if (luma < 64) {
+      // Luma alone misses dark saturated ink: pure blue reads 28, blood red 59.
+      if (luma >= 153 || _chroma(bytes[i], bytes[i + 1], bytes[i + 2]) > _kInkChroma) {
+        // Past 2% of the whole frame the verdict is settled: white logos, the
+        // common case, stop after a few rows.
+        if (++other * 50 > total) return false;
+      } else if (luma < 64) {
         dark++;
-      } else if (luma >= 153) {
-        light++;
       }
     }
   }
-  if (opaque * 50 < sampled) return false; // <2% coverage
-  return dark * 100 >= opaque * 90 && light * 100 <= opaque * 2;
+  if (opaque * 50 < total) return false; // <2% coverage
+  return dark * 100 >= opaque * 90 && other * 50 <= opaque;
 }
 
 /// Bakes a dark-surface-adapted copy of a [isDarkInkLogo] frame: straight-alpha
 /// RGBA in, premultiplied RGBA out, dark pixels moved to [targetArgb] with a
-/// smooth ramp over the mid tones. Alpha is preserved.
+/// smooth ramp over the mid tones. A small colored accent keeps its pixels.
+/// Alpha is preserved.
 Uint8List remapDarkInk(ByteData rgba, {required int targetArgb}) {
   final out = Uint8List.fromList(rgba.buffer.asUint8List(rgba.offsetInBytes, rgba.lengthInBytes));
   final target = [(targetArgb >> 16) & 0xFF, (targetArgb >> 8) & 0xFF, targetArgb & 0xFF];
   for (var i = 0; i < out.length; i += 4) {
     final a = out[i + 3];
-    // Full weight up to 64 luma, none from 128.
-    final w = ((128 - _luma(out[i], out[i + 1], out[i + 2])) * 4).clamp(0, 255);
+    // Full weight up to 64 luma, none from 128 or on colored pixels.
+    final colored = _chroma(out[i], out[i + 1], out[i + 2]) > _kInkChroma;
+    final w = colored ? 0 : ((128 - _luma(out[i], out[i + 1], out[i + 2])) * 4).clamp(0, 255);
     for (var c = 0; c < 3; c++) {
       final value = out[i + c] + (target[c] - out[i + c]) * w ~/ 255;
       out[i + c] = value * a ~/ 255;
@@ -169,6 +175,12 @@ Uint8List remapDarkInk(ByteData rgba, {required int targetArgb}) {
   }
   return out;
 }
+
+/// Channel spread above which dark ink counts as colored. Absolute, because
+/// relative saturation is unstable near black.
+const int _kInkChroma = 48;
+
+int _chroma(int r, int g, int b) => math.max(r, math.max(g, b)) - math.min(r, math.min(g, b));
 
 /// Rec.601 integer luma.
 int _luma(int r, int g, int b) => (r * 77 + g * 150 + b * 29) >> 8;

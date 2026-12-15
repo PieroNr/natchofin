@@ -150,6 +150,30 @@ void main() {
     }
   });
 
+  test('a light target leaves dark saturated logos their color', () async {
+    for (final color in const [Color(0xFFB20710), Color(0xFF0000FF), Color(0xFF8B0000)]) {
+      final png = await encodePng((c) => c.drawRect(const Rect.fromLTWH(30, 40, 240, 70), Paint()..color = color));
+      final mapped = await resolveImage(ToneMappedLogoImage(bounded(png), target: const Color(0xFFEDEDED)));
+      final plain = await resolveImage(bounded(png));
+      expect(await straightPixels(mapped), await straightPixels(plain), reason: '$color');
+      mapped.dispose();
+      plain.dispose();
+    }
+  });
+
+  test('a tiny red accent keeps its color while the black ink turns light', () async {
+    final png = await encodePng((c) {
+      c.drawRect(const Rect.fromLTWH(30, 40, 240, 70), Paint()..color = Colors.black);
+      c.drawRect(const Rect.fromLTWH(30, 120, 12, 12), Paint()..color = const Color(0xFFFF0000));
+    });
+    final image = await resolveImage(ToneMappedLogoImage(bounded(png), target: const Color(0xFFEDEDED)));
+    final px = await straightPixels(image);
+    image.dispose();
+    int at(int x, int y) => (y * 300 + x) * 4;
+    expect(px[at(100, 70)], greaterThan(220));
+    expect(px.sublist(at(36, 126), at(36, 126) + 3), [255, 0, 0]);
+  });
+
   test('plain and tone-mapped variants occupy distinct cache entries', () async {
     final png = await whiteWordmarkPng();
     final inner = bounded(png);
