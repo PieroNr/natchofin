@@ -1,7 +1,7 @@
 import 'dart:async';
+import '../platform/io.dart' show Platform;
 import '../branding.dart';
 import '../media/ids.dart';
-import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';

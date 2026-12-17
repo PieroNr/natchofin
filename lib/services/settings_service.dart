@@ -1,10 +1,10 @@
 import 'dart:convert';
+import '../platform/io.dart';
 import '../media/ids.dart';
 import '../media/playback_rate.dart';
 import '../media/video_zoom.dart';
 import '../media/media_version_preference.dart';
 import '../media/media_source_info.dart' show PlaybackExtras;
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';

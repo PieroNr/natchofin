@@ -860,6 +860,8 @@
     "pipButton": "Billede-i-billede-tilstand",
     "aspectRatioButton": "Billedformat",
     "ambientLighting": "Omgivelsesbelysning",
+    "castButton": "Cast til en enhed",
+    "castingTo": "Afspiller på ${device}",
     "fullscreenButton": "Fuldskærm",
     "exitFullscreenButton": "Forlad fuldskærm",
     "alwaysOnTopButton": "Altid øverst",

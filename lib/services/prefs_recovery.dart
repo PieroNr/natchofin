@@ -1,10 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../platform/io.dart';
 import '../models/seerr/seerr_session.dart';
 import '../utils/app_logger.dart';
 import '../utils/log_redaction_manager.dart';

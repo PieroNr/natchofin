@@ -1,5 +1,5 @@
-import 'dart:io' show Platform;
 import 'package:flutter/services.dart';
+import '../platform/io.dart' show Platform;
 import 'fullscreen_state_manager.dart';
 
 /// Windows-only native window wrapper for behavior that lives in the Win32

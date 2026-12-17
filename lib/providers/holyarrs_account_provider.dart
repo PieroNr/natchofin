@@ -27,12 +27,9 @@ enum HolyArrsAccountStatus {
 
 /// Compte HolyArrs de l'appareil, partagé par toute l'app.
 class HolyArrsAccountProvider extends ChangeNotifier {
-  HolyArrsAccountProvider({
-    HolyArrsAuthService? auth,
-    this._store = const HolyArrsSessionStore(),
-    String baseUrl = holyArrsDefaultBaseUrl,
-  }) : _auth = auth ?? HolyArrsAuthService(),
-       _baseUrl = normalizeHolyArrsBaseUrl(baseUrl);
+  HolyArrsAccountProvider({HolyArrsAuthService? auth, this._store = const HolyArrsSessionStore(), String? baseUrl})
+    : _auth = auth ?? HolyArrsAuthService(),
+      _baseUrl = normalizeHolyArrsBaseUrl(baseUrl ?? resolveHolyArrsBaseUrl());
 
   final HolyArrsAuthService _auth;
   final HolyArrsSessionStore _store;

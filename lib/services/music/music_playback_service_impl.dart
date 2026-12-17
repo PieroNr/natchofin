@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show ValueListenable, visibleForTesting;
 import 'package:flutter/widgets.dart';
 import 'package:os_media_controls/os_media_controls.dart';
 
+import '../../platform/io.dart' show Platform;
 import '../../database/app_database.dart';
 import '../../i18n/strings.g.dart';
 import '../../media/ids.dart';

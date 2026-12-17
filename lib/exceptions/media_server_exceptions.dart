@@ -1,7 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:http/http.dart';
+
+import '../platform/io.dart';
 
 /// Sealed base for backend-agnostic media-server exceptions. Both Plex and
 /// Jellyfin auth/HTTP layers throw subtypes from this hierarchy so consumers

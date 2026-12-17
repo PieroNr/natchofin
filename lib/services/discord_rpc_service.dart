@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:dart_discord_presence/dart_discord_presence.dart';
 import 'package:flutter/foundation.dart';
 
+import '../platform/discord_presence.dart';
 import '../media/media_item.dart';
 import '../media/media_kind.dart';
 import '../media/media_server_client.dart';

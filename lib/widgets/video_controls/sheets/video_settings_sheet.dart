@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +10,7 @@ import 'package:path/path.dart' as path;
 
 import 'package:provider/provider.dart';
 
+import '../../../platform/io.dart';
 import '../../../models/shader_preset.dart';
 import '../../../media/ids.dart';
 import '../../../media/media_file_info.dart';
@@ -806,6 +806,10 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
     return context.tryGetMediaClientForServer(serverIdOrNull(_state.serverId));
   }
 
+  /// Un navigateur ne laisse la main ni sur la sortie audio ni sur le filtre
+  /// de l'image : ces réglages n'y feraient rien.
+  bool get _isBrowser => widget.player.playerType == 'browser';
+
   Widget _buildMenuView() {
     final sleepTimer = SleepTimerService();
     final isDesktop = PlatformDetector.isDesktop(context);
@@ -862,13 +866,14 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
           },
         ),
 
-        _SettingsMenuItem(
-          icon: Symbols.sync_rounded,
-          title: t.videoSettings.audioSync,
-          valueText: formatSyncOffset(_audioSyncOffset.toDouble()),
-          isHighlighted: _audioSyncOffset != 0,
-          onTap: () => _openSyncBar(isSubtitle: false),
-        ),
+        if (!_isBrowser)
+          _SettingsMenuItem(
+            icon: Symbols.sync_rounded,
+            title: t.videoSettings.audioSync,
+            valueText: formatSyncOffset(_audioSyncOffset.toDouble()),
+            isHighlighted: _audioSyncOffset != 0,
+            onTap: () => _openSyncBar(isSubtitle: false),
+          ),
 
         _SettingsMenuItem(
           icon: Symbols.subtitles_rounded,
@@ -903,7 +908,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
           title: t.videoControls.autoPlayNext,
         ),
 
-        if (isDesktop)
+        if (isDesktop && !_isBrowser)
           StreamBuilder<AudioDevice>(
             stream: widget.player.streams.audioDevice,
             initialData: widget.player.state.audioDevice,
@@ -933,25 +938,27 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
         // it reports notApplicable. iOS covers iPhone, iPad, and Apple TV.
         if (Platform.isIOS) _AudioRenderingModeItem(player: widget.player),
 
-        _SettingsToggleItem(
-          pref: SettingsService.audioNormalization,
-          icon: Symbols.graphic_eq_rounded,
-          title: t.videoSettings.audioNormalization,
-          // Normalization wins over passthrough; say so where passthrough
-          // exists.
-          subtitle: PlatformDetector.supportsAudioPassthrough()
-              ? t.videoSettings.audioNormalizationDisablesPassthrough
-              : null,
-          onAfterWrite: widget.player.setAudioNormalization,
-        ),
+        if (!_isBrowser)
+          _SettingsToggleItem(
+            pref: SettingsService.audioNormalization,
+            icon: Symbols.graphic_eq_rounded,
+            title: t.videoSettings.audioNormalization,
+            // Normalization wins over passthrough; say so where passthrough
+            // exists.
+            subtitle: PlatformDetector.supportsAudioPassthrough()
+                ? t.videoSettings.audioNormalizationDisablesPassthrough
+                : null,
+            onAfterWrite: widget.player.setAudioNormalization,
+          ),
 
-        _SettingsMenuItem(
-          icon: Symbols.speaker_group_rounded,
-          title: t.settings.audioChannelLimit,
-          valueText: audioChannelLimitLabel(_displayedAudioChannelLimit),
-          isHighlighted: _displayedAudioChannelLimit != AudioChannelLimit.original,
-          onTap: () => _navigateTo(_SettingsView.audioChannelLimit),
-        ),
+        if (!_isBrowser)
+          _SettingsMenuItem(
+            icon: Symbols.speaker_group_rounded,
+            title: t.settings.audioChannelLimit,
+            valueText: audioChannelLimitLabel(_displayedAudioChannelLimit),
+            isHighlighted: _displayedAudioChannelLimit != AudioChannelLimit.original,
+            onTap: () => _navigateTo(_SettingsView.audioChannelLimit),
+          ),
 
         // Shader Preset (MPV only)
         if (_state.shaderService != null && _state.shaderService!.isSupported)
@@ -986,11 +993,12 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
           ),
 
         // Performance Overlay Toggle
-        _SettingsToggleItem(
-          pref: SettingsService.showPerformanceOverlay,
-          icon: Symbols.analytics_rounded,
-          title: t.videoSettings.performanceOverlay,
-        ),
+        if (!_isBrowser)
+          _SettingsToggleItem(
+            pref: SettingsService.showPerformanceOverlay,
+            icon: Symbols.analytics_rounded,
+            title: t.videoSettings.performanceOverlay,
+          ),
 
         // File Info for the playing item (#2229), the same breakdown as the
         // library's File Info entry. Read-only, so Watch Together guests get it.

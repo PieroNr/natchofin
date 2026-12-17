@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 import 'holyarrs_config.dart';
@@ -9,7 +10,16 @@ import 'holyarrs_session.dart';
 
 /// Ouvre et entretient la session HolyArrs avec les identifiants Jellyfin.
 class HolyArrsAuthService {
-  HolyArrsAuthService({http.Client Function()? clientFactory}) : _clientFactory = clientFactory ?? http.Client.new;
+  HolyArrsAuthService({http.Client Function()? clientFactory, this.browserSession = kIsWeb})
+    : _clientFactory = clientFactory ?? http.Client.new;
+
+  /// Dans un navigateur, un seul cookie HolyArrs sert à tous les profils, et
+  /// le mot de passe n'est jamais gardé : la machine peut être celle d'un
+  /// autre. Une session expirée redemande donc la connexion.
+  final bool browserSession;
+
+  /// Personne à qui appartient le cookie du navigateur, une fois vérifié.
+  int? _browserUserId;
 
   final http.Client Function() _clientFactory;
 
@@ -22,7 +32,7 @@ class HolyArrsAuthService {
   /// `POST /api/v1/auth/media-server/jellyfin`, puis `GET /api/v1/auth/me`.
   Future<HolyArrsSession> signIn({required String baseUrl, required String userName, required String password}) async {
     final base = normalizeHolyArrsBaseUrl(baseUrl);
-    final client = HolyArrsHttpClient(baseUrl: base, client: _clientFactory());
+    final client = HolyArrsHttpClient(baseUrl: base, client: _clientFactory(), browserSession: browserSession);
     try {
       final login = await client.send(
         'POST',
@@ -30,7 +40,7 @@ class HolyArrsAuthService {
         jsonBody: {'name': userName, 'password': password},
       );
       if (login.statusCode != 200) throw HolyArrsRejected(login.statusCode, _errorOf(login));
-      final cookie = client.cookie;
+      final cookie = browserSession ? HolyArrsHttpClient.browserCookie : client.cookie;
       if (cookie == null) throw const HolyArrsRejected(200, 'no session cookie');
       final loginBody = _json(login);
       client.csrf = _string(loginBody['csrf']);
@@ -39,10 +49,11 @@ class HolyArrsAuthService {
       if (me.statusCode != 200) throw HolyArrsRejected(me.statusCode, _errorOf(me));
       final who = _json(me);
       final id = who['id'];
+      if (browserSession) _browserUserId = id is num ? id.toInt() : 0;
       return HolyArrsSession(
         baseUrl: base,
         userName: userName,
-        password: password,
+        password: browserSession ? '' : password,
         cookieName: client.cookieName,
         cookie: client.cookie ?? cookie,
         csrf: _string(who['csrf']) ?? client.csrf ?? '',
@@ -70,7 +81,7 @@ class HolyArrsAuthService {
     Map<String, String>? query,
     void Function(HolyArrsSession)? onSessionChanged,
   }) async {
-    var current = session;
+    var current = browserSession ? await _claimBrowserSession(session) : session;
     var response = await _once(current, method, path, jsonBody, query, (s) => current = s);
     if (response.statusCode == 401) {
       current = await _renew(current);
@@ -81,7 +92,28 @@ class HolyArrsAuthService {
     return response;
   }
 
+  /// Le cookie du navigateur peut être celui d'un autre profil : avant la
+  /// première requête, HolyArrs dit à qui il est. Jamais de demande au nom de
+  /// quelqu'un d'autre.
+  Future<HolyArrsSession> _claimBrowserSession(HolyArrsSession session) async {
+    if (_browserUserId == session.userId) return session;
+    final me = await _once(session, 'GET', '/api/v1/auth/me', null, null, (_) {});
+    if (me.statusCode == 401) throw const HolyArrsSessionExpired('browser session ended');
+    if (me.statusCode != 200) throw HolyArrsRejected(me.statusCode, _errorOf(me));
+    final who = _json(me);
+    final id = who['id'];
+    if (id is! num || id.toInt() != session.userId) {
+      throw const HolyArrsSessionExpired('browser signed in as someone else');
+    }
+    _browserUserId = session.userId;
+    return session.copyWith(csrf: _string(who['csrf']));
+  }
+
   Future<HolyArrsSession> _renew(HolyArrsSession expired) {
+    if (browserSession) {
+      _browserUserId = null;
+      throw const HolyArrsSessionExpired('browser session ended');
+    }
     final key = '${expired.baseUrl}|${expired.userName}|${expired.cookie}';
     return _renewing[key] ??= () async {
       try {
@@ -96,6 +128,7 @@ class HolyArrsAuthService {
   }
 
   Future<void> signOut(HolyArrsSession session) async {
+    _browserUserId = null;
     try {
       await _once(session, 'POST', '/api/v1/auth/logout', null, null, (_) {});
     } on HolyArrsException {
@@ -117,6 +150,7 @@ class HolyArrsAuthService {
       cookieName: session.cookieName,
       cookie: session.cookie,
       csrf: session.csrf,
+      browserSession: browserSession,
     );
     try {
       final response = await client.send(method, path, jsonBody: jsonBody, query: query);

@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../platform/io.dart';
 import '../media/media_server_client.dart';
 import '../services/device_performance.dart';
 import '../utils/media_image_helper.dart';

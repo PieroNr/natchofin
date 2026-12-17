@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../platform/io.dart';
 import '../utils/platform_detector.dart';
 import 'dpad_navigator.dart';
 import 'focus_navigation_intent.dart';

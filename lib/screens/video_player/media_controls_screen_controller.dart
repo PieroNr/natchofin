@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
+import '../../platform/io.dart';
 import '../../media/media_item.dart';
 import '../../media/media_item_types.dart';
 import '../../media/media_server_client.dart';

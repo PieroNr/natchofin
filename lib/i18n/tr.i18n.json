@@ -860,6 +860,8 @@
     "pipButton": "Pencere İçinde Pencere modu",
     "aspectRatioButton": "En boy oranı",
     "ambientLighting": "Ortam aydınlatması",
+    "castButton": "Bir cihaza yayınla",
+    "castingTo": "${device} cihazında oynatılıyor",
     "fullscreenButton": "Tam ekrana geç",
     "exitFullscreenButton": "Tam ekrandan çık",
     "alwaysOnTopButton": "Her zaman üstte",

@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../platform/io.dart';
 import 'happy_eyeballs.dart';
 
 /// One `WebSocket.connect` with an owner.

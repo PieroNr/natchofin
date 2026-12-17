@@ -1,8 +1,8 @@
-import 'dart:io' show Platform;
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 
+import '../platform/io.dart' show Platform;
 import '../utils/platform_detector.dart';
 
 typedef AppExitApplication = Future<ui.AppExitResponse> Function(ui.AppExitType exitType, int exitCode);

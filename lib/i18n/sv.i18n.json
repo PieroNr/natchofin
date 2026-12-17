@@ -860,6 +860,8 @@
     "pipButton": "Bild-i-bild-läge",
     "aspectRatioButton": "Bildförhållande",
     "ambientLighting": "Ambientbelysning",
+    "castButton": "Casta till en enhet",
+    "castingTo": "Spelas på ${device}",
     "fullscreenButton": "Aktivera helskärm",
     "exitFullscreenButton": "Avsluta helskärm",
     "alwaysOnTopButton": "Alltid överst",

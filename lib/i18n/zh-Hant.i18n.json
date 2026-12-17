@@ -857,6 +857,8 @@
     "pipButton": "子母畫面模式",
     "aspectRatioButton": "寬高比",
     "ambientLighting": "氛圍燈光",
+    "castButton": "投放到裝置",
+    "castingTo": "正在 ${device} 上播放",
     "fullscreenButton": "進入全螢幕",
     "exitFullscreenButton": "退出全螢幕",
     "alwaysOnTopButton": "視窗置頂",

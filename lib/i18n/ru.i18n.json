@@ -866,6 +866,8 @@
     "pipButton": "Режим «картинка в картинке»",
     "aspectRatioButton": "Соотношение сторон",
     "ambientLighting": "Фоновая подсветка",
+    "castButton": "Транслировать на устройство",
+    "castingTo": "Воспроизводится на ${device}",
     "fullscreenButton": "Полноэкранный режим",
     "exitFullscreenButton": "Выйти из полноэкранного режима",
     "alwaysOnTopButton": "Всегда поверх",

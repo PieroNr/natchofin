@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../platform/io.dart';
 import '../../models/trackers/anime_lists_mapping.dart';
 import '../../models/trackers/fribb_mapping_row.dart';
 import '../../utils/abortable_http_request.dart';

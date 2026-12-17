@@ -860,6 +860,8 @@
     "pipButton": "Mode image dans l’image",
     "aspectRatioButton": "Format d'image",
     "ambientLighting": "Éclairage ambiant",
+    "castButton": "Diffuser sur un appareil",
+    "castingTo": "Lecture sur ${device}",
     "fullscreenButton": "Passer en mode plein écran",
     "exitFullscreenButton": "Quitter le mode plein écran",
     "alwaysOnTopButton": "Toujours au premier plan",

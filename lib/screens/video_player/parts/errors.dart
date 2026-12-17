@@ -27,6 +27,10 @@ extension _VideoPlayerErrorMethods on VideoPlayerScreenState {
     // A sidecar subtitle fetch can also log a status, but it never raises the
     // end-file error this handler is wired to, so a latched status belongs to
     // the primary media open.
+    if (err.cause == PlayerError.browserCannotPlay && !_serverLimitFallbackUsed && _retryRequestForFailure() != null) {
+      unawaited(_reopenAsServerLimitTranscode());
+      return;
+    }
     final action = resolvePlaybackFailureAction(
       cause: err.cause,
       fatalHttpStatuses: _fatalHttpStatuses,

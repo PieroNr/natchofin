@@ -1,4 +1,4 @@
-import 'dart:io';
+import '../platform/io.dart';
 import '../media/ids.dart';
 
 import 'package:path/path.dart' as p;

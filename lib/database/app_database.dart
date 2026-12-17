@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+import '../platform/io.dart';
 import '../media/ids.dart';
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 
+import 'executor_native.dart' if (dart.library.js_interop) 'executor_web.dart';
 import 'tables.dart';
 import 'plex_metadata_recovery.dart';
 import 'tvos_database_recovery_store.dart';
@@ -90,6 +90,8 @@ class AppDatabase extends _$AppDatabase {
     TvosDatabaseRecoveryStore? recoveryStore,
     TvosDatabaseRecoveryPriorInstallEvidence? priorInstallEvidence,
   }) async {
+    final browserExecutor = openBrowserDatabase();
+    if (browserExecutor != null) return _openInBrowser(await browserExecutor);
     final file = databaseFile ?? await _resolveProductionDatabaseFile();
     if (!await file.parent.exists()) {
       await file.parent.create(recursive: true);
@@ -105,7 +107,7 @@ class AppDatabase extends _$AppDatabase {
 
     final prefs = preferences ?? await BaseSharedPreferencesService.sharedCache();
     final store = recoveryStore ?? TvosDatabaseRecoveryStore(prefs, isTvos: isTvos);
-    final database = AppDatabase._((executorFactory ?? _createNativeDatabase)(file), recoveryStore: store);
+    final database = AppDatabase._((executorFactory ?? createDatabaseExecutor)(file), recoveryStore: store);
     try {
       if (!isTvos) {
         // Drift executors open lazily. Force the connection through setup and
@@ -133,6 +135,18 @@ class AppDatabase extends _$AppDatabase {
       await database.close();
       rethrow;
     }
+  }
+
+  static Future<AppDatabaseBootstrap> _openInBrowser(QueryExecutor executor) async {
+    final prefs = await BaseSharedPreferencesService.sharedCache();
+    final database = AppDatabase._(executor, recoveryStore: TvosDatabaseRecoveryStore(prefs, isTvos: false));
+    try {
+      await database.customStatement('PRAGMA foreign_keys = ON');
+    } catch (_) {
+      await database.close();
+      rethrow;
+    }
+    return AppDatabaseBootstrap(database: database, recoveryOutcome: TvosDatabaseRecoveryOutcome.notApplicable);
   }
 
   /// Wraps one complete registry identity mutation. Nested registry helpers
@@ -1446,19 +1460,6 @@ Future<void> _removeOrphanedDatabaseSidecars(File databaseFile) async {
       appLogger.w('Unable to remove orphaned database sidecar ${sidecar.path}', error: error, stackTrace: stackTrace);
     }
   }
-}
-
-QueryExecutor _createNativeDatabase(File file) {
-  return NativeDatabase.createInBackground(
-    file,
-    setup: (db) {
-      db.execute('PRAGMA journal_mode=WAL');
-      db.execute('PRAGMA synchronous=NORMAL');
-      // Enforce ProfileConnections → Connections cascades.
-      // SQLite requires this on every connection — it is not persisted.
-      db.execute('PRAGMA foreign_keys = ON');
-    },
-  );
 }
 
 /// Move the legacy desktop DB from `Documents/` to `ApplicationSupport/`.

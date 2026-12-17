@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 import '../../i18n/strings.g.dart';
@@ -17,11 +18,16 @@ class HolyArrsHttpClient {
     this.cookieName = sessionCookieName,
     this.cookie,
     this.csrf,
+    this.browserSession = kIsWeb,
   }) : _http = client ?? http.Client();
 
   /// Nom de base du cookie. HolyArrs ajoute `_<port>` quand l'adresse porte
   /// un port (`cookieNameFor` côté serveur).
   static const String sessionCookieName = 'holyarrs_session';
+
+  /// Valeur gardée à la place du cookie dans un navigateur, qui le range et
+  /// l'envoie lui-même sans le laisser lire.
+  static const String browserCookie = 'browser';
   static const Duration timeout = Duration(seconds: 15);
 
   /// Langue des titres et résumés renvoyés par HolyArrs : celle de l'app.
@@ -33,13 +39,16 @@ class HolyArrsHttpClient {
   String? cookie;
   String? csrf;
 
+  /// Le navigateur tient le cookie de session : l'app ne l'envoie ni ne le lit.
+  final bool browserSession;
+
   Future<http.Response> send(String method, String path, {Object? jsonBody, Map<String, String>? query}) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
     final request = http.Request(method, uri)
       ..headers['Accept'] = 'application/json'
       ..headers['Accept-Language'] = acceptLanguage();
     final current = cookie;
-    if (current != null && current.isNotEmpty) request.headers['Cookie'] = '$cookieName=$current';
+    if (!browserSession && current != null && current.isNotEmpty) request.headers['Cookie'] = '$cookieName=$current';
     final token = csrf;
     if (method != 'GET' && method != 'HEAD' && token != null && token.isNotEmpty) {
       request.headers['X-CSRF-Token'] = token;
@@ -60,7 +69,7 @@ class HolyArrsHttpClient {
       if (e is HolyArrsException) rethrow;
       throw HolyArrsUnreachable(e.toString());
     }
-    _captureCookie(response);
+    if (!browserSession) _captureCookie(response);
     return response;
   }
 

@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../../platform/io.dart';
 import 'tracker_constants.dart';
 
 enum TrackerApiFailureCategory { graphqlErrors }

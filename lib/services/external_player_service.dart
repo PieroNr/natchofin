@@ -1,6 +1,6 @@
 import 'dart:async';
+import '../platform/io.dart';
 import '../media/ids.dart';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

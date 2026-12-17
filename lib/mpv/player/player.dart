@@ -1,5 +1,4 @@
-import 'dart:io' show Platform;
-
+import '../../platform/io.dart' show Platform;
 import '../../models/audio_channel_limit.dart';
 import '../../media/playback_rate.dart';
 import '../models.dart';
@@ -9,6 +8,7 @@ import 'player_native.dart';
 import 'player_state.dart';
 import 'player_streams.dart';
 import 'platform/player_linux.dart';
+import 'platform/player_web.dart';
 import 'platform/player_windows.dart';
 import 'video_decoder_hold.dart';
 
@@ -430,6 +430,7 @@ abstract class Player {
     if (Platform.isLinux) {
       return PlayerLinux();
     }
+    if (createWebPlayer() case final player?) return player;
     throw UnsupportedError('Player is not supported on this platform');
   }
 
@@ -448,6 +449,7 @@ abstract class Player {
     if (Platform.isAndroid || Platform.isMacOS || Platform.isIOS || Platform.isWindows || Platform.isLinux) {
       return PlayerNative.audio();
     }
+    if (createWebPlayer(audioOnly: true) case final player?) return player;
     throw UnsupportedError('Player is not supported on this platform');
   }
 }

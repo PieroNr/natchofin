@@ -860,6 +860,8 @@
     "pipButton": "Bild-in-Bild-Modus",
     "aspectRatioButton": "Seitenverhältnis",
     "ambientLighting": "Umgebungsbeleuchtung",
+    "castButton": "Auf ein Gerät streamen",
+    "castingTo": "Wiedergabe auf ${device}",
     "fullscreenButton": "Vollbild aktivieren",
     "exitFullscreenButton": "Vollbild verlassen",
     "alwaysOnTopButton": "Immer im Vordergrund",

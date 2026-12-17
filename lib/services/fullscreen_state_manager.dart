@@ -1,6 +1,7 @@
-import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:window_manager/window_manager.dart';
+import '../platform/browser_fullscreen.dart';
+import '../platform/io.dart' show Platform;
 import '../utils/platform_detector.dart';
 import 'macos_window_service.dart';
 import 'native_window_service.dart';
@@ -19,6 +20,9 @@ class FullscreenStateManager extends ChangeNotifier with WindowListener {
   bool _scopeOwnsFullscreen = false;
 
   bool get isFullscreen => _isFullscreen;
+
+  /// Une fenêtre de bureau, ou un navigateur qui sait le faire.
+  static bool get supported => PlatformDetector.isDesktopOS() || browserFullscreenSupported;
 
   /// Whether the fullscreen currently active was entered while a scope opened
   /// by [beginScope] was on screen.
@@ -62,7 +66,7 @@ class FullscreenStateManager extends ChangeNotifier with WindowListener {
 
   /// Toggle fullscreen state, handling maximized-to-fullscreen transition on Windows/Linux
   Future<void> toggleFullscreen() async {
-    if (!PlatformDetector.isDesktopOS()) return;
+    if (!supported) return;
 
     final isCurrentlyFullscreen = await _platformIsFullscreen();
     await _platformSetFullscreen(!isCurrentlyFullscreen);
@@ -70,14 +74,14 @@ class FullscreenStateManager extends ChangeNotifier with WindowListener {
 
   /// Enter fullscreen, preserving maximized state on Windows/Linux for restoration on exit.
   Future<void> enterFullscreen() async {
-    if (!PlatformDetector.isDesktopOS()) return;
+    if (!supported) return;
 
     await _platformSetFullscreen(true);
   }
 
   /// Exit fullscreen, restoring maximized state if needed
   Future<void> exitFullscreen() async {
-    if (!PlatformDetector.isDesktopOS()) return;
+    if (!supported) return;
 
     await _platformSetFullscreen(false);
   }
@@ -87,7 +91,7 @@ class FullscreenStateManager extends ChangeNotifier with WindowListener {
   /// Returns whether fullscreen consumed the request. Querying the native
   /// source avoids relying on listener state that may still be catching up.
   Future<bool> exitFullscreenIfActive() async {
-    if (!PlatformDetector.isDesktopOS()) return false;
+    if (!supported) return false;
 
     final isActive = await _platformIsFullscreen();
     if (!isActive) return false;
@@ -96,13 +100,15 @@ class FullscreenStateManager extends ChangeNotifier with WindowListener {
     return true;
   }
 
-  Future<bool> _platformIsFullscreen() {
+  Future<bool> _platformIsFullscreen() async {
+    if (kIsWeb) return browserIsFullscreen();
     if (Platform.isMacOS) return MacOSWindowService.isFullscreen();
     if (Platform.isWindows) return NativeWindowService.isFullScreen();
     return windowManager.isFullScreen();
   }
 
   Future<void> _platformSetFullscreen(bool value) async {
+    if (kIsWeb) return browserSetFullscreen(value);
     if (Platform.isMacOS) {
       if (value) {
         await MacOSWindowService.enterFullscreen();
@@ -131,6 +137,11 @@ class FullscreenStateManager extends ChangeNotifier with WindowListener {
   }
 
   void startMonitoring() {
+    if (kIsWeb && !_isListening) {
+      _isListening = true;
+      watchBrowserFullscreen(setFullscreen);
+      return;
+    }
     if (!_shouldMonitor() || _isListening) return;
 
     // Use window_manager listener for Windows/Linux

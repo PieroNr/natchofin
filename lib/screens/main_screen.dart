@@ -1,9 +1,9 @@
 import 'dart:async';
+import '../platform/io.dart' show Platform, exit;
 import '../media/ids.dart';
 import '../media/media_server_client.dart';
 import '../navigation/main_screen_scope.dart';
 import '../navigation/page_refresh_shortcut.dart';
-import 'dart:io' show Platform, exit;
 
 export '../navigation/main_screen_scope.dart'
     show MainScreenFocusScope, MainScreenScopeAspect, SideNavigationBleedBuilder;

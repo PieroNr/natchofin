@@ -866,6 +866,8 @@
     "pipButton": "Tryb obraz w obrazie",
     "aspectRatioButton": "Proporcje",
     "ambientLighting": "Oświetlenie otoczenia",
+    "castButton": "Przesyłaj na urządzenie",
+    "castingTo": "Odtwarzanie na ${device}",
     "fullscreenButton": "Wejdź w pełny ekran",
     "exitFullscreenButton": "Wyjdź z pełnego ekranu",
     "alwaysOnTopButton": "Zawsze na wierzchu",

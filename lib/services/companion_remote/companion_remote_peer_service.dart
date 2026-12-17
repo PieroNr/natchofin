@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:web_socket_channel/io.dart';
+import '../../platform/io.dart';
 import '../../utils/future_extensions.dart';
 
 import '../../i18n/strings.g.dart';

@@ -1,11 +1,11 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as path;
 import 'package:provider/provider.dart';
 
+import '../platform/io.dart';
 import '../models/audio_channel_limit.dart';
 import '../models/external_player_models.dart';
 import '../models/hotkey_model.dart';

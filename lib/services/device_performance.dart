@@ -1,10 +1,10 @@
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 
+import '../platform/io.dart';
 import '../utils/async_singleton.dart';
 import '../utils/device_channel.dart';
 import '../utils/platform_detector.dart';

@@ -3,7 +3,8 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
-import 'package:flutter/painting.dart' show ImageProvider;
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/painting.dart' show ImageProvider, NetworkImage;
 
 import '../media/media_source_info.dart';
 import 'image_cache_service.dart';
@@ -19,7 +20,7 @@ typedef TrickplaySheetImageBuilder = ImageProvider Function(String url);
 typedef TrickplaySheetCacheWarmer = Future<void> Function(String url);
 
 ImageProvider _defaultSheetImageBuilder(String url) =>
-    CachedNetworkImageProvider(url, cacheManager: PlexImageCacheManager.instance);
+    kIsWeb ? NetworkImage(url) : CachedNetworkImageProvider(url, cacheManager: PlexImageCacheManager.instance);
 
 Future<void> _defaultSheetCacheWarmer(String url) => PlexImageCacheManager.instance.getFileStream(url).drain<void>();
 

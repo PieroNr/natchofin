@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:io' show InternetAddress, InternetAddressType, Platform;
 import 'package:flutter/foundation.dart';
+import '../platform/io.dart' show InternetAddress, InternetAddressType, Platform;
 import 'storage_service.dart';
 import 'plex_client.dart';
 import '../exceptions/media_server_exceptions.dart';

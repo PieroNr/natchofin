@@ -857,6 +857,8 @@
     "pipButton": "画中画",
     "aspectRatioButton": "宽高比",
     "ambientLighting": "氛围灯光",
+    "castButton": "投放到设备",
+    "castingTo": "正在 ${device} 上播放",
     "fullscreenButton": "进入全屏",
     "exitFullscreenButton": "退出全屏",
     "alwaysOnTopButton": "窗口置顶",

@@ -860,6 +860,8 @@
     "pipButton": "Kép a képben mód",
     "aspectRatioButton": "Méretarány",
     "ambientLighting": "Környezeti megvilágítás",
+    "castButton": "Átküldés eszközre",
+    "castingTo": "Lejátszás itt: ${device}",
     "fullscreenButton": "Teljes képernyős mód bekapcsolása",
     "exitFullscreenButton": "Teljes képernyős mód kikapcsolása",
     "alwaysOnTopButton": "Mindig legfelül",

@@ -1,7 +1,8 @@
 import 'dart:async' show Timer;
-import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
+
+import '../../../platform/io.dart' show Platform;
 
 /// A 1x1 pixel widget that continuously repaints to keep Flutter's frame clock
 /// active on Linux, where GTK's frame clock goes idle and freezes animations.

@@ -1,6 +1,7 @@
 import 'dart:async' show StreamSubscription, Timer, unawaited;
-import 'dart:io' show Platform;
 
+import '../../platform/browser_cast.dart';
+import '../../platform/io.dart' show Platform;
 import '../../media/ids.dart';
 
 import 'package:flutter/gestures.dart'
@@ -1004,11 +1005,12 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
       onHide: _cancelEdgeAdjustmentGesture,
       onPause: _cancelEdgeAdjustmentGesture,
     );
+    if (FullscreenStateManager.supported) bindListenable(FullscreenStateManager(), _onFullscreenStateChanged);
+    bindListenable(BrowserCast.instance, _onCastChanged);
     if (PlatformDetector.isDesktopOS()) {
       // Fullscreen chrome (the button icon, the macOS traffic lights) follows
       // the manager on every desktop OS: window_manager never sees the Windows
       // transition, which goes through the native Win32 channel (#2267).
-      bindListenable(FullscreenStateManager(), _onFullscreenStateChanged);
       windowManager.addListener(this);
       _initAlwaysOnTopState();
     }
@@ -1164,6 +1166,8 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
     _setControlsState(() {});
     if (Platform.isMacOS) _updateTrafficLightVisibility();
   }
+
+  void _onCastChanged() => _setControlsState(() {});
 
   void _onEdgeAdjustmentPipChanged() {
     final isInPip = _pipService.isPipActive.value;

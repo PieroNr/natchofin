@@ -1,12 +1,11 @@
 import 'dart:async' show unawaited;
 
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import '../platform/io.dart';
 import '../models/shader_preset.dart';
 import '../utils/app_logger.dart';
 

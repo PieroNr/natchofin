@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../platform/io.dart';
 import 'app_logger.dart';
 import 'future_extensions.dart';
 import 'isolate_helper.dart';

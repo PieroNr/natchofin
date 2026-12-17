@@ -1,9 +1,8 @@
-import 'dart:io' show HttpClient, Platform;
-
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:win_http/win_http.dart';
 
+import '../platform/io.dart' show HttpClient, Platform;
 import 'app_logger.dart';
 import 'happy_eyeballs.dart';
 import 'managed_http_client.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
+import '../platform/io.dart' show Platform;
 import '../media/ids.dart';
-import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 

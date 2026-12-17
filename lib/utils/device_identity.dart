@@ -1,9 +1,8 @@
-import 'dart:io';
-
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:unorm_dart/unorm_dart.dart';
 
+import '../platform/io.dart';
 import 'app_logger.dart';
 import 'platform_detector.dart';
 

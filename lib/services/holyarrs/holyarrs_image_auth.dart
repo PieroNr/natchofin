@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 /// Cookie de session pour les images servies par HolyArrs
 /// (`/api/v1/artwork/…`), que le chargeur d'images doit présenter.
 ///
@@ -22,7 +24,8 @@ class HolyArrsImageAuth {
   static Map<String, String> headersFor(String url) {
     final base = _base;
     final cookie = _cookieHeader;
-    if (base == null || cookie == null) return const {};
+    // Un navigateur joint lui-même le cookie et interdit de l'écrire.
+    if (kIsWeb || base == null || cookie == null) return const {};
     final target = Uri.tryParse(url);
     if (target == null) return const {};
     final sameOrigin =

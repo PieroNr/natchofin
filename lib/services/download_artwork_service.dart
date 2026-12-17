@@ -1,4 +1,4 @@
-import 'dart:io';
+import '../platform/io.dart';
 import '../media/ids.dart';
 
 import '../media/download_resolution.dart';

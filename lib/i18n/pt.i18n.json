@@ -860,6 +860,8 @@
     "pipButton": "Modo Picture-in-Picture",
     "aspectRatioButton": "Proporção",
     "ambientLighting": "Iluminação ambiente",
+    "castButton": "Transmitir para um dispositivo",
+    "castingTo": "Reproduzindo em ${device}",
     "fullscreenButton": "Entrar em tela cheia",
     "exitFullscreenButton": "Sair da tela cheia",
     "alwaysOnTopButton": "Sempre no topo",

@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/foundation.dart';
 
+import '../platform/io.dart';
 import 'app_logger.dart';
 
 /// Android 13+ `POST_NOTIFICATIONS` runtime permission, routed through

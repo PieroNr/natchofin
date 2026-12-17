@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show listEquals, protected, visibleForTesting;
 import 'package:flutter/services.dart';
 
+import '../../platform/io.dart' show Platform;
 import '../../models/audio_channel_limit.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/track_label_builder.dart';
@@ -203,7 +203,9 @@ abstract class PlayerBase with PlayerStreamControllersMixin implements Player {
   static int _nativeInstanceCounter = 0;
   final int nativeInstanceId = ++_nativeInstanceCounter;
 
-  static const _maximumDurationMilliseconds = 9223372036854775;
+  /// Largest [Duration] in milliseconds. Written as a product because
+  /// JavaScript refuses a literal it cannot represent exactly.
+  static const _maximumDurationMilliseconds = 9223372036854 * 1000 + 775;
 
   static double? _finiteDouble(Object? value) {
     if (value is! num) return null;

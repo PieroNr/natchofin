@@ -857,6 +857,8 @@
     "pipButton": "픽처 인 픽처 모드",
     "aspectRatioButton": "화면비율",
     "ambientLighting": "주변 조명",
+    "castButton": "기기로 전송",
+    "castingTo": "${device}에서 재생 중",
     "fullscreenButton": "전체 화면",
     "exitFullscreenButton": "전체 화면 종료",
     "alwaysOnTopButton": "창 최상위 고정",

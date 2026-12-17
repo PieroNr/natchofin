@@ -1,8 +1,8 @@
 // ignore_for_file: prefer_initializing_formals
 
 import 'dart:async';
+import '../platform/io.dart';
 import '../media/ids.dart';
-import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;

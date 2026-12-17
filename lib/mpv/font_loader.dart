@@ -1,9 +1,9 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
+import '../platform/io.dart';
 import '../utils/app_logger.dart';
 
 /// One bundled subtitle font: its asset, the file name libass sees, and the

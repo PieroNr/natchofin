@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 
 import '../connection/connection.dart';
+import '../platform/browser_playback.dart';
 import '../media/chapter_marker_classifier.dart';
 import '../media/account_preferences.dart';
 import '../media/artist_discography.dart';

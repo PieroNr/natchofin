@@ -860,6 +860,8 @@
     "pipButton": "Bilde-i-bilde-modus",
     "aspectRatioButton": "Sideforhold",
     "ambientLighting": "Omgivelseslys",
+    "castButton": "Cast til en enhet",
+    "castingTo": "Spiller på ${device}",
     "fullscreenButton": "Gå til fullskjerm",
     "exitFullscreenButton": "Avslutt fullskjerm",
     "alwaysOnTopButton": "Alltid øverst",

@@ -292,6 +292,11 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
     final preset = options.qualityPreset;
     final audioPreset = options.audioQualityPreset ?? AudioQualityPreset.original;
     final wantsOriginal = isTrack ? audioPreset.isOriginal : preset.isOriginal;
+    // Dans un navigateur, le serveur décide même en qualité « Original » : le
+    // fichier peut être illisible tel quel. La session se présente alors
+    // toujours comme transcodée, car tout changement de piste repasse par lui.
+    final browser = isTrack ? null : BrowserPlayback.current;
+    final serverDecides = !wantsOriginal || browser != null;
     final requestedAudioStreamId = options.selectedAudioStreamId == null
         ? options.preferredAudioTrack == null
               ? null
@@ -325,7 +330,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
               CodecUtils.isTextSubtitleCodec(track.codec),
         );
     final int? maxStreamingBitrate = wantsOriginal
-        ? null
+        ? (browser == null ? null : BrowserPlayback.maxBitrate)
         : isTrack
         // Non-original audio presets always carry a bitrate by construction.
         ? audioPreset.bitrateKbps! * 1000
@@ -350,6 +355,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
         // would fetch as well. A selected external *file* keeps `External`, so it is still
         // delivered as a file - the one case where the client genuinely holds it.
         burnSubtitles: !wantsOriginal && !requestedSubtitleIsExternalFile,
+        enableDirectPlay: browser != null && options.forceTranscode ? false : null,
       );
       chosenSource = _selectNegotiatedMediaSource(negotiation['MediaSources'], bundle.selectedSourceId);
     } catch (error, stackTrace) {
@@ -381,7 +387,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
       }
 
       final transcodingUrl = chosenSource['TranscodingUrl'];
-      if (!wantsOriginal && transcodingUrl is String && transcodingUrl.isNotEmpty) {
+      if (serverDecides && transcodingUrl is String && transcodingUrl.isNotEmpty) {
         // TranscodingUrl is server-relative and already encodes container,
         // codecs, MediaSourceId, and PlaySessionId; we just append the
         // dialect's token query parameter for auth.
@@ -416,7 +422,12 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
     final negotiatedSubtitleStreamId = requestedSubtitleStreamId == -1
         ? null
         : requestedSubtitleStreamId ?? mediaInfo.defaultSubtitleStreamIndex;
-    final burnedSourceStreamId = isTranscoding && !requestedSubtitleIsExternalFile ? negotiatedSubtitleStreamId : null;
+    // Un navigateur reçoit tout sous-titre texte à part ; seules les images
+    // sont incrustées, et elles n'ont jamais de fichier à côté.
+    if (browser != null) isTranscoding = true;
+    final burnedSourceStreamId = browser == null && isTranscoding && !requestedSubtitleIsExternalFile
+        ? negotiatedSubtitleStreamId
+        : null;
     final subtitleSidecars = isTrack
         ? const <PlaybackSubtitleSidecar>[]
         : _buildExternalSubtitles(
@@ -633,7 +644,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
     // `subrip` and WebVTT ones `webvtt`, so the raw name would ask for `Stream.subrip` and get
     // nothing. Only load-bearing since extracted rows without a `DeliveryUrl` started coming
     // through here.
-    final extension = CodecUtils.getSubtitleExtension(codec);
+    final extension = BrowserPlayback.current != null ? 'vtt' : CodecUtils.getSubtitleExtension(codec);
     final path = Uri(
       pathSegments: ['Videos', itemId, sourceId, 'Subtitles', streamIndex.toString(), 'Stream.$extension'],
     ).path;
@@ -681,7 +692,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
           // An embedded row extracted on a transcode stays lazy: extraction can
           // stall while the transcoder spins up, which is exactly what used to
           // trip the sidecar open guard (#1738).
-          preload: track.isExternalFile,
+          preload: track.isExternalFile || BrowserPlayback.current != null,
           track: SubtitleTrack.uri(
             url,
             title:
@@ -885,6 +896,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
     /// the selected subtitle into a transcode instead of serving it alongside.
     bool burnSubtitles = false,
   }) async {
+    final browser = audioProfile ? null : BrowserPlayback.current;
     // The same negotiation fields go out stringified in the query string and
     // typed in the body.
     final negotiation = <String, Object>{
@@ -919,13 +931,14 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
         'DeviceProfile': <String, Object?>{
           'Name': appDisplayName,
           'MaxStreamingBitrate': ?maxStreamingBitrate,
-          'CodecProfiles': const <Map<String, Object?>>[],
+          'CodecProfiles': browser?.codecProfiles ?? const <Map<String, Object?>>[],
           // fMP4 segments instead of MPEG-TS (#2131): ts cannot carry AV1,
           // so a server with an AV1 hardware encoder could never pick it.
           // Every mpv backend already consumes fMP4 HLS — the Plex VOD
           // target has shipped it since issue #1859.
           'TranscodingProfiles': <Map<String, Object?>>[
-            if (!isLiveTv || !dialect.requiresMpegTsForLiveTv)
+            ...?browser?.transcodingProfiles,
+            if (browser == null && (!isLiveTv || !dialect.requiresMpegTsForLiveTv))
               {
                 'Type': 'Video',
                 'Container': 'mp4',
@@ -955,13 +968,14 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
             // entry has been filtered out: VOD keeps negotiating fMP4
             // (jellyfin-web ships the same mp4-then-ts pair). flac and
             // truehd are omitted because TS cannot carry them.
-            {
-              'Type': 'Video',
-              'Container': 'ts',
-              'Protocol': 'hls',
-              'VideoCodec': _jellyfinTranscodeVideoCodecsTs(),
-              'AudioCodec': 'aac,mp3,ac3,eac3,opus,dts',
-            },
+            if (browser == null)
+              {
+                'Type': 'Video',
+                'Container': 'ts',
+                'Protocol': 'hls',
+                'VideoCodec': _jellyfinTranscodeVideoCodecsTs(),
+                'AudioCodec': 'aac,mp3,ac3,eac3,opus,dts',
+              },
             // Track playback transcode target: stereo mp3 over plain http.
             // Appended after the video profile so the first-entry-wins
             // ordering for video output codecs is untouched.
@@ -976,15 +990,17 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
               },
           ],
           'DirectPlayProfiles': <Map<String, Object?>>[
-            {
-              'Type': 'Video',
-              'Container': 'mp4,mkv,m4v,webm,mov,ts,mpegts',
-              'VideoCodec': _jellyfinDirectPlayVideoCodecs(),
-              // No `AudioCodec`: an omitted list means "any codec" to
-              // Jellyfin. mpv decodes every audio codec these containers can
-              // carry and an audio decode is cheap everywhere, so an audio
-              // stream must never be the reason a file cannot direct-play.
-            },
+            ...?browser?.directPlayProfiles,
+            if (browser == null)
+              {
+                'Type': 'Video',
+                'Container': 'mp4,mkv,m4v,webm,mov,ts,mpegts',
+                'VideoCodec': _jellyfinDirectPlayVideoCodecs(),
+                // No `AudioCodec`: an omitted list means "any codec" to
+                // Jellyfin. mpv decodes every audio codec these containers can
+                // carry and an audio decode is cheap everywhere, so an audio
+                // stream must never be the reason a file cannot direct-play.
+              },
             // Music containers/codecs mpv plays natively everywhere. This one
             // keeps its `AudioCodec` because Jellyfin falls back to the
             // container list for `Type: Audio`, and a multi-container entry is
@@ -1016,21 +1032,23 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
           // profile and falls through to `Encode`, which is also why image
           // formats never appear here: a bitmap handed over as a separate
           // stream alongside a transcode is not something the client can render.
-          'SubtitleProfiles': <Map<String, Object?>>[
-            const {'Format': 'srt', 'Method': 'Embed'},
-            const {'Format': 'ass', 'Method': 'Embed'},
-            const {'Format': 'ssa', 'Method': 'Embed'},
-            const {'Format': 'vtt', 'Method': 'Embed'},
-            const {'Format': 'pgssub', 'Method': 'Embed'},
-            const {'Format': 'dvdsub', 'Method': 'Embed'},
-            const {'Format': 'dvbsub', 'Method': 'Embed'},
-            if (!burnSubtitles) ...const [
-              {'Format': 'srt', 'Method': 'External'},
-              {'Format': 'ass', 'Method': 'External'},
-              {'Format': 'ssa', 'Method': 'External'},
-              {'Format': 'vtt', 'Method': 'External'},
-            ],
-          ],
+          'SubtitleProfiles':
+              browser?.subtitleProfiles ??
+              <Map<String, Object?>>[
+                const {'Format': 'srt', 'Method': 'Embed'},
+                const {'Format': 'ass', 'Method': 'Embed'},
+                const {'Format': 'ssa', 'Method': 'Embed'},
+                const {'Format': 'vtt', 'Method': 'Embed'},
+                const {'Format': 'pgssub', 'Method': 'Embed'},
+                const {'Format': 'dvdsub', 'Method': 'Embed'},
+                const {'Format': 'dvbsub', 'Method': 'Embed'},
+                if (!burnSubtitles) ...const [
+                  {'Format': 'srt', 'Method': 'External'},
+                  {'Format': 'ass', 'Method': 'External'},
+                  {'Format': 'ssa', 'Method': 'External'},
+                  {'Format': 'vtt', 'Method': 'External'},
+                ],
+              ],
         },
       },
     );

@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
+import '../platform/io.dart';
 import 'certificate_trust.dart';
 
 /// Resolves A and AAAA independently so a slow DNS family cannot hold up a

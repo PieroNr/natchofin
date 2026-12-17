@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../platform/io.dart';
 import '../mixins/disposable_change_notifier_mixin.dart';
 import 'connectivity_probe.dart';
 import 'download_manager_service.dart';

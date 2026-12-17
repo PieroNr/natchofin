@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show Platform, ProcessInfo;
 
 import 'package:flutter/scheduler.dart';
 
+import '../../../../platform/io.dart' show Platform, ProcessInfo;
 import '../../../../mpv/mpv.dart';
 import '../../../../utils/app_logger.dart';
 import '../../../../utils/codec_utils.dart';

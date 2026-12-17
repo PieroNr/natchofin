@@ -4,6 +4,8 @@
 /// des fusions simples avec le dépôt amont.
 library;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'utils/platform_detector.dart';
 
 /// Nom affiché partout dans l'application et envoyé aux serveurs.
@@ -36,9 +38,10 @@ const bool seerrEnabled = false;
 const bool downloadsOnTvEnabled = false;
 
 /// Les téléchargements sont-ils proposés sur cet appareil : jamais sur Apple TV
-/// (pas de stockage accessible), et sur les autres télés selon
+/// ni dans un navigateur (pas de stockage accessible), et sur les autres télés selon
 /// [downloadsOnTvEnabled].
-bool downloadsAvailableHere() => !PlatformDetector.isAppleTV() && (downloadsOnTvEnabled || !PlatformDetector.isTV());
+bool downloadsAvailableHere() =>
+    !kIsWeb && !PlatformDetector.isAppleTV() && (downloadsOnTvEnabled || !PlatformDetector.isTV());
 
 /// Sur télé, une bibliothèque se limite à ce qui sert depuis le canapé : ni
 /// collections, ni listes de lecture, ni gestion des bibliothèques, ni lecture

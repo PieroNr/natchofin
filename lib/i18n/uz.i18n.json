@@ -860,6 +860,8 @@
     "pipButton": "Rasm ichida rasm rejimi",
     "aspectRatioButton": "Tomonlar nisbati",
     "ambientLighting": "Atrof-muhit yoritilishi",
+    "castButton": "Qurilmaga uzatish",
+    "castingTo": "${device} qurilmasida ijro etilmoqda",
     "fullscreenButton": "Toʻliq ekranga oʻtish",
     "exitFullscreenButton": "Toʻliq ekrandan chiqish",
     "alwaysOnTopButton": "Har doim ustida",

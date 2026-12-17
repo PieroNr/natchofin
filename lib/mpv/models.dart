@@ -53,6 +53,9 @@ sealed class PlayerError with _$PlayerError {
   /// Cause tag for a failed native core start. The accompanying [message] is
   /// the raw thrown error, kept for diagnostics only; the UI picks localized
   /// copy from this tag instead of parsing it.
+  /// Le navigateur refuse le fichier tel quel : le serveur peut le convertir.
+  static const String browserCannotPlay = 'browser-cannot-play';
+
   static const String playerInitFailed = 'player-init-failed';
 
   /// Cause tag for an open the backend started and then stopped moving on —

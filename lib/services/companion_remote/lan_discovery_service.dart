@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:collection/collection.dart';
 
+import '../../platform/io.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/udp_broadcast_sockets.dart';
 import 'remote_auth_context.dart';

@@ -1,10 +1,11 @@
-import 'dart:io';
 import 'dart:math';
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../platform/io.dart';
 import 'app_logger.dart';
 import 'async_singleton.dart';
 import 'device_channel.dart';
@@ -276,6 +277,11 @@ class PlatformDetector {
   static bool isDesktop(BuildContext context) {
     return !isMobile(context);
   }
+
+  /// Téléphone ou tablette, y compris depuis un navigateur.
+  static bool isHandheldOS() => kIsWeb
+      ? defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android
+      : Platform.isIOS || Platform.isAndroid;
 
   /// True on the desktop OS (Windows / macOS / Linux), without needing a
   /// BuildContext. Use for OS-level capability checks (window state, native

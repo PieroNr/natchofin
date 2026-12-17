@@ -1,9 +1,9 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../platform/io.dart';
 import 'app_logger.dart';
 
 /// Which certificate authorities a dart:io TLS handshake may trust, per host.

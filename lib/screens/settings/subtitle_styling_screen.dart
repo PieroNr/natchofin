@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../platform/io.dart';
 import '../../i18n/strings.g.dart';
 import '../../services/settings_service.dart';
 import '../../widgets/setting_tile.dart';

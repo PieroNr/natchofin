@@ -1,9 +1,9 @@
-import 'dart:io' show Platform;
 import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 
+import '../platform/io.dart' show Platform;
 import '../i18n/strings.g.dart';
 import '../media/ids.dart';
 import '../media/media_item.dart';

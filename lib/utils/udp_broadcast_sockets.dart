@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
+import '../platform/io.dart';
 import 'app_logger.dart';
 
 class UdpBroadcastSocketSet {

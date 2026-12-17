@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../platform/io.dart' show Platform;
 import '../../i18n/strings.g.dart';
 import '../../profiles/profile.dart';
 import '../../utils/app_logger.dart';

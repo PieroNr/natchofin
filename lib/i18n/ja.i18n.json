@@ -857,6 +857,8 @@
     "pipButton": "ピクチャーインピクチャーモード",
     "aspectRatioButton": "アスペクト比",
     "ambientLighting": "アンビエントライティング",
+    "castButton": "デバイスにキャスト",
+    "castingTo": "${device} で再生中",
     "fullscreenButton": "フルスクリーンに入る",
     "exitFullscreenButton": "フルスクリーンを終了",
     "alwaysOnTopButton": "常に前面に表示",

@@ -907,6 +907,7 @@ extension _VideoPlayerOpenMethods on VideoPlayerScreenState {
       _lastLogError = null;
       _transportFaultSeen = false;
       onOpening?.call();
+      BrowserCast.instance.title = _currentMetadata.title ?? '';
       return player.open(
         media,
         // The last word on the vehicle and the resume profile picker, taken here because this is

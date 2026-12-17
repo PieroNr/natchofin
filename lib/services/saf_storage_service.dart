@@ -1,7 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:saf_util/saf_util.dart';
+import '../platform/io.dart';
 import '../utils/app_logger.dart';
 import '../utils/platform_detector.dart';
 import 'package:saf_util/saf_util_platform_interface.dart';

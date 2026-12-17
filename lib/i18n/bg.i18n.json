@@ -860,6 +860,8 @@
     "pipButton": "Режим картина в картината",
     "aspectRatioButton": "Съотношение на страните",
     "ambientLighting": "Амбиентно осветление",
+    "castButton": "Предаване към устройство",
+    "castingTo": "Възпроизвежда се на ${device}",
     "fullscreenButton": "Влез на цял екран",
     "exitFullscreenButton": "Излез от цял екран",
     "alwaysOnTopButton": "Винаги отгоре",

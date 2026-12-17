@@ -1,6 +1,6 @@
 import 'dart:convert';
+import '../platform/io.dart';
 import '../media/ids.dart';
-import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';

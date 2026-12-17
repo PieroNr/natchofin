@@ -94,7 +94,7 @@ extension _PlexVideoControlsVisibilityMethods on _PlexVideoControlsState {
     if (const bool.fromEnvironment('PLEZY_MAESTRO_E2E')) {
       return const Duration(seconds: 30);
     }
-    final isMobile = (Platform.isIOS || Platform.isAndroid) && !PlatformDetector.isTV();
+    final isMobile = PlatformDetector.isHandheldOS() && !PlatformDetector.isTV();
     if (isMobile || playerDirectionalNavigationEnabled()) {
       return const Duration(seconds: 5);
     }
@@ -208,7 +208,6 @@ extension _PlexVideoControlsVisibilityMethods on _PlexVideoControlsState {
   }
 
   Future<void> _toggleFullscreen() async {
-    if (!PlatformDetector.isDesktopOS()) return;
     await FullscreenStateManager().toggleFullscreen();
   }
 

@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../platform/io.dart';
 import '../media/ids.dart';
 import '../profiles/active_profile_provider.dart';
 import '../providers/multi_server_provider.dart';

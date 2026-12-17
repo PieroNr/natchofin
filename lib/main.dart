@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Directory, Platform, ProcessInfo;
 import 'dart:ui' show AppExitResponse;
 import 'package:flutter/foundation.dart';
 // ignore: depend_on_referenced_packages
@@ -14,6 +13,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'platform/io.dart' show Directory, Platform, ProcessInfo;
 import 'connection/connection.dart';
 import 'connection/connection_bootstrap.dart';
 import 'connection/connection_registry.dart';
@@ -1032,11 +1032,11 @@ void _startNonessentialInitialization(SettingsService settings) {
     'Date formatting',
     () => initializeDateFormatting(settings.read(SettingsService.appLocale).intlLocaleName, null),
   );
-  bestEffort('Download storage', () => DownloadStorageService.instance.initialize(settings));
+  if (!kIsWeb) bestEffort('Download storage', () => DownloadStorageService.instance.initialize(settings));
   bestEffort('Trackers', TrackerCoordinator.instance.initialize);
 
   bestEffort('Legacy image cache cleanup', () async {
-    if (settings.read(SettingsService.cleanedOldImageCache)) return;
+    if (kIsWeb || settings.read(SettingsService.cleanedOldImageCache)) return;
     try {
       final tempDir = await getTemporaryDirectory();
       final oldCacheDir = Directory('${tempDir.path}/plexImageCache');
@@ -1411,7 +1411,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     // Keep the awaitable assigned synchronously, but do not let recovery's
     // Drift/native work compete with SetupScreen's first frame.
     _downloadManager.recoveryFuture = WidgetsBinding.instance.endOfFrame.then(
-      (_) => _downloadManager.recoverInterruptedDownloads(),
+      (_) => kIsWeb ? null : _downloadManager.recoverInterruptedDownloads(),
     );
 
     _offlineWatchSyncService = OfflineWatchSyncService(database: _appDatabase, serverManager: _serverManager);

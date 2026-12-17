@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
-import 'dart:io';
 
+import '../../platform/io.dart';
 import '../../media/media_kind.dart';
 import '../../models/catalog/catalog_item.dart';
 import '../../utils/app_logger.dart';

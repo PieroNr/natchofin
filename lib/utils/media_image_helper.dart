@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 
 import '../media/media_item.dart';
@@ -423,12 +424,15 @@ class MediaImageHelper {
     Color? logoToneTarget,
     bool logoToneRemapMixed = true,
   }) {
-    final provider = CachedNetworkImageProvider(
-      imageUrl,
-      cacheKey: _serverArtworkCacheKey(imageUrl),
-      cacheManager: PlexImageCacheManager.instance,
-      headers: {'User-Agent': appDisplayName, ...HolyArrsImageAuth.headersFor(imageUrl)},
-    );
+    // Un navigateur a son propre cache disque, et pas de dossier pour le nôtre.
+    final ImageProvider provider = kIsWeb
+        ? NetworkImage(imageUrl)
+        : CachedNetworkImageProvider(
+            imageUrl,
+            cacheKey: _serverArtworkCacheKey(imageUrl),
+            cacheManager: PlexImageCacheManager.instance,
+            headers: {'User-Agent': appDisplayName, ...HolyArrsImageAuth.headersFor(imageUrl)},
+          );
     final bounded = boundedDecode(provider, memWidth: memWidth, memHeight: memHeight);
     if (logoToneTarget == null) return bounded;
     return ToneMappedLogoImage(bounded, target: logoToneTarget, remapMixed: logoToneRemapMixed);

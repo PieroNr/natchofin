@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 
+import '../../platform/io.dart' show Platform;
 import '../../focus/dpad_navigator.dart';
 import '../../media/media_item.dart';
 import '../../media/stepped_seek.dart';

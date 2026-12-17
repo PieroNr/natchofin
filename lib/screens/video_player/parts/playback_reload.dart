@@ -252,6 +252,10 @@ extension _VideoPlayerReloadMethods on VideoPlayerScreenState {
     }
   }
 
+  /// Dans un navigateur, tout sous-titre texte est déjà livré à part.
+  bool _deliveredToBrowser(PlaybackSession? session, int sourceStreamId) =>
+      BrowserPlayback.current != null && session != null && _sidecarForSourceStreamId(session, sourceStreamId) != null;
+
   Future<bool> _selectSourceSubtitleLocally(
     Player currentPlayer,
     PlaybackSourceSubtitleChoice choice, {
@@ -278,13 +282,14 @@ extension _VideoPlayerReloadMethods on VideoPlayerScreenState {
       // external file as an embedded target and sent an already-loaded track switch to the server.
       targetIsExternalFile:
           targetSourceStreamId != null &&
-          (_currentMediaInfo?.subtitleTracks.any(
-                (track) =>
-                    track.id == targetSourceStreamId &&
-                    (track.isExternalFile ||
-                        (_currentMetadata.backend == MediaBackend.plex && (track.key?.isNotEmpty ?? false))),
-              ) ??
-              false),
+          (_deliveredToBrowser(burnSession, targetSourceStreamId) ||
+              (_currentMediaInfo?.subtitleTracks.any(
+                    (track) =>
+                        track.id == targetSourceStreamId &&
+                        (track.isExternalFile ||
+                            (_currentMetadata.backend == MediaBackend.plex && (track.key?.isNotEmpty ?? false))),
+                  ) ??
+                  false)),
     )) {
       return false;
     }

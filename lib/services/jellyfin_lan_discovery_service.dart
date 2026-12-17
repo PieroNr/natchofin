@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
+import '../platform/io.dart';
 import '../media/media_browser_dialect.dart';
 import '../utils/app_logger.dart';
 import '../utils/udp_broadcast_sockets.dart';

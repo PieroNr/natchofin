@@ -1,8 +1,8 @@
 import 'dart:async' show unawaited;
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../platform/io.dart';
 import '../media/playback_rate.dart';
 import '../models/hotkey_model.dart';
 import '../i18n/strings.g.dart';

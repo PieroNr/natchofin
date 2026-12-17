@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
@@ -7,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import '../platform/io.dart';
 import '../services/playback_coordinator.dart';
 import 'app_logger.dart';
 

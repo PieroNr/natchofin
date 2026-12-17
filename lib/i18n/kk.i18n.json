@@ -860,6 +860,8 @@
     "pipButton": "Суреттегі сурет режимі",
     "aspectRatioButton": "Тараптар қатынасы",
     "ambientLighting": "Фондық жарықтандыру",
+    "castButton": "Құрылғыға трансляциялау",
+    "castingTo": "${device} құрылғысында ойнатылуда",
     "fullscreenButton": "Толық экранға өту",
     "exitFullscreenButton": "Толық экраннан шығу",
     "alwaysOnTopButton": "Әрдайым үстінде",

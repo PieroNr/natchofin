@@ -860,6 +860,8 @@
     "pipButton": "Pəncərə daxilində pəncərə rejimi",
     "aspectRatioButton": "Tərəf nisbəti",
     "ambientLighting": "Ətraf işıqlandırması",
+    "castButton": "Cihaza yayımla",
+    "castingTo": "${device} cihazında oynadılır",
     "fullscreenButton": "Tam ekrana keç",
     "exitFullscreenButton": "Tam ekrandan çıx",
     "alwaysOnTopButton": "Həmişə üstə",

@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
 
+import '../platform/io.dart';
 import '../mpv/player/player.dart';
 import '../utils/app_logger.dart';
 

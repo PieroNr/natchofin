@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 
+import '../../../platform/browser_cast.dart';
+import '../../../services/fullscreen_state_manager.dart';
 import '../../../focus/dpad_navigator.dart';
 import '../../../mpv/mpv.dart';
 import '../../../media/media_source_info.dart';
@@ -301,7 +304,7 @@ class TrackChapterControls extends StatelessWidget {
         }
 
         // Rotation lock button (mobile only, not on TV since screens don't rotate)
-        if (isMobile && !PlatformDetector.isTV()) {
+        if (isMobile && !kIsWeb && !PlatformDetector.isTV()) {
           final currentIndex = buttonIndex;
           buttons.add(
             _buildTrackButton(
@@ -351,8 +354,27 @@ class TrackChapterControls extends StatelessWidget {
           buttonIndex++;
         }
 
-        // Fullscreen button (desktop only)
-        if (isDesktop) {
+        // Diffusion : un appareil est à portée, ou la lecture y est déjà.
+        if (BrowserCast.instance.available && !state.isLive) {
+          final cast = BrowserCast.instance;
+          final active = cast.connected || cast.airPlaying;
+          buttons.add(
+            _buildTrackButton(
+              buttonIndex: buttonIndex,
+              icon: active ? Symbols.cast_connected_rounded : Symbols.cast_rounded,
+              tooltip: t.videoControls.castButton,
+              semanticLabel: t.videoControls.castButton,
+              isActive: active,
+              checked: active,
+              buttons: buttons,
+              onPressed: cast.choose,
+            ),
+          );
+          buttonIndex++;
+        }
+
+        // Plein écran : bureau et navigateur
+        if (FullscreenStateManager.supported) {
           final currentIndex = buttonIndex;
           buttons.add(
             _buildTrackButton(

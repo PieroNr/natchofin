@@ -1,7 +1,9 @@
 import 'dart:async';
+import '../platform/browser_cast.dart';
+import '../platform/browser_playback.dart';
+import '../platform/io.dart';
 import '../services/playback_launch_observer.dart';
 import '../media/ids.dart';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -1462,6 +1464,10 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     );
 
     _currentMetadata = widget.metadata;
+    BrowserCast.instance
+      ..prepare()
+      ..addListener(_onCastChanged);
+    _castConnected = BrowserCast.instance.connected;
     widget.launchObserver?.attach(_launchSnapshot, ownsPlayback: _ownsLaunchPlayback);
     _activeRouteGuard.activate(
       this,
@@ -2314,6 +2320,27 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
   /// latch, MediaSession pause-suppression window) — see [FrameRateMatcher].
   final FrameRateMatcher _frameRate = FrameRateMatcher();
 
+  bool _castConnected = false;
+
+  /// Un Chromecast prend ou rend la lecture : le serveur renégocie un format
+  /// que le nouvel écran lit, et la lecture reprend au même endroit.
+  void _onCastChanged() {
+    final connected = BrowserCast.instance.connected;
+    final currentPlayer = player;
+    if (connected == _castConnected || !mounted || _shuttingDown) return;
+    _castConnected = connected;
+    if (currentPlayer == null || widget.isLive) return;
+    unawaited(
+      _reloadMediaInPlace(
+        metadata: _currentMetadata,
+        resumePosition: currentPlayer.currentPosition,
+        preserveCurrentTrackSelection: true,
+        startPaused: !connected && !currentPlayer.state.playing,
+        reason: connected ? 'cast started' : 'cast ended',
+      ),
+    );
+  }
+
   Future<void> _pauseAndHidePlayerForRouteExit(Player currentPlayer) async {
     // Dispatch both against the captured owner before yielding. A late pause
     // reply must never dispatch a visibility change against a successor.
@@ -2443,7 +2470,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     final existing = _systemUiRestoreOperation;
     if (existing != null) return existing;
     if (_activeRouteGuard.identityFor(this) == null) return Future<void>.value();
-    if (PlatformDetector.isDesktopOS() && _exitFullscreenOnPlayerClose) {
+    if (FullscreenStateManager.supported && (_exitFullscreenOnPlayerClose || kIsWeb)) {
       unawaited(FullscreenStateManager().exitFullscreen());
     }
 
@@ -2564,6 +2591,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     _releaseFullscreenListener?.call();
     _releaseFullscreenListener = null;
     FullscreenStateManager().endScope();
+    BrowserCast.instance.removeListener(_onCastChanged);
     // Not _restoreDisplayMode(): that helper waits 200ms after clearing the
     // Windows HDR hint before restoring, which dispose() cannot do. Fire the
     // hint clear at the still-live player and restore immediately. Restore
