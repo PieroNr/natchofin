@@ -294,7 +294,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
           )
         : null;
 
-    final downloadAction = !widget.isOffline && !PlatformDetector.isAppleTV() && (downloadsOnTvEnabled || !isTv)
+    final downloadAction = !widget.isOffline && downloadsAvailableHere()
         ? FocusableAction(
             debugLabel: 'detail_download',
             onPressed: () => unawaited(_handleDownloadButtonPressed(context, metadata)),

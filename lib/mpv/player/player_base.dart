@@ -292,7 +292,13 @@ abstract class PlayerBase with PlayerStreamControllersMixin implements Player {
   /// Only the instance recorded here may send the native cancel.
   static final Map<String, PlayerBase> _eventChannelOwners = {};
 
+  /// Faux pour un lecteur sans code natif, qui appelle lui-même
+  /// [handlePropertyChange] et [handlePlayerEvent].
+  @protected
+  bool get hasNativeEvents => true;
+
   void _setupEventListener() {
+    if (!hasNativeEvents) return;
     _eventChannelOwners[eventChannel.name] = this;
     _eventSubscription = eventChannel.receiveBroadcastStream().listen(
       _handleEvent,

@@ -254,7 +254,8 @@ class PlatformDetector {
   /// Desktop platforms and Android TV are hosts; phones/tablets are controllers.
   /// TV is covered because [isMobile] excludes it, so [isDesktop] is true there.
   static bool shouldActAsRemoteHost(BuildContext context) {
-    return isDesktop(context);
+    // Un navigateur ne peut pas écouter sur le réseau.
+    return !kIsWeb && isDesktop(context);
   }
 
   /// Detects if running on a mobile platform (iOS or Android).

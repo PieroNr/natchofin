@@ -4,6 +4,7 @@ import '../../platform/browser_cast.dart';
 import '../../platform/io.dart' show Platform;
 import '../../media/ids.dart';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart'
     show
         PointerCancelEvent,
@@ -990,6 +991,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
     bindListenable(_chromeScopeNode, _onChromeScopeFocusChanged);
     _releaseSyncOffsetsListener = bindListenable(PlayerSyncOffsets.of(widget.player), _onSyncOffsetsChanged);
     _configureChromeController();
+    _liftBrowserSubtitles();
     widget.chromeController.setPlaying(widget.player.state.playing);
     _initKeyboardService();
     _listenToPosition();
@@ -1069,6 +1071,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
       // Otherwise the accumulator keeps listening to the retired player and
       // never hears the new one move.
       _hiddenSeek.attachPlayheadJumps(widget.player.streams.playheadJump);
+      _liftBrowserSubtitles();
       _releaseSyncOffsetsListener();
       _releaseSyncOffsetsListener = bindListenable(PlayerSyncOffsets.of(widget.player), _onSyncOffsetsChanged);
     }

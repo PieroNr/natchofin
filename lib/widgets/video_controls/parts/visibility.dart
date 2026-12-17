@@ -278,12 +278,20 @@ extension _PlexVideoControlsVisibilityMethods on _PlexVideoControlsState {
     }
   }
 
+  /// Dans un navigateur, les sous-titres passent au-dessus des commandes tant
+  /// qu'elles sont affichées.
+  void _liftBrowserSubtitles() {
+    if (!kIsWeb) return;
+    unawaited(widget.player.setProperty('controls-visible', _lastControlsVisible ? 'yes' : 'no'));
+  }
+
   void _onChromeChanged() {
     if (!mounted) return;
     final controlsVisible = widget.chromeController.controlsVisible;
     final visibilityChanged = controlsVisible != _lastControlsVisible;
     final focusPlayPause = widget.chromeController.takePlayPauseFocus();
     _lastControlsVisible = controlsVisible;
+    if (visibilityChanged) _liftBrowserSubtitles();
 
     if (visibilityChanged && !controlsVisible) {
       _desktopControlsKey.currentState?.hideContentStrip();

@@ -4,7 +4,6 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../branding.dart';
 import '../i18n/strings.g.dart';
-import '../utils/platform_detector.dart';
 
 /// Navigation tab identifiers
 enum NavigationTabId { discover, explore, libraries, asks, liveTv, search, downloads, settings }
@@ -50,8 +49,7 @@ class NavigationTab {
       if (tab.id == NavigationTabId.explore && !hasExplore) return false;
       // Les demandes n'existent que si HolyArrs est connecté.
       if (tab.id == NavigationTabId.asks && !hasAsks) return false;
-      if (tab.id == NavigationTabId.downloads && PlatformDetector.isAppleTV()) return false;
-      if (tab.id == NavigationTabId.downloads && !downloadsOnTvEnabled && PlatformDetector.isTV()) return false;
+      if (tab.id == NavigationTabId.downloads && !downloadsAvailableHere()) return false;
       return true;
     }).toList();
   }

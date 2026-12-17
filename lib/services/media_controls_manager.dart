@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:cached_network_image_ce/cached_network_image.dart' show FileInfo;
-import 'package:flutter/foundation.dart' show TargetPlatform, Uint8List, defaultTargetPlatform, visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, Uint8List, defaultTargetPlatform, kIsWeb, visibleForTesting;
 
 import 'package:os_media_controls/os_media_controls.dart';
 import 'package:rate_limiter/rate_limiter.dart';
@@ -10,6 +11,7 @@ import '../media/media_server_client.dart';
 import '../media/media_item.dart';
 import '../media/media_item_types.dart';
 import '../media/media_kind.dart';
+import '../platform/browser_media_session.dart';
 import '../utils/app_logger.dart';
 import 'image_cache_service.dart';
 
@@ -21,7 +23,7 @@ import 'image_cache_service.dart';
 /// - Control event streaming (play, pause, next, previous, seek)
 /// - Position update throttling to prevent excessive API calls
 class MediaControlsManager {
-  Stream<MediaControlEvent> get controlEvents => OsMediaControls.controlEvents;
+  Stream<MediaControlEvent> get controlEvents => kIsWeb ? BrowserMediaSession.events : OsMediaControls.controlEvents;
 
   /// Throttled playback state update (1 second interval, leading + trailing)
   late final Throttle _throttledUpdate;
@@ -71,6 +73,16 @@ class MediaControlsManager {
         } catch (e) {
           appLogger.w('Failed to build artwork URL', error: e);
         }
+      }
+
+      if (kIsWeb) {
+        BrowserMediaSession.describe(
+          title: metadata.title ?? '',
+          artist: _buildArtist(metadata),
+          album: metadata.kind == MediaKind.track ? metadata.albumTitle : null,
+          artworkUrl: artworkUrl,
+        );
+        return;
       }
 
       MediaMetadata build({String? artworkUrl, Uint8List? artwork}) => MediaMetadata(
@@ -142,6 +154,7 @@ class MediaControlsManager {
   }
 
   Future<void> _doUpdatePlaybackState(_PlaybackStateParams params) async {
+    if (kIsWeb) return BrowserMediaSession.report(playing: params.isPlaying);
     try {
       await OsMediaControls.setPlaybackState(
         MediaPlaybackState(
@@ -186,7 +199,7 @@ class MediaControlsManager {
     bool preferSkipOverTrackButtons = false,
     Duration? skipInterval,
   }) async {
-    if (_updatesSuspended) return;
+    if (_updatesSuspended || kIsWeb) return;
 
     final isDarwin = defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS;
     final effectiveCanSkip = canSkip && (!isDarwin || preferSkipOverTrackButtons);
@@ -260,6 +273,7 @@ class MediaControlsManager {
   /// keeps audio alive with a `mediaPlayback` foreground service and shows a
   /// MediaStyle notification for the session. No-op on other platforms.
   Future<void> setBackgroundMode(bool enabled) async {
+    if (kIsWeb) return;
     try {
       await OsMediaControls.setBackgroundMode(enabled);
       appLogger.d('Media controls background mode: $enabled');
@@ -273,6 +287,10 @@ class MediaControlsManager {
   /// Should be called when playback stops or screen is disposed.
   Future<void> clear() async {
     _metadataGeneration++;
+    if (kIsWeb) {
+      _throttledUpdate.cancel();
+      return BrowserMediaSession.clear();
+    }
     try {
       await OsMediaControls.clear();
       _throttledUpdate.cancel();

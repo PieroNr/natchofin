@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../media/ids.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
@@ -689,7 +690,8 @@ class MediaContextMenuState extends State<MediaContextMenu> {
         _MenuAction(value: 'series', icon: Symbols.tv_rounded, label: t.mediaMenu.goToSeries),
       if (mediaKind == MediaKind.show || mediaKind == MediaKind.season)
         _MenuAction(value: 'shuffle_play', icon: Symbols.shuffle_rounded, label: t.mediaMenu.shufflePlay),
-      if (canLinkItem(mediaItem))
+      // Ces liens ouvrent l'application installée.
+      if (!kIsWeb && canLinkItem(mediaItem))
         _MenuAction(value: 'show_link', icon: Symbols.link_rounded, label: t.deepLinks.showLink),
       ..._mediaSourceMenuActions(menu, mediaItem),
       ..._libraryMenuActions(context, menu, mediaItem),

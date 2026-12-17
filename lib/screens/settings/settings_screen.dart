@@ -581,13 +581,14 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           title: t.settings.debugLogging,
           subtitle: t.settings.debugLoggingDescription,
         ),
-        SettingSwitchTile(
-          focusNode: _focusTracker.get(_kAutoHidePerformanceOverlay),
-          pref: settings.SettingsService.autoHidePerformanceOverlay,
-          icon: Symbols.speed_rounded,
-          title: t.settings.autoHidePerformanceOverlay,
-          subtitle: t.settings.autoHidePerformanceOverlayDescription,
-        ),
+        if (!kIsWeb)
+          SettingSwitchTile(
+            focusNode: _focusTracker.get(_kAutoHidePerformanceOverlay),
+            pref: settings.SettingsService.autoHidePerformanceOverlay,
+            icon: Symbols.speed_rounded,
+            title: t.settings.autoHidePerformanceOverlay,
+            subtitle: t.settings.autoHidePerformanceOverlayDescription,
+          ),
         SettingNavigationTile(
           focusNode: _focusTracker.get(_kViewLogs),
           icon: Symbols.article_rounded,

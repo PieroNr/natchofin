@@ -11,6 +11,7 @@ import '../../../i18n/strings.g.dart';
 import '../../../models/audio_channel_limit.dart';
 import '../../../platform/browser_cast.dart';
 import '../../../platform/browser_cast_web.dart';
+import '../../../platform/browser_fullscreen_web.dart';
 import '../../../platform/hls_js.dart';
 import '../../models.dart';
 import '../player.dart';
@@ -81,7 +82,10 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
       if (_loaded) handlePropertyChange('eof-reached', true);
     });
     _listen('error', _onElementError);
-    if (!audioOnly) (BrowserCast.instance as WebCast).followAirPlay(_video);
+    if (!audioOnly) {
+      browserVideo = _video;
+      (BrowserCast.instance as WebCast).followAirPlay(_video);
+    }
     // `timeupdate` ne passe que quatre fois par seconde, trop peu pour une
     // barre de progression fluide et pour enchaîner les sauts.
     _ticker = Timer.periodic(const Duration(milliseconds: 100), (_) {
@@ -101,6 +105,9 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
   late final EventChannel eventChannel = EventChannel('$_channel/events', const StandardMethodCodec(), _messenger);
 
   @override
+  bool get hasNativeEvents => false;
+
+  @override
   String get logPrefix => 'browser';
   @override
   String get playerType => 'browser';
@@ -114,6 +121,16 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
   bool get providesNativeStats => true;
 
   final web.HTMLVideoElement _video = web.document.createElement('video') as web.HTMLVideoElement;
+
+  /// Sous-titres dessinés par l'application : sur macOS, Chrome et Safari
+  /// imposent aux leurs le style des réglages d'accessibilité.
+  final web.HTMLDivElement _captions = web.document.createElement('div') as web.HTMLDivElement
+    ..className = 'natchofin-captions';
+
+  /// Sur iPhone, le plein écran est celui d'Apple et n'affiche que ses propres
+  /// sous-titres.
+  static final bool _systemCaptions = !pageFullscreenSupported;
+
   final List<(String, JSFunction)> _listeners = [];
   late final Timer _ticker;
   HlsJs? _hls;
@@ -134,6 +151,7 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
   bool _subtitlesVisible = true;
   double _subtitleDelay = 0;
   double _subtitlePosition = 100;
+  bool _controlsVisible = false;
   web.HTMLTrackElement? _trackElement;
   String? _trackUrl;
   List<({web.VTTCue cue, double start, double end})> _cues = const [];
@@ -161,7 +179,10 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
               ..height = '100%'
               ..pointerEvents = 'none'
               ..backgroundColor = 'black';
-            host.append(_video);
+            host.style.position = 'relative';
+            host
+              ..append(_video)
+              ..append(_captions);
           },
         ),
         ListenableBuilder(
@@ -279,8 +300,10 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
     final response = data['response'] as JSObject?;
     final status = (response?['code'] as JSNumber?)?.toDartInt;
     final details = (data['details'] as JSString?)?.toDart ?? 'hls error';
-    if (status != null && status >= 400) _log('warn', 'https: HTTP error $status $details');
+    // hls.js réessaie seul : un refus passager ne doit pas être retenu comme la
+    // cause d'un échec ultérieur.
     if (!((data['fatal'] as JSBoolean?)?.toDart ?? false)) return;
+    if (status != null && status >= 400) _log('warn', 'https: HTTP error $status $details');
 
     if ((data['type'] as JSString?)?.toDart == 'mediaError') {
       // Une erreur de décodage isolée se rattrape ; une deuxième de suite non.
@@ -573,12 +596,35 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
       }).toJS,
     );
     _video.append(element);
-    element.track.mode = 'showing';
+    element.track.mode = _systemCaptions ? 'showing' : 'hidden';
+    if (!_systemCaptions) {
+      element.track.addEventListener(
+        'cuechange',
+        ((web.Event _) {
+          if (!disposed && request == _subtitleRequest) _drawCaptions();
+        }).toJS,
+      );
+    }
+  }
+
+  void _drawCaptions() {
+    _captions.textContent = '';
+    final active = _trackElement?.track.activeCues;
+    for (var i = 0; i < (active?.length ?? 0); i++) {
+      final line = web.document.createElement('span')..append((active![i] as web.VTTCue).getCueAsHTML());
+      _captions.append(web.document.createElement('div')..append(line));
+    }
+  }
+
+  void _placeCaptions() {
+    final bottom = (100 - _subtitlePosition).clamp(0, 90) + 5;
+    _captions.style.bottom = _controlsVisible ? 'max($bottom%, 120px)' : '$bottom%';
   }
 
   /// Décalage et hauteur, appliqués depuis les valeurs d'origine de chaque
   /// réplique pour pouvoir être changés autant de fois qu'on veut.
   void _placeCues() {
+    _placeCaptions();
     for (final (:cue, :start, :end) in _cues) {
       cue
         ..startTime = (start + _subtitleDelay).clamp(0, double.infinity)
@@ -599,6 +645,7 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
   void _clearSubtitle() {
     _subtitleRequest++;
     _cues = const [];
+    _captions.textContent = '';
     _trackElement?.remove();
     _trackElement = null;
     final url = _trackUrl;
@@ -633,6 +680,9 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
       case 'sub-pos':
         _subtitlePosition = double.tryParse(value) ?? 100;
         _placeCues();
+      case 'controls-visible':
+        _controlsVisible = value == 'yes';
+        _placeCaptions();
       case 'sub-font-size' ||
           'sub-color' ||
           'sub-border-size' ||
@@ -711,7 +761,12 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
         '${x * border * 0.6}px ${y * border * 0.6}px 1px $edge',
     ];
     _styleElement!.textContent =
-        'video.natchofin-video::cue {'
+        '.natchofin-captions {'
+        'position: absolute; left: 5%; right: 5%; bottom: 5%;'
+        'transition: bottom .2s; text-align: center; white-space: pre-line; line-height: 1.3; pointer-events: none;'
+        '}'
+        '.natchofin-captions span, video.natchofin-video::cue {'
+        'padding: 0 .2em;'
         'font-family: "Google Sans", Roboto, system-ui, sans-serif;'
         'font-size: min(${size}vh, ${size * 0.8}vw);'
         'color: ${_cssColor(_style['sub-color']) ?? 'white'};'
@@ -793,6 +848,7 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
       _video.removeEventListener(event, callback);
     }
     if (!audioOnly) (BrowserCast.instance as WebCast).followAirPlay(null);
+    if (identical(browserVideo, _video)) browserVideo = null;
     _video.remove();
     await super.dispose(preserveDisplayMode: preserveDisplayMode);
   }

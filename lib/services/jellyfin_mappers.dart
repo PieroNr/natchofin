@@ -13,6 +13,7 @@ import '../media/media_version.dart';
 import '../i18n/strings.g.dart';
 import '../utils/jellyfin_time.dart';
 import '../utils/json_utils.dart';
+import '../utils/plain_overview.dart';
 import '../utils/resolution_label.dart';
 import 'file_info_parser.dart';
 import 'jellyfin_display_metadata.dart';
@@ -220,7 +221,7 @@ class JellyfinMappers {
       guid: id,
       title: item['Name'] as String?,
       titleSort: item['SortName'] as String?,
-      summary: item['Overview'] as String?,
+      summary: plainOverview(item['Overview'] as String?),
       tagline: _firstString(item['Taglines']),
       // Music: a compilation track's own performer(s) go into originalTitle
       // (matching Plex's convention) so MediaItem.trackArtistTitle can prefer

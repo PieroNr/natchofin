@@ -12,6 +12,16 @@ const _serverId = 'jf-machine-1';
 
 void main() {
   group('JellyfinMappers.mediaItem', () {
+    test('un résumé venu avec des balises est rendu en texte simple', () {
+      String? summary(String overview) => JellyfinMappers.mediaItem(
+        {'Id': 'a', 'Name': 'A', 'Type': 'Series', 'Overview': overview},
+        serverId: ServerId(_serverId),
+        absolutizer: null,
+      )?.summary;
+      expect(summary('Une ligne.<br><br>\n<i>Suite</i> &amp; fin.<br>'), 'Une ligne.\n\nSuite & fin.');
+      expect(summary('Si a < b et c > d, AT&amp;T gagne.'), 'Si a < b et c > d, AT&amp;T gagne.');
+    });
+
     test('maps a movie with watch state, ratings, genres, and people', () {
       final json = {
         'Id': 'abc123',

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
@@ -210,7 +211,7 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
           // (e.g. a delete confirmation left open when the switch settles).
           final actionsEnabled = !widget.requireSelection && !_switching;
           final onManage = actionsEnabled ? () => _manageProfile(profile) : null;
-          final onShowLink = actionsEnabled ? () => _showProfileLink(profile) : null;
+          final onShowLink = actionsEnabled && !kIsWeb ? () => _showProfileLink(profile) : null;
           final onDelete = profile.isLocal && actionsEnabled ? () => _deleteProfile(profile) : null;
           final onSignOut = profile.isPlexHome && profile.parentConnectionId != null && actionsEnabled
               ? () => _signOutPlexAccount(profile)

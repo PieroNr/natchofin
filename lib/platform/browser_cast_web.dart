@@ -18,6 +18,7 @@ const _senderUrl = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadC
 class WebCast extends BrowserCast {
   bool _prepared = false;
   bool _castReady = false;
+  bool _deviceNearby = false;
   bool _connected = false;
   bool _airPlayReachable = false;
   bool _airPlaying = false;
@@ -31,7 +32,7 @@ class WebCast extends BrowserCast {
   bool _started = false;
 
   @override
-  bool get available => _castReady || _airPlayReachable;
+  bool get available => (_castReady && _deviceNearby) || _airPlayReachable;
   @override
   bool get connected => _connected;
   @override
@@ -84,11 +85,21 @@ class WebCast extends BrowserCast {
       _controller = _make('cast.framework.RemotePlayerController', [_remote]);
       _controller!.callMethod<JSAny?>('addEventListener'.toJS, 'anyChanged'.toJS, ((JSAny? _) => _changed()).toJS);
       _castReady = true;
+      _context.callMethod<JSAny?>('addEventListener'.toJS, 'caststatechanged'.toJS, ((JSAny? _) => _devices()).toJS);
+      _devices();
       _changed();
       notifyListeners();
     } catch (error, stackTrace) {
       appLogger.w('Cast unavailable', error: error, stackTrace: stackTrace);
     }
+  }
+
+  void _devices() {
+    final state = _context.callMethod<JSString?>('getCastState'.toJS)?.toDart;
+    final nearby = state != null && state != 'NO_DEVICES_AVAILABLE';
+    if (nearby == _deviceNearby) return;
+    _deviceNearby = nearby;
+    notifyListeners();
   }
 
   void _changed() {
@@ -155,7 +166,7 @@ class WebCast extends BrowserCast {
 
   @override
   Future<void> choose() async {
-    if (_castReady) {
+    if (_castReady && _deviceNearby) {
       try {
         await _context.callMethod<JSPromise<JSAny?>>('requestSession'.toJS).toDart;
       } catch (error) {
