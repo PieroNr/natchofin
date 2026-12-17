@@ -1,7 +1,7 @@
-name: Release Android
+name: Release
 
-# Un tag vX.Y.Z produit les APK signés (télé, téléphones) et les publie dans
-# une version GitHub. Les adresses des serveurs et la clé de signature
+# Un tag vX.Y.Z produit les APK signés (télé, téléphones) et l'installateur
+# Windows, puis les publie dans une version GitHub. Les adresses des serveurs et la clé de signature
 # viennent des secrets du dépôt, jamais du code.
 on:
   push:
@@ -13,6 +13,9 @@ permissions:
 
 env:
   FLUTTER_VERSION: "3.50.1"
+  # Le moteur Windows modifié de Plezy (vidéo mpv sous l'interface) n'existe
+  # qu'en 3.47.1 : windows/tool/install-patched-engine.ps1.
+  FLUTTER_WINDOWS_VERSION: "3.47.1"
 
 jobs:
   android:
@@ -83,11 +86,92 @@ jobs:
           name: natchofin-apk
           path: build/app/outputs/flutter-apk/natchofin-*.apk
 
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_WINDOWS_VERSION }}
+          cache: true
+
+      # Le verrou est écrit en 3.50.1 : s'il ne tient pas en 3.47.1, on laisse
+      # pub choisir les versions compatibles.
+      - name: Dépendances
+        shell: pwsh
+        run: |
+          flutter pub get --enforce-lockfile --no-example
+          if ($LASTEXITCODE -ne 0) {
+            Write-Output "::warning::pubspec.lock incompatible avec Flutter $env:FLUTTER_WINDOWS_VERSION, résolution libre"
+            flutter pub get --no-example
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+
+      - name: Moteur Windows modifié
+        shell: pwsh
+        run: |
+          flutter precache --windows
+          .\windows\tool\install-patched-engine.ps1
+
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then name="${GITHUB_REF_NAME#v}"; else name="0.0.0-dev"; fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+
+      - name: Compilation
+        shell: pwsh
+        env:
+          JELLYFIN_URL: ${{ secrets.NATCHOFIN_JELLYFIN_URL }}
+          HOLYARRS_URL: ${{ secrets.NATCHOFIN_HOLYARRS_URL }}
+        run: |
+          flutter build windows --release `
+            --build-name="${{ steps.version.outputs.name }}" `
+            --build-number="${{ steps.version.outputs.code }}" `
+            --dart-define=NATCHOFIN_JELLYFIN_URL="$env:JELLYFIN_URL" `
+            --dart-define=NATCHOFIN_HOLYARRS_URL="$env:HOLYARRS_URL"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          foreach ($f in @("natchofin.exe", "flutter_windows.dll", "libmpv-2.dll", "data/app.so")) {
+            if (-not (Test-Path "build/windows/x64/runner/Release/$f")) { throw "Fichier manquant : $f" }
+          }
+          Get-ChildItem build/windows/x64/runner/Release -Recurse -Include *.pdb,*.lib,*.exp | Remove-Item -Force
+
+      - name: Installateur
+        shell: pwsh
+        run: |
+          .\windows\build-installer.ps1 -X64BuildDir "build/windows/x64/runner/Release" -Version "${{ steps.version.outputs.name }}"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Rename-Item natchofin-windows-installer.exe "natchofin-${{ steps.version.outputs.name }}-windows-installer.exe"
+          Rename-Item natchofin-windows-x64-portable.7z "natchofin-${{ steps.version.outputs.name }}-windows-x64-portable.7z"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: natchofin-windows
+          path: |
+            natchofin-*-windows-installer.exe
+            natchofin-*-windows-x64-portable.7z
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          path: dist
+          merge-multiple: true
+
       - name: Version GitHub
-        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" build/app/outputs/flutter-apk/natchofin-*.apk \
+          gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" --title "Natchofin $GITHUB_REF_NAME" \
-            --notes "armeabi-v7a : Chromecast et la plupart des télés. arm64-v8a : téléphones et télés récentes."
+            --notes "armeabi-v7a : Chromecast et la plupart des télés. arm64-v8a : téléphones et télés récentes. Windows : l'installateur (.exe), ou la version portable (.7z) à décompresser."
