@@ -51,6 +51,8 @@ import '../media/media_source_info.dart';
 import '../media/media_sort.dart';
 import '../media/media_version.dart';
 import '../utils/app_logger.dart';
+import '../utils/platform_detector.dart';
+import 'remote_play/remote_play.dart';
 import '../utils/app_version.dart';
 import '../utils/device_identity.dart';
 import '../utils/failover_http_client.dart';
@@ -102,6 +104,7 @@ part 'jellyfin_client/parts/live_tv.dart';
 part 'jellyfin_client/parts/live_tv_dvr.dart';
 part 'jellyfin_client/parts/images_downloads.dart';
 part 'jellyfin_client/parts/metadata_edit.dart';
+part 'jellyfin_client/parts/remote_play.dart';
 
 /// Canonical declarations of the [JellyfinClient] internals that the `part`
 /// mixins call into.
@@ -280,7 +283,8 @@ class JellyfinClient
         _JellyfinFileInfoMethods,
         _JellyfinLiveTvMethods,
         _JellyfinImageDownloadMethods,
-        _JellyfinMetadataEditMethods
+        _JellyfinMetadataEditMethods,
+        _JellyfinRemotePlayMethods
     implements
         MediaServerClient,
         SeasonEpisodePagingClient,
@@ -504,11 +508,15 @@ class JellyfinClient
       channelFactory: authorization == null
           ? null
           : libraryEventChannelFactory(headers: {'Authorization': authorization}),
-      registerCapabilities: dialect.requiresSessionCapabilitiesForLibraryEvents
+      registerCapabilities: dialect.requiresSessionCapabilitiesForLibraryEvents || acceptsRemotePlay
           ? _registerSessionCapabilitiesForEvents
           : null,
     );
   }
+
+  /// Une télé se déclare pilotable : un téléphone peut alors y lancer un
+  /// titre par le serveur.
+  static bool get acceptsRemotePlay => PlatformDetector.isTV();
 
   /// `POST /Sessions/Capabilities/Full` with a minimal payload (verified 204
   /// on Emby 4.9.5, after which the socket receives `LibraryChanged`).
@@ -518,7 +526,7 @@ class JellyfinClient
       body: {
         'PlayableMediaTypes': ['Video', 'Audio'],
         'SupportedCommands': <String>[],
-        'SupportsMediaControl': false,
+        'SupportsMediaControl': acceptsRemotePlay,
         'SupportsSync': false,
       },
     );

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import '../../media/media_browser_dialect.dart';
+import '../remote_play/remote_play.dart';
 import 'library_event_socket.dart';
 
 /// MediaBrowser (Jellyfin/Emby) session socket:
@@ -64,9 +65,10 @@ class MediaBrowserLibraryEventSocket extends LibraryEventSocket {
 
   @override
   Future<void> prepareConnection() async {
-    if (!dialect.requiresSessionCapabilitiesForLibraryEvents) return;
     // Without this Emby accepts the socket but never routes LibraryChanged
-    // to it. A failure fails the attempt into the normal retry path.
+    // to it, and no server sends playback orders to a device that did not
+    // announce it takes them. A failure fails the attempt into the normal
+    // retry path.
     await registerCapabilities?.call();
   }
 
@@ -79,6 +81,9 @@ class MediaBrowserLibraryEventSocket extends LibraryEventSocket {
         _startKeepAlive(message['Data']);
       case 'LibraryChanged':
         _handleLibraryChanged(message['Data']);
+      case 'Play' || 'Playstate':
+        final command = parseRemoteFrame(message['MessageType'], message['Data']);
+        if (command != null) RemotePlayReceiver.instance.handle(serverId, command);
       default:
         // KeepAlive acks, RefreshProgress, UserDataChanged (future watch-state
         // sync seam), session traffic — not library content.

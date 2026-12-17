@@ -61,6 +61,7 @@ import '../providers/companion_remote_provider.dart';
 import '../utils/desktop_window_padding.dart';
 import '../services/deep_links/deep_link_launcher.dart';
 import '../services/deep_links/deep_link_service.dart';
+import '../services/remote_play/remote_play.dart';
 import '../widgets/music/mini_player.dart';
 import '../widgets/navigation_label_fit.dart';
 import '../widgets/mobile_navigation_rail.dart';
@@ -887,6 +888,21 @@ class _MainScreenState extends State<MainScreen>
       },
     );
     DeepLinkService.instance.attach(session);
+    RemotePlayReceiver.instance.onPlay = _playFromRemote;
+  }
+
+  /// Un téléphone demande, par le serveur, de lire un titre ici.
+  Future<void> _playFromRemote(ServerId serverId, RemotePlayRequest request) async {
+    final client = context.read<MultiServerProvider>().getClientForServer(serverId);
+    if (client == null) return;
+    try {
+      final item = await client.fetchItem(request.itemIds.first);
+      if (item == null || !mounted) return;
+      // Remplace un lecteur déjà ouvert, comme un lien.
+      unawaited(navigateToVideoPlayer(context, metadata: item, initialPosition: request.start));
+    } catch (error, stackTrace) {
+      appLogger.w('Remote play failed', error: error, stackTrace: stackTrace);
+    }
   }
 
   void _detachDeepLinks() {
@@ -1065,6 +1081,7 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   void dispose() {
+    if (RemotePlayReceiver.instance.onPlay == _playFromRemote) RemotePlayReceiver.instance.onPlay = null;
     if (_watchTogether?.navigatorOpener == _navigateToWatchTogetherMedia) _watchTogether?.navigatorOpener = null;
     WidgetsBinding.instance.removeObserver(this);
     _profileRouteObserver?.unsubscribe(this);

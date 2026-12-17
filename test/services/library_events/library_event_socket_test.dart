@@ -9,6 +9,7 @@ import 'package:plezy/media/media_browser_dialect.dart';
 import 'package:plezy/services/library_events/library_event_socket.dart';
 import 'package:plezy/services/library_events/media_browser_library_event_socket.dart';
 import 'package:plezy/services/library_events/plex_library_event_socket.dart';
+import 'package:plezy/services/remote_play/remote_play.dart';
 
 /// Ephemeral loopback websocket server standing in for a media server's
 /// notification endpoint. Real protocol boundary, torn down unconditionally.
@@ -548,7 +549,7 @@ void main() {
       expect(events, isEmpty);
     });
 
-    test('Emby registers capabilities before every connect; Jellyfin never does', () async {
+    test('Emby registers capabilities before every connect; Jellyfin only when it is given one (a TV)', () async {
       final server = await startServer();
       var registrations = 0;
       final emby = mediaBrowserSocket(
@@ -573,7 +574,44 @@ void main() {
       final jellyfin = mediaBrowserSocket(jellyfinServer, registerCapabilities: () async => jellyfinRegistrations++);
       jellyfin.start();
       await jellyfinServer.nextConnection();
-      expect(jellyfinRegistrations, 0);
+      expect(jellyfinRegistrations, 1);
+
+      final plainServer = await startServer();
+      mediaBrowserSocket(plainServer).start();
+      await plainServer.nextConnection();
+    });
+
+    test('playback orders from the server reach the remote play receiver', () async {
+      final server = await startServer();
+      final received = <(ServerId, Object)>[];
+      final receiver = RemotePlayReceiver.instance;
+      receiver.onPlay = (serverId, request) => received.add((serverId, request));
+      receiver.onPlaystate = (command) => received.add((ServerId('none'), command));
+      addTearDown(
+        () => receiver
+          ..onPlay = null
+          ..onPlaystate = null,
+      );
+      final channel = mediaBrowserSocket(server);
+      channel.start();
+      final socket = await server.nextConnection();
+      server.send(socket, {
+        'MessageType': 'Play',
+        'Data': {
+          'ItemIds': ['abc'],
+          'PlayCommand': 'PlayNow',
+          'StartPositionTicks': 50000000,
+        },
+      });
+      server.send(socket, {
+        'MessageType': 'Playstate',
+        'Data': {'Command': 'Pause'},
+      });
+      await _waitFor(() => received.length == 2);
+      expect(received[0].$1, ServerId('mb_1'));
+      expect((received[0].$2 as RemotePlayRequest).itemIds, ['abc']);
+      expect((received[0].$2 as RemotePlayRequest).start, const Duration(seconds: 5));
+      expect(received[1].$2, const RemotePlaystate(RemotePlaystateCommand.pause));
     });
 
     test('a failing capabilities registration retries and then connects', () async {

@@ -2651,5 +2651,19 @@
       "emptyFilter": "Aucune demande dans cette catégorie"
     },
     "readyAsks": "Vos demandes prêtes"
+  },
+  "remotePlay": {
+    "chooseScreen": "Lire sur",
+    "browserCast": "Chromecast ou AirPlay depuis ce navigateur",
+    "playingOn": "Lecture sur ${device}",
+    "starting": "Ouverture sur l’écran…",
+    "nothingPlaying": "Plus rien n’est lu sur cet écran. Natchofin doit y rester ouvert.",
+    "play": "Lecture",
+    "pause": "Pause",
+    "back10": "Reculer de 10 secondes",
+    "forward30": "Avancer de 30 secondes",
+    "stop": "Arrêter",
+    "resumeHere": "Reprendre ici",
+    "sendFailed": "Impossible de joindre cet écran. Natchofin y est-il ouvert ?"
   }
 }

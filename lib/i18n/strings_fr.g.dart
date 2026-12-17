@@ -95,6 +95,7 @@ class TranslationsFr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$addServer$fr addServer = _Translations$addServer$fr._(_root);
 	@override late final _Translations$deepLinks$fr deepLinks = _Translations$deepLinks$fr._(_root);
 	@override late final _Translations$holyarrs$fr holyarrs = _Translations$holyarrs$fr._(_root);
+	@override late final _Translations$remotePlay$fr remotePlay = _Translations$remotePlay$fr._(_root);
 }
 
 // Path: app
@@ -2530,6 +2531,27 @@ class _Translations$holyarrs$fr extends Translations$holyarrs$en {
 	@override late final _Translations$holyarrs$search$fr search = _Translations$holyarrs$search$fr._(_root);
 	@override late final _Translations$holyarrs$asks$fr asks = _Translations$holyarrs$asks$fr._(_root);
 	@override String get readyAsks => 'Vos demandes prêtes';
+}
+
+// Path: remotePlay
+class _Translations$remotePlay$fr extends Translations$remotePlay$en {
+	_Translations$remotePlay$fr._(TranslationsFr root) : this._root = root, super.internal(root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get chooseScreen => 'Lire sur';
+	@override String get browserCast => 'Chromecast ou AirPlay depuis ce navigateur';
+	@override String playingOn({required Object device}) => 'Lecture sur ${device}';
+	@override String get starting => 'Ouverture sur l’écran…';
+	@override String get nothingPlaying => 'Plus rien n’est lu sur cet écran. Natchofin doit y rester ouvert.';
+	@override String get play => 'Lecture';
+	@override String get pause => 'Pause';
+	@override String get back10 => 'Reculer de 10 secondes';
+	@override String get forward30 => 'Avancer de 30 secondes';
+	@override String get stop => 'Arrêter';
+	@override String get resumeHere => 'Reprendre ici';
+	@override String get sendFailed => 'Impossible de joindre cet écran. Natchofin y est-il ouvert ?';
 }
 
 // Path: appIcon.names
@@ -5967,6 +5989,18 @@ extension on TranslationsFr {
 			'holyarrs.asks.empty' => 'Aucune demande pour l\'instant',
 			'holyarrs.asks.emptyFilter' => 'Aucune demande dans cette catégorie',
 			'holyarrs.readyAsks' => 'Vos demandes prêtes',
+			'remotePlay.chooseScreen' => 'Lire sur',
+			'remotePlay.browserCast' => 'Chromecast ou AirPlay depuis ce navigateur',
+			'remotePlay.playingOn' => ({required Object device}) => 'Lecture sur ${device}',
+			'remotePlay.starting' => 'Ouverture sur l’écran…',
+			'remotePlay.nothingPlaying' => 'Plus rien n’est lu sur cet écran. Natchofin doit y rester ouvert.',
+			'remotePlay.play' => 'Lecture',
+			'remotePlay.pause' => 'Pause',
+			'remotePlay.back10' => 'Reculer de 10 secondes',
+			'remotePlay.forward30' => 'Avancer de 30 secondes',
+			'remotePlay.stop' => 'Arrêter',
+			'remotePlay.resumeHere' => 'Reprendre ici',
+			'remotePlay.sendFailed' => 'Impossible de joindre cet écran. Natchofin y est-il ouvert ?',
 			_ => null,
 		};
 	}

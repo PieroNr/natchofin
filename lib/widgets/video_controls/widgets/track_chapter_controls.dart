@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../platform/browser_cast.dart';
 import '../../../services/fullscreen_state_manager.dart';
+import '../../../services/remote_play/remote_screens.dart';
 import '../../../focus/dpad_navigator.dart';
 import '../../../mpv/mpv.dart';
 import '../../../media/media_source_info.dart';
@@ -14,6 +15,7 @@ import '../../../utils/quality_preset_labels.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../widgets/overlay_sheet.dart';
 import '../models/track_controls_state.dart';
+import '../sheets/cast_sheet.dart';
 import '../sheets/chapter_sheet.dart';
 import '../sheets/queue_sheet.dart';
 import '../sheets/track_sheet.dart';
@@ -354,8 +356,10 @@ class TrackChapterControls extends StatelessWidget {
           buttonIndex++;
         }
 
-        // Diffusion : un appareil est à portée, ou la lecture y est déjà.
-        if (BrowserCast.instance.available && !state.isLive) {
+        // Diffusion : une télé où Natchofin est ouvert, un appareil à portée du
+        // navigateur, ou la lecture y est déjà.
+        final screens = RemoteScreens.instance.screens;
+        if ((BrowserCast.instance.available || screens.isNotEmpty) && !state.isLive) {
           final cast = BrowserCast.instance;
           final active = cast.connected || cast.airPlaying;
           buttons.add(
@@ -367,7 +371,16 @@ class TrackChapterControls extends StatelessWidget {
               isActive: active,
               checked: active,
               buttons: buttons,
-              onPressed: cast.choose,
+              onPressed: () {
+                if (screens.isEmpty || active) {
+                  cast.choose();
+                  return;
+                }
+                state.onCancelAutoHide?.call();
+                OverlaySheetController.of(
+                  context,
+                ).show(builder: (_) => const CastSheet()).whenComplete(() => state.onStartAutoHide?.call());
+              },
             ),
           );
           buttonIndex++;

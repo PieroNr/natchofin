@@ -6,6 +6,7 @@ import '../../mpv/mpv.dart';
 import '../../providers/companion_remote_provider.dart';
 import '../../services/companion_remote/companion_remote_receiver.dart';
 import '../../services/fullscreen_state_manager.dart';
+import '../../services/remote_play/remote_play.dart';
 import '../../services/video_volume_controller.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/platform_detector.dart';
@@ -85,6 +86,11 @@ class CompanionRemoteBinding {
     };
     receiver.onFullscreen = _toggleFullscreen;
 
+    // Ordres d'un téléphone passés par le serveur.
+    RemotePlayReceiver.instance
+      ..playerOwner = this
+      ..onPlaystate = _onRemotePlaystate;
+
     // Override home to exit the player first. Replacements inherit the base
     // MainScreen callback rather than chaining through the outgoing player.
     _savedOnHome = receiver.playerHomeFallback;
@@ -108,6 +114,27 @@ class CompanionRemoteBinding {
     // screen coalesces a burst of these into one absolute seek so a remote
     // held on skip cannot dispatch a native seek per repeat.
     _skipByConfiguredStep(forward: forward);
+  }
+
+  void _onRemotePlaystate(RemotePlaystate command) {
+    final player = _player();
+    if (!_isMounted() || player == null) return;
+    switch (command.command) {
+      case RemotePlaystateCommand.pause:
+        unawaited(player.pause());
+      case RemotePlaystateCommand.unpause:
+        unawaited(player.play());
+      case RemotePlaystateCommand.playPause:
+        unawaited(player.playOrPause());
+      case RemotePlaystateCommand.seek:
+        if (_canControlPlayback()) unawaited(player.seek(command.position!));
+      case RemotePlaystateCommand.stop:
+        _onStop();
+      case RemotePlaystateCommand.nextTrack:
+        if (_hasNextItem()) unawaited(_onNavigateToNextItem());
+      case RemotePlaystateCommand.previousTrack:
+        unawaited(_onNavigateToPreviousItem());
+    }
   }
 
   void _dispatchVolume(double delta) {
@@ -134,6 +161,12 @@ class CompanionRemoteBinding {
   }
 
   void unbind() {
+    final remotePlay = RemotePlayReceiver.instance;
+    if (identical(remotePlay.playerOwner, this)) {
+      remotePlay
+        ..playerOwner = null
+        ..onPlaystate = null;
+    }
     final receiver = CompanionRemoteReceiver.instance;
     if (!identical(receiver.playerOwner, this)) {
       _provider = null;

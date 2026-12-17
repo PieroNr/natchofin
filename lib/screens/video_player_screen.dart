@@ -32,6 +32,9 @@ import '../models/livetv_channel.dart';
 import '../services/live_seek_accumulator.dart';
 import '../services/plex_client.dart';
 import '../services/jellyfin_client.dart';
+import '../services/remote_play/remote_play.dart';
+import '../services/remote_play/remote_screens.dart';
+import 'remote_control_screen.dart';
 import '../media/account_preferences.dart';
 import '../media/account_ref.dart';
 import '../utils/session_identifier.dart';
@@ -1085,6 +1088,38 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     return context.read<MultiServerProvider>().serverManager.getClient(ServerId(id));
   }
 
+  /// Propose d'envoyer la vidéo sur une télé où Natchofin est ouvert. Pas
+  /// depuis une télé, ni pour une lecture hors ligne.
+  void _offerRemoteScreens() {
+    if (PlatformDetector.isTV() || widget.isOffline) return;
+    final client = _getOnlineMediaServerClient(context);
+    if (client is! JellyfinClient) return;
+    unawaited(RemoteScreens.instance.attach(this, client, (screen) => _sendToScreen(client, screen)));
+  }
+
+  /// Lance le titre sur [screen] à la même position, puis laisse place à la
+  /// télécommande ; fermer ce lecteur enregistre la position comme d'habitude.
+  Future<void> _sendToScreen(JellyfinClient client, RemoteScreen screen) async {
+    final item = _currentMetadata;
+    final position = player?.state.position ?? Duration.zero;
+    try {
+      await client.playOnScreen(screen.id, item.id, start: position);
+    } catch (error) {
+      appLogger.w('Remote play request failed', error: error);
+      if (mounted) showErrorSnackBar(context, t.remotePlay.sendFailed);
+      return;
+    }
+    if (!mounted) return;
+    unawaited(player?.pause());
+    unawaited(
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => RemoteControlScreen(client: client, screen: screen, item: item),
+        ),
+      ),
+    );
+  }
+
   MediaServerClient? _getOnlineMediaServerClient(BuildContext context) {
     final id = _currentMetadata.serverId;
     if (id == null) return null;
@@ -1551,6 +1586,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
 
     _companionRemote.bind();
+    _offerRemoteScreens();
     _setupAppleTvRemotePlaybackActions();
 
     _sleepTimerSubscription = SleepTimerService().onPrompt.listen((_) {
@@ -2506,6 +2542,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     _transitionGate.completeIdleWaiters();
 
     _companionRemote.unbind();
+    RemoteScreens.instance.detach(this);
 
     final isReplacingWithVideo = _isReplacingWithVideo;
     // A player taking over in the room (the next episode, the room's next
@@ -3019,6 +3056,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     _stopLiveTimelineUpdates();
     _progressTracker?.stopTracking();
     _companionRemote.unbind();
+    RemoteScreens.instance.detach(this);
     unawaited(_releaseWatchTogether(continuing: false));
     _detachPipStateListener();
     _clearAutoPipEnteringCallback();

@@ -1,6 +1,7 @@
 import 'dart:async' show StreamSubscription, Timer, unawaited;
 
 import '../../platform/browser_cast.dart';
+import '../../services/remote_play/remote_screens.dart';
 import '../../platform/io.dart' show Platform;
 import '../../media/ids.dart';
 
@@ -1009,6 +1010,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
     );
     if (FullscreenStateManager.supported) bindListenable(FullscreenStateManager(), _onFullscreenStateChanged);
     bindListenable(BrowserCast.instance, _onCastChanged);
+    bindListenable(RemoteScreens.instance, _onCastChanged);
     if (PlatformDetector.isDesktopOS()) {
       // Fullscreen chrome (the button icon, the macOS traffic lights) follows
       // the manager on every desktop OS: window_manager never sees the Windows

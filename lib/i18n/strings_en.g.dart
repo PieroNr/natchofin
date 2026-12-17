@@ -96,6 +96,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$addServer$en addServer = Translations$addServer$en.internal(_root);
 	late final Translations$deepLinks$en deepLinks = Translations$deepLinks$en.internal(_root);
 	late final Translations$holyarrs$en holyarrs = Translations$holyarrs$en.internal(_root);
+	late final Translations$remotePlay$en remotePlay = Translations$remotePlay$en.internal(_root);
 }
 
 // Path: app
@@ -6261,6 +6262,51 @@ class Translations$holyarrs$en {
 	String get readyAsks => 'Your requests, ready to watch';
 }
 
+// Path: remotePlay
+class Translations$remotePlay$en {
+	Translations$remotePlay$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Play on'
+	String get chooseScreen => 'Play on';
+
+	/// en: 'Chromecast or AirPlay from this browser'
+	String get browserCast => 'Chromecast or AirPlay from this browser';
+
+	/// en: 'Playing on ${device}'
+	String playingOn({required Object device}) => 'Playing on ${device}';
+
+	/// en: 'Opening on the screen…'
+	String get starting => 'Opening on the screen…';
+
+	/// en: 'Nothing is playing on this screen anymore. Natchofin must stay open on it.'
+	String get nothingPlaying => 'Nothing is playing on this screen anymore. Natchofin must stay open on it.';
+
+	/// en: 'Play'
+	String get play => 'Play';
+
+	/// en: 'Pause'
+	String get pause => 'Pause';
+
+	/// en: 'Back 10 seconds'
+	String get back10 => 'Back 10 seconds';
+
+	/// en: 'Forward 30 seconds'
+	String get forward30 => 'Forward 30 seconds';
+
+	/// en: 'Stop'
+	String get stop => 'Stop';
+
+	/// en: 'Resume here'
+	String get resumeHere => 'Resume here';
+
+	/// en: 'Couldn't reach this screen. Is Natchofin open on it?'
+	String get sendFailed => 'Couldn\'t reach this screen. Is Natchofin open on it?';
+}
+
 // Path: appIcon.names
 class Translations$appIcon$names$en {
 	Translations$appIcon$names$en.internal(this._root);
@@ -10800,6 +10846,18 @@ extension on Translations {
 			'holyarrs.asks.empty' => 'No requests yet',
 			'holyarrs.asks.emptyFilter' => 'No requests in this category',
 			'holyarrs.readyAsks' => 'Your requests, ready to watch',
+			'remotePlay.chooseScreen' => 'Play on',
+			'remotePlay.browserCast' => 'Chromecast or AirPlay from this browser',
+			'remotePlay.playingOn' => ({required Object device}) => 'Playing on ${device}',
+			'remotePlay.starting' => 'Opening on the screen…',
+			'remotePlay.nothingPlaying' => 'Nothing is playing on this screen anymore. Natchofin must stay open on it.',
+			'remotePlay.play' => 'Play',
+			'remotePlay.pause' => 'Pause',
+			'remotePlay.back10' => 'Back 10 seconds',
+			'remotePlay.forward30' => 'Forward 30 seconds',
+			'remotePlay.stop' => 'Stop',
+			'remotePlay.resumeHere' => 'Resume here',
+			'remotePlay.sendFailed' => 'Couldn\'t reach this screen. Is Natchofin open on it?',
 			_ => null,
 		};
 	}

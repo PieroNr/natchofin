@@ -2651,5 +2651,19 @@
       "emptyFilter": "No requests in this category"
     },
     "readyAsks": "Your requests, ready to watch"
+  },
+  "remotePlay": {
+    "chooseScreen": "Play on",
+    "browserCast": "Chromecast or AirPlay from this browser",
+    "playingOn": "Playing on ${device}",
+    "starting": "Opening on the screen…",
+    "nothingPlaying": "Nothing is playing on this screen anymore. Natchofin must stay open on it.",
+    "play": "Play",
+    "pause": "Pause",
+    "back10": "Back 10 seconds",
+    "forward30": "Forward 30 seconds",
+    "stop": "Stop",
+    "resumeHere": "Resume here",
+    "sendFailed": "Couldn't reach this screen. Is Natchofin open on it?"
   }
 }
