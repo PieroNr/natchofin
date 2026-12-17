@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
-import 'dart:ui' show PlatformMessageResponseCallback;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
@@ -13,6 +13,7 @@ import '../../../platform/browser_cast.dart';
 import '../../../platform/browser_cast_web.dart';
 import '../../../platform/browser_fullscreen_web.dart';
 import '../../../platform/hls_js.dart';
+import '../../../utils/webvtt.dart';
 import '../../models.dart';
 import '../player.dart';
 import '../surface_support.dart';
@@ -90,7 +91,12 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
     // barre de progression fluide et pour enchaîner les sauts.
     _ticker = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (_loaded && !_video.paused) _reportPosition();
+      if (_cues.isNotEmpty) _drawCaptions();
     });
+    if (_systemCaptions) {
+      _listen('webkitbeginfullscreen', () => _systemTrack?.mode = 'showing');
+      _listen('webkitendfullscreen', () => _systemTrack?.mode = 'hidden');
+    }
   }
 
   final bool audioOnly;
@@ -123,7 +129,8 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
   final web.HTMLVideoElement _video = web.document.createElement('video') as web.HTMLVideoElement;
 
   /// Sous-titres dessinés par l'application : sur macOS, Chrome et Safari
-  /// imposent aux leurs le style des réglages d'accessibilité.
+  /// imposent aux leurs le style des réglages d'accessibilité, et sur iPhone
+  /// Safari n'affiche pas une piste ajoutée à la page.
   final web.HTMLDivElement _captions = web.document.createElement('div') as web.HTMLDivElement
     ..className = 'natchofin-captions';
 
@@ -152,9 +159,9 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
   double _subtitleDelay = 0;
   double _subtitlePosition = 100;
   bool _controlsVisible = false;
-  web.HTMLTrackElement? _trackElement;
-  String? _trackUrl;
-  List<({web.VTTCue cue, double start, double end})> _cues = const [];
+  List<SubtitleCue> _cues = const [];
+  List<int> _shownCues = const [];
+  web.TextTrack? _systemTrack;
   int _subtitleRequest = 0;
 
   void _listen(String event, void Function() handler) {
@@ -577,41 +584,22 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
     }
     if (disposed || request != _subtitleRequest) return;
 
-    final url = web.URL.createObjectURL(web.Blob([text.toJS].toJS, web.BlobPropertyBag(type: 'text/vtt')));
-    final element = web.document.createElement('track') as web.HTMLTrackElement
-      ..kind = 'subtitles'
-      ..src = url;
-    _trackUrl = url;
-    _trackElement = element;
-    element.addEventListener(
-      'load',
-      ((web.Event _) {
-        if (disposed || request != _subtitleRequest) return;
-        final cues = element.track.cues;
-        _cues = [
-          for (var i = 0; i < (cues?.length ?? 0); i++)
-            (cue: cues![i] as web.VTTCue, start: cues[i].startTime.toDouble(), end: cues[i].endTime.toDouble()),
-        ];
-        _placeCues();
-      }).toJS,
-    );
-    _video.append(element);
-    element.track.mode = _systemCaptions ? 'showing' : 'hidden';
-    if (!_systemCaptions) {
-      element.track.addEventListener(
-        'cuechange',
-        ((web.Event _) {
-          if (!disposed && request == _subtitleRequest) _drawCaptions();
-        }).toJS,
-      );
-    }
+    _cues = parseWebVtt(text);
+    _placeCues();
   }
 
   void _drawCaptions() {
+    final now = _video.currentTime - _subtitleDelay;
+    final shown = [
+      for (final (index, cue) in _cues.indexed)
+        if (cue.start <= now && now < cue.end) index,
+    ];
+    if (listEquals(shown, _shownCues)) return;
+    _shownCues = shown;
     _captions.textContent = '';
-    final active = _trackElement?.track.activeCues;
-    for (var i = 0; i < (active?.length ?? 0); i++) {
-      final line = web.document.createElement('span')..append((active![i] as web.VTTCue).getCueAsHTML());
+    for (final index in shown) {
+      final (:start, :end, :text) = _cues[index];
+      final line = web.document.createElement('span')..append(web.VTTCue(start, end, text).getCueAsHTML());
       _captions.append(web.document.createElement('div')..append(line));
     }
   }
@@ -621,36 +609,35 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
     _captions.style.bottom = _controlsVisible ? 'max($bottom%, 120px)' : '$bottom%';
   }
 
-  /// Décalage et hauteur, appliqués depuis les valeurs d'origine de chaque
-  /// réplique pour pouvoir être changés autant de fois qu'on veut.
+  /// Applique décalage et hauteur, et tient à jour la piste du plein écran
+  /// d'Apple.
   void _placeCues() {
     _placeCaptions();
-    for (final (:cue, :start, :end) in _cues) {
-      cue
-        ..startTime = (start + _subtitleDelay).clamp(0, double.infinity)
-        ..endTime = (end + _subtitleDelay).clamp(0, double.infinity);
-      if (_subtitlePosition < 100) {
-        cue
-          ..snapToLines = false
-          ..line = (_subtitlePosition - 8).clamp(0, 92).toJS;
-      } else {
-        cue
-          ..snapToLines = true
-          // Une ligne de marge sous le texte, quel que soit son nombre de lignes.
-          ..line = (-1 - cue.text.trim().split('\n').length).toJS;
-      }
+    _drawCaptions();
+    if (!_systemCaptions) return;
+    _emptySystemTrack();
+    if (_cues.isEmpty) return;
+    final track = _systemTrack ??= _video.addTextTrack('subtitles')..mode = 'hidden';
+    for (final (:start, :end, :text) in _cues) {
+      final from = (start + _subtitleDelay).clamp(0, double.infinity);
+      final to = (end + _subtitleDelay).clamp(0, double.infinity);
+      if (to > from) track.addCue(web.VTTCue(from, to, text));
+    }
+  }
+
+  void _emptySystemTrack() {
+    final cues = _systemTrack?.cues;
+    for (var i = (cues?.length ?? 0) - 1; i >= 0; i--) {
+      _systemTrack!.removeCue(cues![i]);
     }
   }
 
   void _clearSubtitle() {
     _subtitleRequest++;
     _cues = const [];
+    _shownCues = const [];
     _captions.textContent = '';
-    _trackElement?.remove();
-    _trackElement = null;
-    final url = _trackUrl;
-    _trackUrl = null;
-    if (url != null) web.URL.revokeObjectURL(url);
+    _emptySystemTrack();
   }
 
   // Propriétés : seules celles qui ont un sens dans un navigateur.
@@ -765,7 +752,7 @@ class PlayerWeb extends PlayerBase implements SurfaceSupport {
         'position: absolute; left: 5%; right: 5%; bottom: 5%;'
         'transition: bottom .2s; text-align: center; white-space: pre-line; line-height: 1.3; pointer-events: none;'
         '}'
-        '.natchofin-captions span, video.natchofin-video::cue {'
+        '.natchofin-captions span {'
         'padding: 0 .2em;'
         'font-family: "Google Sans", Roboto, system-ui, sans-serif;'
         'font-size: min(${size}vh, ${size * 0.8}vw);'
