@@ -355,7 +355,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
         // would fetch as well. A selected external *file* keeps `External`, so it is still
         // delivered as a file - the one case where the client genuinely holds it.
         burnSubtitles: !wantsOriginal && !requestedSubtitleIsExternalFile,
-        enableDirectPlay: browser != null && options.forceTranscode ? false : null,
+        enableDirectPlay: browser != null && (options.forceTranscode || BrowserPlayback.burnSubtitles) ? false : null,
       );
       chosenSource = _selectNegotiatedMediaSource(negotiation['MediaSources'], bundle.selectedSourceId);
     } catch (error, stackTrace) {
@@ -423,9 +423,13 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
         ? null
         : requestedSubtitleStreamId ?? mediaInfo.defaultSubtitleStreamIndex;
     // Un navigateur reçoit tout sous-titre texte à part ; seules les images
-    // sont incrustées, et elles n'ont jamais de fichier à côté.
+    // sont incrustées, et elles n'ont jamais de fichier à côté. Pendant
+    // AirPlay, le sous-titre choisi est incrusté aussi : la télé ne voit que
+    // le flux.
     if (browser != null) isTranscoding = true;
-    final burnedSourceStreamId = browser == null && isTranscoding && !requestedSubtitleIsExternalFile
+    final burnedSourceStreamId = browser != null
+        ? (BrowserPlayback.burnSubtitles ? negotiatedSubtitleStreamId : null)
+        : isTranscoding && !requestedSubtitleIsExternalFile
         ? negotiatedSubtitleStreamId
         : null;
     final subtitleSidecars = isTrack

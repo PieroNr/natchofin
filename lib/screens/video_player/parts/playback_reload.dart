@@ -252,9 +252,13 @@ extension _VideoPlayerReloadMethods on VideoPlayerScreenState {
     }
   }
 
-  /// Dans un navigateur, tout sous-titre texte est déjà livré à part.
+  /// Dans un navigateur, tout sous-titre texte est déjà livré à part, sauf
+  /// pendant AirPlay où le serveur doit l'incruster dans le flux.
   bool _deliveredToBrowser(PlaybackSession? session, int sourceStreamId) =>
-      BrowserPlayback.current != null && session != null && _sidecarForSourceStreamId(session, sourceStreamId) != null;
+      BrowserPlayback.current != null &&
+      !BrowserPlayback.burnSubtitles &&
+      session != null &&
+      _sidecarForSourceStreamId(session, sourceStreamId) != null;
 
   Future<bool> _selectSourceSubtitleLocally(
     Player currentPlayer,

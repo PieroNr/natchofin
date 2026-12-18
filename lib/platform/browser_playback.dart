@@ -46,6 +46,10 @@ class BrowserPlayback {
 
   /// Null hors d'un navigateur : le lecteur natif garde son propre profil.
   static BrowserPlayback? get current => _override ?? _detected;
+
+  /// Vrai pendant une lecture AirPlay : la télé ne reçoit que le flux, pas
+  /// les sous-titres dessinés par la page, donc le serveur les incruste.
+  static bool burnSubtitles = false;
   static final BrowserPlayback? _detected = detectBrowserPlayback();
 
   List<Map<String, Object?>> get directPlayProfiles => [
@@ -126,7 +130,9 @@ class BrowserPlayback {
     },
   ];
 
-  List<Map<String, Object?>> get subtitleProfiles => const [
-    {'Format': 'vtt', 'Method': 'External'},
-  ];
+  List<Map<String, Object?>> get subtitleProfiles => burnSubtitles
+      ? const []
+      : const [
+          {'Format': 'vtt', 'Method': 'External'},
+        ];
 }

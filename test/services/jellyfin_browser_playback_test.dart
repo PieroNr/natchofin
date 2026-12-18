@@ -15,7 +15,10 @@ import '../test_helpers/http_fixtures.dart';
 import '../test_helpers/media_items.dart';
 
 void main() {
-  tearDown(() => BrowserPlayback.override = null);
+  tearDown(() {
+    BrowserPlayback.override = null;
+    BrowserPlayback.burnSubtitles = false;
+  });
 
   const streams = [
     {'Index': 0, 'Type': 'Video', 'Codec': 'hevc'},
@@ -28,9 +31,15 @@ void main() {
     String? transcodingUrl,
     SubtitlePreference? subtitle,
     bool forceTranscode = false,
+    int? defaultSubtitle,
   }) async {
     late Map<String, dynamic> body;
-    final source = {'Id': 'src-1', 'Container': 'mkv', 'MediaStreams': streams};
+    final source = {
+      'Id': 'src-1',
+      'Container': 'mkv',
+      'MediaStreams': streams,
+      'DefaultSubtitleStreamIndex': ?defaultSubtitle,
+    };
     final client = JellyfinClient.forTesting(
       connection: testJellyfinConnection(baseUrl: 'https://jf.example.com', accessToken: 'tok', deviceId: 'd'),
       httpClient: MockClient((request) async {
@@ -119,5 +128,21 @@ void main() {
     final opened = await open(transcodingUrl: hls);
     expect(opened.result.isTranscoding, isFalse);
     expect(opened.result.videoUrl, contains('/Videos/item-1/stream'));
+  });
+
+  test('on an AirPlay screen the chosen subtitle is burned into the picture', () async {
+    BrowserPlayback.override = const BrowserPlayback();
+    BrowserPlayback.burnSubtitles = true;
+    final opened = await open(transcodingUrl: hls, defaultSubtitle: 2);
+    final profile = opened.body['DeviceProfile'] as Map<String, dynamic>;
+    expect(profile['SubtitleProfiles'], isEmpty);
+    expect(opened.body['EnableDirectPlay'], isFalse);
+    expect(opened.result.subtitleSidecars.map((s) => s.sourceStreamId), isNot(contains(2)));
+  });
+
+  test('without AirPlay the chosen subtitle stays a file the page draws', () async {
+    BrowserPlayback.override = const BrowserPlayback();
+    final opened = await open(transcodingUrl: hls, defaultSubtitle: 2);
+    expect(opened.result.subtitleSidecars.map((s) => s.sourceStreamId), contains(2));
   });
 }

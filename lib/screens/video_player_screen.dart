@@ -2361,6 +2361,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
   /// Un Chromecast prend ou rend la lecture : le serveur renégocie un format
   /// que le nouvel écran lit, et la lecture reprend au même endroit.
   void _onCastChanged() {
+    _scheduleAirPlayCheck();
     final connected = BrowserCast.instance.connected;
     final currentPlayer = player;
     if (connected == _castConnected || !mounted || _shuttingDown) return;
@@ -2375,6 +2376,37 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
         reason: connected ? 'cast started' : 'cast ended',
       ),
     );
+  }
+
+  Timer? _airPlayCheck;
+
+  /// AirPlay ne transmet que le flux : les sous-titres dessinés par la page
+  /// restent sur le téléphone. Tant qu'AirPlay dure, le serveur les incruste
+  /// dans l'image, et la lecture reprend au même endroit. L'attente laisse
+  /// passer les bascules brèves qu'émet Safari en changeant de flux.
+  void _scheduleAirPlayCheck() {
+    if (BrowserCast.instance.airPlaying == BrowserPlayback.burnSubtitles) {
+      _airPlayCheck?.cancel();
+      return;
+    }
+    _airPlayCheck?.cancel();
+    _airPlayCheck = Timer(const Duration(milliseconds: 1500), () {
+      final airPlaying = BrowserCast.instance.airPlaying;
+      if (airPlaying == BrowserPlayback.burnSubtitles || !mounted || _shuttingDown) return;
+      BrowserPlayback.burnSubtitles = airPlaying;
+      final currentPlayer = player;
+      final subtitleShown = _playbackSession?.subtitleSelection.primarySourceStreamId != null;
+      if (currentPlayer == null || widget.isLive || !subtitleShown) return;
+      unawaited(
+        _reloadMediaInPlace(
+          metadata: _currentMetadata,
+          resumePosition: currentPlayer.currentPosition,
+          preserveCurrentTrackSelection: true,
+          startPaused: !currentPlayer.state.playing,
+          reason: airPlaying ? 'airplay started' : 'airplay ended',
+        ),
+      );
+    });
   }
 
   Future<void> _pauseAndHidePlayerForRouteExit(Player currentPlayer) async {
@@ -2629,6 +2661,8 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     _releaseFullscreenListener = null;
     FullscreenStateManager().endScope();
     BrowserCast.instance.removeListener(_onCastChanged);
+    _airPlayCheck?.cancel();
+    BrowserPlayback.burnSubtitles = false;
     // Not _restoreDisplayMode(): that helper waits 200ms after clearing the
     // Windows HDR hint before restoring, which dispose() cannot do. Fire the
     // hint clear at the still-live player and restore immediately. Restore
