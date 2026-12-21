@@ -1,5 +1,6 @@
 import 'package:plezy/services/catalog/catalog_library_matcher.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/models/catalog/catalog_item.dart';
 import 'package:plezy/models/catalog/catalog_metadata.dart';
@@ -137,6 +138,30 @@ void main() {
 
     test('nothing known, no state', () {
       expect(holyArrsItem(_row)!.serverState, isNull);
+    });
+  });
+
+  group('in French', () {
+    setUp(() => LocaleSettings.setLocale(AppLocale.fr));
+    tearDown(() => LocaleSettings.setLocaleSync(AppLocale.en));
+
+    test('genres read in French', () {
+      final item = holyArrsItem({
+        ..._row,
+        'genres': ['Adventure', 'Family', 'Science Fiction', 'Sci-Fi & Fantasy', 'Something New'],
+      })!;
+      expect(item.genres, [
+        'Aventure',
+        'Familial',
+        'Science-Fiction',
+        'Science-Fiction & Fantastique',
+        'Something New',
+      ]);
+    });
+
+    test('the English tagline is left out', () {
+      final detail = holyArrsDetail(holyArrsItem(_row)!, {..._row, 'tagline': 'Heroes are built.'});
+      expect(detail.item.tagline, isNull);
     });
   });
 }

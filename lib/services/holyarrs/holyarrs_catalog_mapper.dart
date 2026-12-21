@@ -3,6 +3,7 @@ import '../../models/catalog/catalog_cast_member.dart';
 import '../../models/catalog/catalog_item.dart';
 import '../../models/catalog/catalog_metadata.dart';
 import '../catalog/catalog_source.dart';
+import 'holyarrs_genres.dart';
 
 /// Conversion des réponses de l'Explorateur HolyArrs vers le modèle de
 /// catalogue de l'app. Tout champ inattendu donne `null` plutôt qu'une
@@ -88,7 +89,7 @@ CatalogItem? holyArrsItem(Map<String, dynamic> json, {String? baseUrl}) {
     originalTitle: _text(json['original_title']),
     year: _int(json['year']),
     overview: _text(json['overview']),
-    genres: _strings(json['genres']),
+    genres: _strings(json['genres'])?.map(holyArrsGenre).toList(),
     trailerUrl: _youTube(json['trailer_key']),
     ids: CatalogItemIds(tmdb: tmdb),
     posterUrl: _image(json['poster'], baseUrl),
@@ -172,7 +173,9 @@ CatalogDetail holyArrsDetail(CatalogItem item, Map<String, dynamic> json, {Strin
     posterUrl: full?.posterUrl,
     backdropUrl: full?.backdropUrl,
     logoUrl: _image(json['logo'], baseUrl) ?? full?.logoUrl,
-    tagline: _text(json['tagline']),
+    // L'accroche n'existe qu'en anglais : mieux vaut rien qu'une phrase
+    // dans une autre langue que le reste de la fiche.
+    tagline: holyArrsTextsReadable ? _text(json['tagline']) : null,
     serverState: holyArrsServerState(json),
   );
   final people = json['people'];
