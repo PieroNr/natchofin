@@ -1,4 +1,6 @@
 import '../data/iso_639_data.dart';
+import '../data/iso_639_fr.dart';
+import '../i18n/strings.g.dart';
 
 /// Helper class for converting between ISO 639-1 (2-letter) and ISO 639-2 (3-letter) language codes
 class LanguageCodes {
@@ -43,7 +45,7 @@ class LanguageCodes {
 
     final parts = code.split('-');
     final langName = getLanguageName(parts.first) ?? parts.first;
-    final region = parts.length > 1 ? _regionNames[parts[1]] : null;
+    final region = parts.length > 1 ? (_inFrench ? frenchRegionNames : _regionNames)[parts[1]] : null;
     return region != null ? '$langName ($region)' : langName;
   }
 
@@ -62,13 +64,28 @@ class LanguageCodes {
   static List<({String code, String name})> getAllLanguages() {
     final languages = <({String code, String name})>[];
     for (final entry in languageEntries.values) {
-      languages.add((code: entry.code1, name: entry.name));
+      languages.add((code: entry.code1, name: _nameOf(entry)));
     }
-    languages.sort((a, b) => a.name.compareTo(b.name));
+    languages.sort((a, b) => _sortKey(a.name).compareTo(_sortKey(b.name)));
     return languages;
   }
 
   static String? getLanguageName(String languageCode) {
-    return _resolve(languageCode)?.name;
+    final entry = _resolve(languageCode);
+    return entry == null ? null : _nameOf(entry);
   }
+
+  static bool get _inFrench => LocaleSettings.currentLocale.languageCode == 'fr';
+
+  static String _nameOf(LanguageEntry entry) => (_inFrench ? frenchLanguageNames[entry.code1] : null) ?? entry.name;
+
+  /// Accented initials ("Éwé") sort with their base letter.
+  static String _sortKey(String name) => name
+      .toLowerCase()
+      .replaceAll(RegExp('[éèêë]'), 'e')
+      .replaceAll(RegExp('[ïî]'), 'i')
+      .replaceAll(RegExp('[ôö]'), 'o')
+      .replaceAll(RegExp('[ûü]'), 'u')
+      .replaceAll(RegExp('[àâ]'), 'a')
+      .replaceAll('ç', 'c');
 }

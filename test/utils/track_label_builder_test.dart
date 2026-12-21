@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/utils/track_label_builder.dart';
 
 void main() {
@@ -210,6 +211,23 @@ void main() {
         ),
         const TrackLabel('English', 'English - Default · SRT'),
       );
+    });
+  });
+
+  group('language names in French', () {
+    setUp(() => LocaleSettings.setLocale(AppLocale.fr));
+    tearDown(() => LocaleSettings.setLocaleSync(AppLocale.en));
+
+    test('a track language reads in French when the app is in French', () {
+      expect(resolveTrackLanguageDisplay(language: 'fre'), 'Français');
+      expect(resolveTrackLanguageDisplay(language: 'ger'), 'Allemand');
+      expect(resolveTrackLanguageDisplay(languageCode: 'pt-BR'), 'Portugais (Brésil)');
+      expect(resolveTrackLanguageDisplay(language: 'und'), 'UND');
+    });
+
+    test('the subtitle label uses the French name', () {
+      final label = TrackLabelBuilder.subtitleLabel(language: 'spa', codec: 'subrip', index: 0);
+      expect(label.primary, 'Espagnol');
     });
   });
 }
