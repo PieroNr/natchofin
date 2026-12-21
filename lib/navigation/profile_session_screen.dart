@@ -57,8 +57,8 @@ import 'settings_shortcut.dart';
 import '../branding.dart';
 import '../providers/holyarrs_account_provider.dart';
 
-/// Les titres du catalogue dans la langue de l'app, demandés au Jellyfin du
-/// profil : HolyArrs ne les donne qu'en anglais.
+/// Les titres et résumés du catalogue dans la langue de l'app, demandés au
+/// Jellyfin du profil : HolyArrs ne les donne qu'en anglais.
 CatalogTitleLocalizer _createTitleLocalizer(MultiServerManager servers) => CatalogTitleLocalizer(
   language: () {
     final code = LocaleSettings.currentLocale.languageCode;
@@ -71,7 +71,7 @@ CatalogTitleLocalizer _createTitleLocalizer(MultiServerManager servers) => Catal
         .where((client) => client.backend == MediaBackend.jellyfin)
         .firstOrNull;
     if (jellyfin == null) throw StateError('no Jellyfin server online');
-    return jellyfin.fetchLocalizedTitle(kind, tmdb, language: language, country: language == 'fr' ? 'FR' : null);
+    return jellyfin.fetchLocalizedText(kind, tmdb, language: language, country: language == 'fr' ? 'FR' : null);
   },
 );
 

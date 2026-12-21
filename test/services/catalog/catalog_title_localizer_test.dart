@@ -18,13 +18,30 @@ void main() {
   setUp(() => dir = Directory.systemTemp.createTempSync('titres'));
   tearDown(() => dir.deleteSync(recursive: true));
 
-  CatalogTitleLocalizer build(
+  CatalogTitleLocalizer buildFull(
     CatalogTitleLookup lookup, {
     String? language = 'fr',
     int maxEntries = 1500,
     DateTime Function()? now,
   }) => CatalogTitleLocalizer(
     lookup: lookup,
+    language: () => language,
+    cacheFile: () async => File('${dir.path}/titles.json'),
+    maxEntries: maxEntries,
+    now: now,
+  );
+
+  /// Une recherche qui ne rend qu'un titre, sans résumé.
+  CatalogTitleLocalizer build(
+    Future<String?> Function(MediaKind kind, int tmdb, String language) lookup, {
+    String? language = 'fr',
+    int maxEntries = 1500,
+    DateTime Function()? now,
+  }) => CatalogTitleLocalizer(
+    lookup: (kind, tmdb, language) async {
+      final name = await lookup(kind, tmdb, language);
+      return name == null ? null : CatalogLocalizedText(name);
+    },
     language: () => language,
     cacheFile: () async => File('${dir.path}/titles.json'),
     maxEntries: maxEntries,
@@ -192,5 +209,56 @@ void main() {
     );
     expect(reopened.apply(_item(3, 'T')).title, 'Titre 3');
     expect(reopened.apply(_item(110, 'T')).title, 'Titre 110');
+  });
+
+  CatalogItem withOverview(CatalogItem item, String overview) =>
+      CatalogItem(source: item.source, kind: item.kind, title: item.title, overview: overview, ids: item.ids);
+
+  test('the overview in the reader\'s language replaces the English one', () async {
+    final localizer = buildFull((_, _, _) async => const CatalogLocalizedText('Étapes', overview: 'Deux sœurs.'));
+    final item = withOverview(_item(1, 'Steps'), 'Two sisters.');
+    expect(await localizer.resolve([item]), isTrue);
+    expect(localizer.apply(item).overview, 'Deux sœurs.');
+  });
+
+  test('an overview is translated even when the title stays the same', () async {
+    final localizer = buildFull((_, _, _) async => const CatalogLocalizedText('Dune', overview: 'Paul Atréides.'));
+    final item = withOverview(_item(1, 'Dune'), 'Paul Atreides.');
+    expect(await localizer.resolve([item]), isTrue);
+    final localized = localizer.apply(item);
+    expect(localized.title, 'Dune');
+    expect(localized.overview, 'Paul Atréides.');
+  });
+
+  test('without a translated overview the English one stays', () async {
+    final localizer = buildFull((_, _, _) async => const CatalogLocalizedText('Étapes'));
+    final item = withOverview(_item(1, 'Steps'), 'Two sisters.');
+    await localizer.resolve([item]);
+    expect(localizer.apply(item).overview, 'Two sisters.');
+  });
+
+  test('the overview survives a restart', () async {
+    final first = buildFull((_, _, _) async => const CatalogLocalizedText('Étapes', overview: 'Deux sœurs.'));
+    await first.resolve([_item(1, 'Steps')]);
+    final second = buildFull((_, _, _) async => fail('already known'));
+    await second.ready;
+    expect(await second.resolve([_item(1, 'Steps')]), isFalse);
+    expect(second.apply(withOverview(_item(1, 'Steps'), 'Two sisters.')).overview, 'Deux sœurs.');
+  });
+
+  test('a title saved before overviews were kept is asked again once', () async {
+    final at = DateTime.now().millisecondsSinceEpoch;
+    File('${dir.path}/titles.json').writeAsStringSync('{"fr:${MediaKind.movie.id}:1":["Étapes",$at]}');
+    var calls = 0;
+    final localizer = buildFull((_, _, _) async {
+      calls++;
+      return const CatalogLocalizedText('Étapes', overview: 'Deux sœurs.');
+    });
+    await localizer.ready;
+    expect(localizer.apply(_item(1, 'Steps')).title, 'Étapes', reason: 'the old title shows meanwhile');
+    expect(await localizer.resolve([_item(1, 'Steps')]), isTrue);
+    expect(await localizer.resolve([_item(1, 'Steps')]), isFalse);
+    expect(calls, 1);
+    expect(localizer.apply(withOverview(_item(1, 'Steps'), 'Two sisters.')).overview, 'Deux sœurs.');
   });
 }

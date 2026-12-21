@@ -10,10 +10,15 @@ mixin _JellyfinMetadataEditMethods on _JellyfinClientInternals {
     return data is Map<String, dynamic> ? data : null;
   }
 
-  /// Le titre que TMDB donne dans [language] à un film ou une série, demandé
-  /// au serveur par son numéro TMDB ; rien n'est modifié côté serveur.
-  /// `null` quand TMDB ne le connaît pas.
-  Future<String?> fetchLocalizedTitle(MediaKind kind, int tmdb, {required String language, String? country}) async {
+  /// Le titre et le résumé que TMDB donne dans [language] à un film ou une
+  /// série, demandés au serveur par son numéro TMDB ; rien n'est modifié côté
+  /// serveur. `null` quand TMDB ne le connaît pas.
+  Future<CatalogLocalizedText?> fetchLocalizedText(
+    MediaKind kind,
+    int tmdb, {
+    required String language,
+    String? country,
+  }) async {
     final response = await _http.post(
       kind == MediaKind.show ? '/Items/RemoteSearch/Series' : '/Items/RemoteSearch/Movie',
       body: {
@@ -32,7 +37,10 @@ mixin _JellyfinMetadataEditMethods on _JellyfinClientInternals {
     for (final result in results) {
       if (result is! Map) continue;
       final ids = result['ProviderIds'];
-      if (ids is Map && '${ids['Tmdb']}' == '$tmdb' && result['Name'] is String) return result['Name'] as String;
+      if (ids is Map && '${ids['Tmdb']}' == '$tmdb' && result['Name'] is String) {
+        final overview = result['Overview'];
+        return CatalogLocalizedText(result['Name'] as String, overview: overview is String ? overview : null);
+      }
     }
     return null;
   }

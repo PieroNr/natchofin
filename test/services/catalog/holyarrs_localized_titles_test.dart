@@ -57,7 +57,7 @@ void main() {
       account.request,
       baseUrl: account.baseUrl,
       titles: CatalogTitleLocalizer(
-        lookup: lookup ?? (_, tmdb, _) async => _french[tmdb],
+        lookup: lookup ?? (_, tmdb, _) async => _french[tmdb] == null ? null : CatalogLocalizedText(_french[tmdb]!),
         language: () => 'fr',
         cacheFile: () async => File('${dir.path}/titles.json'),
       ),
@@ -141,7 +141,7 @@ void main() {
   });
 
   test('a silent Jellyfin delays a search only briefly', () async {
-    final (source, server) = await signedIn(lookup: (_, _, _) => Completer<String?>().future);
+    final (source, server) = await signedIn(lookup: (_, _, _) => Completer<CatalogLocalizedText?>().future);
     server.exploreRoutes['/api/v1/titles/lookup'] = (_) => {
       'movies': [
         {

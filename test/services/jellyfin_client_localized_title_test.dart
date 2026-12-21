@@ -30,7 +30,10 @@ void main() {
       },
     ]);
 
-    expect(await client.fetchLocalizedTitle(MediaKind.movie, 42, language: 'fr', country: 'FR'), 'Sœurs de sort');
+    expect(
+      (await client.fetchLocalizedText(MediaKind.movie, 42, language: 'fr', country: 'FR'))?.name,
+      'Sœurs de sort',
+    );
 
     final request = requests.single;
     expect(request.method, 'POST');
@@ -48,7 +51,7 @@ void main() {
         'ProviderIds': {'Tmdb': 7},
       },
     ]);
-    expect(await client.fetchLocalizedTitle(MediaKind.show, 7, language: 'fr'), 'Le Bureau');
+    expect((await client.fetchLocalizedText(MediaKind.show, 7, language: 'fr'))?.name, 'Le Bureau');
     expect(requests.single.url.path, '/Items/RemoteSearch/Series');
   });
 
@@ -59,11 +62,35 @@ void main() {
         'ProviderIds': {'Tmdb': '8'},
       },
     ]);
-    expect(await client.fetchLocalizedTitle(MediaKind.movie, 42, language: 'fr'), isNull);
+    expect(await client.fetchLocalizedText(MediaKind.movie, 42, language: 'fr'), isNull);
   });
 
   test('a refusal is an error, not an unknown title', () async {
     final (client, _) = clientAnswering({}, status: 403);
-    await expectLater(client.fetchLocalizedTitle(MediaKind.movie, 42, language: 'fr'), throwsA(anything));
+    await expectLater(client.fetchLocalizedText(MediaKind.movie, 42, language: 'fr'), throwsA(anything));
+  });
+
+  test('the overview in that language comes with the title', () async {
+    final (client, _) = clientAnswering([
+      {
+        'Name': 'Dune : Deuxième partie',
+        'Overview': 'Le voyage mythique de Paul Atréides.',
+        'ProviderIds': {'Tmdb': '42'},
+      },
+    ]);
+    final text = await client.fetchLocalizedText(MediaKind.movie, 42, language: 'fr');
+    expect(text?.name, 'Dune : Deuxième partie');
+    expect(text?.overview, 'Le voyage mythique de Paul Atréides.');
+  });
+
+  test('a title without an overview has none', () async {
+    final (client, _) = clientAnswering([
+      {
+        'Name': 'Le Bureau',
+        'Overview': null,
+        'ProviderIds': {'Tmdb': '42'},
+      },
+    ]);
+    expect((await client.fetchLocalizedText(MediaKind.movie, 42, language: 'fr'))?.overview, isNull);
   });
 }

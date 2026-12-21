@@ -7,15 +7,30 @@ import '../../media/media_kind.dart';
 import '../../models/catalog/catalog_item.dart';
 import '../../utils/app_logger.dart';
 
-/// Titre d'un film ou d'une série dans une langue, par son numéro TMDB.
-/// `null` : pas de titre connu ; une exception : le service n'a pas répondu.
-typedef CatalogTitleLookup = Future<String?> Function(MediaKind kind, int tmdb, String language);
-
-class _CachedTitle {
-  const _CachedTitle(this.name, this.at);
+/// Titre et résumé d'un film ou d'une série dans une langue.
+class CatalogLocalizedText {
+  const CatalogLocalizedText(this.name, {this.overview});
 
   final String name;
+
+  /// `null` quand le résumé n'existe pas dans cette langue.
+  final String? overview;
+}
+
+/// Titre et résumé d'un film ou d'une série dans une langue, par son numéro
+/// TMDB. `null` : pas de titre connu ; une exception : le service n'a pas
+/// répondu.
+typedef CatalogTitleLookup = Future<CatalogLocalizedText?> Function(MediaKind kind, int tmdb, String language);
+
+class _CachedTitle {
+  const _CachedTitle(this.name, this.overview, this.at, {this.hasOverview = true});
+
+  final String name;
+  final String? overview;
   final DateTime at;
+
+  /// Faux pour un titre gardé avant que les résumés le soient aussi.
+  final bool hasOverview;
 }
 
 class _Job {
@@ -78,16 +93,28 @@ class CatalogTitleLocalizer {
     return '$lang:${item.kind.id}:$tmdb';
   }
 
-  /// [item] sous son titre traduit s'il est déjà connu.
+  /// [item] sous son titre et son résumé traduits s'ils sont déjà connus.
   CatalogItem apply(CatalogItem item) {
     final lang = language();
-    final name = _titles[_keyOf(item, lang)]?.name;
-    if (name == null || name == item.title) return item;
+    final cached = _titles[_keyOf(item, lang)];
+    if (cached == null) return item;
+    var name = cached.name;
     // TMDB rend le titre d'origine faute de traduction : un titre coréen ou
     // japonais serait moins lisible que celui de HolyArrs.
-    if (!_otherAlphabets.contains(lang) && !_latin.hasMatch(name) && _latin.hasMatch(item.title)) return item;
+    if (!_otherAlphabets.contains(lang) && !_latin.hasMatch(name) && _latin.hasMatch(item.title)) name = item.title;
+    final overview = cached.overview;
+    final newTitle = name != item.title;
+    final newOverview = overview != null && overview != item.overview;
+    if (!newTitle && !newOverview) return item;
     return item.enrichedWith(
-      CatalogItem(source: item.source, kind: item.kind, title: name, ids: item.ids, altTitles: [item.title]),
+      CatalogItem(
+        source: item.source,
+        kind: item.kind,
+        title: name,
+        overview: newOverview ? overview : null,
+        ids: item.ids,
+        altTitles: newTitle ? [item.title] : const [],
+      ),
     );
   }
 
@@ -107,7 +134,7 @@ class CatalogTitleLocalizer {
       var job = _jobs[key];
       if (job == null) {
         final cached = _titles[key];
-        if (cached != null && _now().difference(cached.at) < _freshFor) continue;
+        if (cached != null && cached.hasOverview && _now().difference(cached.at) < _freshFor) continue;
         job = _jobs[key] = _Job(key, item.kind, item.ids.tmdb!, lang);
         fresh.add(job);
       } else if (urgent && _waiting.remove(job)) {
@@ -127,7 +154,8 @@ class CatalogTitleLocalizer {
     await _save();
     for (var i = 0; i < wanted.length; i++) {
       final item = wanted[i].$1;
-      if (changed[i] && apply(item).title != item.title) return true;
+      final localized = apply(item);
+      if (changed[i] && (localized.title != item.title || localized.overview != item.overview)) return true;
     }
     return false;
   }
@@ -142,14 +170,18 @@ class CatalogTitleLocalizer {
   Future<void> _run(_Job job) async {
     var changed = false;
     try {
-      final name = (await lookup(job.kind, job.tmdb, job.language))?.trim();
+      final found = await lookup(job.kind, job.tmdb, job.language);
       _failuresInARow = 0;
+      final name = found?.name.trim();
       if (name == null || name.isEmpty) {
         _unknown.add(job.key);
       } else {
+        final overview = found?.overview?.trim();
+        final fresh = _CachedTitle(name, overview == null || overview.isEmpty ? null : overview, _now());
         // Retiré puis remis : le plus récent en fin de fichier.
-        changed = _titles.remove(job.key)?.name != name;
-        _titles[job.key] = _CachedTitle(name, _now());
+        final former = _titles.remove(job.key);
+        changed = former?.name != fresh.name || former?.overview != fresh.overview;
+        _titles[job.key] = fresh;
       }
     } catch (e) {
       appLogger.d('Catalog title lookup failed', error: e);
@@ -185,8 +217,10 @@ class CatalogTitleLocalizer {
     return {
       if (decoded is Map<String, dynamic>)
         for (final MapEntry(:key, :value) in decoded.entries)
-          if (value case [final String name, final int at])
-            key: _CachedTitle(name, DateTime.fromMillisecondsSinceEpoch(at)),
+          if (value case [final String name, final int at, final String overview])
+            key: _CachedTitle(name, overview.isEmpty ? null : overview, DateTime.fromMillisecondsSinceEpoch(at))
+          else if (value case [final String name, final int at])
+            key: _CachedTitle(name, null, DateTime.fromMillisecondsSinceEpoch(at), hasOverview: false),
     };
   }
 
@@ -210,7 +244,8 @@ class CatalogTitleLocalizer {
       final temporary = File('${file.path}.tmp');
       await temporary.writeAsString(
         jsonEncode({
-          for (final e in kept) e.key: [e.value.name, e.value.at.millisecondsSinceEpoch],
+          for (final e in kept)
+            e.key: [e.value.name, e.value.at.millisecondsSinceEpoch, if (e.value.hasOverview) e.value.overview ?? ''],
         }),
       );
       await temporary.rename(file.path);
