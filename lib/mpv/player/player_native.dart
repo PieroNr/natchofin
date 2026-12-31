@@ -1090,6 +1090,28 @@ class PlayerNative extends PlayerBase {
     rate: 1.0,
   );
 
+  /// The selected audio track has at most two channels. Bitstreaming it buys
+  /// nothing (there is no surround to preserve) and some sinks mishandle A/V
+  /// sync for a mono or stereo Dolby bitstream: a French AC3 1.0 dub played
+  /// visibly late on a Freebox Player POP in front of a VIDAA TV, and in sync
+  /// once decoded. Such tracks decode to PCM; Apple output is left alone, its
+  /// system Dolby decoder is not a bitstream path.
+  bool _selectedAudioLowChannel = false;
+
+  @override
+  void updateSelectedAudioTrack(dynamic trackId) {
+    super.updateSelectedAudioTrack(trackId);
+    final channels = state.track.audio?.channels;
+    final low = !usesAppleAudioOutput && channels != null && channels > 0 && channels <= 2;
+    if (low == _selectedAudioLowChannel) return;
+    _selectedAudioLowChannel = low;
+    unawaited(
+      _enqueueAudioStateReconciliation(_passthroughAudioField).catchError((Object error, StackTrace stackTrace) {
+        appLogger.w('MPV: failed to follow the audio track channel count', error: error, stackTrace: stackTrace);
+      }),
+    );
+  }
+
   @override
   bool get audioPassthroughActive => _passthroughActive;
 
@@ -1219,6 +1241,7 @@ class PlayerNative extends PlayerBase {
     // decoded PCM, so a bitstream passes it.
     final passthroughShouldBeActive =
         target.passthrough &&
+        !_selectedAudioLowChannel &&
         target.rate == 1.0 &&
         target.channelLimit != AudioChannelLimit.stereo &&
         !target.normalization;

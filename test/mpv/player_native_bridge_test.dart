@@ -1279,6 +1279,61 @@ void main() {
     );
   });
 
+  test('a mono or stereo audio track decodes and a surround track hands passthrough back', () async {
+    final audioWrites = <(String, String)>[];
+    final observations = <String, int>{};
+    await withMockPlayerChannels(
+      methodChannelName: 'com.plezy/mpv_player',
+      eventChannelName: 'com.plezy/mpv_player/events',
+      methodHandler: (call) async {
+        if (call.method == 'initialize') return true;
+        if (call.method == 'observeProperty') {
+          final arguments = call.arguments as Map;
+          observations[arguments['name'] as String] = arguments['id'] as int;
+        }
+        if (call.method == 'setProperty') {
+          final arguments = call.arguments as Map;
+          if (arguments['name'] == 'audio-spdif') audioWrites.add(('audio-spdif', arguments['value'] as String));
+        }
+        return null;
+      },
+      testBody: () async {
+        final player = PlayerNative();
+        try {
+          await player.setLogLevel('warn');
+          await player.setAudioPassthrough(true);
+          expect(player.audioPassthroughActive, isTrue);
+
+          Future<void> selectAudio(int id) => _sendPlatformEvent([
+            observations['track-list'],
+            [
+              {'type': 'audio', 'id': 1, 'codec': 'ac3', 'demux-channel-count': 1, 'selected': id == 1},
+              {'type': 'audio', 'id': 2, 'codec': 'ac3', 'demux-channel-count': 6, 'selected': id == 2},
+            ],
+          ]);
+
+          // The French AC3 1.0 dub: decoded, whatever the passthrough preference.
+          await selectAudio(1);
+          await pumpEventQueue();
+          expect(player.audioPassthroughActive, isFalse);
+
+          // The 5.1 original: back to the TV as a bitstream.
+          await selectAudio(2);
+          await pumpEventQueue();
+          expect(player.audioPassthroughActive, isTrue);
+
+          expect(audioWrites, [
+            ('audio-spdif', 'ac3,eac3,dts,dts-hd,truehd'),
+            ('audio-spdif', ''),
+            ('audio-spdif', 'ac3,eac3,dts,dts-hd,truehd'),
+          ]);
+        } finally {
+          await player.dispose();
+        }
+      },
+    );
+  });
+
   test('passthrough requested while normalization is on stays decoded', () async {
     final audioWrites = <(String, String)>[];
     await withMockPlayerChannels(

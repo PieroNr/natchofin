@@ -2294,6 +2294,7 @@ class ExoPlayerCore(private val activity: Activity) :
     // (overrides the passthrough preference — Android TV defaults it on).
     if (audioDownmixEnabled && isEncodedAudioMimeType(mimeType)) return true
     if (shouldBlockDirectOutputForPassthrough(mimeType, audioPassthroughEnabled)) return true
+    if (shouldDecodeLowChannelBitstream(mimeType, format.channelCount)) return true
     if (directAudioOutputBlockedAfterFailure.contains(mimeType)) {
       if (loggedDirectAudioRecoveryBlocks.add("$mimeType|$reason")) {
         emitLog(

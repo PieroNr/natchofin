@@ -4,6 +4,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
 import androidx.media3.common.C
+import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,6 +29,22 @@ class AudioOutputPolicyTest {
     for (mimeType in bitstreamFormats) {
       assertTrue(mimeType, shouldBlockDirectOutputForPassthrough(mimeType, audioPassthroughEnabled = false))
     }
+  }
+
+  @Test
+  fun monoAndStereoBitstreamsDecodeEvenWithPassthrough() {
+    assertTrue(shouldDecodeLowChannelBitstream("audio/ac3", 1))
+    assertTrue(shouldDecodeLowChannelBitstream("audio/ac3", 2))
+    assertTrue(shouldDecodeLowChannelBitstream("audio/eac3", 2))
+    assertTrue(shouldDecodeLowChannelBitstream("audio/vnd.dts", 2))
+    // Surround keeps the passthrough decision.
+    assertFalse(shouldDecodeLowChannelBitstream("audio/ac3", 6))
+    assertFalse(shouldDecodeLowChannelBitstream(MimeTypes.AUDIO_TRUEHD, 8))
+    // Atmos: the channel count is the bed, not the objects.
+    assertFalse(shouldDecodeLowChannelBitstream("audio/eac3-joc", 2))
+    // Unknown channel count, or a codec that is never bitstreamed.
+    assertFalse(shouldDecodeLowChannelBitstream("audio/ac3", Format.NO_VALUE))
+    assertFalse(shouldDecodeLowChannelBitstream(MimeTypes.AUDIO_AAC, 2))
   }
 
   @Test

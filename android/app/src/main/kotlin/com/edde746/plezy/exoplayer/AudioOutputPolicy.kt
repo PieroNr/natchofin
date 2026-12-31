@@ -32,6 +32,15 @@ internal fun isPassthroughAudioMimeType(mimeType: String): Boolean = when (mimeT
 internal fun shouldBlockDirectOutputForPassthrough(mimeType: String, audioPassthroughEnabled: Boolean): Boolean = !audioPassthroughEnabled && isPassthroughAudioMimeType(mimeType)
 
 /**
+ * A Dolby/DTS track of at most two channels decodes to PCM even with passthrough on: there is no
+ * surround to preserve, and some sinks mishandle A/V sync for a mono or stereo bitstream (a French
+ * AC3 1.0 dub played visibly late on a Freebox Player POP in front of a VIDAA TV, in sync once
+ * decoded). E-AC3 JOC is left alone: its channel count describes the bed, not the Atmos objects.
+ * An unknown channel count (Format.NO_VALUE) keeps the passthrough decision.
+ */
+internal fun shouldDecodeLowChannelBitstream(mimeType: String, channelCount: Int): Boolean = isPassthroughAudioMimeType(mimeType) && mimeType != "audio/eac3-joc" && channelCount in 1..2
+
+/**
  * The DTS-family mimes the bundled FFmpeg decoder claims (`FfmpegLibrary` maps both to `dca`).
  *
  * DTS Express (`audio/vnd.dts.hd;profile=lbr`) and DTS:X (`audio/vnd.dts.uhd`) are deliberately
