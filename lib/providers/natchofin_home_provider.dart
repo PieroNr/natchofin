@@ -18,24 +18,46 @@ class NewEpisodesRegistry {
 
   static String keyOf(String? serverId, String seriesId) => '${serverId ?? ''}:$seriesId';
 
+  /// Un titre reste « Nouveau » une semaine après son arrivée.
+  static const Duration newTitleWindow = Duration(days: 7);
+
   /// Le bandeau d'une vignette : « Nouveaux épisodes » sur une série,
-  /// « Nouvel épisode » sur un épisode pas encore commencé de cette série.
-  static NewEpisodesBadge? badgeFor(MediaItem item, Set<String> known) {
-    if (known.isEmpty) return null;
+  /// « Nouvel épisode » sur un épisode pas encore commencé de cette série,
+  /// « Nouveau » sur un film ou une série arrivés cette semaine et jamais vus.
+  static NewEpisodesBadge? badgeFor(MediaItem item, Set<String> known, {DateTime? now}) {
     switch (item.kind) {
       case MediaKind.show:
-        return known.contains(keyOf(item.serverId, item.id)) ? NewEpisodesBadge.series : null;
+        if (known.contains(keyOf(item.serverId, item.id))) return NewEpisodesBadge.series;
+        return (item.viewedLeafCount ?? 0) == 0 && _isRecent(item, now) ? NewEpisodesBadge.newTitle : null;
       case MediaKind.episode:
         final seriesId = item.grandparentId;
         if (seriesId == null || item.isWatched || (item.viewOffsetMs ?? 0) > 0) return null;
         return known.contains(keyOf(item.serverId, seriesId)) ? NewEpisodesBadge.episode : null;
+      case MediaKind.movie:
+        return !item.isWatched && (item.viewOffsetMs ?? 0) == 0 && _isRecent(item, now)
+            ? NewEpisodesBadge.newTitle
+            : null;
       default:
         return null;
     }
   }
+
+  static bool _isRecent(MediaItem item, DateTime? now) {
+    final added = item.addedAt;
+    if (added == null || added <= 0) return false;
+    final at = DateTime.fromMillisecondsSinceEpoch(added * 1000);
+    return (now ?? DateTime.now()).difference(at) < newTitleWindow;
+  }
 }
 
-enum NewEpisodesBadge { series, episode }
+/// Rang des titres du Top 10 de la maison, par clé globale de l'élément.
+class Top10Registry {
+  Top10Registry._();
+
+  static final ValueNotifier<Map<String, int>> ranks = ValueNotifier(const {});
+}
+
+enum NewEpisodesBadge { series, episode, newTitle }
 
 /// Ce que Natchofin ajoute à l'Accueil : les bibliothèques en raccourcis, les
 /// recommandations et les séries aux nouveaux épisodes.
@@ -59,11 +81,19 @@ class NatchofinHomeProvider extends ChangeNotifier {
 
   List<MediaItem> _shortcuts = const [];
   List<MediaHub> _recommendations = const [];
+  List<MediaItem> _favorites = const [];
+  List<MediaItem> _top10 = const [];
   int _generation = 0;
   bool _disposed = false;
 
   List<MediaItem> get libraryShortcuts => _shortcuts;
   List<MediaHub> get recommendations => _recommendations;
+
+  /// « Ma liste » : les favoris Jellyfin du profil.
+  List<MediaItem> get favorites => _favorites;
+
+  /// Le Top 10 de la semaine de la maison, dans l'ordre du classement.
+  List<MediaItem> get top10 => _top10;
 
   void _onSourcesChanged() => _rebuildShortcuts();
 
@@ -107,6 +137,8 @@ class NatchofinHomeProvider extends ChangeNotifier {
     _followedSeries = recentEpisode?.grandparentId;
     final recommendations = <MediaHub>[];
     final newSeries = <String>{};
+    final favorites = <MediaItem>[];
+    final top10 = <MediaItem>[];
     await Future.wait(
       online.map((client) async {
         final isSameServer = recentEpisode != null && recentEpisode.serverId == client.serverId.value;
@@ -122,6 +154,16 @@ class NatchofinHomeProvider extends ChangeNotifier {
           appLogger.w('Recommandations indisponibles', error: e, stackTrace: st);
         }
         try {
+          favorites.addAll(await client.fetchNatchofinFavorites());
+        } catch (e, st) {
+          appLogger.w('Ma liste indisponible', error: e, stackTrace: st);
+        }
+        try {
+          top10.addAll(await client.fetchNatchofinTop10());
+        } catch (e, st) {
+          appLogger.w('Top 10 indisponible', error: e, stackTrace: st);
+        }
+        try {
           final series = await client.fetchSeriesWithNewEpisodes();
           newSeries.addAll(series.map((id) => NewEpisodesRegistry.keyOf(client.serverId.value, id)));
         } catch (e, st) {
@@ -132,6 +174,9 @@ class NatchofinHomeProvider extends ChangeNotifier {
     if (_disposed || generation != _generation) return;
     NewEpisodesRegistry.series.value = Set.unmodifiable(newSeries);
     _recommendations = List.unmodifiable(recommendations);
+    _favorites = List.unmodifiable(favorites);
+    _top10 = List.unmodifiable(top10.take(10));
+    Top10Registry.ranks.value = {for (var i = 0; i < _top10.length; i++) _top10[i].globalKey: i + 1};
     notifyListeners();
   }
 

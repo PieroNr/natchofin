@@ -1239,7 +1239,11 @@
     "withActor": "Starring ${name}",
     "fromDirector": "Directed by ${name}",
     "newEpisodes": "New episodes",
-    "newEpisode": "New episode"
+    "newEpisode": "New episode",
+    "newTitle": "New",
+    "myList": "My list",
+    "top10": "Top 10 this week",
+    "top10Rank": "No. ${rank}"
   },
   "errors": {
     "searchFailed": "Search failed: ${error}",
@@ -2666,7 +2670,13 @@
       "empty": "No requests yet",
       "emptyFilter": "No requests in this category"
     },
-    "readyAsks": "Your requests, ready to watch"
+    "readyAsks": "Your requests, ready to watch",
+    "readyAnnouncement": {
+      "title": "Your request is ready",
+      "one": "${title} has arrived in the library.",
+      "many": "${title} and ${n} other requests have arrived in the library.",
+      "watch": "Watch"
+    }
   },
   "remotePlay": {
     "chooseScreen": "Play on",

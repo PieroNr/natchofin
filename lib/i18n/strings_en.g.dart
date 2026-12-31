@@ -3406,6 +3406,18 @@ class Translations$discover$en {
 
 	/// en: 'New episode'
 	String get newEpisode => 'New episode';
+
+	/// en: 'New'
+	String get newTitle => 'New';
+
+	/// en: 'My list'
+	String get myList => 'My list';
+
+	/// en: 'Top 10 this week'
+	String get top10 => 'Top 10 this week';
+
+	/// en: 'No. ${rank}'
+	String top10Rank({required Object rank}) => 'No. ${rank}';
 }
 
 // Path: errors
@@ -6308,6 +6320,8 @@ class Translations$holyarrs$en {
 
 	/// en: 'Your requests, ready to watch'
 	String get readyAsks => 'Your requests, ready to watch';
+
+	late final Translations$holyarrs$readyAnnouncement$en readyAnnouncement = Translations$holyarrs$readyAnnouncement$en.internal(_root);
 }
 
 // Path: remotePlay
@@ -8476,6 +8490,27 @@ class Translations$holyarrs$asks$en {
 	String get emptyFilter => 'No requests in this category';
 }
 
+// Path: holyarrs.readyAnnouncement
+class Translations$holyarrs$readyAnnouncement$en {
+	Translations$holyarrs$readyAnnouncement$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Your request is ready'
+	String get title => 'Your request is ready';
+
+	/// en: '${title} has arrived in the library.'
+	String one({required Object title}) => '${title} has arrived in the library.';
+
+	/// en: '${title} and ${n} other requests have arrived in the library.'
+	String many({required Object title, required Object n}) => '${title} and ${n} other requests have arrived in the library.';
+
+	/// en: 'Watch'
+	String get watch => 'Watch';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -9632,6 +9667,10 @@ extension on Translations {
 			'discover.fromDirector' => ({required Object name}) => 'Directed by ${name}',
 			'discover.newEpisodes' => 'New episodes',
 			'discover.newEpisode' => 'New episode',
+			'discover.newTitle' => 'New',
+			'discover.myList' => 'My list',
+			'discover.top10' => 'Top 10 this week',
+			'discover.top10Rank' => ({required Object rank}) => 'No. ${rank}',
 			'errors.searchFailed' => ({required Object error}) => 'Search failed: ${error}',
 			'errors.searchUnavailable' => 'Search could not reach any media server.',
 			'errors.connectionTimeout' => ({required Object context}) => 'Connection timeout while loading ${context}',
@@ -10020,12 +10059,12 @@ extension on Translations {
 			'liveTv.saveTo' => 'Save to',
 			'liveTv.recordings' => 'Recordings',
 			'liveTv.scheduledRecordings' => 'Scheduled',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.recordingRules' => 'Recording Rules',
 			'liveTv.noScheduledRecordings' => 'Nothing scheduled to record',
 			'liveTv.manageRecording' => 'Manage recording',
 			'liveTv.cancelRecording' => 'Cancel recording',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.cancelRecordingTitle' => 'Cancel this recording?',
 			'liveTv.cancelRecordingMessage' => ({required Object title}) => '${title} will no longer be recorded.',
 			'liveTv.deleteRule' => 'Delete rule',
@@ -10534,12 +10573,12 @@ extension on Translations {
 			'performanceOverlay.dvRouteDecoder' => 'Dolby Vision decoder',
 			'performanceOverlay.dvRouteDecoderP81' => 'Dolby Vision decoder (P7→8.1)',
 			'performanceOverlay.dvRouteBaseLayer' => 'Base layer',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRouteBaseLayerHdr10' => 'HDR10 base layer',
 			'performanceOverlay.dvRouteBaseLayerHlg' => 'HLG base layer',
 			'performanceOverlay.dvRouteBaseLayerSdr' => 'SDR base layer',
 			'performanceOverlay.dvRouteReshaped' => 'RPU reshaped (gpu-next)',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.p7Conversion' => 'P7 Conv',
 			'performanceOverlay.sampleRate' => 'Sample Rate',
 			'performanceOverlay.pixelFormat' => 'Pixel Fmt',
@@ -10910,6 +10949,10 @@ extension on Translations {
 			'holyarrs.asks.empty' => 'No requests yet',
 			'holyarrs.asks.emptyFilter' => 'No requests in this category',
 			'holyarrs.readyAsks' => 'Your requests, ready to watch',
+			'holyarrs.readyAnnouncement.title' => 'Your request is ready',
+			'holyarrs.readyAnnouncement.one' => ({required Object title}) => '${title} has arrived in the library.',
+			'holyarrs.readyAnnouncement.many' => ({required Object title, required Object n}) => '${title} and ${n} other requests have arrived in the library.',
+			'holyarrs.readyAnnouncement.watch' => 'Watch',
 			'remotePlay.chooseScreen' => 'Play on',
 			'remotePlay.browserCast' => 'Chromecast or AirPlay from this browser',
 			'remotePlay.playingOn' => ({required Object device}) => 'Playing on ${device}',

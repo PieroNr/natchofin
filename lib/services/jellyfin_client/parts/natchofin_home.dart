@@ -179,4 +179,53 @@ mixin _JellyfinNatchofinHomeMethods on _JellyfinClientInternals {
     final played = (rows.first['UserData'] as Map?)?['LastPlayedDate'];
     return played is String ? DateTime.tryParse(played) : null;
   }
+
+  /// « Ma liste » : les favoris du profil, les plus récemment ajoutés d'abord.
+  Future<List<MediaItem>> fetchNatchofinFavorites({int limit = defaultHubPreviewLimit}) async {
+    final rows = await _natchofinItems('/Users/${_segment(connection.userId)}/Items', {
+      'Filters': 'IsFavorite',
+      'Recursive': 'true',
+      'IncludeItemTypes': 'Movie,Series',
+      'SortBy': 'DateCreated',
+      'SortOrder': 'Descending',
+      'Limit': '$limit',
+      'Fields': _hubRowFields,
+      ...jellyfinImageQueryParameters,
+    });
+    return _mapItems(rows);
+  }
+
+  /// Le Top 10 de la maison, calculé sur le serveur (`top10-maison.py`) :
+  /// la collection porte le classement dans son identifiant [top10ProviderKey].
+  Future<List<MediaItem>> fetchNatchofinTop10() async {
+    final collections = await _natchofinItems('/Users/${_segment(connection.userId)}/Items', {
+      'IncludeItemTypes': 'BoxSet',
+      'Recursive': 'true',
+      'Fields': 'ProviderIds',
+      'EnableImages': 'false',
+      'Limit': '200',
+    });
+    String? ranking;
+    for (final collection in collections) {
+      final ids = collection['ProviderIds'];
+      if (ids is Map && ids[top10ProviderKey] is String) {
+        ranking = ids[top10ProviderKey] as String;
+        break;
+      }
+    }
+    final order = ranking?.split(',').where((id) => id.isNotEmpty).toList() ?? const <String>[];
+    if (order.isEmpty) return const [];
+    final rows = await _natchofinItems('/Users/${_segment(connection.userId)}/Items', {
+      'Ids': order.join(','),
+      'Fields': _hubRowFields,
+      ...jellyfinImageQueryParameters,
+    });
+    final byId = {for (final item in _mapItems(rows)) item.id: item};
+    return [
+      for (final id in order)
+        if (byId[id] != null) byId[id]!,
+    ];
+  }
+
+  static const top10ProviderKey = 'NatchofinTop10';
 }

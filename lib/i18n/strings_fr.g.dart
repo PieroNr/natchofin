@@ -1370,6 +1370,10 @@ class _Translations$discover$fr extends Translations$discover$en {
 	@override String fromDirector({required Object name}) => 'Réalisé par ${name}';
 	@override String get newEpisodes => 'Nouveaux épisodes';
 	@override String get newEpisode => 'Nouvel épisode';
+	@override String get newTitle => 'Nouveau';
+	@override String get myList => 'Ma liste';
+	@override String get top10 => 'Top 10 de la semaine';
+	@override String top10Rank({required Object rank}) => 'N° ${rank}';
 }
 
 // Path: errors
@@ -2547,6 +2551,7 @@ class _Translations$holyarrs$fr extends Translations$holyarrs$en {
 	@override late final _Translations$holyarrs$search$fr search = _Translations$holyarrs$search$fr._(_root);
 	@override late final _Translations$holyarrs$asks$fr asks = _Translations$holyarrs$asks$fr._(_root);
 	@override String get readyAsks => 'Vos demandes prêtes';
+	@override late final _Translations$holyarrs$readyAnnouncement$fr readyAnnouncement = _Translations$holyarrs$readyAnnouncement$fr._(_root);
 }
 
 // Path: remotePlay
@@ -3585,6 +3590,19 @@ class _Translations$holyarrs$asks$fr extends Translations$holyarrs$asks$en {
 	@override String get declined => 'Refusées';
 	@override String get empty => 'Aucune demande pour l\'instant';
 	@override String get emptyFilter => 'Aucune demande dans cette catégorie';
+}
+
+// Path: holyarrs.readyAnnouncement
+class _Translations$holyarrs$readyAnnouncement$fr extends Translations$holyarrs$readyAnnouncement$en {
+	_Translations$holyarrs$readyAnnouncement$fr._(TranslationsFr root) : this._root = root, super.internal(root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Ta demande est prête';
+	@override String one({required Object title}) => '${title} est arrivé dans la bibliothèque.';
+	@override String many({required Object title, required Object n}) => '${title} et ${n} autres demandes sont arrivés dans la bibliothèque.';
+	@override String get watch => 'Regarder';
 }
 
 /// The flat map containing all translations for locale <fr>.
@@ -4743,6 +4761,10 @@ extension on TranslationsFr {
 			'discover.fromDirector' => ({required Object name}) => 'Réalisé par ${name}',
 			'discover.newEpisodes' => 'Nouveaux épisodes',
 			'discover.newEpisode' => 'Nouvel épisode',
+			'discover.newTitle' => 'Nouveau',
+			'discover.myList' => 'Ma liste',
+			'discover.top10' => 'Top 10 de la semaine',
+			'discover.top10Rank' => ({required Object rank}) => 'N° ${rank}',
 			'errors.searchFailed' => ({required Object error}) => 'Échec de la recherche : ${error}',
 			'errors.searchUnavailable' => 'La recherche n\'a pu atteindre aucun serveur multimédia.',
 			'errors.connectionTimeout' => ({required Object context}) => 'Délai d\'attente de connexion dépassé pendant le chargement ${context}',
@@ -5131,12 +5153,12 @@ extension on TranslationsFr {
 			'liveTv.saveTo' => 'Enregistrer dans',
 			'liveTv.recordings' => 'Enregistrements',
 			'liveTv.scheduledRecordings' => 'Programmés',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.recordingRules' => 'Règles d\'enregistrement',
 			'liveTv.noScheduledRecordings' => 'Aucun enregistrement programmé',
 			'liveTv.manageRecording' => 'Gérer l\'enregistrement',
 			'liveTv.cancelRecording' => 'Annuler l\'enregistrement',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.cancelRecordingTitle' => 'Annuler cet enregistrement ?',
 			'liveTv.cancelRecordingMessage' => ({required Object title}) => '${title} ne sera plus enregistré.',
 			'liveTv.deleteRule' => 'Supprimer la règle',
@@ -5645,12 +5667,12 @@ extension on TranslationsFr {
 			'performanceOverlay.dvRouteDecoder' => 'Décodeur Dolby Vision',
 			'performanceOverlay.dvRouteDecoderP81' => 'Décodeur Dolby Vision (P7→8.1)',
 			'performanceOverlay.dvRouteBaseLayer' => 'Couche de base',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRouteBaseLayerHdr10' => 'Couche de base HDR10',
 			'performanceOverlay.dvRouteBaseLayerHlg' => 'Couche de base HLG',
 			'performanceOverlay.dvRouteBaseLayerSdr' => 'Couche de base SDR',
 			'performanceOverlay.dvRouteReshaped' => 'Remodelage RPU (gpu-next)',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.p7Conversion' => 'Conv. P7',
 			'performanceOverlay.sampleRate' => 'Fréquence d’échantillonnage',
 			'performanceOverlay.pixelFormat' => 'Fmt pixel',
@@ -6021,6 +6043,10 @@ extension on TranslationsFr {
 			'holyarrs.asks.empty' => 'Aucune demande pour l\'instant',
 			'holyarrs.asks.emptyFilter' => 'Aucune demande dans cette catégorie',
 			'holyarrs.readyAsks' => 'Vos demandes prêtes',
+			'holyarrs.readyAnnouncement.title' => 'Ta demande est prête',
+			'holyarrs.readyAnnouncement.one' => ({required Object title}) => '${title} est arrivé dans la bibliothèque.',
+			'holyarrs.readyAnnouncement.many' => ({required Object title, required Object n}) => '${title} et ${n} autres demandes sont arrivés dans la bibliothèque.',
+			'holyarrs.readyAnnouncement.watch' => 'Regarder',
 			'remotePlay.chooseScreen' => 'Lire sur',
 			'remotePlay.browserCast' => 'Chromecast ou AirPlay depuis ce navigateur',
 			'remotePlay.playingOn' => ({required Object device}) => 'Lecture sur ${device}',

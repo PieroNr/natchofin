@@ -31,6 +31,7 @@ import '../widgets/system_clock.dart';
 import '../providers/discover_provider.dart';
 import '../providers/natchofin_home_provider.dart';
 import '../utils/global_key_utils.dart';
+import '../utils/ready_ask_announcer.dart';
 import '../providers/ready_asks_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../providers/watch_state_store.dart';
@@ -102,7 +103,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final libraries = _home?.libraryShortcuts ?? const <MediaItem>[];
     final asks = _readyAsks?.asks ?? const <MediaItem>[];
     final recommendations = _home?.recommendations ?? const <MediaHub>[];
-    final key = (libraries, asks, recommendations, _discover.hubs, t.discover.libraries);
+    final favorites = _home?.favorites ?? const <MediaItem>[];
+    final top10 = _home?.top10 ?? const <MediaItem>[];
+    final key = (libraries, asks, favorites, top10, recommendations, _discover.hubs, t.discover.libraries);
     if (_hubsCache != null && key == _hubsCacheKey) return _hubsCache!;
     _hubsCacheKey = key;
     return _hubsCache = [
@@ -124,6 +127,24 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           items: asks,
           size: asks.length,
         ),
+      if (favorites.isNotEmpty)
+        MediaHub(
+          id: myListHubId,
+          identifier: myListHubId,
+          title: t.discover.myList,
+          type: 'mixed',
+          items: favorites,
+          size: favorites.length,
+        ),
+      if (top10.isNotEmpty)
+        MediaHub(
+          id: top10HubId,
+          identifier: top10HubId,
+          title: t.discover.top10,
+          type: 'mixed',
+          items: top10,
+          size: top10.length,
+        ),
       ...recommendations,
       ..._discover.hubs,
     ];
@@ -131,10 +152,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   static const librariesHubId = 'natchofin.libraries';
   static const myAsksHubId = 'natchofin.my_asks';
+  static const myListHubId = 'natchofin.my_list';
+  static const top10HubId = 'natchofin.top10';
   ReadyAsksProvider? _readyAsks;
   NatchofinHomeProvider? _home;
   List<MediaHub>? _hubsCache;
-  (List<MediaItem>, List<MediaItem>, List<MediaHub>, List<MediaHub>, String)? _hubsCacheKey;
+  (List<MediaItem>, List<MediaItem>, List<MediaItem>, List<MediaItem>, List<MediaHub>, List<MediaHub>, String)?
+  _hubsCacheKey;
 
   /// Une tuile de bibliothèque ouvre la bibliothèque, pas une fiche.
   bool _openLibraryShortcut(MediaHub hub, MediaItem item) {
@@ -482,6 +506,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   (List<MediaItem>, List<MediaHub>, bool, bool, bool, String?)? _seenRenderSignature;
 
+  /// « Ta demande est prête » : une popin par nouvelle arrivée, quand
+  /// l'Accueil est au premier plan.
+  void _announceReadyAsks() {
+    final ready = _readyAsks?.items ?? const <MediaItem>[];
+    if (ready.isEmpty || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    unawaited(ReadyAskAnnouncer.announce(context, ready));
+  }
+
   void _onDiscoverChanged() {
     if (!mounted) return;
     final generation = _discover.loadGeneration;
@@ -506,6 +538,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       });
     }
     _applyPendingTvBrowseRailFocus();
+    _announceReadyAsks();
 
     if ((isNewLoad || heroOutOfBounds) && _heroController.hasClients && _onDeck.isNotEmpty) {
       _heroController.jumpToPage(0);

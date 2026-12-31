@@ -651,8 +651,10 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
     final overlays = <Widget>[
       if (item is MediaItem && _showsWatchedIndicator(item)) WatchedIndicator(item: item),
       if (badgeLabels.isNotEmpty) _CatalogBadges(labels: badgeLabels),
-      if (item is MediaItem && (item.kind == MediaKind.show || item.kind == MediaKind.episode))
+      if (item is MediaItem &&
+          (item.kind == MediaKind.show || item.kind == MediaKind.episode || item.kind == MediaKind.movie))
         _NewEpisodesRibbon(item: item),
+      if (item is MediaItem && _catalogItem == null) _Top10Badge(item: item),
     ];
     return ExcludeSemantics(
       child: _CatalogFocusBorder(
@@ -1734,11 +1736,53 @@ class _NewEpisodesRibbon extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 child: Text(
-                  badge == NewEpisodesBadge.series ? t.discover.newEpisodes : t.discover.newEpisode,
+                  switch (badge) {
+                    NewEpisodesBadge.series => t.discover.newEpisodes,
+                    NewEpisodesBadge.episode => t.discover.newEpisode,
+                    NewEpisodesBadge.newTitle => t.discover.newTitle,
+                  },
                   maxLines: 1,
                   overflow: .ellipsis,
                   style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: .w800, height: 1),
                 ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Pastille « N° 3 » sur un titre du Top 10 de la maison, partout où il paraît.
+class _Top10Badge extends StatelessWidget {
+  final MediaItem item;
+
+  const _Top10Badge({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      top: 6,
+      left: 6,
+      child: ValueListenableBuilder<Map<String, int>>(
+        valueListenable: Top10Registry.ranks,
+        builder: (context, ranks, _) {
+          final rank = ranks[item.globalKey];
+          if (rank == null) return const SizedBox.shrink();
+          return DecoratedBox(
+            key: const Key('top10-badge'),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE50914),
+              borderRadius: BorderRadius.circular(3),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 4)],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+              child: Text(
+                t.discover.top10Rank(rank: rank),
+                maxLines: 1,
+                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: .w800, height: 1),
               ),
             ),
           );

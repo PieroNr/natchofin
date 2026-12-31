@@ -1239,7 +1239,11 @@
     "withActor": "Avec ${name}",
     "fromDirector": "Réalisé par ${name}",
     "newEpisodes": "Nouveaux épisodes",
-    "newEpisode": "Nouvel épisode"
+    "newEpisode": "Nouvel épisode",
+    "newTitle": "Nouveau",
+    "myList": "Ma liste",
+    "top10": "Top 10 de la semaine",
+    "top10Rank": "N° ${rank}"
   },
   "errors": {
     "searchFailed": "Échec de la recherche : ${error}",
@@ -2666,7 +2670,13 @@
       "empty": "Aucune demande pour l'instant",
       "emptyFilter": "Aucune demande dans cette catégorie"
     },
-    "readyAsks": "Vos demandes prêtes"
+    "readyAsks": "Vos demandes prêtes",
+    "readyAnnouncement": {
+      "title": "Ta demande est prête",
+      "one": "${title} est arrivé dans la bibliothèque.",
+      "many": "${title} et ${n} autres demandes sont arrivés dans la bibliothèque.",
+      "watch": "Regarder"
+    }
   },
   "remotePlay": {
     "chooseScreen": "Lire sur",
