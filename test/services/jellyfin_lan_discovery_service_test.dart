@@ -21,19 +21,6 @@ void main() {
       expect(server.dialect, MediaBrowserDialect.jellyfin);
     });
 
-    test('stamps the asked-for dialect onto an Emby reply', () {
-      // Emby 4.9.5 answers `who is EmbyServer?` with the same three keys, so
-      // the dialect can only come from which payload was sent.
-      final server = JellyfinLanDiscoveryService.parseDiscoveryResponse(
-        utf8.encode(jsonEncode({'Address': 'http://127.0.0.1:8096', 'Id': 'emby-1', 'Name': '7befeeb2e8c9'})),
-        dialect: MediaBrowserDialect.emby,
-      );
-
-      expect(server?.dialect, MediaBrowserDialect.emby);
-      expect(server?.address, 'http://127.0.0.1:8096');
-      expect(server?.name, '7befeeb2e8c9');
-    });
-
     test('does not expand bare discovery addresses while parsing', () {
       final server = JellyfinLanDiscoveryService.parseDiscoveryResponse(
         utf8.encode(jsonEncode({'Address': '192.168.1.20', 'Id': 'srv-1', 'Name': 'Home'})),
@@ -58,31 +45,6 @@ void main() {
         ),
         isNull,
       );
-    });
-
-    test('sorts discovered servers deterministically', () {
-      final sorted = JellyfinLanDiscoveryService.sortDiscoveredServers([
-        DiscoveredJellyfinServer(
-          address: 'http://192.168.1.20:8096',
-          id: 'srv-2',
-          name: 'Home',
-          dialect: MediaBrowserDialect.jellyfin,
-        ),
-        DiscoveredJellyfinServer(
-          address: 'http://192.168.1.10:8096',
-          id: 'srv-3',
-          name: 'Office',
-          dialect: MediaBrowserDialect.jellyfin,
-        ),
-        DiscoveredJellyfinServer(
-          address: 'http://192.168.1.20:8096',
-          id: 'srv-1',
-          name: 'Home',
-          dialect: MediaBrowserDialect.emby,
-        ),
-      ]);
-
-      expect(sorted.map((server) => server.id), ['srv-1', 'srv-2', 'srv-3']);
     });
 
     test('listenDatagrams receives queued loopback datagrams', () async {

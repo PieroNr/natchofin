@@ -3,8 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/connection/connection.dart';
 import 'package:plezy/connection/connection_registry.dart';
 import 'package:plezy/database/app_database.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_browser_dialect.dart';
 
 import '../test_helpers/prefs.dart';
 
@@ -18,21 +16,6 @@ JellyfinConnection _jellyfin({String id = 'srv-1', int createdAtMs = 1_000_000})
     userName: 'edde',
     accessToken: 'tok-$id',
     deviceId: 'dev-1',
-    createdAt: DateTime.fromMillisecondsSinceEpoch(createdAtMs),
-  );
-}
-
-JellyfinConnection _emby({String id = 'emby-1', String accessToken = 'emby-token', int createdAtMs = 1_000_000}) {
-  return JellyfinConnection(
-    id: id,
-    baseUrl: 'https://emby.local',
-    serverName: 'Emby Home',
-    serverMachineId: 'emby-machine-$id',
-    userId: 'user-$id',
-    userName: 'edde',
-    accessToken: accessToken,
-    deviceId: 'dev-1',
-    dialect: MediaBrowserDialect.emby,
     createdAt: DateTime.fromMillisecondsSinceEpoch(createdAtMs),
   );
 }
@@ -61,34 +44,6 @@ void main() {
       final list = await registry.list();
       expect(list.length, 1);
       expect(list.first.id, 'a');
-    });
-
-    test('Emby upsert preserves its persisted discriminator and connection dialect', () async {
-      await registry.upsert(_emby(id: 'e'));
-
-      final restored = await registry.get('e') as JellyfinConnection;
-      final row = await (db.select(db.connections)..where((table) => table.id.equals('e'))).getSingle();
-
-      expect(restored.dialect, MediaBrowserDialect.emby);
-      expect(restored.kind, MediaBackend.emby);
-      expect(restored.kind.id, 'emby');
-      expect(row.kind, 'emby');
-    });
-
-    test('Jellyfin and Emby rows coexist and round-trip to their own dialects', () async {
-      await registry.upsert(_jellyfin(id: 'j'));
-      await registry.upsert(_emby(id: 'e'));
-
-      final jellyfin = await registry.get('j') as JellyfinConnection;
-      final emby = await registry.get('e') as JellyfinConnection;
-      final rows = await db.select(db.connections).get();
-      final kindById = {for (final row in rows) row.id: row.kind};
-
-      expect(jellyfin.dialect, MediaBrowserDialect.jellyfin);
-      expect(jellyfin.kind, MediaBackend.jellyfin);
-      expect(emby.dialect, MediaBrowserDialect.emby);
-      expect(emby.kind, MediaBackend.emby);
-      expect(kindById, {'j': 'jellyfin', 'e': 'emby'});
     });
 
     test('remove deletes a row', () async {

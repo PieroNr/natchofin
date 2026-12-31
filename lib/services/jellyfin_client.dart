@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
@@ -74,7 +73,6 @@ import 'jellyfin_auth_header.dart';
 import 'jellyfin_endpoint_discovery.dart';
 import '../media/download_resolution.dart';
 import 'api_cache.dart';
-import 'bif_thumbnail_service.dart';
 import 'download_artwork_helpers.dart';
 import 'jellyfin_api_cache.dart';
 import 'jellyfin_mappers.dart';
@@ -185,79 +183,14 @@ mixin _JellyfinClientInternals on MediaServerCacheMixin {
   /// only its own call sites pass.
   Future<List<Map<String, dynamic>>> _safeFetchItemsArray(String path, Map<String, dynamic> queryParameters);
 
-  /// Row metadata Jellyfin volunteers on `/Items` list responses but Emby
-  /// withholds unless it is named in `Fields`.
-  ///
-  /// Measured on Emby 4.9.5 against a movie that carries them all: a row built
-  /// from [_baseBrowseFields] came back with no `ProductionYear`,
-  /// `OfficialRating`, `PremiereDate` or `DateCreated`, while the same query
-  /// naming them returned `2011`, `PG-13`, the premiere date and the library-add
-  /// time. Jellyfin 10.11 includes the first three in every row regardless.
-  /// Emby's *detail* route volunteers everything, so only list rows are
-  /// affected — but that is every card in the app, which would otherwise lose
-  /// its year and age-rating badge.
-  ///
-  /// `DateCreated` is load-bearing beyond display: it is the `addedAt` every
-  /// recency-ordered surface degrades to when a row has never been played.
-  ///
-  /// `UserDataLastPlayedDate` is the odd one out: it is not an `ItemFields`
-  /// member but an Emby-specific token, and it is the only way to get
-  /// `UserData.LastPlayedDate` onto a list row. Measured on Emby 4.9.5: the
-  /// played date is absent under `Fields=UserData`, `EnableUserData=true` and the
-  /// user-scoped `Ids=` form, and present only on the single-item detail route or
-  /// when this token is named. Jellyfin 10.11 volunteers the date on every row and
-  /// accepts the token without changing its responses, but since it is undocumented
-  /// there, only Emby is asked for it.
-  ///
-  /// Every row set needs it, not just the recency-ordered ones: a null played date
-  /// on a *watched* row makes [JellyfinApiCache.applyWatchState] stamp
-  /// `DateTime.now()`, so an offline watch-state pull over episode rows would
-  /// rewrite the cached play time of everything it touched.
-  static const _embyWithheldRowFields = [
-    'ProductionYear',
-    'OfficialRating',
-    'PremiereDate',
-    'DateCreated',
-    'UserDataLastPlayedDate',
-  ];
-
-  /// Emby's companion to `MediaSources` on list rows.
-  ///
-  /// Emby list routes answer `Fields=MediaSources` with the row item's own
-  /// file only, dropping every version merged with it; the single-item route
-  /// returns them all. Measured on Emby 4.10.0.40 with two merged episode
-  /// versions: `/Shows/{id}/Episodes` and `/Users/{id}/Items?ParentId=` gave
-  /// one source to admin and non-admin users alike, and two — in the detail
-  /// route's order — once this token was named. Emby staff recommend it for
-  /// exactly this (community topic 148258). A one-entry list on a merged item
-  /// breaks the [MediaItem.mediaVersions] completeness contract: pickers,
-  /// saved-version resolution and delete impact all trust it (#2474).
-  ///
-  /// Only added where `MediaSources` is already requested: the server resolves
-  /// alternates per row, a cost the lighter row sets have no use for.
-  static const _embyAlternateMediaSourcesField = 'AlternateMediaSources';
-
-  /// Append the fields this dialect withholds, skipping any the set already
-  /// names so Jellyfin's request strings stay byte-identical.
-  String _withDialectRowFields(String fields) {
-    if (dialect != MediaBrowserDialect.emby) return fields;
-    final present = fields.split(',').map((field) => field.trim()).toSet();
-    final missing = [
-      ..._embyWithheldRowFields.where((field) => !present.contains(field)),
-      if (present.contains('MediaSources') && !present.contains(_embyAlternateMediaSourcesField))
-        _embyAlternateMediaSourcesField,
-    ];
-    return missing.isEmpty ? fields : '$fields,${missing.join(',')}';
-  }
-
-  String get _browseFields => _withDialectRowFields(_baseBrowseFields);
-  String get _hubRowFields => _withDialectRowFields(_baseHubRowFields);
-  String get _episodeRowFields => _withDialectRowFields(_baseEpisodeRowFields);
-  String get _folderBrowseFields => _withDialectRowFields(_baseFolderBrowseFields);
-  String get _folderRowFields => _withDialectRowFields(_baseFolderRowFields);
-  String get _musicAlbumRowFields => _withDialectRowFields(_baseMusicAlbumRowFields);
-  String get _musicTrackRowFields => _withDialectRowFields(_baseMusicTrackRowFields);
-  String get _queueFields => _withDialectRowFields(_baseQueueFields);
+  String get _browseFields => _baseBrowseFields;
+  String get _hubRowFields => _baseHubRowFields;
+  String get _episodeRowFields => _baseEpisodeRowFields;
+  String get _folderBrowseFields => _baseFolderBrowseFields;
+  String get _folderRowFields => _baseFolderRowFields;
+  String get _musicAlbumRowFields => _baseMusicAlbumRowFields;
+  String get _musicTrackRowFields => _baseMusicTrackRowFields;
+  String get _queueFields => _baseQueueFields;
 }
 
 /// [MediaServerClient] over a MediaBrowser-family server — Jellyfin or Emby.
@@ -485,7 +418,6 @@ class JellyfinClient
   @override
   ServerCapabilities get capabilities => switch (dialect) {
     MediaBrowserDialect.jellyfin => ServerCapabilities.jellyfin,
-    MediaBrowserDialect.emby => ServerCapabilities.emby,
   };
 
   /// Realtime library-change push on the dialect's session socket. Reads the

@@ -201,9 +201,7 @@ extension DownloadDatabaseOperations on AppDatabase {
     final mediaBrowserMachineIds = <String>{};
     // `Connections.kind` is the authoritative dialect discriminator; both
     // MediaBrowser kinds use the same compound machine/user scope shape.
-    for (final connection in connectionRows.where(
-      (row) => row.kind == MediaBackend.jellyfin.id || row.kind == MediaBackend.emby.id,
-    )) {
+    for (final connection in connectionRows.where((row) => row.kind == MediaBackend.jellyfin.id)) {
       final identity = _mediaBrowserConnectionIdentity(connection);
       mediaBrowserIdentities[connection.id] = (
         machineId: identity.machineId,

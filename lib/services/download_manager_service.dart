@@ -712,7 +712,6 @@ class DownloadManagerService {
     // values dispatch to the same cache implementation.
     return switch (row.kind) {
       'jellyfin' => MediaBackend.jellyfin,
-      'emby' => MediaBackend.emby,
       _ => null,
     };
   }

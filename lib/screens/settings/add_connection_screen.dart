@@ -12,7 +12,6 @@ import '../../widgets/backend_badge.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
 import '../profile/borrow_connection_screen.dart';
 import 'add_jellyfin_screen.dart';
-import '../../branding.dart';
 import '../../services/holyarrs/holyarrs_config.dart';
 
 /// Picker shown when the user taps "Add connection".
@@ -33,7 +32,6 @@ class AddConnectionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final scoped = targetProfile != null;
     const jellyfinDialect = MediaBrowserDialect.jellyfin;
-    const embyDialect = MediaBrowserDialect.emby;
     final options = <_BackendOption>[
       _BackendOption(
         backend: MediaBackend.jellyfin,
@@ -50,18 +48,6 @@ class AddConnectionScreen extends StatelessWidget {
           lockedUrl: jellyfinServerLocked ? lockedJellyfinUrl : null,
         ),
       ),
-      if (embySignInEnabled)
-        _BackendOption(
-          backend: MediaBackend.emby,
-          title: t.addServer.connectToMediaBrowserCard(product: embyDialect.productName),
-          subtitle: scoped
-              ? t.addServer.connectToMediaBrowserCardSubtitleScoped(
-                  product: embyDialect.productName,
-                  name: targetProfile!.displayName,
-                )
-              : t.addServer.connectToMediaBrowserCardSubtitle,
-          builder: (_) => AddJellyfinScreen(targetProfile: targetProfile, dialect: embyDialect),
-        ),
       if (scoped)
         _BackendOption(
           backend: null,

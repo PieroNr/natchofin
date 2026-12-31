@@ -69,7 +69,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$errors$en errors = Translations$errors$en.internal(_root);
 	late final Translations$libraries$en libraries = Translations$libraries$en.internal(_root);
 	late final Translations$about$en about = Translations$about$en.internal(_root);
-	late final Translations$serverSelection$en serverSelection = Translations$serverSelection$en.internal(_root);
 	late final Translations$hubDetail$en hubDetail = Translations$hubDetail$en.internal(_root);
 	late final Translations$logs$en logs = Translations$logs$en.internal(_root);
 	late final Translations$startup$en startup = Translations$startup$en.internal(_root);
@@ -88,8 +87,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$performanceOverlay$en performanceOverlay = Translations$performanceOverlay$en.internal(_root);
 	late final Translations$externalPlayer$en externalPlayer = Translations$externalPlayer$en.internal(_root);
 	late final Translations$metadataEdit$en metadataEdit = Translations$metadataEdit$en.internal(_root);
-	late final Translations$matchScreen$en matchScreen = Translations$matchScreen$en.internal(_root);
-	late final Translations$serverTasks$en serverTasks = Translations$serverTasks$en.internal(_root);
 	late final Translations$trakt$en trakt = Translations$trakt$en.internal(_root);
 	late final Translations$services$en services = Translations$services$en.internal(_root);
 	late final Translations$addServer$en addServer = Translations$addServer$en.internal(_root);
@@ -153,29 +150,8 @@ class Translations$auth$en {
 
 	// Translations
 
-	/// en: 'Sign in with Plex'
-	String get signInWithPlex => 'Sign in with Plex';
-
-	/// en: 'Show QR Code'
-	String get showQRCode => 'Show QR Code';
-
-	/// en: 'Authenticate'
-	String get authenticate => 'Authenticate';
-
-	/// en: 'Authentication timed out. Please try again.'
-	String get authenticationTimeout => 'Authentication timed out. Please try again.';
-
-	/// en: 'Scan this QR code to sign in'
-	String get scanQRToSignIn => 'Scan this QR code to sign in';
-
 	/// en: 'Waiting for authentication... Sign in from your browser.'
 	String get waitingForAuth => 'Waiting for authentication...\nSign in from your browser.';
-
-	/// en: 'Use browser'
-	String get useBrowser => 'Use browser';
-
-	/// en: 'or'
-	String get or => 'or';
 
 	/// en: 'Connect to ${product}'
 	String connectToMediaBrowser({required Object product}) => 'Connect to ${product}';
@@ -200,9 +176,6 @@ class Translations$auth$en {
 
 	/// en: 'Natchofin could not safely recover local sign-in and pending playback data. Please sign in again.'
 	String get localDataRecoveryRequired => 'Natchofin could not safely recover local sign-in and pending playback data. Please sign in again.';
-
-	/// en: 'The Plex PIN check was rejected'
-	String get pinCheckRejected => 'The Plex PIN check was rejected';
 }
 
 // Path: common
@@ -2510,30 +2483,6 @@ class Translations$videoControls$en {
 	/// en: 'No audio devices available'
 	String get noAudioDevicesAvailable => 'No audio devices available';
 
-	/// en: 'Search Subtitles'
-	String get searchSubtitles => 'Search Subtitles';
-
-	/// en: 'Language'
-	String get language => 'Language';
-
-	/// en: 'No subtitles found'
-	String get noSubtitlesFound => 'No subtitles found';
-
-	/// en: 'Subtitle downloaded'
-	String get subtitleDownloaded => 'Subtitle downloaded';
-
-	/// en: 'Subtitle downloaded, but it could not be selected'
-	String get subtitleDownloadedNotApplied => 'Subtitle downloaded, but it could not be selected';
-
-	/// en: 'Failed to download subtitle'
-	String get subtitleDownloadFailed => 'Failed to download subtitle';
-
-	/// en: 'The subtitle didn't appear in time. The download may have failed'
-	String get subtitleDownloadTimedOut => 'The subtitle didn\'t appear in time. The download may have failed';
-
-	/// en: 'Search languages...'
-	String get searchLanguages => 'Search languages...';
-
 	/// en: 'Skip Intro'
 	String get skipIntro => 'Skip Intro';
 
@@ -2765,12 +2714,6 @@ class Translations$messages$en {
 	/// en: 'Playback was started before its data was ready'
 	String get playbackDataNotPrepared => 'Playback was started before its data was ready';
 
-	/// en: 'Stream selection is not available for this source'
-	String get streamSelectionUnavailable => 'Stream selection is not available for this source';
-
-	/// en: 'Could not apply the selected streams'
-	String get streamSelectionFailed => 'Could not apply the selected streams';
-
 	/// en: 'This track choice applies to the current playback only.'
 	String get trackSelectionNotRemembered => 'This track choice applies to the current playback only.';
 
@@ -2966,27 +2909,6 @@ class Translations$profiles$en {
 	/// en: 'Delete'
 	String get delete => 'Delete';
 
-	/// en: 'Sign out'
-	String get signOut => 'Sign out';
-
-	/// en: 'Sign out of Plex?'
-	String get signOutPlexTitle => 'Sign out of Plex?';
-
-	/// en: 'Remove ${displayName} and all Plex Home users? Sign back in anytime.'
-	String signOutPlexMessage({required Object displayName}) => 'Remove ${displayName} and all Plex Home users? Sign back in anytime.';
-
-	/// en: 'Also delete downloads'
-	String get signOutPlexDeleteDownloads => 'Also delete downloads';
-
-	/// en: 'Otherwise they stay on this device and come back when you sign back in to this account.'
-	String get signOutPlexDeleteDownloadsDescription => 'Otherwise they stay on this device and come back when you sign back in to this account.';
-
-	/// en: 'Signed out of Plex.'
-	String get signedOutPlex => 'Signed out of Plex.';
-
-	/// en: 'Sign out failed.'
-	String get signOutFailed => 'Sign out failed.';
-
 	/// en: 'Profiles'
 	String get sectionTitle => 'Profiles';
 
@@ -3016,12 +2938,6 @@ class Translations$profiles$en {
 
 	/// en: 'PIN protection'
 	String get pinProtectionLabel => 'PIN protection';
-
-	/// en: 'PIN managed by Plex. Edit on plex.tv.'
-	String get pinManagedByPlex => 'PIN managed by Plex. Edit on plex.tv.';
-
-	/// en: 'No PIN set. To require one, edit the home user on plex.tv.'
-	String get noPinSetEditOnPlex => 'No PIN set. To require one, edit the home user on plex.tv.';
 
 	/// en: 'Set PIN'
 	String get setPin => 'Set PIN';
@@ -3056,20 +2972,8 @@ class Translations$profiles$en {
 	/// en: 'No connections'
 	String get noConnections => 'No connections';
 
-	/// en: 'Plex Home account'
-	String get plexHomeAccount => 'Plex Home account';
-
-	/// en: 'Plex account: ${account}'
-	String plexAccountChip({required Object account}) => 'Plex account: ${account}';
-
-	/// en: '${user} via ${account}'
-	String plexAccountUserChip({required Object user, required Object account}) => '${user} via ${account}';
-
 	/// en: 'Default'
 	String get connectionDefault => 'Default';
-
-	/// en: 'as ${displayName}'
-	String connectionAs({required Object displayName}) => 'as ${displayName}';
 
 	/// en: 'Make default'
 	String get makeDefault => 'Make default';
@@ -3110,15 +3014,6 @@ class Translations$profiles$en {
 	/// en: 'Incorrect PIN. Please try again.'
 	String get incorrectPinTryAgain => 'Incorrect PIN. Please try again.';
 
-	/// en: 'Source profile is missing its parent account.'
-	String get sourceProfileMissingParentAccount => 'Source profile is missing its parent account.';
-
-	/// en: 'Could not load your Plex Home users. Check your connection and try again.'
-	String get failedToLoadHomeUsers => 'Could not load your Plex Home users. Check your connection and try again.';
-
-	/// en: 'Failed to verify PIN.'
-	String get failedToVerifyPin => 'Failed to verify PIN.';
-
 	/// en: 'New profile'
 	String get newProfile => 'New profile';
 
@@ -3136,9 +3031,6 @@ class Translations$profiles$en {
 
 	/// en: 'PINs don't match'
 	String get pinsDontMatch => 'PINs don\'t match';
-
-	/// en: 'The Plex profile token resolved to an unexpected server'
-	String get tokenIdentityMismatch => 'The Plex profile token resolved to an unexpected server';
 }
 
 // Path: connections
@@ -3445,15 +3337,6 @@ class Translations$errors$en {
 	/// en: 'No client available'
 	String get noClientAvailable => 'No client available';
 
-	/// en: 'Please enter a token'
-	String get pleaseEnterToken => 'Please enter a token';
-
-	/// en: 'Invalid token'
-	String get invalidToken => 'Invalid token';
-
-	/// en: 'Failed to verify token: ${error}'
-	String failedToVerifyToken({required Object error}) => 'Failed to verify token: ${error}';
-
 	/// en: 'Failed to switch to ${displayName}'
 	String failedToSwitchProfile({required Object displayName}) => 'Failed to switch to ${displayName}';
 
@@ -3505,35 +3388,8 @@ class Translations$libraries$en {
 	/// en: 'Scan Library'
 	String get scanLibrary => 'Scan Library';
 
-	/// en: 'Analyze'
-	String get analyze => 'Analyze';
-
-	/// en: 'Analyze Library'
-	String get analyzeLibrary => 'Analyze Library';
-
 	/// en: 'Refresh Metadata'
 	String get refreshMetadata => 'Refresh Metadata';
-
-	/// en: 'Empty Trash'
-	String get emptyTrash => 'Empty Trash';
-
-	/// en: 'Emptying trash for "${title}"...'
-	String emptyingTrash({required Object title}) => 'Emptying trash for "${title}"...';
-
-	/// en: 'Trash emptied for "${title}"'
-	String trashEmptied({required Object title}) => 'Trash emptied for "${title}"';
-
-	/// en: 'Failed to empty trash: ${error}'
-	String failedToEmptyTrash({required Object error}) => 'Failed to empty trash: ${error}';
-
-	/// en: 'Analyzing "${title}"...'
-	String analyzing({required Object title}) => 'Analyzing "${title}"...';
-
-	/// en: 'Analysis started for "${title}"'
-	String analysisStarted({required Object title}) => 'Analysis started for "${title}"';
-
-	/// en: 'Failed to analyze library: ${error}'
-	String failedToAnalyze({required Object error}) => 'Failed to analyze library: ${error}';
 
 	/// en: 'No libraries found'
 	String get noLibrariesFound => 'No libraries found';
@@ -3562,14 +3418,8 @@ class Translations$libraries$en {
 	/// en: 'Are you sure you want to scan "${title}"?'
 	String scanLibraryConfirm({required Object title}) => 'Are you sure you want to scan "${title}"?';
 
-	/// en: 'Are you sure you want to analyze "${title}"?'
-	String analyzeLibraryConfirm({required Object title}) => 'Are you sure you want to analyze "${title}"?';
-
 	/// en: 'Are you sure you want to refresh metadata for "${title}"?'
 	String refreshMetadataConfirm({required Object title}) => 'Are you sure you want to refresh metadata for "${title}"?';
-
-	/// en: 'Are you sure you want to empty trash for "${title}"?'
-	String emptyTrashConfirm({required Object title}) => 'Are you sure you want to empty trash for "${title}"?';
 
 	/// en: 'Manage Libraries'
 	String get manageLibraries => 'Manage Libraries';
@@ -3651,24 +3501,6 @@ class Translations$about$en {
 
 	/// en: 'View licenses of third-party libraries'
 	String get viewLicensesDescription => 'View licenses of third-party libraries';
-}
-
-// Path: serverSelection
-class Translations$serverSelection$en {
-	Translations$serverSelection$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'No servers found for ${username} (${email})'
-	String noServersFoundForAccount({required Object username, required Object email}) => 'No servers found for ${username} (${email})';
-
-	/// en: 'Failed to load servers: ${error}'
-	String failedToLoadServers({required Object error}) => 'Failed to load servers: ${error}';
-
-	/// en: 'No usable servers were found on this account'
-	String get noValidServers => 'No usable servers were found on this account';
 }
 
 // Path: hubDetail
@@ -3995,12 +3827,6 @@ class Translations$liveTv$en {
 	/// en: 'Unknown Program'
 	String get unknownProgram => 'Unknown Program';
 
-	/// en: 'Unknown'
-	String get unknownHub => 'Unknown';
-
-	/// en: 'Unknown error'
-	String get unknownError => 'Unknown error';
-
 	/// en: 'Channel ${number}'
 	String channelNumber({required Object number}) => 'Channel ${number}';
 
@@ -4057,9 +3883,6 @@ class Translations$liveTv$en {
 
 	/// en: 'Late Night'
 	String get lateNight => 'Late Night';
-
-	/// en: 'What's On'
-	String get whatsOn => 'What\'s On';
 
 	/// en: 'Watch Channel'
 	String get watchChannel => 'Watch Channel';
@@ -5518,9 +5341,6 @@ class Translations$metadataEdit$en {
 	/// en: 'Artwork'
 	String get artwork => 'Artwork';
 
-	/// en: 'Advanced Settings'
-	String get advancedSettings => 'Advanced Settings';
-
 	/// en: 'Title'
 	String get title => 'Title';
 
@@ -5605,102 +5425,6 @@ class Translations$metadataEdit$en {
 	/// en: 'Not set'
 	String get notSet => 'Not set';
 
-	/// en: 'Library default'
-	String get libraryDefault => 'Library default';
-
-	/// en: 'Account default'
-	String get accountDefault => 'Account default';
-
-	/// en: 'Series default'
-	String get seriesDefault => 'Series default';
-
-	/// en: 'Episode Sorting'
-	String get episodeSorting => 'Episode Sorting';
-
-	/// en: 'Oldest first'
-	String get oldestFirst => 'Oldest first';
-
-	/// en: 'Newest first'
-	String get newestFirst => 'Newest first';
-
-	/// en: 'Keep'
-	String get keep => 'Keep';
-
-	/// en: 'All episodes'
-	String get allEpisodes => 'All episodes';
-
-	/// en: '${count} latest episodes'
-	String latestEpisodes({required Object count}) => '${count} latest episodes';
-
-	/// en: 'Latest episode'
-	String get latestEpisode => 'Latest episode';
-
-	/// en: 'Episodes added in the past ${count} days'
-	String episodesAddedPastDays({required Object count}) => 'Episodes added in the past ${count} days';
-
-	/// en: 'Delete Episodes After Playing'
-	String get deleteAfterPlaying => 'Delete Episodes After Playing';
-
-	/// en: 'Never'
-	String get never => 'Never';
-
-	/// en: 'After a day'
-	String get afterADay => 'After a day';
-
-	/// en: 'After a week'
-	String get afterAWeek => 'After a week';
-
-	/// en: 'After a month'
-	String get afterAMonth => 'After a month';
-
-	/// en: 'On next refresh'
-	String get onNextRefresh => 'On next refresh';
-
-	/// en: 'Seasons'
-	String get seasons => 'Seasons';
-
-	/// en: 'Show'
-	String get show => 'Show';
-
-	/// en: 'Hide'
-	String get hide => 'Hide';
-
-	/// en: 'Episode Ordering'
-	String get episodeOrdering => 'Episode Ordering';
-
-	/// en: 'The Movie Database (Aired)'
-	String get tmdbAiring => 'The Movie Database (Aired)';
-
-	/// en: 'TheTVDB (Aired)'
-	String get tvdbAiring => 'TheTVDB (Aired)';
-
-	/// en: 'TheTVDB (Absolute)'
-	String get tvdbAbsolute => 'TheTVDB (Absolute)';
-
-	/// en: 'Metadata Language'
-	String get metadataLanguage => 'Metadata Language';
-
-	/// en: 'Use Original Title'
-	String get useOriginalTitle => 'Use Original Title';
-
-	/// en: 'Preferred Audio Language'
-	String get preferredAudioLanguage => 'Preferred Audio Language';
-
-	/// en: 'Preferred Subtitle Language'
-	String get preferredSubtitleLanguage => 'Preferred Subtitle Language';
-
-	/// en: 'Auto-Select Subtitle Mode'
-	String get subtitleMode => 'Auto-Select Subtitle Mode';
-
-	/// en: 'Manually selected'
-	String get manuallySelected => 'Manually selected';
-
-	/// en: 'Shown with foreign audio'
-	String get shownWithForeignAudio => 'Shown with foreign audio';
-
-	/// en: 'Always enabled'
-	String get alwaysEnabled => 'Always enabled';
-
 	/// en: 'Tags'
 	String get tags => 'Tags';
 
@@ -5722,77 +5446,11 @@ class Translations$metadataEdit$en {
 	/// en: 'Country'
 	String get country => 'Country';
 
-	/// en: 'Collection'
-	String get collection => 'Collection';
-
 	/// en: 'Label'
 	String get label => 'Label';
 
 	/// en: 'Quick Tag...'
 	String get quickTag => 'Quick Tag...';
-}
-
-// Path: matchScreen
-class Translations$matchScreen$en {
-	Translations$matchScreen$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Match...'
-	String get match => 'Match...';
-
-	/// en: 'Fix Match...'
-	String get fixMatch => 'Fix Match...';
-
-	/// en: 'Unmatch'
-	String get unmatch => 'Unmatch';
-
-	/// en: 'Clear this match? Plex treats it as unmatched until rematched.'
-	String get unmatchConfirm => 'Clear this match? Plex treats it as unmatched until rematched.';
-
-	/// en: 'Item unmatched'
-	String get unmatchSuccess => 'Item unmatched';
-
-	/// en: 'Failed to unmatch item'
-	String get unmatchFailed => 'Failed to unmatch item';
-
-	/// en: 'Match applied'
-	String get matchApplied => 'Match applied';
-
-	/// en: 'Failed to apply match'
-	String get matchFailed => 'Failed to apply match';
-
-	/// en: 'Title'
-	String get titleHint => 'Title';
-
-	/// en: 'Year'
-	String get yearHint => 'Year';
-
-	/// en: 'Search'
-	String get search => 'Search';
-
-	/// en: 'No matches found'
-	String get noMatchesFound => 'No matches found';
-}
-
-// Path: serverTasks
-class Translations$serverTasks$en {
-	Translations$serverTasks$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Server Tasks'
-	String get title => 'Server Tasks';
-
-	/// en: 'Failed to load tasks'
-	String get failedToLoad => 'Failed to load tasks';
-
-	/// en: 'No tasks running'
-	String get noTasks => 'No tasks running';
 }
 
 // Path: trakt
@@ -5927,15 +5585,6 @@ class Translations$addServer$en {
 	/// en: 'Quick Connect failed: ${error}'
 	String quickConnectFailed({required Object error}) => 'Quick Connect failed: ${error}';
 
-	/// en: 'Sign in with Plex'
-	String get addPlexTitle => 'Sign in with Plex';
-
-	/// en: 'PIN expired before sign-in. Please try again.'
-	String get pinExpired => 'PIN expired before sign-in. Please try again.';
-
-	/// en: 'Failed to register account: ${error}'
-	String failedToRegisterAccount({required Object error}) => 'Failed to register account: ${error}';
-
 	/// en: 'Enter your ${product} server URL'
 	String enterMediaBrowserUrlError({required Object product}) => 'Enter your ${product} server URL';
 
@@ -5944,15 +5593,6 @@ class Translations$addServer$en {
 
 	/// en: 'Add to ${name}'
 	String addConnectionTitleScoped({required Object name}) => 'Add to ${name}';
-
-	/// en: 'Sign in with Plex'
-	String get signInWithPlexCard => 'Sign in with Plex';
-
-	/// en: 'Authorize this device. Shared servers are added.'
-	String get signInWithPlexCardSubtitle => 'Authorize this device. Shared servers are added.';
-
-	/// en: 'Authorize a Plex account. Home users become profiles.'
-	String get signInWithPlexCardSubtitleScoped => 'Authorize a Plex account. Home users become profiles.';
 
 	/// en: 'Connect to ${product}'
 	String connectToMediaBrowserCard({required Object product}) => 'Connect to ${product}';
@@ -6837,9 +6477,6 @@ class Translations$libraries$filterCategories$en {
 
 	/// en: 'Favorites'
 	String get favorites => 'Favorites';
-
-	/// en: 'File Path'
-	String get filePath => 'File Path';
 }
 
 // Path: libraries.sortLabels
@@ -6867,9 +6504,6 @@ class Translations$libraries$sortLabels$en {
 
 	/// en: 'Critic Rating'
 	String get criticRating => 'Critic Rating';
-
-	/// en: 'User Rating'
-	String get userRating => 'User Rating';
 
 	/// en: 'Date Played'
 	String get datePlayed => 'Date Played';
@@ -6900,12 +6534,6 @@ class Translations$libraries$sortLabels$en {
 
 	/// en: 'Random'
 	String get random => 'Random';
-
-	/// en: 'Date Shared'
-	String get dateShared => 'Date Shared';
-
-	/// en: 'Latest Episode Air Date'
-	String get latestEpisodeAirDate => 'Latest Episode Air Date';
 
 	/// en: 'Last Episode Date Added'
 	String get lastEpisodeDateAdded => 'Last Episode Date Added';
@@ -8388,14 +8016,7 @@ extension on Translations {
 			'appIcon.names.strata' => 'Strata',
 			'appIcon.names.facet' => 'Facet',
 			'appIcon.names.tilde' => 'Tilde',
-			'auth.signInWithPlex' => 'Sign in with Plex',
-			'auth.showQRCode' => 'Show QR Code',
-			'auth.authenticate' => 'Authenticate',
-			'auth.authenticationTimeout' => 'Authentication timed out. Please try again.',
-			'auth.scanQRToSignIn' => 'Scan this QR code to sign in',
 			'auth.waitingForAuth' => 'Waiting for authentication...\nSign in from your browser.',
-			'auth.useBrowser' => 'Use browser',
-			'auth.or' => 'or',
 			'auth.connectToMediaBrowser' => ({required Object product}) => 'Connect to ${product}',
 			'auth.quickConnect' => 'Quick Connect',
 			'auth.useQuickConnect' => 'Use Quick Connect',
@@ -8404,7 +8025,6 @@ extension on Translations {
 			'auth.quickConnectCancel' => 'Cancel',
 			'auth.quickConnectExpired' => 'Quick Connect expired. Try again.',
 			'auth.localDataRecoveryRequired' => 'Natchofin could not safely recover local sign-in and pending playback data. Please sign in again.',
-			'auth.pinCheckRejected' => 'The Plex PIN check was rejected',
 			'common.cancel' => 'Cancel',
 			'common.save' => 'Save',
 			'common.close' => 'Close',
@@ -8868,8 +8488,6 @@ extension on Translations {
 			'themeEditor.title' => 'Custom Theme',
 			'themeEditor.startFrom' => 'Start from',
 			'themeEditor.startFromDescription' => 'Copy all colors from another theme',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.colors' => 'Colors',
 			'themeEditor.preview' => 'Preview',
 			'themeEditor.slots.bg' => 'Background',
@@ -8878,6 +8496,8 @@ extension on Translations {
 			'themeEditor.slots.text' => 'Text',
 			'themeEditor.slots.textMuted' => 'Secondary text',
 			'themeEditor.slots.accent' => 'Accent',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.opacity' => 'Opacity',
 			'themeEditor.hexHint' => '#RRGGBB or #AARRGGBB',
 			'themeEditor.fromOtherThemes' => 'From other themes',
@@ -9200,14 +8820,6 @@ extension on Translations {
 			'videoControls.queue' => 'Queue',
 			'videoControls.noQueueItems' => 'No items in queue',
 			'videoControls.noAudioDevicesAvailable' => 'No audio devices available',
-			'videoControls.searchSubtitles' => 'Search Subtitles',
-			'videoControls.language' => 'Language',
-			'videoControls.noSubtitlesFound' => 'No subtitles found',
-			'videoControls.subtitleDownloaded' => 'Subtitle downloaded',
-			'videoControls.subtitleDownloadedNotApplied' => 'Subtitle downloaded, but it could not be selected',
-			'videoControls.subtitleDownloadFailed' => 'Failed to download subtitle',
-			'videoControls.subtitleDownloadTimedOut' => 'The subtitle didn\'t appear in time. The download may have failed',
-			'videoControls.searchLanguages' => 'Search languages...',
 			'videoControls.skipIntro' => 'Skip Intro',
 			'videoControls.skipCredits' => 'Skip Credits',
 			'videoControls.nextEpisode' => 'Next Episode',
@@ -9281,8 +8893,6 @@ extension on Translations {
 			'messages.noVideoUrl' => 'No video URL available',
 			'messages.playbackNoMediaSources' => 'The server returned no playable media sources',
 			'messages.playbackDataNotPrepared' => 'Playback was started before its data was ready',
-			'messages.streamSelectionUnavailable' => 'Stream selection is not available for this source',
-			'messages.streamSelectionFailed' => 'Could not apply the selected streams',
 			'messages.trackSelectionNotRemembered' => 'This track choice applies to the current playback only.',
 			'messages.serverUnavailableForProfile' => 'No server is available for the active profile',
 			'subtitlingStyling.text' => 'Text',
@@ -9336,13 +8946,6 @@ extension on Translations {
 			'profiles.active' => 'Active',
 			'profiles.manage' => 'Manage',
 			'profiles.delete' => 'Delete',
-			'profiles.signOut' => 'Sign out',
-			'profiles.signOutPlexTitle' => 'Sign out of Plex?',
-			'profiles.signOutPlexMessage' => ({required Object displayName}) => 'Remove ${displayName} and all Plex Home users? Sign back in anytime.',
-			'profiles.signOutPlexDeleteDownloads' => 'Also delete downloads',
-			'profiles.signOutPlexDeleteDownloadsDescription' => 'Otherwise they stay on this device and come back when you sign back in to this account.',
-			'profiles.signedOutPlex' => 'Signed out of Plex.',
-			'profiles.signOutFailed' => 'Sign out failed.',
 			'profiles.sectionTitle' => 'Profiles',
 			'profiles.summarySingle' => 'Add profiles to mix managed users and local identities',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profiles · active: ${activeName}',
@@ -9353,8 +8956,6 @@ extension on Translations {
 			'profiles.deleteProfileMessage' => ({required Object displayName}) => 'Remove ${displayName} and its connections. Servers stay available.',
 			'profiles.profileNameLabel' => 'Profile name',
 			'profiles.pinProtectionLabel' => 'PIN protection',
-			'profiles.pinManagedByPlex' => 'PIN managed by Plex. Edit on plex.tv.',
-			'profiles.noPinSetEditOnPlex' => 'No PIN set. To require one, edit the home user on plex.tv.',
 			'profiles.setPin' => 'Set PIN',
 			'profiles.setPinTitle' => 'Set PIN',
 			'profiles.confirmPinTitle' => 'Confirm PIN',
@@ -9366,11 +8967,7 @@ extension on Translations {
 			'profiles.deleteProfileButton' => 'Delete profile',
 			'profiles.noConnectionsHint' => 'No connections — add one to use this profile.',
 			'profiles.noConnections' => 'No connections',
-			'profiles.plexHomeAccount' => 'Plex Home account',
-			'profiles.plexAccountChip' => ({required Object account}) => 'Plex account: ${account}',
-			'profiles.plexAccountUserChip' => ({required Object user, required Object account}) => '${user} via ${account}',
 			'profiles.connectionDefault' => 'Default',
-			'profiles.connectionAs' => ({required Object displayName}) => 'as ${displayName}',
 			'profiles.makeDefault' => 'Make default',
 			'profiles.removeConnection' => 'Remove',
 			'profiles.profileRenamed' => 'Profile renamed.',
@@ -9382,20 +8979,14 @@ extension on Translations {
 			'profiles.borrowFromProfile' => ({required Object displayName}) => 'From ${displayName}',
 			'profiles.borrowConnectionBorrowed' => 'Connection borrowed.',
 			'profiles.borrowFailed' => 'Failed to borrow connection.',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.incorrectPin' => 'Incorrect PIN.',
 			'profiles.incorrectPinTryAgain' => 'Incorrect PIN. Please try again.',
-			'profiles.sourceProfileMissingParentAccount' => 'Source profile is missing its parent account.',
-			'profiles.failedToLoadHomeUsers' => 'Could not load your Plex Home users. Check your connection and try again.',
-			'profiles.failedToVerifyPin' => 'Failed to verify PIN.',
 			'profiles.newProfile' => 'New profile',
 			'profiles.profileNameHint' => 'e.g. Guests, Kids, Family Room',
 			'profiles.pinProtectionOptional' => 'PIN protection (optional)',
 			'profiles.pinExplain' => '4-digit PIN required to switch profiles.',
 			'profiles.continueButton' => 'Continue',
 			'profiles.pinsDontMatch' => 'PINs don\'t match',
-			'profiles.tokenIdentityMismatch' => 'The Plex profile token resolved to an unexpected server',
 			'connections.sectionTitle' => 'Connections',
 			'connections.addConnection' => 'Add connection',
 			'connections.addConnectionSubtitleNoProfile' => 'Sign in with Plex or connect a Jellyfin or Emby server',
@@ -9419,6 +9010,8 @@ extension on Translations {
 			'accountPreferences.noPreference' => 'No preference',
 			'accountPreferences.notSet' => 'Not set',
 			'accountPreferences.groups.audioAndSubtitles' => 'Audio & subtitles',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.groups.libraryDisplay' => 'Library',
 			'accountPreferences.groups.personalMedia' => 'Personal media',
 			'accountPreferences.preferredAudioLanguage' => 'Preferred audio language',
@@ -9514,9 +9107,6 @@ extension on Translations {
 			'errors.connectionFailed' => 'Unable to connect to media server',
 			'errors.unableToLoad' => ({required Object context}) => 'Unable to load ${context}. Please try again.',
 			'errors.noClientAvailable' => 'No client available',
-			'errors.pleaseEnterToken' => 'Please enter a token',
-			'errors.invalidToken' => 'Invalid token',
-			'errors.failedToVerifyToken' => ({required Object error}) => 'Failed to verify token: ${error}',
 			'errors.failedToSwitchProfile' => ({required Object displayName}) => 'Failed to switch to ${displayName}',
 			'errors.failedToDeleteProfile' => ({required Object displayName}) => 'Failed to delete ${displayName}',
 			'errors.failedToRate' => 'Couldn\'t update rating',
@@ -9531,16 +9121,7 @@ extension on Translations {
 			'libraries.fallbackTitle' => 'Library',
 			'libraries.scanLibraryFiles' => 'Scan Library Files',
 			'libraries.scanLibrary' => 'Scan Library',
-			'libraries.analyze' => 'Analyze',
-			'libraries.analyzeLibrary' => 'Analyze Library',
 			'libraries.refreshMetadata' => 'Refresh Metadata',
-			'libraries.emptyTrash' => 'Empty Trash',
-			'libraries.emptyingTrash' => ({required Object title}) => 'Emptying trash for "${title}"...',
-			'libraries.trashEmptied' => ({required Object title}) => 'Trash emptied for "${title}"',
-			'libraries.failedToEmptyTrash' => ({required Object error}) => 'Failed to empty trash: ${error}',
-			'libraries.analyzing' => ({required Object title}) => 'Analyzing "${title}"...',
-			'libraries.analysisStarted' => ({required Object title}) => 'Analysis started for "${title}"',
-			'libraries.failedToAnalyze' => ({required Object error}) => 'Failed to analyze library: ${error}',
 			'libraries.noLibrariesFound' => 'No libraries found',
 			'libraries.allLibrariesHidden' => 'All libraries are hidden',
 			'libraries.hiddenLibrariesCount' => ({required Object count}) => 'Hidden libraries (${count})',
@@ -9550,9 +9131,7 @@ extension on Translations {
 			'libraries.all' => 'All',
 			'libraries.clearAll' => 'Clear All',
 			'libraries.scanLibraryConfirm' => ({required Object title}) => 'Are you sure you want to scan "${title}"?',
-			'libraries.analyzeLibraryConfirm' => ({required Object title}) => 'Are you sure you want to analyze "${title}"?',
 			'libraries.refreshMetadataConfirm' => ({required Object title}) => 'Are you sure you want to refresh metadata for "${title}"?',
-			'libraries.emptyTrashConfirm' => ({required Object title}) => 'Are you sure you want to empty trash for "${title}"?',
 			'libraries.manageLibraries' => 'Manage Libraries',
 			'libraries.sort' => 'Sort',
 			'libraries.sortBy' => 'Sort By',
@@ -9592,14 +9171,12 @@ extension on Translations {
 			'libraries.filterCategories.unwatched' => 'Unwatched',
 			'libraries.filterCategories.unplayed' => 'Unplayed',
 			'libraries.filterCategories.favorites' => 'Favorites',
-			'libraries.filterCategories.filePath' => 'File Path',
 			'libraries.sortLabels.title' => 'Title',
 			'libraries.sortLabels.dateAdded' => 'Date Added',
 			'libraries.sortLabels.releaseDate' => 'Release Date',
 			'libraries.sortLabels.rating' => 'Rating',
 			'libraries.sortLabels.communityRating' => 'Community Rating',
 			'libraries.sortLabels.criticRating' => 'Critic Rating',
-			'libraries.sortLabels.userRating' => 'User Rating',
 			'libraries.sortLabels.datePlayed' => 'Date Played',
 			'libraries.sortLabels.playCount' => 'Play Count',
 			'libraries.sortLabels.productionYear' => 'Production Year',
@@ -9610,8 +9187,6 @@ extension on Translations {
 			'libraries.sortLabels.airTime' => 'Air Time',
 			'libraries.sortLabels.studio' => 'Studio',
 			'libraries.sortLabels.random' => 'Random',
-			'libraries.sortLabels.dateShared' => 'Date Shared',
-			'libraries.sortLabels.latestEpisodeAirDate' => 'Latest Episode Air Date',
 			'libraries.sortLabels.lastEpisodeDateAdded' => 'Last Episode Date Added',
 			'libraries.sortLabels.dateDownloaded' => 'Date Downloaded',
 			'libraries.sortLabels.size' => 'Size',
@@ -9647,9 +9222,6 @@ extension on Translations {
 			'about.versionLabel' => ({required Object version}) => 'Version ${version}',
 			'about.appDescription' => 'A beautiful Plex, Jellyfin, and Emby client for Flutter',
 			'about.viewLicensesDescription' => 'View licenses of third-party libraries',
-			'serverSelection.noServersFoundForAccount' => ({required Object username, required Object email}) => 'No servers found for ${username} (${email})',
-			'serverSelection.failedToLoadServers' => ({required Object error}) => 'Failed to load servers: ${error}',
-			'serverSelection.noValidServers' => 'No usable servers were found on this account',
 			'hubDetail.title' => 'Title',
 			'hubDetail.releaseYear' => 'Release Year',
 			'hubDetail.dateAdded' => 'Date Added',
@@ -9855,8 +9427,6 @@ extension on Translations {
 			'liveTv.noPrograms' => 'No program data available',
 			'liveTv.liveStreamFailed' => 'Live stream failed',
 			'liveTv.unknownProgram' => 'Unknown Program',
-			'liveTv.unknownHub' => 'Unknown',
-			'liveTv.unknownError' => 'Unknown error',
 			'liveTv.channelNumber' => ({required Object number}) => 'Channel ${number}',
 			'liveTv.unknownChannel' => 'Unknown channel',
 			'liveTv.live' => 'LIVE',
@@ -9876,7 +9446,6 @@ extension on Translations {
 			'liveTv.daytime' => 'Daytime',
 			'liveTv.evening' => 'Evening',
 			'liveTv.lateNight' => 'Late Night',
-			'liveTv.whatsOn' => 'What\'s On',
 			'liveTv.watchChannel' => 'Watch Channel',
 			'liveTv.favorites' => 'Favorites',
 			'liveTv.reorderFavorites' => 'Reorder Favorites',
@@ -9896,8 +9465,6 @@ extension on Translations {
 			'liveTv.saveTo' => 'Save to',
 			'liveTv.recordings' => 'Recordings',
 			'liveTv.scheduledRecordings' => 'Scheduled',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.recordingRules' => 'Recording Rules',
 			'liveTv.noScheduledRecordings' => 'Nothing scheduled to record',
 			'liveTv.manageRecording' => 'Manage recording',
@@ -9957,6 +9524,8 @@ extension on Translations {
 			'collections.created' => 'Collection created',
 			'collections.removeFromCollection' => 'Remove from collection',
 			'collections.removeFromCollectionConfirm' => ({required Object title}) => 'Remove "${title}" from this collection?',
+			_ => null,
+		} ?? switch (path) {
 			'collections.removedFromCollection' => 'Removed from collection',
 			'collections.removeFromCollectionFailed' => 'Failed to remove from collection',
 			'collections.removeFromCollectionError' => ({required Object error}) => 'Error removing from collection: ${error}',
@@ -10410,8 +9979,6 @@ extension on Translations {
 			'performanceOverlay.dvRouteDecoder' => 'Dolby Vision decoder',
 			'performanceOverlay.dvRouteDecoderP81' => 'Dolby Vision decoder (P7→8.1)',
 			'performanceOverlay.dvRouteBaseLayer' => 'Base layer',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRouteBaseLayerHdr10' => 'HDR10 base layer',
 			'performanceOverlay.dvRouteBaseLayerHlg' => 'HLG base layer',
 			'performanceOverlay.dvRouteBaseLayerSdr' => 'SDR base layer',
@@ -10471,7 +10038,8 @@ extension on Translations {
 			'metadataEdit.screenTitle' => 'Edit Metadata',
 			'metadataEdit.basicInfo' => 'Basic Info',
 			'metadataEdit.artwork' => 'Artwork',
-			'metadataEdit.advancedSettings' => 'Advanced Settings',
+			_ => null,
+		} ?? switch (path) {
 			'metadataEdit.title' => 'Title',
 			'metadataEdit.sortTitle' => 'Sort Title',
 			'metadataEdit.originalTitle' => 'Original Title',
@@ -10500,38 +10068,6 @@ extension on Translations {
 			'metadataEdit.artworkOption' => ({required Object index}) => 'Artwork option ${index}',
 			'metadataEdit.selectedArtworkOption' => ({required Object index}) => 'Artwork option ${index}, selected',
 			'metadataEdit.notSet' => 'Not set',
-			'metadataEdit.libraryDefault' => 'Library default',
-			'metadataEdit.accountDefault' => 'Account default',
-			'metadataEdit.seriesDefault' => 'Series default',
-			'metadataEdit.episodeSorting' => 'Episode Sorting',
-			'metadataEdit.oldestFirst' => 'Oldest first',
-			'metadataEdit.newestFirst' => 'Newest first',
-			'metadataEdit.keep' => 'Keep',
-			'metadataEdit.allEpisodes' => 'All episodes',
-			'metadataEdit.latestEpisodes' => ({required Object count}) => '${count} latest episodes',
-			'metadataEdit.latestEpisode' => 'Latest episode',
-			'metadataEdit.episodesAddedPastDays' => ({required Object count}) => 'Episodes added in the past ${count} days',
-			'metadataEdit.deleteAfterPlaying' => 'Delete Episodes After Playing',
-			'metadataEdit.never' => 'Never',
-			'metadataEdit.afterADay' => 'After a day',
-			'metadataEdit.afterAWeek' => 'After a week',
-			'metadataEdit.afterAMonth' => 'After a month',
-			'metadataEdit.onNextRefresh' => 'On next refresh',
-			'metadataEdit.seasons' => 'Seasons',
-			'metadataEdit.show' => 'Show',
-			'metadataEdit.hide' => 'Hide',
-			'metadataEdit.episodeOrdering' => 'Episode Ordering',
-			'metadataEdit.tmdbAiring' => 'The Movie Database (Aired)',
-			'metadataEdit.tvdbAiring' => 'TheTVDB (Aired)',
-			'metadataEdit.tvdbAbsolute' => 'TheTVDB (Absolute)',
-			'metadataEdit.metadataLanguage' => 'Metadata Language',
-			'metadataEdit.useOriginalTitle' => 'Use Original Title',
-			'metadataEdit.preferredAudioLanguage' => 'Preferred Audio Language',
-			'metadataEdit.preferredSubtitleLanguage' => 'Preferred Subtitle Language',
-			'metadataEdit.subtitleMode' => 'Auto-Select Subtitle Mode',
-			'metadataEdit.manuallySelected' => 'Manually selected',
-			'metadataEdit.shownWithForeignAudio' => 'Shown with foreign audio',
-			'metadataEdit.alwaysEnabled' => 'Always enabled',
 			'metadataEdit.tags' => 'Tags',
 			'metadataEdit.addTag' => 'Add tag',
 			'metadataEdit.genre' => 'Genre',
@@ -10539,24 +10075,8 @@ extension on Translations {
 			'metadataEdit.writer' => 'Writer',
 			'metadataEdit.producer' => 'Producer',
 			'metadataEdit.country' => 'Country',
-			'metadataEdit.collection' => 'Collection',
 			'metadataEdit.label' => 'Label',
 			'metadataEdit.quickTag' => 'Quick Tag...',
-			'matchScreen.match' => 'Match...',
-			'matchScreen.fixMatch' => 'Fix Match...',
-			'matchScreen.unmatch' => 'Unmatch',
-			'matchScreen.unmatchConfirm' => 'Clear this match? Plex treats it as unmatched until rematched.',
-			'matchScreen.unmatchSuccess' => 'Item unmatched',
-			'matchScreen.unmatchFailed' => 'Failed to unmatch item',
-			'matchScreen.matchApplied' => 'Match applied',
-			'matchScreen.matchFailed' => 'Failed to apply match',
-			'matchScreen.titleHint' => 'Title',
-			'matchScreen.yearHint' => 'Year',
-			'matchScreen.search' => 'Search',
-			'matchScreen.noMatchesFound' => 'No matches found',
-			'serverTasks.title' => 'Server Tasks',
-			'serverTasks.failedToLoad' => 'Failed to load tasks',
-			'serverTasks.noTasks' => 'No tasks running',
 			'trakt.title' => 'Trakt',
 			'trakt.connected' => 'Connected',
 			'trakt.connectedAs' => ({required Object username}) => 'Connected as @${username}',
@@ -10619,15 +10139,9 @@ extension on Translations {
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Could not reach the server: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Sign-in failed: ${error}',
 			'addServer.quickConnectFailed' => ({required Object error}) => 'Quick Connect failed: ${error}',
-			'addServer.addPlexTitle' => 'Sign in with Plex',
-			'addServer.pinExpired' => 'PIN expired before sign-in. Please try again.',
-			'addServer.failedToRegisterAccount' => ({required Object error}) => 'Failed to register account: ${error}',
 			'addServer.enterMediaBrowserUrlError' => ({required Object product}) => 'Enter your ${product} server URL',
 			'addServer.addConnectionTitle' => 'Add connection',
 			'addServer.addConnectionTitleScoped' => ({required Object name}) => 'Add to ${name}',
-			'addServer.signInWithPlexCard' => 'Sign in with Plex',
-			'addServer.signInWithPlexCardSubtitle' => 'Authorize this device. Shared servers are added.',
-			'addServer.signInWithPlexCardSubtitleScoped' => 'Authorize a Plex account. Home users become profiles.',
 			'addServer.connectToMediaBrowserCard' => ({required Object product}) => 'Connect to ${product}',
 			'addServer.connectToMediaBrowserCardSubtitle' => 'Enter your server URL, username, and password.',
 			'addServer.connectToMediaBrowserCardSubtitleScoped' => ({required Object product, required Object name}) => 'Sign in to your ${product} server. Binds to ${name}.',

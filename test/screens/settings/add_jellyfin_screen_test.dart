@@ -599,36 +599,6 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
-  testWidgets('the Emby dialect renames the screen and never offers Quick Connect', (tester) async {
-    resetSharedPreferencesForTest();
-    // The same handler advertises Quick Connect as enabled. Emby has no
-    // /QuickConnect/* routes at all, so the affordance must be gated on the
-    // dialect rather than on what the server claims.
-    await tester.pumpWidget(
-      _testApp(
-        AddJellyfinScreen(
-          dialect: MediaBrowserDialect.emby,
-          authServiceFactory: () => _jellyfinAuthService(quickConnectEnabled: true),
-          localDiscoveryFactory: _noLocalServers,
-        ),
-      ),
-    );
-    await tester.pump();
-
-    expect(find.text('Add Emby server'), findsOneWidget);
-    expect(find.text('Add Jellyfin server'), findsNothing);
-    final urlField = tester.widget<TextField>(find.byType(TextField).first);
-    expect(urlField.decoration?.hintText, 'https://emby.example.com');
-
-    await tester.enterText(find.byType(TextField).first, 'https://emby.example.com');
-    await tester.testTextInput.receiveAction(TextInputAction.go);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Use Quick Connect'), findsNothing);
-    // The password form is still reachable — Emby's only sign-in path.
-    expect(find.text('Sign in'), findsOneWidget);
-  });
-
   testWidgets('the Jellyfin dialect still offers Quick Connect when the server has it', (tester) async {
     resetSharedPreferencesForTest();
     await tester.pumpWidget(

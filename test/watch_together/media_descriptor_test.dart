@@ -31,15 +31,10 @@ MediaServerClient _mediaBrowserServer(MediaBackend backend, Map<String, Map<Stri
     return http.Response('unexpected ${request.url.path}', 500);
   }
 
-  final client = backend == MediaBackend.emby
-      ? testEmbyClient(
-          connection: testEmbyConnection(machineId: 'emby-1'),
-          handler: handle,
-        )
-      : testJellyfinClient(
-          connection: testJellyfinConnection(machineId: 'jellyfin-1'),
-          handler: handle,
-        );
+  final client = testJellyfinClient(
+    connection: testJellyfinConnection(machineId: 'jellyfin-1'),
+    handler: handle,
+  );
   addTearDown(client.close);
   return client;
 }
@@ -109,7 +104,7 @@ void main() {
     await db.close();
   });
 
-  for (final backend in [MediaBackend.jellyfin, MediaBackend.emby]) {
+  for (final backend in [MediaBackend.jellyfin]) {
     group(backend.name, () {
       test('a movie carries its ProviderIds', () async {
         final client = _mediaBrowserServer(backend, {

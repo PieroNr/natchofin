@@ -11,7 +11,6 @@ import '../navigation/profile_session_screen.dart';
 import '../utils/navigation_transitions.dart';
 import '../widgets/backend_badge.dart';
 import 'settings/add_jellyfin_screen.dart';
-import '../branding.dart';
 import '../services/holyarrs/holyarrs_config.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -173,9 +172,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Widget _buildInitialButtons(BuildContext context) {
     const jellyfinDialect = MediaBrowserDialect.jellyfin;
-    const embyDialect = MediaBrowserDialect.emby;
     void connectToJellyfin() => unawaited(_connectToMediaBrowser(jellyfinDialect));
-    void connectToEmby() => unawaited(_connectToMediaBrowser(embyDialect));
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
@@ -190,18 +187,6 @@ class _AuthScreenState extends State<AuthScreen> {
             label: Text(t.auth.connectToMediaBrowser(product: jellyfinDialect.productName)),
           ),
         ),
-        if (embySignInEnabled) ...[
-          const SizedBox(height: 12),
-          FocusableButton(
-            onPressed: connectToEmby,
-            child: OutlinedButton.icon(
-              onPressed: connectToEmby,
-              style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
-              icon: const BackendBadge(backend: MediaBackend.emby, size: 18),
-              label: Text(t.auth.connectToMediaBrowser(product: embyDialect.productName)),
-            ),
-          ),
-        ],
         if (_errorMessage != null) ...[
           const SizedBox(height: 16),
           Text(

@@ -29,7 +29,6 @@ void main() {
 
     expect(find.text(t.addServer.connectToMediaBrowserCard(product: 'Jellyfin')), findsOneWidget);
     expect(find.text(t.addServer.connectToMediaBrowserCard(product: 'Emby')), findsNothing);
-    expect(find.text(t.addServer.signInWithPlexCard), findsNothing);
   });
 
   testWidgets('with a locked server the welcome screen is a plain login', (tester) async {

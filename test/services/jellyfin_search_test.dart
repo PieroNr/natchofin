@@ -403,35 +403,6 @@ void main() {
     });
   });
 
-  test('Emby searches a movie library by media type and keeps only its movies', () async {
-    final captured = <Uri>[];
-    final client = makeClient(
-      captured,
-      factory: testEmbyClient,
-      itemsByParent: {
-        // Untyped, the mock returns every row, as Emby would for other video
-        // items a movie library can hold.
-        'lib-movies': [_hit('movie-1', 'Movie', 'The Movie'), _hit('trailer-1', 'Trailer', 'The Trailer')],
-        'lib-shows': [_hit('show-1', 'Series', 'The Show')],
-      },
-    );
-    addTearDown(client.close);
-
-    final results = await client.searchItems('the');
-
-    expect(results.map((item) => item.id), containsAll(['movie-1', 'show-1']));
-    expect(results.map((item) => item.id), isNot(contains('trailer-1')));
-    final byLibrary = {
-      for (final uri in captured.where((uri) => uri.path == '/Items' && uri.queryParameters['ParentId'] != 'lib-music'))
-        uri.queryParameters['ParentId']: uri.queryParameters,
-    };
-    // Emby takes seconds for `IncludeItemTypes=Movie` on a large movie library
-    // and milliseconds for `MediaTypes=Video`.
-    expect(byLibrary['lib-movies']!['MediaTypes'], 'Video');
-    expect(byLibrary['lib-movies']!.containsKey('IncludeItemTypes'), isFalse);
-    expect(byLibrary['lib-shows']!['IncludeItemTypes'], 'Series,Episode');
-  });
-
   test('Jellyfin keeps the typed movie library search', () async {
     final captured = <Uri>[];
     final client = makeClient(captured);
@@ -670,7 +641,7 @@ void main() {
       expect(titleChecks(captured).map((uri) => uri.queryParameters['PersonIds']), hasLength(2));
     });
 
-    for (final (dialect, factory) in [('Jellyfin', testJellyfinClient), ('Emby', testEmbyClient)]) {
+    for (final (dialect, factory) in [('Jellyfin', testJellyfinClient)]) {
       test('$dialect drops candidates without a filmography title and keeps ranked order', () async {
         final captured = <Uri>[];
         final client = makePeopleClient(
@@ -702,35 +673,6 @@ void main() {
         expect(titleChecks(captured).map((uri) => uri.queryParameters['ParentId']), everyElement(isNull));
       });
     }
-
-    test('Emby searches people through /Items, Jellyfin through /Persons', () async {
-      for (final (factory, expectedPath) in [(testJellyfinClient, '/Persons'), (testEmbyClient, '/Items')]) {
-        final captured = <Uri>[];
-        final client = makePeopleClient(
-          captured,
-          factory: factory,
-          persons: [personRow('p-christopher', 'Christopher Nolan')],
-          titlesByPerson: {
-            'p-christopher': {'lib-movies': 'Movie'},
-          },
-        );
-        addTearDown(client.close);
-
-        final results = await client.searchPeople('Nolan');
-
-        expect(results.map((person) => person.id), ['p-christopher']);
-        final searches = candidateSearches(captured);
-        expect(searches, hasLength(1));
-        expect(searches.single.path, expectedPath);
-        expect(searches.single.queryParameters['SearchTerm'], 'Nolan');
-        expect(searches.single.queryParameters['PersonTypes'], 'Actor,Director');
-        if (expectedPath == '/Items') {
-          // Emby's `/Persons` takes 20+ s on a large server.
-          expect(searches.single.queryParameters['Recursive'], 'true');
-          expect(captured.where((uri) => uri.path == '/Persons'), isEmpty);
-        }
-      }
-    });
 
     test('a person whose only titles sit in a hidden library is left out', () async {
       final captured = <Uri>[];

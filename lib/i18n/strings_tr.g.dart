@@ -68,7 +68,6 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$errors$tr errors = _Translations$errors$tr._(_root);
 	@override late final _Translations$libraries$tr libraries = _Translations$libraries$tr._(_root);
 	@override late final _Translations$about$tr about = _Translations$about$tr._(_root);
-	@override late final _Translations$serverSelection$tr serverSelection = _Translations$serverSelection$tr._(_root);
 	@override late final _Translations$hubDetail$tr hubDetail = _Translations$hubDetail$tr._(_root);
 	@override late final _Translations$logs$tr logs = _Translations$logs$tr._(_root);
 	@override late final _Translations$startup$tr startup = _Translations$startup$tr._(_root);
@@ -87,8 +86,6 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$performanceOverlay$tr performanceOverlay = _Translations$performanceOverlay$tr._(_root);
 	@override late final _Translations$externalPlayer$tr externalPlayer = _Translations$externalPlayer$tr._(_root);
 	@override late final _Translations$metadataEdit$tr metadataEdit = _Translations$metadataEdit$tr._(_root);
-	@override late final _Translations$matchScreen$tr matchScreen = _Translations$matchScreen$tr._(_root);
-	@override late final _Translations$serverTasks$tr serverTasks = _Translations$serverTasks$tr._(_root);
 	@override late final _Translations$trakt$tr trakt = _Translations$trakt$tr._(_root);
 	@override late final _Translations$services$tr services = _Translations$services$tr._(_root);
 	@override late final _Translations$addServer$tr addServer = _Translations$addServer$tr._(_root);
@@ -129,14 +126,7 @@ class _Translations$auth$tr extends Translations$auth$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get signInWithPlex => 'Plex ile Giriş Yap';
-	@override String get showQRCode => 'QR Kodunu Göster';
-	@override String get authenticate => 'Doğrula';
-	@override String get authenticationTimeout => 'Doğrulama zaman aşımına uğradı. Lütfen tekrar deneyin.';
-	@override String get scanQRToSignIn => 'Giriş yapmak için bu QR kodunu tarayın';
 	@override String get waitingForAuth => 'Doğrulama bekleniyor...\nTarayıcınızdan giriş yapın.';
-	@override String get useBrowser => 'Tarayıcı kullan';
-	@override String get or => 'veya';
 	@override String connectToMediaBrowser({required Object product}) => '${product} ile Bağlan';
 	@override String get quickConnect => 'Quick Connect';
 	@override String get useQuickConnect => 'Hızlı Bağlantıyı Kullan';
@@ -145,7 +135,6 @@ class _Translations$auth$tr extends Translations$auth$en {
 	@override String get quickConnectCancel => 'İptal';
 	@override String get quickConnectExpired => 'Hızlı Bağlantı süresi doldu. Tekrar deneyin.';
 	@override String get localDataRecoveryRequired => 'Natchofin yerel giriş ve bekleyen oynatma verilerini güvenli bir şekilde kurtaramadı. Lütfen tekrar giriş yapın.';
-	@override String get pinCheckRejected => 'Plex PIN denetimi reddedildi';
 }
 
 // Path: common
@@ -1003,14 +992,6 @@ class _Translations$videoControls$tr extends Translations$videoControls$en {
 	@override String get queue => 'Kuyruk';
 	@override String get noQueueItems => 'Kuyrukta öge yok';
 	@override String get noAudioDevicesAvailable => 'Kullanılabilir ses cihazı yok';
-	@override String get searchSubtitles => 'Altyazı Ara';
-	@override String get language => 'Dil';
-	@override String get noSubtitlesFound => 'Altyazı bulunamadı';
-	@override String get subtitleDownloaded => 'Altyazı indirildi';
-	@override String get subtitleDownloadedNotApplied => 'Altyazı indirildi ancak seçilemedi';
-	@override String get subtitleDownloadFailed => 'Altyazı indirilemedi';
-	@override String get subtitleDownloadTimedOut => 'Altyazı zamanında görünmedi. İndirme başarısız olmuş olabilir';
-	@override String get searchLanguages => 'Dillerde ara...';
 	@override String get skipIntro => 'İntroyu atla';
 	@override String get skipCredits => 'Jeneriği atla';
 	@override String get nextEpisode => 'Sonraki bölüm';
@@ -1095,8 +1076,6 @@ class _Translations$messages$tr extends Translations$messages$en {
 	@override String get noVideoUrl => 'Kullanılabilir video URL\'si yok';
 	@override String get playbackNoMediaSources => 'Sunucu oynatılabilir medya kaynağı döndürmedi';
 	@override String get playbackDataNotPrepared => 'Oynatma, veriler hazır olmadan başlatıldı';
-	@override String get streamSelectionUnavailable => 'Akış seçimi bu kaynak için kullanılamıyor';
-	@override String get streamSelectionFailed => 'Seçilen akışlar uygulanamadı';
 	@override String get trackSelectionNotRemembered => 'Bu parça seçimi yalnızca mevcut oynatma için geçerlidir.';
 	@override String get serverUnavailableForProfile => 'Etkin profil için kullanılabilir sunucu yok';
 }
@@ -1186,13 +1165,6 @@ class _Translations$profiles$tr extends Translations$profiles$en {
 	@override String get active => 'Aktif';
 	@override String get manage => 'Yönet';
 	@override String get delete => 'Sil';
-	@override String get signOut => 'Çıkış Yap';
-	@override String get signOutPlexTitle => 'Plex\'ten çıkış yapılsın mı?';
-	@override String signOutPlexMessage({required Object displayName}) => '${displayName} ve tüm Plex Ev kullanıcıları kaldırılsın mı? İstediğiniz zaman tekrar giriş yapabilirsiniz.';
-	@override String get signOutPlexDeleteDownloads => 'İndirmeleri de sil';
-	@override String get signOutPlexDeleteDownloadsDescription => 'Aksi takdirde bu cihazda kalırlar ve bu hesaba tekrar giriş yaptığınızda geri gelirler.';
-	@override String get signedOutPlex => 'Plex\'ten çıkış yapıldı.';
-	@override String get signOutFailed => 'Çıkış yapılamadı.';
 	@override String get sectionTitle => 'Profiller';
 	@override String get summarySingle => 'Yönetilen kullanıcıları ve yerel kimlikleri karıştırmak için profiller ekleyin';
 	@override String summaryMultipleWithActive({required Object count, required Object activeName}) => '${count} profil · aktif: ${activeName}';
@@ -1203,8 +1175,6 @@ class _Translations$profiles$tr extends Translations$profiles$en {
 	@override String deleteProfileMessage({required Object displayName}) => '${displayName} ve bağlantıları kaldırılacak. Sunucular kullanılabilir kalır.';
 	@override String get profileNameLabel => 'Profil adı';
 	@override String get pinProtectionLabel => 'PIN koruması';
-	@override String get pinManagedByPlex => 'PIN, Plex tarafından yönetiliyor. plex.tv üzerinden düzenleyin.';
-	@override String get noPinSetEditOnPlex => 'PIN ayarlanmadı. Bir tane gerekli kılmak için plex.tv\'de ev kullanıcısını düzenleyin.';
 	@override String get setPin => 'PIN Ayarla';
 	@override String get setPinTitle => 'PIN Ayarla';
 	@override String get confirmPinTitle => 'PIN\'i Onayla';
@@ -1216,11 +1186,7 @@ class _Translations$profiles$tr extends Translations$profiles$en {
 	@override String get deleteProfileButton => 'Profili sil';
 	@override String get noConnectionsHint => 'Bağlantı yok — bu profili kullanmak için bir tane ekleyin.';
 	@override String get noConnections => 'Bağlantı yok';
-	@override String get plexHomeAccount => 'Plex Ev hesabı';
-	@override String plexAccountChip({required Object account}) => 'Plex hesabı: ${account}';
-	@override String plexAccountUserChip({required Object account, required Object user}) => '${account} hesabı üzerinden ${user}';
 	@override String get connectionDefault => 'Varsayılan';
-	@override String connectionAs({required Object displayName}) => '${displayName} olarak';
 	@override String get makeDefault => 'Varsayılan yap';
 	@override String get removeConnection => 'Kaldır';
 	@override String get profileRenamed => 'Profil yeniden adlandırıldı.';
@@ -1234,16 +1200,12 @@ class _Translations$profiles$tr extends Translations$profiles$en {
 	@override String get borrowFailed => 'Bağlantı ödünç alınamadı.';
 	@override String get incorrectPin => 'Yanlış PIN.';
 	@override String get incorrectPinTryAgain => 'Yanlış PIN. Lütfen tekrar deneyin.';
-	@override String get sourceProfileMissingParentAccount => 'Kaynak profilin üst hesabı eksik.';
-	@override String get failedToLoadHomeUsers => 'Plex Ev kullanıcılarınız yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.';
-	@override String get failedToVerifyPin => 'PIN doğrulanamadı.';
 	@override String get newProfile => 'Yeni profil';
 	@override String get profileNameHint => 'ör. Misafirler, Çocuklar, Oturma Odası';
 	@override String get pinProtectionOptional => 'PIN koruması (isteğe bağlı)';
 	@override String get pinExplain => 'Profiller arasında geçiş yapmak için 4 haneli PIN gereklidir.';
 	@override String get continueButton => 'Devam Et';
 	@override String get pinsDontMatch => 'PIN\'ler eşleşmiyor';
-	@override String get tokenIdentityMismatch => 'Plex profil belirtecinin beklenmeyen bir sunucuya ait olduğu belirlendi';
 }
 
 // Path: connections
@@ -1360,9 +1322,6 @@ class _Translations$errors$tr extends Translations$errors$en {
 	@override String get connectionFailed => 'Medya sunucusuna bağlanılamıyor';
 	@override String unableToLoad({required Object context}) => '${context} yüklenemedi. Lütfen tekrar deneyin.';
 	@override String get noClientAvailable => 'Kullanılabilir istemci yok';
-	@override String get pleaseEnterToken => 'Lütfen bir belirteç (token) girin';
-	@override String get invalidToken => 'Geçersiz belirteç';
-	@override String failedToVerifyToken({required Object error}) => 'Belirteç doğrulanamadı: ${error}';
 	@override String failedToSwitchProfile({required Object displayName}) => '${displayName} profiline geçilemedi';
 	@override String failedToDeleteProfile({required Object displayName}) => '${displayName} profili silinemedi';
 	@override String get failedToRate => 'Puan güncellenemedi';
@@ -1386,16 +1345,7 @@ class _Translations$libraries$tr extends Translations$libraries$en {
 	@override String get fallbackTitle => 'Kitaplık';
 	@override String get scanLibraryFiles => 'Kitaplık Dosyalarını Tarayınız';
 	@override String get scanLibrary => 'Kitaplığı Taramak';
-	@override String get analyze => 'Analiz Et';
-	@override String get analyzeLibrary => 'Kitaplığı Analiz Et';
 	@override String get refreshMetadata => 'Meta Verileri Yenile';
-	@override String get emptyTrash => 'Çöpü Boşalt';
-	@override String emptyingTrash({required Object title}) => '"${title}" için çöp boşaltılıyor...';
-	@override String trashEmptied({required Object title}) => '"${title}" için çöp boşaltıldı';
-	@override String failedToEmptyTrash({required Object error}) => 'Çöp boşaltılamadı: ${error}';
-	@override String analyzing({required Object title}) => '"${title}" analiz ediliyor...';
-	@override String analysisStarted({required Object title}) => '"${title}" için analiz başladı';
-	@override String failedToAnalyze({required Object error}) => 'Kitaplık analiz edilemedi: ${error}';
 	@override String get noLibrariesFound => 'Kitaplık bulunamadı';
 	@override String get allLibrariesHidden => 'Tüm kitaplıklar gizli';
 	@override String hiddenLibrariesCount({required Object count}) => 'Gizli kitaplıklar (${count})';
@@ -1405,9 +1355,7 @@ class _Translations$libraries$tr extends Translations$libraries$en {
 	@override String get all => 'Tümü';
 	@override String get clearAll => 'Tümünü Temizle';
 	@override String scanLibraryConfirm({required Object title}) => '"${title}" kitaplığını taramak istediğinizden emin misiniz?';
-	@override String analyzeLibraryConfirm({required Object title}) => '"${title}" kitaplığını analiz etmek istediğinizden emin misiniz?';
 	@override String refreshMetadataConfirm({required Object title}) => '"${title}" kitaplığı için meta verileri yenilemek istediğinizden emin misiniz?';
-	@override String emptyTrashConfirm({required Object title}) => '"${title}" için çöpü boşaltmak istediğinizden emin misiniz?';
 	@override String get manageLibraries => 'Kitaplıkları Yönet';
 	@override String get sort => 'Sırala';
 	@override String get sortBy => 'Sıralama Ölçütü';
@@ -1442,18 +1390,6 @@ class _Translations$about$tr extends Translations$about$en {
 	@override String versionLabel({required Object version}) => 'Sürüm ${version}';
 	@override String get appDescription => 'Flutter için şık bir Plex, Jellyfin ve Emby istemcisi';
 	@override String get viewLicensesDescription => 'Üçüncü taraf kütüphanelerin lisanslarını görüntüleyin';
-}
-
-// Path: serverSelection
-class _Translations$serverSelection$tr extends Translations$serverSelection$en {
-	_Translations$serverSelection$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String noServersFoundForAccount({required Object username, required Object email}) => '${username} (${email}) için sunucu bulunamadı';
-	@override String failedToLoadServers({required Object error}) => 'Sunucular yüklenemedi: ${error}';
-	@override String get noValidServers => 'Bu hesapta kullanılabilir sunucu bulunamadı';
 }
 
 // Path: hubDetail
@@ -1615,8 +1551,6 @@ class _Translations$liveTv$tr extends Translations$liveTv$en {
 	@override String get noPrograms => 'Program verisi bulunmuyor';
 	@override String get liveStreamFailed => 'Canlı akış başarısız oldu';
 	@override String get unknownProgram => 'Bilinmeyen Program';
-	@override String get unknownHub => 'Bilinmiyor';
-	@override String get unknownError => 'Bilinmeyen hata';
 	@override String channelNumber({required Object number}) => 'Kanal ${number}';
 	@override String get unknownChannel => 'Bilinmeyen kanal';
 	@override String get live => 'CANLI';
@@ -1635,7 +1569,6 @@ class _Translations$liveTv$tr extends Translations$liveTv$en {
 	@override String get daytime => 'Gündüz';
 	@override String get evening => 'Akşam';
 	@override String get lateNight => 'Gece Geç Saatler';
-	@override String get whatsOn => 'Şimdi Ne Var?';
 	@override String get watchChannel => 'Kanalı İzle';
 	@override String get favorites => 'Favoriler';
 	@override String get reorderFavorites => 'Favorileri Yeniden Sırala';
@@ -2196,7 +2129,6 @@ class _Translations$metadataEdit$tr extends Translations$metadataEdit$en {
 	@override String get screenTitle => 'Meta Verileri Düzenle';
 	@override String get basicInfo => 'Temel Bilgiler';
 	@override String get artwork => 'Görseller';
-	@override String get advancedSettings => 'Gelişmiş Ayarlar';
 	@override String get title => 'Başlık';
 	@override String get sortTitle => 'Sıralama Başlığı';
 	@override String get originalTitle => 'Orijinal Başlık';
@@ -2225,38 +2157,6 @@ class _Translations$metadataEdit$tr extends Translations$metadataEdit$en {
 	@override String artworkOption({required Object index}) => 'Görsel seçeneği ${index}';
 	@override String selectedArtworkOption({required Object index}) => 'Görsel seçeneği ${index}, seçildi';
 	@override String get notSet => 'Ayarlanmadı';
-	@override String get libraryDefault => 'Kitaplık varsayılanı';
-	@override String get accountDefault => 'Hesap varsayılanı';
-	@override String get seriesDefault => 'Dizi varsayılanı';
-	@override String get episodeSorting => 'Bölüm Sıralaması';
-	@override String get oldestFirst => 'Önce en eski';
-	@override String get newestFirst => 'Önce en yeni';
-	@override String get keep => 'Sakla';
-	@override String get allEpisodes => 'Tüm bölümler';
-	@override String latestEpisodes({required Object count}) => 'En son ${count} bölüm';
-	@override String get latestEpisode => 'En son bölüm';
-	@override String episodesAddedPastDays({required Object count}) => 'Son ${count} günde eklenen bölümler';
-	@override String get deleteAfterPlaying => 'Oynatıldıktan Sonra Bölümleri Sil';
-	@override String get never => 'Asla';
-	@override String get afterADay => 'Bir gün sonra';
-	@override String get afterAWeek => 'Bir hafta sonra';
-	@override String get afterAMonth => 'Bir ay sonra';
-	@override String get onNextRefresh => 'Sonraki yenilemede';
-	@override String get seasons => 'Sezonlar';
-	@override String get show => 'Göster';
-	@override String get hide => 'Gizle';
-	@override String get episodeOrdering => 'Bölüm Düzeni';
-	@override String get tmdbAiring => 'The Movie Database (Yayınlanma)';
-	@override String get tvdbAiring => 'TheTVDB (Yayınlanma)';
-	@override String get tvdbAbsolute => 'TheTVDB (Mutlak)';
-	@override String get metadataLanguage => 'Meta Veri Dili';
-	@override String get useOriginalTitle => 'Orijinal Başlığı Kullan';
-	@override String get preferredAudioLanguage => 'Tercih Edilen Ses Dili';
-	@override String get preferredSubtitleLanguage => 'Tercih Edilen Altyazı Dili';
-	@override String get subtitleMode => 'Otomatik Altyazı Seçim Modu';
-	@override String get manuallySelected => 'Manuel seçilen';
-	@override String get shownWithForeignAudio => 'Yabancı sesle gösterilen';
-	@override String get alwaysEnabled => 'Her zaman etkin';
 	@override String get tags => 'Etiketler';
 	@override String get addTag => 'Etiket ekle';
 	@override String get genre => 'Tür';
@@ -2264,42 +2164,8 @@ class _Translations$metadataEdit$tr extends Translations$metadataEdit$en {
 	@override String get writer => 'Yazar';
 	@override String get producer => 'Yapımcı';
 	@override String get country => 'Ülke';
-	@override String get collection => 'Koleksiyon';
 	@override String get label => 'Etiket';
 	@override String get quickTag => 'Hızlı etiket...';
-}
-
-// Path: matchScreen
-class _Translations$matchScreen$tr extends Translations$matchScreen$en {
-	_Translations$matchScreen$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get match => 'Eşleştir...';
-	@override String get fixMatch => 'Eşleşmeyi Düzelt...';
-	@override String get unmatch => 'Eşleşmeyi Kaldır';
-	@override String get unmatchConfirm => 'Bu eşleşme temizlensin mi? Plex, tekrar eşleştirilene kadar bunu eşleşmemiş sayacaktır.';
-	@override String get unmatchSuccess => 'Öge eşleşmesi kaldırıldı';
-	@override String get unmatchFailed => 'Eşleşme kaldırılamadı';
-	@override String get matchApplied => 'Eşleşme uygulandı';
-	@override String get matchFailed => 'Eşleşme uygulanamadı';
-	@override String get titleHint => 'Başlık';
-	@override String get yearHint => 'Yıl';
-	@override String get search => 'Ara';
-	@override String get noMatchesFound => 'Eşleşme bulunamadı';
-}
-
-// Path: serverTasks
-class _Translations$serverTasks$tr extends Translations$serverTasks$en {
-	_Translations$serverTasks$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Sunucu Görevleri';
-	@override String get failedToLoad => 'Görevler yüklenemedi';
-	@override String get noTasks => 'Çalışan görev yok';
 }
 
 // Path: trakt
@@ -2366,15 +2232,9 @@ class _Translations$addServer$tr extends Translations$addServer$en {
 	@override String couldNotReachServer({required Object error}) => 'Sunucuya ulaşılamadı: ${error}';
 	@override String signInFailed({required Object error}) => 'Giriş başarısız: ${error}';
 	@override String quickConnectFailed({required Object error}) => 'Hızlı Bağlantı başarısız: ${error}';
-	@override String get addPlexTitle => 'Plex ile Giriş Yap';
-	@override String get pinExpired => 'Giriş yapmadan önce PIN süresi doldu. Lütfen tekrar deneyin.';
-	@override String failedToRegisterAccount({required Object error}) => 'Hesap kaydı başarısız oldu: ${error}';
 	@override String enterMediaBrowserUrlError({required Object product}) => '${product} sunucu URL\'nizi girin';
 	@override String get addConnectionTitle => 'Bağlantı ekle';
 	@override String addConnectionTitleScoped({required Object name}) => '${name} profiline ekle';
-	@override String get signInWithPlexCard => 'Plex ile Giriş Yap';
-	@override String get signInWithPlexCardSubtitle => 'Bu cihazı yetkilendirin. Paylaşılan sunucular eklenir.';
-	@override String get signInWithPlexCardSubtitleScoped => 'Bir Plex hesabını yetkilendirin. Ev kullanıcıları profile dönüşür.';
 	@override String connectToMediaBrowserCard({required Object product}) => '${product} ile Bağlan';
 	@override String get connectToMediaBrowserCardSubtitle => 'Sunucu URL\'nizi, kullanıcı adınızı ve şifrenizi girin.';
 	@override String connectToMediaBrowserCardSubtitleScoped({required Object product, required Object name}) => '${product} sunucunuza giriş yapın. ${name} profiline bağlanır.';
@@ -2716,7 +2576,6 @@ class _Translations$libraries$filterCategories$tr extends Translations$libraries
 	@override String get unwatched => 'İzlenmemiş';
 	@override String get unplayed => 'Oynatılmamış';
 	@override String get favorites => 'Favoriler';
-	@override String get filePath => 'Dosya Yolu';
 }
 
 // Path: libraries.sortLabels
@@ -2732,7 +2591,6 @@ class _Translations$libraries$sortLabels$tr extends Translations$libraries$sortL
 	@override String get rating => 'Puan';
 	@override String get communityRating => 'Topluluk Puanı';
 	@override String get criticRating => 'Eleştirmen Puanı';
-	@override String get userRating => 'Kullanıcı Puanı';
 	@override String get datePlayed => 'Oynatılma Tarihi';
 	@override String get playCount => 'Oynatma Sayısı';
 	@override String get productionYear => 'Yapım Yılı';
@@ -2743,8 +2601,6 @@ class _Translations$libraries$sortLabels$tr extends Translations$libraries$sortL
 	@override String get airTime => 'Yayın Zamanı';
 	@override String get studio => 'Stüdyo';
 	@override String get random => 'Rastgele';
-	@override String get dateShared => 'Paylaşılma Tarihi';
-	@override String get latestEpisodeAirDate => 'Son Bölüm Yayın Tarihi';
 	@override String get lastEpisodeDateAdded => 'Eklenen Son Bölüm Tarihi';
 	@override String get dateDownloaded => 'İndirme Tarihi';
 	@override String get size => 'Boyut';
@@ -3371,14 +3227,7 @@ extension on TranslationsTr {
 			'appIcon.names.strata' => 'Katmanlar',
 			'appIcon.names.facet' => 'Faset',
 			'appIcon.names.tilde' => 'Tilde',
-			'auth.signInWithPlex' => 'Plex ile Giriş Yap',
-			'auth.showQRCode' => 'QR Kodunu Göster',
-			'auth.authenticate' => 'Doğrula',
-			'auth.authenticationTimeout' => 'Doğrulama zaman aşımına uğradı. Lütfen tekrar deneyin.',
-			'auth.scanQRToSignIn' => 'Giriş yapmak için bu QR kodunu tarayın',
 			'auth.waitingForAuth' => 'Doğrulama bekleniyor...\nTarayıcınızdan giriş yapın.',
-			'auth.useBrowser' => 'Tarayıcı kullan',
-			'auth.or' => 'veya',
 			'auth.connectToMediaBrowser' => ({required Object product}) => '${product} ile Bağlan',
 			'auth.quickConnect' => 'Quick Connect',
 			'auth.useQuickConnect' => 'Hızlı Bağlantıyı Kullan',
@@ -3387,7 +3236,6 @@ extension on TranslationsTr {
 			'auth.quickConnectCancel' => 'İptal',
 			'auth.quickConnectExpired' => 'Hızlı Bağlantı süresi doldu. Tekrar deneyin.',
 			'auth.localDataRecoveryRequired' => 'Natchofin yerel giriş ve bekleyen oynatma verilerini güvenli bir şekilde kurtaramadı. Lütfen tekrar giriş yapın.',
-			'auth.pinCheckRejected' => 'Plex PIN denetimi reddedildi',
 			'common.cancel' => 'İptal',
 			'common.save' => 'Kaydet',
 			'common.close' => 'Kapat',
@@ -3851,8 +3699,6 @@ extension on TranslationsTr {
 			'themeEditor.slots.outline' => 'Kenarlık',
 			'themeEditor.slots.text' => 'Metin',
 			'themeEditor.slots.textMuted' => 'İkincil metin',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.slots.accent' => 'Vurgu',
 			'themeEditor.opacity' => 'Opaklık',
 			'themeEditor.hexHint' => '#RRGGBB veya #AARRGGBB',
@@ -3861,6 +3707,8 @@ extension on TranslationsTr {
 			'themeEditor.contrast.textOnBg' => 'Arka plan üzerinde metin',
 			'themeEditor.contrast.textOnSurface' => 'Yüzey üzerinde metin',
 			'themeEditor.contrast.textMutedOnBg' => 'Arka plan üzerinde ikincil metin',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.contrast.textMutedOnSurface' => 'Yüzey üzerinde ikincil metin',
 			'themeEditor.contrast.accentOnBg' => 'Arka plan üzerinde vurgu',
 			'themeEditor.contrast.accentOnSurface' => 'Yüzey üzerinde vurgu',
@@ -4173,14 +4021,6 @@ extension on TranslationsTr {
 			'videoControls.queue' => 'Kuyruk',
 			'videoControls.noQueueItems' => 'Kuyrukta öge yok',
 			'videoControls.noAudioDevicesAvailable' => 'Kullanılabilir ses cihazı yok',
-			'videoControls.searchSubtitles' => 'Altyazı Ara',
-			'videoControls.language' => 'Dil',
-			'videoControls.noSubtitlesFound' => 'Altyazı bulunamadı',
-			'videoControls.subtitleDownloaded' => 'Altyazı indirildi',
-			'videoControls.subtitleDownloadedNotApplied' => 'Altyazı indirildi ancak seçilemedi',
-			'videoControls.subtitleDownloadFailed' => 'Altyazı indirilemedi',
-			'videoControls.subtitleDownloadTimedOut' => 'Altyazı zamanında görünmedi. İndirme başarısız olmuş olabilir',
-			'videoControls.searchLanguages' => 'Dillerde ara...',
 			'videoControls.skipIntro' => 'İntroyu atla',
 			'videoControls.skipCredits' => 'Jeneriği atla',
 			'videoControls.nextEpisode' => 'Sonraki bölüm',
@@ -4253,8 +4093,6 @@ extension on TranslationsTr {
 			'messages.noVideoUrl' => 'Kullanılabilir video URL\'si yok',
 			'messages.playbackNoMediaSources' => 'Sunucu oynatılabilir medya kaynağı döndürmedi',
 			'messages.playbackDataNotPrepared' => 'Oynatma, veriler hazır olmadan başlatıldı',
-			'messages.streamSelectionUnavailable' => 'Akış seçimi bu kaynak için kullanılamıyor',
-			'messages.streamSelectionFailed' => 'Seçilen akışlar uygulanamadı',
 			'messages.trackSelectionNotRemembered' => 'Bu parça seçimi yalnızca mevcut oynatma için geçerlidir.',
 			'messages.serverUnavailableForProfile' => 'Etkin profil için kullanılabilir sunucu yok',
 			'subtitlingStyling.text' => 'Metin',
@@ -4308,13 +4146,6 @@ extension on TranslationsTr {
 			'profiles.active' => 'Aktif',
 			'profiles.manage' => 'Yönet',
 			'profiles.delete' => 'Sil',
-			'profiles.signOut' => 'Çıkış Yap',
-			'profiles.signOutPlexTitle' => 'Plex\'ten çıkış yapılsın mı?',
-			'profiles.signOutPlexMessage' => ({required Object displayName}) => '${displayName} ve tüm Plex Ev kullanıcıları kaldırılsın mı? İstediğiniz zaman tekrar giriş yapabilirsiniz.',
-			'profiles.signOutPlexDeleteDownloads' => 'İndirmeleri de sil',
-			'profiles.signOutPlexDeleteDownloadsDescription' => 'Aksi takdirde bu cihazda kalırlar ve bu hesaba tekrar giriş yaptığınızda geri gelirler.',
-			'profiles.signedOutPlex' => 'Plex\'ten çıkış yapıldı.',
-			'profiles.signOutFailed' => 'Çıkış yapılamadı.',
 			'profiles.sectionTitle' => 'Profiller',
 			'profiles.summarySingle' => 'Yönetilen kullanıcıları ve yerel kimlikleri karıştırmak için profiller ekleyin',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profil · aktif: ${activeName}',
@@ -4325,8 +4156,6 @@ extension on TranslationsTr {
 			'profiles.deleteProfileMessage' => ({required Object displayName}) => '${displayName} ve bağlantıları kaldırılacak. Sunucular kullanılabilir kalır.',
 			'profiles.profileNameLabel' => 'Profil adı',
 			'profiles.pinProtectionLabel' => 'PIN koruması',
-			'profiles.pinManagedByPlex' => 'PIN, Plex tarafından yönetiliyor. plex.tv üzerinden düzenleyin.',
-			'profiles.noPinSetEditOnPlex' => 'PIN ayarlanmadı. Bir tane gerekli kılmak için plex.tv\'de ev kullanıcısını düzenleyin.',
 			'profiles.setPin' => 'PIN Ayarla',
 			'profiles.setPinTitle' => 'PIN Ayarla',
 			'profiles.confirmPinTitle' => 'PIN\'i Onayla',
@@ -4338,11 +4167,7 @@ extension on TranslationsTr {
 			'profiles.deleteProfileButton' => 'Profili sil',
 			'profiles.noConnectionsHint' => 'Bağlantı yok — bu profili kullanmak için bir tane ekleyin.',
 			'profiles.noConnections' => 'Bağlantı yok',
-			'profiles.plexHomeAccount' => 'Plex Ev hesabı',
-			'profiles.plexAccountChip' => ({required Object account}) => 'Plex hesabı: ${account}',
-			'profiles.plexAccountUserChip' => ({required Object account, required Object user}) => '${account} hesabı üzerinden ${user}',
 			'profiles.connectionDefault' => 'Varsayılan',
-			'profiles.connectionAs' => ({required Object displayName}) => '${displayName} olarak',
 			'profiles.makeDefault' => 'Varsayılan yap',
 			'profiles.removeConnection' => 'Kaldır',
 			'profiles.profileRenamed' => 'Profil yeniden adlandırıldı.',
@@ -4356,18 +4181,12 @@ extension on TranslationsTr {
 			'profiles.borrowFailed' => 'Bağlantı ödünç alınamadı.',
 			'profiles.incorrectPin' => 'Yanlış PIN.',
 			'profiles.incorrectPinTryAgain' => 'Yanlış PIN. Lütfen tekrar deneyin.',
-			'profiles.sourceProfileMissingParentAccount' => 'Kaynak profilin üst hesabı eksik.',
-			'profiles.failedToLoadHomeUsers' => 'Plex Ev kullanıcılarınız yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
-			'profiles.failedToVerifyPin' => 'PIN doğrulanamadı.',
 			'profiles.newProfile' => 'Yeni profil',
 			'profiles.profileNameHint' => 'ör. Misafirler, Çocuklar, Oturma Odası',
 			'profiles.pinProtectionOptional' => 'PIN koruması (isteğe bağlı)',
 			'profiles.pinExplain' => 'Profiller arasında geçiş yapmak için 4 haneli PIN gereklidir.',
 			'profiles.continueButton' => 'Devam Et',
 			'profiles.pinsDontMatch' => 'PIN\'ler eşleşmiyor',
-			_ => null,
-		} ?? switch (path) {
-			'profiles.tokenIdentityMismatch' => 'Plex profil belirtecinin beklenmeyen bir sunucuya ait olduğu belirlendi',
 			'connections.sectionTitle' => 'Bağlantılar',
 			'connections.addConnection' => 'Bağlantı ekle',
 			'connections.addConnectionSubtitleNoProfile' => 'Plex ile giriş yapın veya bir Jellyfin ya da Emby sunucusu bağlayın',
@@ -4402,6 +4221,8 @@ extension on TranslationsTr {
 			'accountPreferences.subtitleModes.noneDescription' => 'Altyazıları kendiliğinden asla açma.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Parça bayraklarını izle',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Her altyazı parçasında saklanan varsayılan ve zorunlu bayrakları kullan.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Her zaman açık',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Bir altyazı parçası varsa, tercih edilen dilde her zaman aç.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Yalnızca zorunlu altyazılar',
@@ -4472,9 +4293,6 @@ extension on TranslationsTr {
 			'errors.connectionFailed' => 'Medya sunucusuna bağlanılamıyor',
 			'errors.unableToLoad' => ({required Object context}) => '${context} yüklenemedi. Lütfen tekrar deneyin.',
 			'errors.noClientAvailable' => 'Kullanılabilir istemci yok',
-			'errors.pleaseEnterToken' => 'Lütfen bir belirteç (token) girin',
-			'errors.invalidToken' => 'Geçersiz belirteç',
-			'errors.failedToVerifyToken' => ({required Object error}) => 'Belirteç doğrulanamadı: ${error}',
 			'errors.failedToSwitchProfile' => ({required Object displayName}) => '${displayName} profiline geçilemedi',
 			'errors.failedToDeleteProfile' => ({required Object displayName}) => '${displayName} profili silinemedi',
 			'errors.failedToRate' => 'Puan güncellenemedi',
@@ -4489,16 +4307,7 @@ extension on TranslationsTr {
 			'libraries.fallbackTitle' => 'Kitaplık',
 			'libraries.scanLibraryFiles' => 'Kitaplık Dosyalarını Tarayınız',
 			'libraries.scanLibrary' => 'Kitaplığı Taramak',
-			'libraries.analyze' => 'Analiz Et',
-			'libraries.analyzeLibrary' => 'Kitaplığı Analiz Et',
 			'libraries.refreshMetadata' => 'Meta Verileri Yenile',
-			'libraries.emptyTrash' => 'Çöpü Boşalt',
-			'libraries.emptyingTrash' => ({required Object title}) => '"${title}" için çöp boşaltılıyor...',
-			'libraries.trashEmptied' => ({required Object title}) => '"${title}" için çöp boşaltıldı',
-			'libraries.failedToEmptyTrash' => ({required Object error}) => 'Çöp boşaltılamadı: ${error}',
-			'libraries.analyzing' => ({required Object title}) => '"${title}" analiz ediliyor...',
-			'libraries.analysisStarted' => ({required Object title}) => '"${title}" için analiz başladı',
-			'libraries.failedToAnalyze' => ({required Object error}) => 'Kitaplık analiz edilemedi: ${error}',
 			'libraries.noLibrariesFound' => 'Kitaplık bulunamadı',
 			'libraries.allLibrariesHidden' => 'Tüm kitaplıklar gizli',
 			'libraries.hiddenLibrariesCount' => ({required Object count}) => 'Gizli kitaplıklar (${count})',
@@ -4508,9 +4317,7 @@ extension on TranslationsTr {
 			'libraries.all' => 'Tümü',
 			'libraries.clearAll' => 'Tümünü Temizle',
 			'libraries.scanLibraryConfirm' => ({required Object title}) => '"${title}" kitaplığını taramak istediğinizden emin misiniz?',
-			'libraries.analyzeLibraryConfirm' => ({required Object title}) => '"${title}" kitaplığını analiz etmek istediğinizden emin misiniz?',
 			'libraries.refreshMetadataConfirm' => ({required Object title}) => '"${title}" kitaplığı için meta verileri yenilemek istediğinizden emin misiniz?',
-			'libraries.emptyTrashConfirm' => ({required Object title}) => '"${title}" için çöpü boşaltmak istediğinizden emin misiniz?',
 			'libraries.manageLibraries' => 'Kitaplıkları Yönet',
 			'libraries.sort' => 'Sırala',
 			'libraries.sortBy' => 'Sıralama Ölçütü',
@@ -4547,14 +4354,12 @@ extension on TranslationsTr {
 			'libraries.filterCategories.unwatched' => 'İzlenmemiş',
 			'libraries.filterCategories.unplayed' => 'Oynatılmamış',
 			'libraries.filterCategories.favorites' => 'Favoriler',
-			'libraries.filterCategories.filePath' => 'Dosya Yolu',
 			'libraries.sortLabels.title' => 'Başlık',
 			'libraries.sortLabels.dateAdded' => 'Ekleme Tarihi',
 			'libraries.sortLabels.releaseDate' => 'Yayınlanma Tarihi',
 			'libraries.sortLabels.rating' => 'Puan',
 			'libraries.sortLabels.communityRating' => 'Topluluk Puanı',
 			'libraries.sortLabels.criticRating' => 'Eleştirmen Puanı',
-			'libraries.sortLabels.userRating' => 'Kullanıcı Puanı',
 			'libraries.sortLabels.datePlayed' => 'Oynatılma Tarihi',
 			'libraries.sortLabels.playCount' => 'Oynatma Sayısı',
 			'libraries.sortLabels.productionYear' => 'Yapım Yılı',
@@ -4565,8 +4370,6 @@ extension on TranslationsTr {
 			'libraries.sortLabels.airTime' => 'Yayın Zamanı',
 			'libraries.sortLabels.studio' => 'Stüdyo',
 			'libraries.sortLabels.random' => 'Rastgele',
-			'libraries.sortLabels.dateShared' => 'Paylaşılma Tarihi',
-			'libraries.sortLabels.latestEpisodeAirDate' => 'Son Bölüm Yayın Tarihi',
 			'libraries.sortLabels.lastEpisodeDateAdded' => 'Eklenen Son Bölüm Tarihi',
 			'libraries.sortLabels.dateDownloaded' => 'İndirme Tarihi',
 			'libraries.sortLabels.size' => 'Boyut',
@@ -4602,9 +4405,6 @@ extension on TranslationsTr {
 			'about.versionLabel' => ({required Object version}) => 'Sürüm ${version}',
 			'about.appDescription' => 'Flutter için şık bir Plex, Jellyfin ve Emby istemcisi',
 			'about.viewLicensesDescription' => 'Üçüncü taraf kütüphanelerin lisanslarını görüntüleyin',
-			'serverSelection.noServersFoundForAccount' => ({required Object username, required Object email}) => '${username} (${email}) için sunucu bulunamadı',
-			'serverSelection.failedToLoadServers' => ({required Object error}) => 'Sunucular yüklenemedi: ${error}',
-			'serverSelection.noValidServers' => 'Bu hesapta kullanılabilir sunucu bulunamadı',
 			'hubDetail.title' => 'Başlık',
 			'hubDetail.releaseYear' => 'Yayın Yılı',
 			'hubDetail.dateAdded' => 'Ekleme Tarihi',
@@ -4806,8 +4606,6 @@ extension on TranslationsTr {
 			'liveTv.noPrograms' => 'Program verisi bulunmuyor',
 			'liveTv.liveStreamFailed' => 'Canlı akış başarısız oldu',
 			'liveTv.unknownProgram' => 'Bilinmeyen Program',
-			'liveTv.unknownHub' => 'Bilinmiyor',
-			'liveTv.unknownError' => 'Bilinmeyen hata',
 			'liveTv.channelNumber' => ({required Object number}) => 'Kanal ${number}',
 			'liveTv.unknownChannel' => 'Bilinmeyen kanal',
 			'liveTv.live' => 'CANLI',
@@ -4826,7 +4624,6 @@ extension on TranslationsTr {
 			'liveTv.daytime' => 'Gündüz',
 			'liveTv.evening' => 'Akşam',
 			'liveTv.lateNight' => 'Gece Geç Saatler',
-			'liveTv.whatsOn' => 'Şimdi Ne Var?',
 			'liveTv.watchChannel' => 'Kanalı İzle',
 			'liveTv.favorites' => 'Favoriler',
 			'liveTv.reorderFavorites' => 'Favorileri Yeniden Sırala',
@@ -4879,8 +4676,6 @@ extension on TranslationsTr {
 			'liveTv.recordSettings.newOnly' => 'Yalnızca yeni bölümler',
 			'liveTv.recordSettings.anyChannel' => 'Herhangi bir kanalda kaydet',
 			'liveTv.recordSettings.anyTime' => 'Herhangi bir saatte kaydet',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.recordSettings.skipInLibrary' => 'Kitaplıkta zaten bulunan bölümleri atla',
 			'liveTv.recordSettings.keepUpTo' => 'Saklanacak bölüm sayısı',
 			'liveTv.recordSettings.keepUpToHint' => '0 tüm bölümleri saklar',
@@ -4940,6 +4735,8 @@ extension on TranslationsTr {
 			'music.goToAlbum' => 'Albüme git',
 			'music.goToArtist' => 'Sanatçıya git',
 			'music.instantMix' => 'Anında Karışım',
+			_ => null,
+		} ?? switch (path) {
 			'music.playNext' => 'Sonrakini oynat',
 			'music.addToQueue' => 'Kuyruğa ekle',
 			'music.discNumber' => ({required Object n}) => 'Disk ${n}',
@@ -5393,8 +5190,6 @@ extension on TranslationsTr {
 			'performanceOverlay.decoderNvidiaHw' => 'NVIDIA Donanım',
 			'performanceOverlay.decoderQualcommHw' => 'Qualcomm Donanım',
 			'performanceOverlay.decoderMediatekHw' => 'MediaTek Donanım',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.decoderExynosHw' => 'Exynos Donanım',
 			'performanceOverlay.decoderSoftware' => 'Yazılım',
 			'performanceOverlay.decoderHardware' => 'Donanım',
@@ -5420,7 +5215,6 @@ extension on TranslationsTr {
 			'metadataEdit.screenTitle' => 'Meta Verileri Düzenle',
 			'metadataEdit.basicInfo' => 'Temel Bilgiler',
 			'metadataEdit.artwork' => 'Görseller',
-			'metadataEdit.advancedSettings' => 'Gelişmiş Ayarlar',
 			'metadataEdit.title' => 'Başlık',
 			'metadataEdit.sortTitle' => 'Sıralama Başlığı',
 			'metadataEdit.originalTitle' => 'Orijinal Başlık',
@@ -5449,63 +5243,17 @@ extension on TranslationsTr {
 			'metadataEdit.artworkOption' => ({required Object index}) => 'Görsel seçeneği ${index}',
 			'metadataEdit.selectedArtworkOption' => ({required Object index}) => 'Görsel seçeneği ${index}, seçildi',
 			'metadataEdit.notSet' => 'Ayarlanmadı',
-			'metadataEdit.libraryDefault' => 'Kitaplık varsayılanı',
-			'metadataEdit.accountDefault' => 'Hesap varsayılanı',
-			'metadataEdit.seriesDefault' => 'Dizi varsayılanı',
-			'metadataEdit.episodeSorting' => 'Bölüm Sıralaması',
-			'metadataEdit.oldestFirst' => 'Önce en eski',
-			'metadataEdit.newestFirst' => 'Önce en yeni',
-			'metadataEdit.keep' => 'Sakla',
-			'metadataEdit.allEpisodes' => 'Tüm bölümler',
-			'metadataEdit.latestEpisodes' => ({required Object count}) => 'En son ${count} bölüm',
-			'metadataEdit.latestEpisode' => 'En son bölüm',
-			'metadataEdit.episodesAddedPastDays' => ({required Object count}) => 'Son ${count} günde eklenen bölümler',
-			'metadataEdit.deleteAfterPlaying' => 'Oynatıldıktan Sonra Bölümleri Sil',
-			'metadataEdit.never' => 'Asla',
-			'metadataEdit.afterADay' => 'Bir gün sonra',
-			'metadataEdit.afterAWeek' => 'Bir hafta sonra',
-			'metadataEdit.afterAMonth' => 'Bir ay sonra',
-			'metadataEdit.onNextRefresh' => 'Sonraki yenilemede',
-			'metadataEdit.seasons' => 'Sezonlar',
-			'metadataEdit.show' => 'Göster',
-			'metadataEdit.hide' => 'Gizle',
-			'metadataEdit.episodeOrdering' => 'Bölüm Düzeni',
-			'metadataEdit.tmdbAiring' => 'The Movie Database (Yayınlanma)',
-			'metadataEdit.tvdbAiring' => 'TheTVDB (Yayınlanma)',
-			'metadataEdit.tvdbAbsolute' => 'TheTVDB (Mutlak)',
-			'metadataEdit.metadataLanguage' => 'Meta Veri Dili',
-			'metadataEdit.useOriginalTitle' => 'Orijinal Başlığı Kullan',
-			'metadataEdit.preferredAudioLanguage' => 'Tercih Edilen Ses Dili',
-			'metadataEdit.preferredSubtitleLanguage' => 'Tercih Edilen Altyazı Dili',
-			'metadataEdit.subtitleMode' => 'Otomatik Altyazı Seçim Modu',
-			'metadataEdit.manuallySelected' => 'Manuel seçilen',
-			'metadataEdit.shownWithForeignAudio' => 'Yabancı sesle gösterilen',
-			'metadataEdit.alwaysEnabled' => 'Her zaman etkin',
 			'metadataEdit.tags' => 'Etiketler',
 			'metadataEdit.addTag' => 'Etiket ekle',
 			'metadataEdit.genre' => 'Tür',
 			'metadataEdit.director' => 'Yönetmen',
 			'metadataEdit.writer' => 'Yazar',
 			'metadataEdit.producer' => 'Yapımcı',
+			_ => null,
+		} ?? switch (path) {
 			'metadataEdit.country' => 'Ülke',
-			'metadataEdit.collection' => 'Koleksiyon',
 			'metadataEdit.label' => 'Etiket',
 			'metadataEdit.quickTag' => 'Hızlı etiket...',
-			'matchScreen.match' => 'Eşleştir...',
-			'matchScreen.fixMatch' => 'Eşleşmeyi Düzelt...',
-			'matchScreen.unmatch' => 'Eşleşmeyi Kaldır',
-			'matchScreen.unmatchConfirm' => 'Bu eşleşme temizlensin mi? Plex, tekrar eşleştirilene kadar bunu eşleşmemiş sayacaktır.',
-			'matchScreen.unmatchSuccess' => 'Öge eşleşmesi kaldırıldı',
-			'matchScreen.unmatchFailed' => 'Eşleşme kaldırılamadı',
-			'matchScreen.matchApplied' => 'Eşleşme uygulandı',
-			'matchScreen.matchFailed' => 'Eşleşme uygulanamadı',
-			'matchScreen.titleHint' => 'Başlık',
-			'matchScreen.yearHint' => 'Yıl',
-			'matchScreen.search' => 'Ara',
-			'matchScreen.noMatchesFound' => 'Eşleşme bulunamadı',
-			'serverTasks.title' => 'Sunucu Görevleri',
-			'serverTasks.failedToLoad' => 'Görevler yüklenemedi',
-			'serverTasks.noTasks' => 'Çalışan görev yok',
 			'trakt.title' => 'Trakt',
 			'trakt.connected' => 'Bağlandı',
 			'trakt.connectedAs' => ({required Object username}) => '@${username} olarak bağlandı',
@@ -5568,15 +5316,9 @@ extension on TranslationsTr {
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Sunucuya ulaşılamadı: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Giriş başarısız: ${error}',
 			'addServer.quickConnectFailed' => ({required Object error}) => 'Hızlı Bağlantı başarısız: ${error}',
-			'addServer.addPlexTitle' => 'Plex ile Giriş Yap',
-			'addServer.pinExpired' => 'Giriş yapmadan önce PIN süresi doldu. Lütfen tekrar deneyin.',
-			'addServer.failedToRegisterAccount' => ({required Object error}) => 'Hesap kaydı başarısız oldu: ${error}',
 			'addServer.enterMediaBrowserUrlError' => ({required Object product}) => '${product} sunucu URL\'nizi girin',
 			'addServer.addConnectionTitle' => 'Bağlantı ekle',
 			'addServer.addConnectionTitleScoped' => ({required Object name}) => '${name} profiline ekle',
-			'addServer.signInWithPlexCard' => 'Plex ile Giriş Yap',
-			'addServer.signInWithPlexCardSubtitle' => 'Bu cihazı yetkilendirin. Paylaşılan sunucular eklenir.',
-			'addServer.signInWithPlexCardSubtitleScoped' => 'Bir Plex hesabını yetkilendirin. Ev kullanıcıları profile dönüşür.',
 			'addServer.connectToMediaBrowserCard' => ({required Object product}) => '${product} ile Bağlan',
 			'addServer.connectToMediaBrowserCardSubtitle' => 'Sunucu URL\'nizi, kullanıcı adınızı ve şifrenizi girin.',
 			'addServer.connectToMediaBrowserCardSubtitleScoped' => ({required Object product, required Object name}) => '${product} sunucunuza giriş yapın. ${name} profiline bağlanır.',

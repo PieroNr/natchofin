@@ -62,7 +62,7 @@ sealed class MediaItem with _$MediaItem {
     Map<String, Object?>? raw,
   }) {
     return switch (backend) {
-      MediaBackend.jellyfin || MediaBackend.emby => JellyfinMediaItem(
+      MediaBackend.jellyfin => JellyfinMediaItem(
         dialect: backend.dialect!,
         id: id,
         kind: kind,
@@ -186,7 +186,6 @@ sealed class MediaItem with _$MediaItem {
   factory MediaItem.fromJson(Map<String, dynamic> json) {
     return switch (MediaBackend.fromString(json['backend'] as String?)) {
       MediaBackend.jellyfin => _$JellyfinMediaItemFromJson(json),
-      MediaBackend.emby => _$JellyfinMediaItemFromJson(json).copyWith(dialect: MediaBrowserDialect.emby),
     };
   }
 

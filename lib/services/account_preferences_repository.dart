@@ -62,7 +62,6 @@ class AccountPreferencesRepository {
   /// build its rows before the first request resolves.
   AccountPreferencesCapabilities capabilitiesFor(AccountRef ref) => switch (ref.backend) {
     MediaBackend.jellyfin => AccountPreferencesCapabilities.jellyfin,
-    MediaBackend.emby => AccountPreferencesCapabilities.emby,
   };
 
   /// Last known reachability of [ref] — false once a read failed to resolve a

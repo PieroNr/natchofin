@@ -154,30 +154,6 @@ void main() {
       expect(base.backend, MediaBackend.jellyfin);
     });
 
-    test('an Emby dialect drives kind, backend and the persisted discriminator', () {
-      final emby = base.copyWith(dialect: MediaBrowserDialect.emby);
-
-      expect(emby.kind, MediaBackend.emby);
-      expect(emby.kind.id, 'emby');
-      expect(emby.backend, MediaBackend.emby);
-      // The dialect lives in the `connections.kind` column, never in the
-      // encrypted config payload, so exactly one discriminator is on disk.
-      expect(emby.toConfigJson().containsKey('dialect'), isFalse);
-    });
-
-    test('fromConfigJson restores the dialect handed in by the registry', () {
-      final restored = JellyfinConnection.fromConfigJson(
-        id: 'srv-1/user-1',
-        json: base.toConfigJson(),
-        createdAt: base.createdAt,
-        dialect: MediaBrowserDialect.emby,
-      );
-
-      expect(restored.dialect, MediaBrowserDialect.emby);
-      expect(restored.kind, MediaBackend.emby);
-      expect(restored.accessToken, 'tok-abc');
-    });
-
     test('fromConfigJson defaults to Jellyfin for rows written before Emby support', () {
       final restored = JellyfinConnection.fromConfigJson(
         id: 'legacy',
@@ -187,17 +163,6 @@ void main() {
 
       expect(restored.dialect, MediaBrowserDialect.jellyfin);
       expect(restored.kind, MediaBackend.jellyfin);
-    });
-
-    test('empty-payload serverName falls back to the dialect product name', () {
-      final emby = JellyfinConnection.fromConfigJson(
-        id: 'orphan',
-        json: const {},
-        createdAt: DateTime.utc(2026),
-        dialect: MediaBrowserDialect.emby,
-      );
-
-      expect(emby.serverName, 'Emby');
     });
   });
 }

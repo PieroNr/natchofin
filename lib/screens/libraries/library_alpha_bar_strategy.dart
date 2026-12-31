@@ -55,7 +55,7 @@ abstract class LibraryAlphaBarStrategy {
     required bool isShared,
   }) {
     return switch (backend) {
-      MediaBackend.jellyfin || MediaBackend.emby => const MediaBrowserAlphaBarStrategy(),
+      MediaBackend.jellyfin => const MediaBrowserAlphaBarStrategy(),
     };
   }
 }

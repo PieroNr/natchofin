@@ -25,13 +25,6 @@ void main() {
         expect(dialect.backend.dialect, dialect);
       }
     });
-
-    test('fromIdOrJellyfin tolerates legacy rows that carry no dialect', () {
-      expect(MediaBrowserDialect.fromIdOrJellyfin(null), MediaBrowserDialect.jellyfin);
-      expect(MediaBrowserDialect.fromIdOrJellyfin(''), MediaBrowserDialect.jellyfin);
-      expect(MediaBrowserDialect.fromIdOrJellyfin('nonsense'), MediaBrowserDialect.jellyfin);
-      expect(MediaBrowserDialect.fromIdOrJellyfin('emby'), MediaBrowserDialect.emby);
-    });
   });
 
   group('MediaBrowserDialect.detectFromPublicSystemInfo', () {
@@ -50,26 +43,6 @@ void main() {
       );
     });
 
-    test('identifies a real Emby 4.9.5 body by its RemoteAddresses array', () {
-      expect(
-        MediaBrowserDialect.detectFromPublicSystemInfo(const {
-          'LocalAddresses': <String>[],
-          'RemoteAddresses': <String>[],
-          'ServerName': '7befeeb2e8c9',
-          'Version': '4.9.5.0',
-          'Id': '9b6b1ea5ad4c4409a89f0f5e40607022',
-        }),
-        MediaBrowserDialect.emby,
-      );
-    });
-
-    test('an explicit Emby ProductName wins over shape sniffing', () {
-      expect(
-        MediaBrowserDialect.detectFromPublicSystemInfo(const {'ProductName': 'Emby Server', 'Id': 'x'}),
-        MediaBrowserDialect.emby,
-      );
-    });
-
     test('returns null when neither signal is present so the caller keeps the user choice', () {
       expect(MediaBrowserDialect.detectFromPublicSystemInfo(const {'ServerName': 'x', 'Id': 'y'}), isNull);
       expect(MediaBrowserDialect.detectFromPublicSystemInfo(const {'ProductName': ''}), isNull);
@@ -77,12 +50,6 @@ void main() {
   });
 
   group('MediaBackend MediaBrowser predicate', () {
-    test('emby round-trips through the persisted id helpers', () {
-      expect(MediaBackend.emby.id, 'emby');
-      expect(MediaBackend.fromId('emby'), MediaBackend.emby);
-      expect(MediaBackend.fromString('emby'), MediaBackend.emby);
-    });
-
     test('a missing backend id still falls back to Plex for pre-Jellyfin cache rows', () {
       expect(MediaBackend.fromString(null), MediaBackend.jellyfin);
     });

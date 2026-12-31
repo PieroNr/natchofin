@@ -397,33 +397,4 @@ void main() {
       await expectLater(dvr.processRecordingRules(), throwsUnsupportedError);
     });
   });
-
-  group('Emby dialect', () {
-    test('shares the adapter: capability on, same timer routes, client-side status filtering', () async {
-      final captured = <Uri>[];
-      final client = testEmbyClient(
-        handler: (request) async {
-          captured.add(request.url);
-          // Emby's QueryResult omits StartIndex; keep the envelope minimal.
-          return jsonResponse({
-            'Items': [
-              {'Id': 't-1', 'Name': 'Ep 1', 'Status': 'New'},
-              {'Id': 't-2', 'Name': 'Old', 'Status': 'Completed'},
-            ],
-            'TotalRecordCount': 2,
-          });
-        },
-      );
-      addTearDown(client.close);
-
-      expect(client.capabilities.liveTvDvr, isTrue);
-      final grabs = await client.liveTvDvr!.fetchScheduledRecordings();
-
-      // Status filtering happens client-side because Emby's GET /LiveTv/Timers
-      // has no isActive/isScheduled query params.
-      expect(captured.single.path, '/LiveTv/Timers');
-      expect(captured.single.queryParameters, isEmpty);
-      expect(grabs.single.operationKey, 'timer:t-1');
-    });
-  });
 }

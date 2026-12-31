@@ -366,25 +366,6 @@ class AccountPreferencesCapabilities {
     subtitleModes: _mediaBrowserSubtitleModes,
   );
 
-  /// Emby: the same `UserConfiguration` field set, minus rewatching —
-  /// `/Shows/NextUp` has no `EnableRewatching` there
-  /// ([MediaBrowserDialect.supportsNextUpRewatching]) — and minus the remember
-  /// flags, whose effect on Emby playback defaults is unverified
-  /// ([MediaBrowserDialect.persistsTrackSelectionsViaAccountFlags]); storing
-  /// either would promise behaviour the server may not deliver.
-  static const emby = AccountPreferencesCapabilities(
-    supportedKeys: {
-      AccountPreferenceKey.preferredAudioLanguage,
-      AccountPreferenceKey.autoSelectAudio,
-      AccountPreferenceKey.preferredSubtitleLanguage,
-      AccountPreferenceKey.subtitleMode,
-      AccountPreferenceKey.displayMissingEpisodes,
-      AccountPreferenceKey.hidePlayedInLatest,
-      AccountPreferenceKey.displayCollectionsView,
-    },
-    subtitleModes: _mediaBrowserSubtitleModes,
-  );
-
   static const _mediaBrowserSubtitleModes = {
     SubtitlePlaybackMode.defaultMode,
     SubtitlePlaybackMode.always,

@@ -68,7 +68,6 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$errors$es errors = _Translations$errors$es._(_root);
 	@override late final _Translations$libraries$es libraries = _Translations$libraries$es._(_root);
 	@override late final _Translations$about$es about = _Translations$about$es._(_root);
-	@override late final _Translations$serverSelection$es serverSelection = _Translations$serverSelection$es._(_root);
 	@override late final _Translations$hubDetail$es hubDetail = _Translations$hubDetail$es._(_root);
 	@override late final _Translations$logs$es logs = _Translations$logs$es._(_root);
 	@override late final _Translations$startup$es startup = _Translations$startup$es._(_root);
@@ -87,8 +86,6 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$performanceOverlay$es performanceOverlay = _Translations$performanceOverlay$es._(_root);
 	@override late final _Translations$externalPlayer$es externalPlayer = _Translations$externalPlayer$es._(_root);
 	@override late final _Translations$metadataEdit$es metadataEdit = _Translations$metadataEdit$es._(_root);
-	@override late final _Translations$matchScreen$es matchScreen = _Translations$matchScreen$es._(_root);
-	@override late final _Translations$serverTasks$es serverTasks = _Translations$serverTasks$es._(_root);
 	@override late final _Translations$trakt$es trakt = _Translations$trakt$es._(_root);
 	@override late final _Translations$services$es services = _Translations$services$es._(_root);
 	@override late final _Translations$addServer$es addServer = _Translations$addServer$es._(_root);
@@ -129,14 +126,7 @@ class _Translations$auth$es extends Translations$auth$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get signInWithPlex => 'Inicia sesión con Plex';
-	@override String get showQRCode => 'Mostrar código QR';
-	@override String get authenticate => 'Autenticar';
-	@override String get authenticationTimeout => 'Se agotó el tiempo de autenticación. Inténtalo de nuevo.';
-	@override String get scanQRToSignIn => 'Escanea este código QR para iniciar sesión';
 	@override String get waitingForAuth => 'Esperando autenticación...\nInicia sesión desde tu navegador.';
-	@override String get useBrowser => 'Usar navegador';
-	@override String get or => 'o';
 	@override String connectToMediaBrowser({required Object product}) => 'Conectar a ${product}';
 	@override String get quickConnect => 'Quick Connect';
 	@override String get useQuickConnect => 'Usar Quick Connect';
@@ -145,7 +135,6 @@ class _Translations$auth$es extends Translations$auth$en {
 	@override String get quickConnectCancel => 'Cancelar';
 	@override String get quickConnectExpired => 'Quick Connect caducó. Inténtalo de nuevo.';
 	@override String get localDataRecoveryRequired => 'Natchofin no pudo recuperar de forma segura los datos locales de inicio de sesión ni la reproducción pendiente. Vuelve a iniciar sesión.';
-	@override String get pinCheckRejected => 'La comprobación del PIN de Plex fue rechazada';
 }
 
 // Path: common
@@ -1003,14 +992,6 @@ class _Translations$videoControls$es extends Translations$videoControls$en {
 	@override String get queue => 'Cola';
 	@override String get noQueueItems => 'No hay elementos en la cola';
 	@override String get noAudioDevicesAvailable => 'No hay dispositivos de audio disponibles';
-	@override String get searchSubtitles => 'Buscar subtítulos';
-	@override String get language => 'Idioma';
-	@override String get noSubtitlesFound => 'No se encontraron subtítulos';
-	@override String get subtitleDownloaded => 'Subtítulo descargado';
-	@override String get subtitleDownloadedNotApplied => 'El subtítulo se descargó, pero no se pudo seleccionar';
-	@override String get subtitleDownloadFailed => 'Error al descargar subtítulo';
-	@override String get subtitleDownloadTimedOut => 'El subtítulo no apareció a tiempo. Es posible que la descarga haya fallado';
-	@override String get searchLanguages => 'Buscar idiomas...';
 	@override String get skipIntro => 'Saltar intro';
 	@override String get skipCredits => 'Saltar créditos';
 	@override String get nextEpisode => 'Episodio siguiente';
@@ -1095,8 +1076,6 @@ class _Translations$messages$es extends Translations$messages$en {
 	@override String get noVideoUrl => 'No hay ninguna URL de vídeo disponible';
 	@override String get playbackNoMediaSources => 'El servidor no devolvió ninguna fuente multimedia reproducible';
 	@override String get playbackDataNotPrepared => 'La reproducción se inició antes de que sus datos estuvieran listos';
-	@override String get streamSelectionUnavailable => 'La selección de flujos no está disponible para esta fuente';
-	@override String get streamSelectionFailed => 'No se pudieron aplicar los flujos seleccionados';
 	@override String get trackSelectionNotRemembered => 'Esta selección de pista solo se aplica a la reproducción actual.';
 	@override String get serverUnavailableForProfile => 'No hay ningún servidor disponible para el perfil activo';
 }
@@ -1186,13 +1165,6 @@ class _Translations$profiles$es extends Translations$profiles$en {
 	@override String get active => 'Activo';
 	@override String get manage => 'Administrar';
 	@override String get delete => 'Eliminar';
-	@override String get signOut => 'Cerrar sesión';
-	@override String get signOutPlexTitle => '¿Cerrar sesión de Plex?';
-	@override String signOutPlexMessage({required Object displayName}) => '¿Eliminar ${displayName} y todos los usuarios de Plex Home? Puedes iniciar sesión de nuevo cuando quieras.';
-	@override String get signOutPlexDeleteDownloads => 'Eliminar también las descargas';
-	@override String get signOutPlexDeleteDownloadsDescription => 'De lo contrario, se conservarán en este dispositivo y volverán a estar disponibles cuando inicies sesión de nuevo en esta cuenta.';
-	@override String get signedOutPlex => 'Sesión de Plex cerrada.';
-	@override String get signOutFailed => 'Error al cerrar sesión.';
 	@override String get sectionTitle => 'Perfiles';
 	@override String get summarySingle => 'Añade perfiles para mezclar usuarios gestionados e identidades locales';
 	@override String summaryMultipleWithActive({required Object count, required Object activeName}) => '${count} perfiles · activo: ${activeName}';
@@ -1203,8 +1175,6 @@ class _Translations$profiles$es extends Translations$profiles$en {
 	@override String deleteProfileMessage({required Object displayName}) => 'Eliminar ${displayName} y sus conexiones. Los servidores seguirán disponibles.';
 	@override String get profileNameLabel => 'Nombre del perfil';
 	@override String get pinProtectionLabel => 'Protección con PIN';
-	@override String get pinManagedByPlex => 'PIN gestionado por Plex. Edita en plex.tv.';
-	@override String get noPinSetEditOnPlex => 'Sin PIN establecido. Para requerir uno, edita el usuario Home en plex.tv.';
 	@override String get setPin => 'Establecer PIN';
 	@override String get setPinTitle => 'Establecer PIN';
 	@override String get confirmPinTitle => 'Confirmar PIN';
@@ -1216,11 +1186,7 @@ class _Translations$profiles$es extends Translations$profiles$en {
 	@override String get deleteProfileButton => 'Eliminar perfil';
 	@override String get noConnectionsHint => 'Sin conexiones — añade una para usar este perfil.';
 	@override String get noConnections => 'Sin conexiones';
-	@override String get plexHomeAccount => 'Cuenta Plex Home';
-	@override String plexAccountChip({required Object account}) => 'Cuenta Plex: ${account}';
-	@override String plexAccountUserChip({required Object user, required Object account}) => '${user} a través de ${account}';
 	@override String get connectionDefault => 'Predeterminada';
-	@override String connectionAs({required Object displayName}) => 'como ${displayName}';
 	@override String get makeDefault => 'Establecer como predeterminada';
 	@override String get removeConnection => 'Eliminar';
 	@override String get profileRenamed => 'Se cambió el nombre del perfil.';
@@ -1234,16 +1200,12 @@ class _Translations$profiles$es extends Translations$profiles$en {
 	@override String get borrowFailed => 'No se pudo tomar prestada la conexión.';
 	@override String get incorrectPin => 'PIN incorrecto.';
 	@override String get incorrectPinTryAgain => 'PIN incorrecto. Inténtalo de nuevo.';
-	@override String get sourceProfileMissingParentAccount => 'Al perfil de origen le falta su cuenta principal.';
-	@override String get failedToLoadHomeUsers => 'No se pudieron cargar tus usuarios de Plex Home. Comprueba tu conexión e inténtalo de nuevo.';
-	@override String get failedToVerifyPin => 'No se pudo verificar el PIN.';
 	@override String get newProfile => 'Nuevo perfil';
 	@override String get profileNameHint => 'p. ej., Invitados, Niños, Sala familiar';
 	@override String get pinProtectionOptional => 'Protección con PIN (opcional)';
 	@override String get pinExplain => 'Se requiere PIN de 4 dígitos para cambiar de perfil.';
 	@override String get continueButton => 'Continuar';
 	@override String get pinsDontMatch => 'Los PIN no coinciden';
-	@override String get tokenIdentityMismatch => 'El token del perfil de Plex correspondía a un servidor inesperado';
 }
 
 // Path: connections
@@ -1360,9 +1322,6 @@ class _Translations$errors$es extends Translations$errors$en {
 	@override String get connectionFailed => 'No se puede conectar al servidor multimedia';
 	@override String unableToLoad({required Object context}) => 'No se pudo cargar ${context}. Inténtalo de nuevo.';
 	@override String get noClientAvailable => 'No hay cliente disponible';
-	@override String get pleaseEnterToken => 'Introduce un token';
-	@override String get invalidToken => 'Token no válido';
-	@override String failedToVerifyToken({required Object error}) => 'Error al verificar el token: ${error}';
 	@override String failedToSwitchProfile({required Object displayName}) => 'Error al cambiar al perfil ${displayName}';
 	@override String failedToDeleteProfile({required Object displayName}) => 'Error al eliminar ${displayName}';
 	@override String get failedToRate => 'No se pudo actualizar la valoración';
@@ -1386,16 +1345,7 @@ class _Translations$libraries$es extends Translations$libraries$en {
 	@override String get fallbackTitle => 'Biblioteca';
 	@override String get scanLibraryFiles => 'Escanear archivos de la biblioteca';
 	@override String get scanLibrary => 'Escanear biblioteca';
-	@override String get analyze => 'Analizar';
-	@override String get analyzeLibrary => 'Analizar biblioteca';
 	@override String get refreshMetadata => 'Actualizar metadatos';
-	@override String get emptyTrash => 'Vaciar papelera';
-	@override String emptyingTrash({required Object title}) => 'Vaciando papelera de "${title}"...';
-	@override String trashEmptied({required Object title}) => 'Papelera vaciada para "${title}"';
-	@override String failedToEmptyTrash({required Object error}) => 'Error al vaciar papelera: ${error}';
-	@override String analyzing({required Object title}) => 'Analizando "${title}"...';
-	@override String analysisStarted({required Object title}) => 'Análisis iniciado para "${title}"';
-	@override String failedToAnalyze({required Object error}) => 'Error al analizar la biblioteca: ${error}';
 	@override String get noLibrariesFound => 'No se encontraron bibliotecas';
 	@override String get allLibrariesHidden => 'Todas las bibliotecas están ocultas';
 	@override String hiddenLibrariesCount({required Object count}) => 'Bibliotecas ocultas (${count})';
@@ -1405,9 +1355,7 @@ class _Translations$libraries$es extends Translations$libraries$en {
 	@override String get all => 'Todos';
 	@override String get clearAll => 'Borrar todo';
 	@override String scanLibraryConfirm({required Object title}) => '¿Estás seguro de que quieres escanear "${title}"?';
-	@override String analyzeLibraryConfirm({required Object title}) => '¿Estás seguro de que quieres analizar "${title}"?';
 	@override String refreshMetadataConfirm({required Object title}) => '¿Estás seguro de que quieres actualizar los metadatos de "${title}"?';
-	@override String emptyTrashConfirm({required Object title}) => '¿Estás seguro de que quieres vaciar la papelera de "${title}"?';
 	@override String get manageLibraries => 'Gestionar bibliotecas';
 	@override String get sort => 'Ordenar';
 	@override String get sortBy => 'Ordenar por';
@@ -1442,18 +1390,6 @@ class _Translations$about$es extends Translations$about$en {
 	@override String versionLabel({required Object version}) => 'Versión ${version}';
 	@override String get appDescription => 'Un cliente de Plex, Jellyfin y Emby para Flutter';
 	@override String get viewLicensesDescription => 'Ver las licencias de bibliotecas de terceros';
-}
-
-// Path: serverSelection
-class _Translations$serverSelection$es extends Translations$serverSelection$en {
-	_Translations$serverSelection$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String noServersFoundForAccount({required Object username, required Object email}) => 'No se encontraron servidores para ${username} (${email})';
-	@override String failedToLoadServers({required Object error}) => 'Error al cargar servidores: ${error}';
-	@override String get noValidServers => 'No se encontraron servidores utilizables en esta cuenta';
 }
 
 // Path: hubDetail
@@ -1615,8 +1551,6 @@ class _Translations$liveTv$es extends Translations$liveTv$en {
 	@override String get noPrograms => 'No hay datos de programación disponibles';
 	@override String get liveStreamFailed => 'Falló la transmisión en vivo';
 	@override String get unknownProgram => 'Programa desconocido';
-	@override String get unknownHub => 'Desconocido';
-	@override String get unknownError => 'Error desconocido';
 	@override String channelNumber({required Object number}) => 'Canal ${number}';
 	@override String get unknownChannel => 'Canal desconocido';
 	@override String get live => 'EN VIVO';
@@ -1635,7 +1569,6 @@ class _Translations$liveTv$es extends Translations$liveTv$en {
 	@override String get daytime => 'Día';
 	@override String get evening => 'Noche';
 	@override String get lateNight => 'Trasnoche';
-	@override String get whatsOn => 'En emisión';
 	@override String get watchChannel => 'Ver canal';
 	@override String get favorites => 'Favoritos';
 	@override String get reorderFavorites => 'Reordenar favoritos';
@@ -2196,7 +2129,6 @@ class _Translations$metadataEdit$es extends Translations$metadataEdit$en {
 	@override String get screenTitle => 'Editar metadatos';
 	@override String get basicInfo => 'Información básica';
 	@override String get artwork => 'Imágenes';
-	@override String get advancedSettings => 'Ajustes avanzados';
 	@override String get title => 'Título';
 	@override String get sortTitle => 'Título de ordenación';
 	@override String get originalTitle => 'Título original';
@@ -2225,38 +2157,6 @@ class _Translations$metadataEdit$es extends Translations$metadataEdit$en {
 	@override String artworkOption({required Object index}) => 'Opción de imagen ${index}';
 	@override String selectedArtworkOption({required Object index}) => 'Opción de imagen ${index}, seleccionada';
 	@override String get notSet => 'No establecido';
-	@override String get libraryDefault => 'Predeterminado de biblioteca';
-	@override String get accountDefault => 'Predeterminado de cuenta';
-	@override String get seriesDefault => 'Predeterminado de serie';
-	@override String get episodeSorting => 'Orden de episodios';
-	@override String get oldestFirst => 'Más antiguos primero';
-	@override String get newestFirst => 'Más recientes primero';
-	@override String get keep => 'Conservar';
-	@override String get allEpisodes => 'Todos los episodios';
-	@override String latestEpisodes({required Object count}) => '${count} episodios más recientes';
-	@override String get latestEpisode => 'Episodio más reciente';
-	@override String episodesAddedPastDays({required Object count}) => 'Episodios añadidos en los últimos ${count} días';
-	@override String get deleteAfterPlaying => 'Eliminar episodios después de reproducir';
-	@override String get never => 'Nunca';
-	@override String get afterADay => 'Después de un día';
-	@override String get afterAWeek => 'Después de una semana';
-	@override String get afterAMonth => 'Después de un mes';
-	@override String get onNextRefresh => 'En la próxima actualización';
-	@override String get seasons => 'Temporadas';
-	@override String get show => 'Mostrar';
-	@override String get hide => 'Ocultar';
-	@override String get episodeOrdering => 'Orden de episodios';
-	@override String get tmdbAiring => 'The Movie Database (Emisión)';
-	@override String get tvdbAiring => 'TheTVDB (Emisión)';
-	@override String get tvdbAbsolute => 'TheTVDB (Absoluto)';
-	@override String get metadataLanguage => 'Idioma de metadatos';
-	@override String get useOriginalTitle => 'Usar título original';
-	@override String get preferredAudioLanguage => 'Idioma de audio preferido';
-	@override String get preferredSubtitleLanguage => 'Idioma de subtítulos preferido';
-	@override String get subtitleMode => 'Selección automática de subtítulos';
-	@override String get manuallySelected => 'Seleccionado manualmente';
-	@override String get shownWithForeignAudio => 'Mostrar con audio extranjero';
-	@override String get alwaysEnabled => 'Siempre activado';
 	@override String get tags => 'Etiquetas';
 	@override String get addTag => 'Añadir etiqueta';
 	@override String get genre => 'Género';
@@ -2264,42 +2164,8 @@ class _Translations$metadataEdit$es extends Translations$metadataEdit$en {
 	@override String get writer => 'Guionista';
 	@override String get producer => 'Productor';
 	@override String get country => 'País';
-	@override String get collection => 'Colección';
 	@override String get label => 'Etiqueta';
 	@override String get quickTag => 'Etiqueta rápida...';
-}
-
-// Path: matchScreen
-class _Translations$matchScreen$es extends Translations$matchScreen$en {
-	_Translations$matchScreen$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get match => 'Asociar...';
-	@override String get fixMatch => 'Corregir asociación...';
-	@override String get unmatch => 'Desasociar';
-	@override String get unmatchConfirm => '¿Borrar esta asociación? Plex tratará el elemento como no asociado hasta que vuelvas a asociarlo.';
-	@override String get unmatchSuccess => 'Elemento desasociado';
-	@override String get unmatchFailed => 'No se pudo desasociar el elemento';
-	@override String get matchApplied => 'Asociación aplicada';
-	@override String get matchFailed => 'No se pudo aplicar la asociación';
-	@override String get titleHint => 'Título';
-	@override String get yearHint => 'Año';
-	@override String get search => 'Buscar';
-	@override String get noMatchesFound => 'No se encontraron coincidencias';
-}
-
-// Path: serverTasks
-class _Translations$serverTasks$es extends Translations$serverTasks$en {
-	_Translations$serverTasks$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Tareas del servidor';
-	@override String get failedToLoad => 'Error al cargar tareas';
-	@override String get noTasks => 'No hay tareas en ejecución';
 }
 
 // Path: trakt
@@ -2366,15 +2232,9 @@ class _Translations$addServer$es extends Translations$addServer$en {
 	@override String couldNotReachServer({required Object error}) => 'No se pudo conectar con el servidor: ${error}';
 	@override String signInFailed({required Object error}) => 'Error al iniciar sesión: ${error}';
 	@override String quickConnectFailed({required Object error}) => 'Quick Connect ha fallado: ${error}';
-	@override String get addPlexTitle => 'Iniciar sesión con Plex';
-	@override String get pinExpired => 'El PIN caducó antes de iniciar sesión. Inténtalo de nuevo.';
-	@override String failedToRegisterAccount({required Object error}) => 'No se pudo registrar la cuenta: ${error}';
 	@override String enterMediaBrowserUrlError({required Object product}) => 'Introduce la URL de tu servidor ${product}';
 	@override String get addConnectionTitle => 'Añadir conexión';
 	@override String addConnectionTitleScoped({required Object name}) => 'Añadir a ${name}';
-	@override String get signInWithPlexCard => 'Iniciar sesión con Plex';
-	@override String get signInWithPlexCardSubtitle => 'Autoriza este dispositivo. Se añaden servidores compartidos.';
-	@override String get signInWithPlexCardSubtitleScoped => 'Autoriza una cuenta Plex. Los usuarios de Home se convierten en perfiles.';
 	@override String connectToMediaBrowserCard({required Object product}) => 'Conectar a ${product}';
 	@override String get connectToMediaBrowserCardSubtitle => 'Introduce la URL de tu servidor, el nombre de usuario y la contraseña.';
 	@override String connectToMediaBrowserCardSubtitleScoped({required Object product, required Object name}) => 'Inicia sesión en tu servidor ${product}. Se vincula a ${name}.';
@@ -2716,7 +2576,6 @@ class _Translations$libraries$filterCategories$es extends Translations$libraries
 	@override String get unwatched => 'No vistos';
 	@override String get unplayed => 'No reproducidos';
 	@override String get favorites => 'Favoritos';
-	@override String get filePath => 'Ruta del archivo';
 }
 
 // Path: libraries.sortLabels
@@ -2732,7 +2591,6 @@ class _Translations$libraries$sortLabels$es extends Translations$libraries$sortL
 	@override String get rating => 'Valoración';
 	@override String get communityRating => 'Valoración de la comunidad';
 	@override String get criticRating => 'Valoración de la crítica';
-	@override String get userRating => 'Valoración del usuario';
 	@override String get datePlayed => 'Fecha de reproducción';
 	@override String get playCount => 'Reproducciones';
 	@override String get productionYear => 'Año de producción';
@@ -2743,8 +2601,6 @@ class _Translations$libraries$sortLabels$es extends Translations$libraries$sortL
 	@override String get airTime => 'Hora de emisión';
 	@override String get studio => 'Estudio';
 	@override String get random => 'Aleatorio';
-	@override String get dateShared => 'Fecha en que se compartió';
-	@override String get latestEpisodeAirDate => 'Fecha de emisión del episodio más reciente';
 	@override String get lastEpisodeDateAdded => 'Fecha en que se añadió el último episodio';
 	@override String get dateDownloaded => 'Fecha de descarga';
 	@override String get size => 'Tamaño';
@@ -3371,14 +3227,7 @@ extension on TranslationsEs {
 			'appIcon.names.strata' => 'Estratos',
 			'appIcon.names.facet' => 'Faceta',
 			'appIcon.names.tilde' => 'Tilde',
-			'auth.signInWithPlex' => 'Inicia sesión con Plex',
-			'auth.showQRCode' => 'Mostrar código QR',
-			'auth.authenticate' => 'Autenticar',
-			'auth.authenticationTimeout' => 'Se agotó el tiempo de autenticación. Inténtalo de nuevo.',
-			'auth.scanQRToSignIn' => 'Escanea este código QR para iniciar sesión',
 			'auth.waitingForAuth' => 'Esperando autenticación...\nInicia sesión desde tu navegador.',
-			'auth.useBrowser' => 'Usar navegador',
-			'auth.or' => 'o',
 			'auth.connectToMediaBrowser' => ({required Object product}) => 'Conectar a ${product}',
 			'auth.quickConnect' => 'Quick Connect',
 			'auth.useQuickConnect' => 'Usar Quick Connect',
@@ -3387,7 +3236,6 @@ extension on TranslationsEs {
 			'auth.quickConnectCancel' => 'Cancelar',
 			'auth.quickConnectExpired' => 'Quick Connect caducó. Inténtalo de nuevo.',
 			'auth.localDataRecoveryRequired' => 'Natchofin no pudo recuperar de forma segura los datos locales de inicio de sesión ni la reproducción pendiente. Vuelve a iniciar sesión.',
-			'auth.pinCheckRejected' => 'La comprobación del PIN de Plex fue rechazada',
 			'common.cancel' => 'Cancelar',
 			'common.save' => 'Guardar',
 			'common.close' => 'Cerrar',
@@ -3851,8 +3699,6 @@ extension on TranslationsEs {
 			'themeEditor.slots.outline' => 'Contorno',
 			'themeEditor.slots.text' => 'Texto',
 			'themeEditor.slots.textMuted' => 'Texto secundario',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.slots.accent' => 'Acento',
 			'themeEditor.opacity' => 'Opacidad',
 			'themeEditor.hexHint' => '#RRGGBB o #AARRGGBB',
@@ -3861,6 +3707,8 @@ extension on TranslationsEs {
 			'themeEditor.contrast.textOnBg' => 'Texto sobre fondo',
 			'themeEditor.contrast.textOnSurface' => 'Texto sobre superficie',
 			'themeEditor.contrast.textMutedOnBg' => 'Texto secundario sobre fondo',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.contrast.textMutedOnSurface' => 'Texto secundario sobre superficie',
 			'themeEditor.contrast.accentOnBg' => 'Acento sobre fondo',
 			'themeEditor.contrast.accentOnSurface' => 'Acento sobre superficie',
@@ -4173,14 +4021,6 @@ extension on TranslationsEs {
 			'videoControls.queue' => 'Cola',
 			'videoControls.noQueueItems' => 'No hay elementos en la cola',
 			'videoControls.noAudioDevicesAvailable' => 'No hay dispositivos de audio disponibles',
-			'videoControls.searchSubtitles' => 'Buscar subtítulos',
-			'videoControls.language' => 'Idioma',
-			'videoControls.noSubtitlesFound' => 'No se encontraron subtítulos',
-			'videoControls.subtitleDownloaded' => 'Subtítulo descargado',
-			'videoControls.subtitleDownloadedNotApplied' => 'El subtítulo se descargó, pero no se pudo seleccionar',
-			'videoControls.subtitleDownloadFailed' => 'Error al descargar subtítulo',
-			'videoControls.subtitleDownloadTimedOut' => 'El subtítulo no apareció a tiempo. Es posible que la descarga haya fallado',
-			'videoControls.searchLanguages' => 'Buscar idiomas...',
 			'videoControls.skipIntro' => 'Saltar intro',
 			'videoControls.skipCredits' => 'Saltar créditos',
 			'videoControls.nextEpisode' => 'Episodio siguiente',
@@ -4253,8 +4093,6 @@ extension on TranslationsEs {
 			'messages.noVideoUrl' => 'No hay ninguna URL de vídeo disponible',
 			'messages.playbackNoMediaSources' => 'El servidor no devolvió ninguna fuente multimedia reproducible',
 			'messages.playbackDataNotPrepared' => 'La reproducción se inició antes de que sus datos estuvieran listos',
-			'messages.streamSelectionUnavailable' => 'La selección de flujos no está disponible para esta fuente',
-			'messages.streamSelectionFailed' => 'No se pudieron aplicar los flujos seleccionados',
 			'messages.trackSelectionNotRemembered' => 'Esta selección de pista solo se aplica a la reproducción actual.',
 			'messages.serverUnavailableForProfile' => 'No hay ningún servidor disponible para el perfil activo',
 			'subtitlingStyling.text' => 'Texto',
@@ -4308,13 +4146,6 @@ extension on TranslationsEs {
 			'profiles.active' => 'Activo',
 			'profiles.manage' => 'Administrar',
 			'profiles.delete' => 'Eliminar',
-			'profiles.signOut' => 'Cerrar sesión',
-			'profiles.signOutPlexTitle' => '¿Cerrar sesión de Plex?',
-			'profiles.signOutPlexMessage' => ({required Object displayName}) => '¿Eliminar ${displayName} y todos los usuarios de Plex Home? Puedes iniciar sesión de nuevo cuando quieras.',
-			'profiles.signOutPlexDeleteDownloads' => 'Eliminar también las descargas',
-			'profiles.signOutPlexDeleteDownloadsDescription' => 'De lo contrario, se conservarán en este dispositivo y volverán a estar disponibles cuando inicies sesión de nuevo en esta cuenta.',
-			'profiles.signedOutPlex' => 'Sesión de Plex cerrada.',
-			'profiles.signOutFailed' => 'Error al cerrar sesión.',
 			'profiles.sectionTitle' => 'Perfiles',
 			'profiles.summarySingle' => 'Añade perfiles para mezclar usuarios gestionados e identidades locales',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} perfiles · activo: ${activeName}',
@@ -4325,8 +4156,6 @@ extension on TranslationsEs {
 			'profiles.deleteProfileMessage' => ({required Object displayName}) => 'Eliminar ${displayName} y sus conexiones. Los servidores seguirán disponibles.',
 			'profiles.profileNameLabel' => 'Nombre del perfil',
 			'profiles.pinProtectionLabel' => 'Protección con PIN',
-			'profiles.pinManagedByPlex' => 'PIN gestionado por Plex. Edita en plex.tv.',
-			'profiles.noPinSetEditOnPlex' => 'Sin PIN establecido. Para requerir uno, edita el usuario Home en plex.tv.',
 			'profiles.setPin' => 'Establecer PIN',
 			'profiles.setPinTitle' => 'Establecer PIN',
 			'profiles.confirmPinTitle' => 'Confirmar PIN',
@@ -4338,11 +4167,7 @@ extension on TranslationsEs {
 			'profiles.deleteProfileButton' => 'Eliminar perfil',
 			'profiles.noConnectionsHint' => 'Sin conexiones — añade una para usar este perfil.',
 			'profiles.noConnections' => 'Sin conexiones',
-			'profiles.plexHomeAccount' => 'Cuenta Plex Home',
-			'profiles.plexAccountChip' => ({required Object account}) => 'Cuenta Plex: ${account}',
-			'profiles.plexAccountUserChip' => ({required Object user, required Object account}) => '${user} a través de ${account}',
 			'profiles.connectionDefault' => 'Predeterminada',
-			'profiles.connectionAs' => ({required Object displayName}) => 'como ${displayName}',
 			'profiles.makeDefault' => 'Establecer como predeterminada',
 			'profiles.removeConnection' => 'Eliminar',
 			'profiles.profileRenamed' => 'Se cambió el nombre del perfil.',
@@ -4356,18 +4181,12 @@ extension on TranslationsEs {
 			'profiles.borrowFailed' => 'No se pudo tomar prestada la conexión.',
 			'profiles.incorrectPin' => 'PIN incorrecto.',
 			'profiles.incorrectPinTryAgain' => 'PIN incorrecto. Inténtalo de nuevo.',
-			'profiles.sourceProfileMissingParentAccount' => 'Al perfil de origen le falta su cuenta principal.',
-			'profiles.failedToLoadHomeUsers' => 'No se pudieron cargar tus usuarios de Plex Home. Comprueba tu conexión e inténtalo de nuevo.',
-			'profiles.failedToVerifyPin' => 'No se pudo verificar el PIN.',
 			'profiles.newProfile' => 'Nuevo perfil',
 			'profiles.profileNameHint' => 'p. ej., Invitados, Niños, Sala familiar',
 			'profiles.pinProtectionOptional' => 'Protección con PIN (opcional)',
 			'profiles.pinExplain' => 'Se requiere PIN de 4 dígitos para cambiar de perfil.',
 			'profiles.continueButton' => 'Continuar',
 			'profiles.pinsDontMatch' => 'Los PIN no coinciden',
-			_ => null,
-		} ?? switch (path) {
-			'profiles.tokenIdentityMismatch' => 'El token del perfil de Plex correspondía a un servidor inesperado',
 			'connections.sectionTitle' => 'Conexiones',
 			'connections.addConnection' => 'Añadir conexión',
 			'connections.addConnectionSubtitleNoProfile' => 'Inicia sesión con Plex o conecta un servidor de Jellyfin o Emby',
@@ -4402,6 +4221,8 @@ extension on TranslationsEs {
 			'accountPreferences.subtitleModes.noneDescription' => 'No activar los subtítulos por sí solo.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Seguir las marcas de la pista',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Usar las marcas de predeterminada y forzada guardadas en cada pista de subtítulos.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Siempre activado',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Activar una pista de subtítulos en el idioma preferido siempre que exista.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Solo subtítulos forzados',
@@ -4472,9 +4293,6 @@ extension on TranslationsEs {
 			'errors.connectionFailed' => 'No se puede conectar al servidor multimedia',
 			'errors.unableToLoad' => ({required Object context}) => 'No se pudo cargar ${context}. Inténtalo de nuevo.',
 			'errors.noClientAvailable' => 'No hay cliente disponible',
-			'errors.pleaseEnterToken' => 'Introduce un token',
-			'errors.invalidToken' => 'Token no válido',
-			'errors.failedToVerifyToken' => ({required Object error}) => 'Error al verificar el token: ${error}',
 			'errors.failedToSwitchProfile' => ({required Object displayName}) => 'Error al cambiar al perfil ${displayName}',
 			'errors.failedToDeleteProfile' => ({required Object displayName}) => 'Error al eliminar ${displayName}',
 			'errors.failedToRate' => 'No se pudo actualizar la valoración',
@@ -4489,16 +4307,7 @@ extension on TranslationsEs {
 			'libraries.fallbackTitle' => 'Biblioteca',
 			'libraries.scanLibraryFiles' => 'Escanear archivos de la biblioteca',
 			'libraries.scanLibrary' => 'Escanear biblioteca',
-			'libraries.analyze' => 'Analizar',
-			'libraries.analyzeLibrary' => 'Analizar biblioteca',
 			'libraries.refreshMetadata' => 'Actualizar metadatos',
-			'libraries.emptyTrash' => 'Vaciar papelera',
-			'libraries.emptyingTrash' => ({required Object title}) => 'Vaciando papelera de "${title}"...',
-			'libraries.trashEmptied' => ({required Object title}) => 'Papelera vaciada para "${title}"',
-			'libraries.failedToEmptyTrash' => ({required Object error}) => 'Error al vaciar papelera: ${error}',
-			'libraries.analyzing' => ({required Object title}) => 'Analizando "${title}"...',
-			'libraries.analysisStarted' => ({required Object title}) => 'Análisis iniciado para "${title}"',
-			'libraries.failedToAnalyze' => ({required Object error}) => 'Error al analizar la biblioteca: ${error}',
 			'libraries.noLibrariesFound' => 'No se encontraron bibliotecas',
 			'libraries.allLibrariesHidden' => 'Todas las bibliotecas están ocultas',
 			'libraries.hiddenLibrariesCount' => ({required Object count}) => 'Bibliotecas ocultas (${count})',
@@ -4508,9 +4317,7 @@ extension on TranslationsEs {
 			'libraries.all' => 'Todos',
 			'libraries.clearAll' => 'Borrar todo',
 			'libraries.scanLibraryConfirm' => ({required Object title}) => '¿Estás seguro de que quieres escanear "${title}"?',
-			'libraries.analyzeLibraryConfirm' => ({required Object title}) => '¿Estás seguro de que quieres analizar "${title}"?',
 			'libraries.refreshMetadataConfirm' => ({required Object title}) => '¿Estás seguro de que quieres actualizar los metadatos de "${title}"?',
-			'libraries.emptyTrashConfirm' => ({required Object title}) => '¿Estás seguro de que quieres vaciar la papelera de "${title}"?',
 			'libraries.manageLibraries' => 'Gestionar bibliotecas',
 			'libraries.sort' => 'Ordenar',
 			'libraries.sortBy' => 'Ordenar por',
@@ -4547,14 +4354,12 @@ extension on TranslationsEs {
 			'libraries.filterCategories.unwatched' => 'No vistos',
 			'libraries.filterCategories.unplayed' => 'No reproducidos',
 			'libraries.filterCategories.favorites' => 'Favoritos',
-			'libraries.filterCategories.filePath' => 'Ruta del archivo',
 			'libraries.sortLabels.title' => 'Título',
 			'libraries.sortLabels.dateAdded' => 'Fecha de adición',
 			'libraries.sortLabels.releaseDate' => 'Fecha de estreno',
 			'libraries.sortLabels.rating' => 'Valoración',
 			'libraries.sortLabels.communityRating' => 'Valoración de la comunidad',
 			'libraries.sortLabels.criticRating' => 'Valoración de la crítica',
-			'libraries.sortLabels.userRating' => 'Valoración del usuario',
 			'libraries.sortLabels.datePlayed' => 'Fecha de reproducción',
 			'libraries.sortLabels.playCount' => 'Reproducciones',
 			'libraries.sortLabels.productionYear' => 'Año de producción',
@@ -4565,8 +4370,6 @@ extension on TranslationsEs {
 			'libraries.sortLabels.airTime' => 'Hora de emisión',
 			'libraries.sortLabels.studio' => 'Estudio',
 			'libraries.sortLabels.random' => 'Aleatorio',
-			'libraries.sortLabels.dateShared' => 'Fecha en que se compartió',
-			'libraries.sortLabels.latestEpisodeAirDate' => 'Fecha de emisión del episodio más reciente',
 			'libraries.sortLabels.lastEpisodeDateAdded' => 'Fecha en que se añadió el último episodio',
 			'libraries.sortLabels.dateDownloaded' => 'Fecha de descarga',
 			'libraries.sortLabels.size' => 'Tamaño',
@@ -4602,9 +4405,6 @@ extension on TranslationsEs {
 			'about.versionLabel' => ({required Object version}) => 'Versión ${version}',
 			'about.appDescription' => 'Un cliente de Plex, Jellyfin y Emby para Flutter',
 			'about.viewLicensesDescription' => 'Ver las licencias de bibliotecas de terceros',
-			'serverSelection.noServersFoundForAccount' => ({required Object username, required Object email}) => 'No se encontraron servidores para ${username} (${email})',
-			'serverSelection.failedToLoadServers' => ({required Object error}) => 'Error al cargar servidores: ${error}',
-			'serverSelection.noValidServers' => 'No se encontraron servidores utilizables en esta cuenta',
 			'hubDetail.title' => 'Título',
 			'hubDetail.releaseYear' => 'Año de lanzamiento',
 			'hubDetail.dateAdded' => 'Añadido el',
@@ -4806,8 +4606,6 @@ extension on TranslationsEs {
 			'liveTv.noPrograms' => 'No hay datos de programación disponibles',
 			'liveTv.liveStreamFailed' => 'Falló la transmisión en vivo',
 			'liveTv.unknownProgram' => 'Programa desconocido',
-			'liveTv.unknownHub' => 'Desconocido',
-			'liveTv.unknownError' => 'Error desconocido',
 			'liveTv.channelNumber' => ({required Object number}) => 'Canal ${number}',
 			'liveTv.unknownChannel' => 'Canal desconocido',
 			'liveTv.live' => 'EN VIVO',
@@ -4826,7 +4624,6 @@ extension on TranslationsEs {
 			'liveTv.daytime' => 'Día',
 			'liveTv.evening' => 'Noche',
 			'liveTv.lateNight' => 'Trasnoche',
-			'liveTv.whatsOn' => 'En emisión',
 			'liveTv.watchChannel' => 'Ver canal',
 			'liveTv.favorites' => 'Favoritos',
 			'liveTv.reorderFavorites' => 'Reordenar favoritos',
@@ -4879,8 +4676,6 @@ extension on TranslationsEs {
 			'liveTv.recordSettings.newOnly' => 'Solo episodios nuevos',
 			'liveTv.recordSettings.anyChannel' => 'Grabar en cualquier canal',
 			'liveTv.recordSettings.anyTime' => 'Grabar a cualquier hora',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.recordSettings.skipInLibrary' => 'Omitir episodios que ya están en la biblioteca',
 			'liveTv.recordSettings.keepUpTo' => 'Episodios que conservar',
 			'liveTv.recordSettings.keepUpToHint' => '0 conserva todos los episodios',
@@ -4940,6 +4735,8 @@ extension on TranslationsEs {
 			'music.goToAlbum' => 'Ir al álbum',
 			'music.goToArtist' => 'Ir al artista',
 			'music.instantMix' => 'Mezcla instantánea',
+			_ => null,
+		} ?? switch (path) {
 			'music.playNext' => 'Reproducir a continuación',
 			'music.addToQueue' => 'Añadir a la cola',
 			'music.discNumber' => ({required Object n}) => 'Disco ${n}',
@@ -5393,8 +5190,6 @@ extension on TranslationsEs {
 			'performanceOverlay.decoderNvidiaHw' => 'HW de NVIDIA',
 			'performanceOverlay.decoderQualcommHw' => 'HW de Qualcomm',
 			'performanceOverlay.decoderMediatekHw' => 'HW de MediaTek',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.decoderExynosHw' => 'HW de Exynos',
 			'performanceOverlay.decoderSoftware' => 'Software',
 			'performanceOverlay.decoderHardware' => 'Hardware',
@@ -5420,7 +5215,6 @@ extension on TranslationsEs {
 			'metadataEdit.screenTitle' => 'Editar metadatos',
 			'metadataEdit.basicInfo' => 'Información básica',
 			'metadataEdit.artwork' => 'Imágenes',
-			'metadataEdit.advancedSettings' => 'Ajustes avanzados',
 			'metadataEdit.title' => 'Título',
 			'metadataEdit.sortTitle' => 'Título de ordenación',
 			'metadataEdit.originalTitle' => 'Título original',
@@ -5449,63 +5243,17 @@ extension on TranslationsEs {
 			'metadataEdit.artworkOption' => ({required Object index}) => 'Opción de imagen ${index}',
 			'metadataEdit.selectedArtworkOption' => ({required Object index}) => 'Opción de imagen ${index}, seleccionada',
 			'metadataEdit.notSet' => 'No establecido',
-			'metadataEdit.libraryDefault' => 'Predeterminado de biblioteca',
-			'metadataEdit.accountDefault' => 'Predeterminado de cuenta',
-			'metadataEdit.seriesDefault' => 'Predeterminado de serie',
-			'metadataEdit.episodeSorting' => 'Orden de episodios',
-			'metadataEdit.oldestFirst' => 'Más antiguos primero',
-			'metadataEdit.newestFirst' => 'Más recientes primero',
-			'metadataEdit.keep' => 'Conservar',
-			'metadataEdit.allEpisodes' => 'Todos los episodios',
-			'metadataEdit.latestEpisodes' => ({required Object count}) => '${count} episodios más recientes',
-			'metadataEdit.latestEpisode' => 'Episodio más reciente',
-			'metadataEdit.episodesAddedPastDays' => ({required Object count}) => 'Episodios añadidos en los últimos ${count} días',
-			'metadataEdit.deleteAfterPlaying' => 'Eliminar episodios después de reproducir',
-			'metadataEdit.never' => 'Nunca',
-			'metadataEdit.afterADay' => 'Después de un día',
-			'metadataEdit.afterAWeek' => 'Después de una semana',
-			'metadataEdit.afterAMonth' => 'Después de un mes',
-			'metadataEdit.onNextRefresh' => 'En la próxima actualización',
-			'metadataEdit.seasons' => 'Temporadas',
-			'metadataEdit.show' => 'Mostrar',
-			'metadataEdit.hide' => 'Ocultar',
-			'metadataEdit.episodeOrdering' => 'Orden de episodios',
-			'metadataEdit.tmdbAiring' => 'The Movie Database (Emisión)',
-			'metadataEdit.tvdbAiring' => 'TheTVDB (Emisión)',
-			'metadataEdit.tvdbAbsolute' => 'TheTVDB (Absoluto)',
-			'metadataEdit.metadataLanguage' => 'Idioma de metadatos',
-			'metadataEdit.useOriginalTitle' => 'Usar título original',
-			'metadataEdit.preferredAudioLanguage' => 'Idioma de audio preferido',
-			'metadataEdit.preferredSubtitleLanguage' => 'Idioma de subtítulos preferido',
-			'metadataEdit.subtitleMode' => 'Selección automática de subtítulos',
-			'metadataEdit.manuallySelected' => 'Seleccionado manualmente',
-			'metadataEdit.shownWithForeignAudio' => 'Mostrar con audio extranjero',
-			'metadataEdit.alwaysEnabled' => 'Siempre activado',
 			'metadataEdit.tags' => 'Etiquetas',
 			'metadataEdit.addTag' => 'Añadir etiqueta',
 			'metadataEdit.genre' => 'Género',
 			'metadataEdit.director' => 'Director',
 			'metadataEdit.writer' => 'Guionista',
 			'metadataEdit.producer' => 'Productor',
+			_ => null,
+		} ?? switch (path) {
 			'metadataEdit.country' => 'País',
-			'metadataEdit.collection' => 'Colección',
 			'metadataEdit.label' => 'Etiqueta',
 			'metadataEdit.quickTag' => 'Etiqueta rápida...',
-			'matchScreen.match' => 'Asociar...',
-			'matchScreen.fixMatch' => 'Corregir asociación...',
-			'matchScreen.unmatch' => 'Desasociar',
-			'matchScreen.unmatchConfirm' => '¿Borrar esta asociación? Plex tratará el elemento como no asociado hasta que vuelvas a asociarlo.',
-			'matchScreen.unmatchSuccess' => 'Elemento desasociado',
-			'matchScreen.unmatchFailed' => 'No se pudo desasociar el elemento',
-			'matchScreen.matchApplied' => 'Asociación aplicada',
-			'matchScreen.matchFailed' => 'No se pudo aplicar la asociación',
-			'matchScreen.titleHint' => 'Título',
-			'matchScreen.yearHint' => 'Año',
-			'matchScreen.search' => 'Buscar',
-			'matchScreen.noMatchesFound' => 'No se encontraron coincidencias',
-			'serverTasks.title' => 'Tareas del servidor',
-			'serverTasks.failedToLoad' => 'Error al cargar tareas',
-			'serverTasks.noTasks' => 'No hay tareas en ejecución',
 			'trakt.title' => 'Trakt',
 			'trakt.connected' => 'Conectado',
 			'trakt.connectedAs' => ({required Object username}) => 'Conectado como @${username}',
@@ -5568,15 +5316,9 @@ extension on TranslationsEs {
 			'addServer.couldNotReachServer' => ({required Object error}) => 'No se pudo conectar con el servidor: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Error al iniciar sesión: ${error}',
 			'addServer.quickConnectFailed' => ({required Object error}) => 'Quick Connect ha fallado: ${error}',
-			'addServer.addPlexTitle' => 'Iniciar sesión con Plex',
-			'addServer.pinExpired' => 'El PIN caducó antes de iniciar sesión. Inténtalo de nuevo.',
-			'addServer.failedToRegisterAccount' => ({required Object error}) => 'No se pudo registrar la cuenta: ${error}',
 			'addServer.enterMediaBrowserUrlError' => ({required Object product}) => 'Introduce la URL de tu servidor ${product}',
 			'addServer.addConnectionTitle' => 'Añadir conexión',
 			'addServer.addConnectionTitleScoped' => ({required Object name}) => 'Añadir a ${name}',
-			'addServer.signInWithPlexCard' => 'Iniciar sesión con Plex',
-			'addServer.signInWithPlexCardSubtitle' => 'Autoriza este dispositivo. Se añaden servidores compartidos.',
-			'addServer.signInWithPlexCardSubtitleScoped' => 'Autoriza una cuenta Plex. Los usuarios de Home se convierten en perfiles.',
 			'addServer.connectToMediaBrowserCard' => ({required Object product}) => 'Conectar a ${product}',
 			'addServer.connectToMediaBrowserCardSubtitle' => 'Introduce la URL de tu servidor, el nombre de usuario y la contraseña.',
 			'addServer.connectToMediaBrowserCardSubtitleScoped' => ({required Object product, required Object name}) => 'Inicia sesión en tu servidor ${product}. Se vincula a ${name}.',

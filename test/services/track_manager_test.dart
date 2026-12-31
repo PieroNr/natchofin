@@ -1921,27 +1921,6 @@ void main() {
       expect(messages, isEmpty);
     });
 
-    test('an account that cannot remember picks (Emby) makes them session-only, said once', () async {
-      await SettingsService.getInstance();
-      final player = _FakePlayer(
-        tracks: const Tracks(audio: playerAudio, subtitle: playerSubs),
-      );
-      final messages = <String>[];
-      final mgr = _make(
-        player: player,
-        metadata: testMediaItem(id: 'emby1', backend: MediaBackend.emby, kind: MediaKind.movie),
-        mediaInfo: _mediaInfoWithSubtitles(),
-        memoryEnabler: (_) async => false,
-        showMessage: (message, {duration}) => messages.add(message),
-      );
-      addTearDown(mgr.dispose);
-
-      await mgr.onAudioTrackChanged(playerAudio[0]);
-      await mgr.onSubtitleTrackChanged(playerSubs[0]);
-
-      expect(messages, [t.messages.trackSelectionNotRemembered]);
-    });
-
     test('an account write the server refused makes the pick session-only', () async {
       await SettingsService.getInstance();
       final player = _FakePlayer(tracks: const Tracks(subtitle: playerSubs));

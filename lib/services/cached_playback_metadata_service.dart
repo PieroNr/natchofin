@@ -25,7 +25,7 @@ class CachedPlaybackMetadataService {
   }) async {
     try {
       return await switch (backend) {
-        MediaBackend.jellyfin || MediaBackend.emby => _fetchJellyfinMediaSourceInfo(
+        MediaBackend.jellyfin => _fetchJellyfinMediaSourceInfo(
           cacheServerId,
           itemId,
           backend: backend,
@@ -48,7 +48,7 @@ class CachedPlaybackMetadataService {
   }) async {
     try {
       return await switch (backend) {
-        MediaBackend.jellyfin || MediaBackend.emby => _fetchJellyfinPlaybackExtras(
+        MediaBackend.jellyfin => _fetchJellyfinPlaybackExtras(
           cacheServerId,
           itemId,
           backend: backend,

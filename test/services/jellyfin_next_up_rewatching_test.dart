@@ -113,20 +113,5 @@ void main() {
         expect(uri.queryParameters['EnableRewatching'], 'true');
       }
     });
-
-    test('Emby never receives the parameter, even with the switch stored', () async {
-      final recorder = _Recorder();
-      final client = _client(recorder, rewatchingStored: true, dialect: MediaBrowserDialect.emby);
-
-      await MediaBrowserAccountPreferencesSource(client).read();
-      recorder.requests.clear();
-
-      await client.fetchItemWithOnDeck('series-1');
-
-      expect(recorder.nextUpRequests, isNotEmpty);
-      for (final uri in recorder.nextUpRequests) {
-        expect(uri.queryParameters.containsKey('EnableRewatching'), isFalse, reason: uri.toString());
-      }
-    });
   });
 }

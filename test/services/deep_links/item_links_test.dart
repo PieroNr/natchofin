@@ -95,19 +95,6 @@ void main() {
 
       expect(link.toUri().toString(), 'natchofin://play?type=movie&tmdb=603');
     });
-
-    test('an Emby show gets a catalogue link too', () async {
-      final embyShow = testMediaItem(
-        id: 'emby-show',
-        backend: MediaBackend.emby,
-        kind: MediaKind.show,
-        serverId: 'emby',
-      );
-
-      final link = await linkFrom(_allIds, item: embyShow);
-
-      expect(link.toUri().toString(), 'natchofin://play?type=show&tvdb=169');
-    });
   });
 
   group('linkForItem fallbacks', () {

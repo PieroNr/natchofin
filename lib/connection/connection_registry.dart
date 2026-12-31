@@ -133,7 +133,7 @@ class ConnectionRegistry {
           ? null
           : DateTime.fromMillisecondsSinceEpoch(row.lastAuthenticatedAt!);
       final connection = switch (kind) {
-        MediaBackend.jellyfin || MediaBackend.emby => JellyfinConnection.fromConfigJson(
+        MediaBackend.jellyfin => JellyfinConnection.fromConfigJson(
           id: row.id,
           json: revealed.config,
           createdAt: createdAt,

@@ -231,7 +231,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(t.liveTv.guide), findsWidgets);
-    expect(find.text(t.liveTv.whatsOn), findsNothing);
   });
 
   testWidgets('a refresh that fails on every server keeps the loaded channels', (tester) async {

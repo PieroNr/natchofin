@@ -104,7 +104,6 @@ void main() {
   for (final (name, makeClient)
       in <(String, JellyfinClient Function({Future<http.Response> Function(http.Request)? handler}))>[
         ('Jellyfin', testJellyfinClient),
-        ('Emby', testEmbyClient),
       ]) {
     test('$name guide programs carry the server description as summary', () async {
       final client = makeClient(

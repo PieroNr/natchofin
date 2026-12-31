@@ -25,10 +25,6 @@ const bool plezyHostedServicesEnabled = false;
 /// uniquement, la même saisie ouvrant aussi la session HolyArrs.
 const bool mediaBrowserQuickConnectEnabled = false;
 
-/// Connexion à un serveur Emby.
-const bool embySignInEnabled = false;
-
-
 /// Téléchargements hors ligne sur télé : rien à garder pour un écran de salon.
 const bool downloadsOnTvEnabled = false;
 

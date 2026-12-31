@@ -2686,7 +2686,7 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
         // the series they were last watching still ranks first, which is the
         // ordering the shelf exists to show.
         'Limit': (_seriesLastPlayedLookupLimit * 8).toString(),
-        'Fields': _withDialectRowFields('SeriesId'),
+        'Fields': 'SeriesId',
         'EnableImages': 'false',
         'EnableTotalRecordCount': 'false',
       },

@@ -68,7 +68,6 @@ class TranslationsHu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$errors$hu errors = _Translations$errors$hu._(_root);
 	@override late final _Translations$libraries$hu libraries = _Translations$libraries$hu._(_root);
 	@override late final _Translations$about$hu about = _Translations$about$hu._(_root);
-	@override late final _Translations$serverSelection$hu serverSelection = _Translations$serverSelection$hu._(_root);
 	@override late final _Translations$hubDetail$hu hubDetail = _Translations$hubDetail$hu._(_root);
 	@override late final _Translations$logs$hu logs = _Translations$logs$hu._(_root);
 	@override late final _Translations$startup$hu startup = _Translations$startup$hu._(_root);
@@ -87,8 +86,6 @@ class TranslationsHu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$performanceOverlay$hu performanceOverlay = _Translations$performanceOverlay$hu._(_root);
 	@override late final _Translations$externalPlayer$hu externalPlayer = _Translations$externalPlayer$hu._(_root);
 	@override late final _Translations$metadataEdit$hu metadataEdit = _Translations$metadataEdit$hu._(_root);
-	@override late final _Translations$matchScreen$hu matchScreen = _Translations$matchScreen$hu._(_root);
-	@override late final _Translations$serverTasks$hu serverTasks = _Translations$serverTasks$hu._(_root);
 	@override late final _Translations$trakt$hu trakt = _Translations$trakt$hu._(_root);
 	@override late final _Translations$services$hu services = _Translations$services$hu._(_root);
 	@override late final _Translations$addServer$hu addServer = _Translations$addServer$hu._(_root);
@@ -129,14 +126,7 @@ class _Translations$auth$hu extends Translations$auth$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
-	@override String get signInWithPlex => 'Bejelentkezés Plexszel';
-	@override String get showQRCode => 'QR-kód megjelenítése';
-	@override String get authenticate => 'Hitelesítés';
-	@override String get authenticationTimeout => 'A hitelesítés időtúllépés miatt megszakadt. Próbáld újra.';
-	@override String get scanQRToSignIn => 'Olvasd be ezt a QR-kódot a bejelentkezéshez';
 	@override String get waitingForAuth => 'Várakozás a hitelesítésre...\nJelentkezz be a böngésződben.';
-	@override String get useBrowser => 'Böngésző használata';
-	@override String get or => 'vagy';
 	@override String connectToMediaBrowser({required Object product}) => 'Csatlakozás a(z) ${product} szolgáltatáshoz';
 	@override String get quickConnect => 'Quick Connect';
 	@override String get useQuickConnect => 'Quick Connect használata';
@@ -145,7 +135,6 @@ class _Translations$auth$hu extends Translations$auth$en {
 	@override String get quickConnectCancel => 'Mégse';
 	@override String get quickConnectExpired => 'A Quick Connect kód lejárt. Próbáld újra.';
 	@override String get localDataRecoveryRequired => 'A Natchofin nem tudta biztonságosan helyreállítani a helyi bejelentkezés és a függőben lévő lejátszás adatait. Jelentkezz be újra.';
-	@override String get pinCheckRejected => 'A Plex PIN ellenőrzését elutasították';
 }
 
 // Path: common
@@ -1003,14 +992,6 @@ class _Translations$videoControls$hu extends Translations$videoControls$en {
 	@override String get queue => 'Lejátszási sor';
 	@override String get noQueueItems => 'Nincsenek elemek a sorban';
 	@override String get noAudioDevicesAvailable => 'Nincsenek elérhető audioeszközök';
-	@override String get searchSubtitles => 'Feliratok keresése';
-	@override String get language => 'Nyelv';
-	@override String get noSubtitlesFound => 'Nem találhatók feliratok';
-	@override String get subtitleDownloaded => 'Felirat letöltve';
-	@override String get subtitleDownloadedNotApplied => 'Felirat letöltve, de nem sikerült kiválasztani';
-	@override String get subtitleDownloadFailed => 'Nem sikerült a felirat letöltése';
-	@override String get subtitleDownloadTimedOut => 'A felirat nem jelent meg időben. Lehet, hogy a letöltés nem sikerült';
-	@override String get searchLanguages => 'Nyelvek keresése...';
 	@override String get skipIntro => 'Főcím átugrása';
 	@override String get skipCredits => 'Stáblista átugrása';
 	@override String get nextEpisode => 'Következő epizód';
@@ -1095,8 +1076,6 @@ class _Translations$messages$hu extends Translations$messages$en {
 	@override String get noVideoUrl => 'Nem érhető el videó-URL';
 	@override String get playbackNoMediaSources => 'A szerver nem adott vissza lejátszható médiaforrást';
 	@override String get playbackDataNotPrepared => 'A lejátszás az adatok elkészülte előtt indult el';
-	@override String get streamSelectionUnavailable => 'Ehhez a forráshoz nem érhető el a streamek kiválasztása';
-	@override String get streamSelectionFailed => 'Nem sikerült alkalmazni a kiválasztott streameket';
 	@override String get trackSelectionNotRemembered => 'Ez a sávválasztás csak az aktuális lejátszásra érvényes.';
 	@override String get serverUnavailableForProfile => 'Az aktív profilhoz nem érhető el szerver';
 }
@@ -1186,13 +1165,6 @@ class _Translations$profiles$hu extends Translations$profiles$en {
 	@override String get active => 'Aktív';
 	@override String get manage => 'Kezelés';
 	@override String get delete => 'Törlés';
-	@override String get signOut => 'Kijelentkezés';
-	@override String get signOutPlexTitle => 'Kijelentkezel a Plexből?';
-	@override String signOutPlexMessage({required Object displayName}) => 'Eltávolítod a(z) ${displayName} profilt és az összes Plex Home-felhasználót? Bármikor visszajelentkezhetsz.';
-	@override String get signOutPlexDeleteDownloads => 'A letöltések törlése is';
-	@override String get signOutPlexDeleteDownloadsDescription => 'Ellenkező esetben az eszközön maradnak, és újra megjelennek, amikor visszajelentkezel ebbe a fiókba.';
-	@override String get signedOutPlex => 'Kijelentkezve a Plexből.';
-	@override String get signOutFailed => 'A kijelentkezés nem sikerült.';
 	@override String get sectionTitle => 'Profilok';
 	@override String get summarySingle => 'Adj hozzá profilokat a kezelt felhasználók és a helyi profilok együttes használatához';
 	@override String summaryMultipleWithActive({required Object count, required Object activeName}) => '${count} profil · aktív: ${activeName}';
@@ -1203,8 +1175,6 @@ class _Translations$profiles$hu extends Translations$profiles$en {
 	@override String deleteProfileMessage({required Object displayName}) => 'Eltávolítod a(z) ${displayName} profilt és annak kapcsolatait. A szerverek elérhetőek maradnak.';
 	@override String get profileNameLabel => 'Profil neve';
 	@override String get pinProtectionLabel => 'PIN-kódos védelem';
-	@override String get pinManagedByPlex => 'A PIN-kódot a Plex kezeli. Szerkesztés a plex.tv oldalon.';
-	@override String get noPinSetEditOnPlex => 'Nincs PIN beállítva. PIN kéréséhez szerkeszd az otthoni felhasználót a plex.tv-n.';
 	@override String get setPin => 'PIN beállítása';
 	@override String get setPinTitle => 'PIN beállítása';
 	@override String get confirmPinTitle => 'PIN megerősítése';
@@ -1216,11 +1186,7 @@ class _Translations$profiles$hu extends Translations$profiles$en {
 	@override String get deleteProfileButton => 'Profil törlése';
 	@override String get noConnectionsHint => 'Nincsenek kapcsolatok — adj hozzá egyet a profil használatához.';
 	@override String get noConnections => 'Nincsenek kapcsolatok';
-	@override String get plexHomeAccount => 'Plex Home-fiók';
-	@override String plexAccountChip({required Object account}) => 'Plex-fiók: ${account}';
-	@override String plexAccountUserChip({required Object account, required Object user}) => '${account} fiókján keresztül: ${user}';
 	@override String get connectionDefault => 'Alapértelmezett';
-	@override String connectionAs({required Object displayName}) => 'mint ${displayName}';
 	@override String get makeDefault => 'Beállítás alapértelmezettként';
 	@override String get removeConnection => 'Eltávolítás';
 	@override String get profileRenamed => 'Profil átnevezve.';
@@ -1234,16 +1200,12 @@ class _Translations$profiles$hu extends Translations$profiles$en {
 	@override String get borrowFailed => 'Nem sikerült átvenni a kapcsolatot.';
 	@override String get incorrectPin => 'Helytelen PIN-kód.';
 	@override String get incorrectPinTryAgain => 'Helytelen PIN-kód. Próbáld újra.';
-	@override String get sourceProfileMissingParentAccount => 'A forrásprofilból hiányzik a szülőfiók.';
-	@override String get failedToLoadHomeUsers => 'Nem sikerült betölteni a Plex Home-felhasználókat. Ellenőrizd a kapcsolatot, majd próbáld újra.';
-	@override String get failedToVerifyPin => 'Nem sikerült a PIN-kód ellenőrzése.';
 	@override String get newProfile => 'Új profil';
 	@override String get profileNameHint => 'pl. Vendégek, Gyerekek, Nappali';
 	@override String get pinProtectionOptional => 'PIN-védelem (opcionális)';
 	@override String get pinExplain => '4 jegyű PIN-kód szükséges a profilváltáshoz.';
 	@override String get continueButton => 'Folytatás';
 	@override String get pinsDontMatch => 'A PIN-kódok nem egyeznek';
-	@override String get tokenIdentityMismatch => 'A Plex-profil tokenje nem a várt szerverhez tartozik';
 }
 
 // Path: connections
@@ -1360,9 +1322,6 @@ class _Translations$errors$hu extends Translations$errors$en {
 	@override String get connectionFailed => 'Nem sikerült csatlakozni a médiaszerverhez';
 	@override String unableToLoad({required Object context}) => 'Nem sikerült betölteni a következőt: ${context}. Próbáld újra.';
 	@override String get noClientAvailable => 'Nincs elérhető kliens';
-	@override String get pleaseEnterToken => 'Adj meg egy tokent';
-	@override String get invalidToken => 'Érvénytelen token';
-	@override String failedToVerifyToken({required Object error}) => 'Nem sikerült a token ellenőrzése: ${error}';
 	@override String failedToSwitchProfile({required Object displayName}) => 'Nem sikerült átváltani a következő profilra: ${displayName}';
 	@override String failedToDeleteProfile({required Object displayName}) => 'Nem sikerült törölni a következőt: ${displayName}';
 	@override String get failedToRate => 'Nem sikerült frissíteni az értékelést';
@@ -1386,16 +1345,7 @@ class _Translations$libraries$hu extends Translations$libraries$en {
 	@override String get fallbackTitle => 'Könyvtár';
 	@override String get scanLibraryFiles => 'Könyvtárfájlok beolvasása';
 	@override String get scanLibrary => 'Könyvtár beolvasása';
-	@override String get analyze => 'Elemzés';
-	@override String get analyzeLibrary => 'Könyvtár elemzése';
 	@override String get refreshMetadata => 'Metaadatok frissítése';
-	@override String get emptyTrash => 'Lomtár ürítése';
-	@override String emptyingTrash({required Object title}) => 'Lomtár ürítése a következőhöz: "${title}"...';
-	@override String trashEmptied({required Object title}) => 'Lomtár kiürítve a következőhöz: "${title}"';
-	@override String failedToEmptyTrash({required Object error}) => 'Nem sikerült a lomtár ürítése: ${error}';
-	@override String analyzing({required Object title}) => '"${title}" elemzése...';
-	@override String analysisStarted({required Object title}) => 'Elemzés elindítva a következőhöz: "${title}"';
-	@override String failedToAnalyze({required Object error}) => 'Nem sikerült a könyvtár elemzése: ${error}';
 	@override String get noLibrariesFound => 'Nem találhatók könyvtárak';
 	@override String get allLibrariesHidden => 'Minden könyvtár el van rejtve';
 	@override String hiddenLibrariesCount({required Object count}) => 'Rejtett könyvtárak (${count})';
@@ -1405,9 +1355,7 @@ class _Translations$libraries$hu extends Translations$libraries$en {
 	@override String get all => 'Összes';
 	@override String get clearAll => 'Összes törlése';
 	@override String scanLibraryConfirm({required Object title}) => 'Biztosan be szeretnéd olvasni a következőt: "${title}"?';
-	@override String analyzeLibraryConfirm({required Object title}) => 'Biztosan elemezni szeretnéd a következőt: "${title}"?';
 	@override String refreshMetadataConfirm({required Object title}) => 'Biztosan frissíteni szeretnéd a metaadatokat a következőhöz: "${title}"?';
-	@override String emptyTrashConfirm({required Object title}) => 'Biztosan ki szeretnéd üríteni a lomtárat a következőnél: "${title}"?';
 	@override String get manageLibraries => 'Könyvtárak kezelése';
 	@override String get sort => 'Rendezés';
 	@override String get sortBy => 'Rendezés ez alapján';
@@ -1442,18 +1390,6 @@ class _Translations$about$hu extends Translations$about$en {
 	@override String versionLabel({required Object version}) => 'Verzió: ${version}';
 	@override String get appDescription => 'Gyönyörű Flutter-kliens a Plexhez, a Jellyfinhez és az Embyhez';
 	@override String get viewLicensesDescription => 'Külső fejlesztésű programkönyvtárak licenceinek megtekintése';
-}
-
-// Path: serverSelection
-class _Translations$serverSelection$hu extends Translations$serverSelection$en {
-	_Translations$serverSelection$hu._(TranslationsHu root) : this._root = root, super.internal(root);
-
-	final TranslationsHu _root; // ignore: unused_field
-
-	// Translations
-	@override String noServersFoundForAccount({required Object username, required Object email}) => 'Nem találhatók szerverek ehhez a fiókhoz: ${username} (${email})';
-	@override String failedToLoadServers({required Object error}) => 'Nem sikerült a szerverek betöltése: ${error}';
-	@override String get noValidServers => 'Nem található használható szerver ehhez a fiókhoz';
 }
 
 // Path: hubDetail
@@ -1615,8 +1551,6 @@ class _Translations$liveTv$hu extends Translations$liveTv$en {
 	@override String get noPrograms => 'Nincsenek elérhető műsoradatok';
 	@override String get liveStreamFailed => 'Nem sikerült elindítani az élő adást';
 	@override String get unknownProgram => 'Ismeretlen műsor';
-	@override String get unknownHub => 'Ismeretlen';
-	@override String get unknownError => 'Ismeretlen hiba';
 	@override String channelNumber({required Object number}) => '${number}. csatorna';
 	@override String get unknownChannel => 'Ismeretlen csatorna';
 	@override String get live => 'ÉLŐ';
@@ -1635,7 +1569,6 @@ class _Translations$liveTv$hu extends Translations$liveTv$en {
 	@override String get daytime => 'Napközben';
 	@override String get evening => 'Este';
 	@override String get lateNight => 'Éjszaka';
-	@override String get whatsOn => 'Mi megy most?';
 	@override String get watchChannel => 'Csatorna nézése';
 	@override String get favorites => 'Kedvencek';
 	@override String get reorderFavorites => 'Kedvencek rendezése';
@@ -2196,7 +2129,6 @@ class _Translations$metadataEdit$hu extends Translations$metadataEdit$en {
 	@override String get screenTitle => 'Metaadatok szerkesztése';
 	@override String get basicInfo => 'Alapinformációk';
 	@override String get artwork => 'Borítók és képek';
-	@override String get advancedSettings => 'Haladó beállítások';
 	@override String get title => 'Cím';
 	@override String get sortTitle => 'Rendezési cím';
 	@override String get originalTitle => 'Eredeti cím';
@@ -2225,38 +2157,6 @@ class _Translations$metadataEdit$hu extends Translations$metadataEdit$en {
 	@override String artworkOption({required Object index}) => '${index}. képváltozat';
 	@override String selectedArtworkOption({required Object index}) => '${index}. képváltozat, kiválasztva';
 	@override String get notSet => 'Nincs beállítva';
-	@override String get libraryDefault => 'Könyvtári alapértelmezés';
-	@override String get accountDefault => 'Fiók alapértelmezése';
-	@override String get seriesDefault => 'Sorozat alapértelmezése';
-	@override String get episodeSorting => 'Epizódok rendezése';
-	@override String get oldestFirst => 'Legrégebbi elöl';
-	@override String get newestFirst => 'Legújabb elöl';
-	@override String get keep => 'Megtartás';
-	@override String get allEpisodes => 'Minden epizód';
-	@override String latestEpisodes({required Object count}) => 'Legutóbbi ${count} epizód';
-	@override String get latestEpisode => 'Legutóbbi epizód';
-	@override String episodesAddedPastDays({required Object count}) => 'Az elmúlt ${count} napban hozzáadott epizódok';
-	@override String get deleteAfterPlaying => 'Epizódok törlése lejátszás után';
-	@override String get never => 'Soha';
-	@override String get afterADay => 'Egy nap után';
-	@override String get afterAWeek => 'Egy hét után';
-	@override String get afterAMonth => 'Egy hónap után';
-	@override String get onNextRefresh => 'A következő frissítéskor';
-	@override String get seasons => 'Évadok';
-	@override String get show => 'Megjelenítés';
-	@override String get hide => 'Elrejtés';
-	@override String get episodeOrdering => 'Epizódok sorrendje';
-	@override String get tmdbAiring => 'The Movie Database (sugárzási sorrend)';
-	@override String get tvdbAiring => 'TheTVDB (sugárzási sorrend)';
-	@override String get tvdbAbsolute => 'TheTVDB (abszolút sorrend)';
-	@override String get metadataLanguage => 'Metaadatok nyelve';
-	@override String get useOriginalTitle => 'Eredeti cím használata';
-	@override String get preferredAudioLanguage => 'Elsődleges hangnyelv';
-	@override String get preferredSubtitleLanguage => 'Elsődleges feliratnyelv';
-	@override String get subtitleMode => 'Automatikus feliratválasztási mód';
-	@override String get manuallySelected => 'Kézzel kiválasztva';
-	@override String get shownWithForeignAudio => 'Idegen nyelvű hang esetén megjelenítve';
-	@override String get alwaysEnabled => 'Mindig engedélyezve';
 	@override String get tags => 'Címkék';
 	@override String get addTag => 'Címke hozzáadása';
 	@override String get genre => 'Műfaj';
@@ -2264,42 +2164,8 @@ class _Translations$metadataEdit$hu extends Translations$metadataEdit$en {
 	@override String get writer => 'Író';
 	@override String get producer => 'Producer';
 	@override String get country => 'Ország';
-	@override String get collection => 'Gyűjtemény';
 	@override String get label => 'Kiadó';
 	@override String get quickTag => 'Gyors címke...';
-}
-
-// Path: matchScreen
-class _Translations$matchScreen$hu extends Translations$matchScreen$en {
-	_Translations$matchScreen$hu._(TranslationsHu root) : this._root = root, super.internal(root);
-
-	final TranslationsHu _root; // ignore: unused_field
-
-	// Translations
-	@override String get match => 'Párosítás...';
-	@override String get fixMatch => 'Párosítás javítása...';
-	@override String get unmatch => 'Párosítás megszüntetése';
-	@override String get unmatchConfirm => 'Törlöd ezt a párosítást? A Plex párosítatlanként kezeli az újrapárosításig.';
-	@override String get unmatchSuccess => 'Párosítás megszüntetve';
-	@override String get unmatchFailed => 'Nem sikerült a párosítás megszüntetése';
-	@override String get matchApplied => 'Párosítás alkalmazva';
-	@override String get matchFailed => 'Nem sikerült a párosítás alkalmazása';
-	@override String get titleHint => 'Cím';
-	@override String get yearHint => 'Év';
-	@override String get search => 'Keresés';
-	@override String get noMatchesFound => 'Nincsenek egyezések';
-}
-
-// Path: serverTasks
-class _Translations$serverTasks$hu extends Translations$serverTasks$en {
-	_Translations$serverTasks$hu._(TranslationsHu root) : this._root = root, super.internal(root);
-
-	final TranslationsHu _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Szerverfeladatok';
-	@override String get failedToLoad => 'Nem sikerült a feladatok betöltése';
-	@override String get noTasks => 'Nincsenek futó feladatok';
 }
 
 // Path: trakt
@@ -2366,15 +2232,9 @@ class _Translations$addServer$hu extends Translations$addServer$en {
 	@override String couldNotReachServer({required Object error}) => 'Nem sikerült elérni a szervert: ${error}';
 	@override String signInFailed({required Object error}) => 'A bejelentkezés nem sikerült: ${error}';
 	@override String quickConnectFailed({required Object error}) => 'A Quick Connect használata nem sikerült: ${error}';
-	@override String get addPlexTitle => 'Bejelentkezés Plexszel';
-	@override String get pinExpired => 'A PIN-kód a bejelentkezés előtt lejárt. Próbáld újra.';
-	@override String failedToRegisterAccount({required Object error}) => 'Nem sikerült a fiók regisztrálása: ${error}';
 	@override String enterMediaBrowserUrlError({required Object product}) => 'Adja meg a(z) ${product} szerver URL-jét';
 	@override String get addConnectionTitle => 'Kapcsolat hozzáadása';
 	@override String addConnectionTitleScoped({required Object name}) => 'Hozzáadás a következőhöz: ${name}';
-	@override String get signInWithPlexCard => 'Bejelentkezés Plexszel';
-	@override String get signInWithPlexCardSubtitle => 'Eszköz engedélyezése. A megosztott szerverek hozzáadásra kerülnek.';
-	@override String get signInWithPlexCardSubtitleScoped => 'Plex-fiók engedélyezése. A Plex Home-felhasználókból profilok lesznek.';
 	@override String connectToMediaBrowserCard({required Object product}) => 'Csatlakozás a(z) ${product} szolgáltatáshoz';
 	@override String get connectToMediaBrowserCardSubtitle => 'Adja meg a szerver URL-jét, felhasználónevét és jelszavát.';
 	@override String connectToMediaBrowserCardSubtitleScoped({required Object product, required Object name}) => 'Jelentkezzen be a(z) ${product} szerverére. A(z) ${name} szolgáltatáshoz kötődik.';
@@ -2716,7 +2576,6 @@ class _Translations$libraries$filterCategories$hu extends Translations$libraries
 	@override String get unwatched => 'Nem látott';
 	@override String get unplayed => 'Nem lejátszott';
 	@override String get favorites => 'Kedvencek';
-	@override String get filePath => 'Fájl elérési útja';
 }
 
 // Path: libraries.sortLabels
@@ -2732,7 +2591,6 @@ class _Translations$libraries$sortLabels$hu extends Translations$libraries$sortL
 	@override String get rating => 'Értékelés';
 	@override String get communityRating => 'Közösségi értékelés';
 	@override String get criticRating => 'Kritikusi értékelés';
-	@override String get userRating => 'Saját értékelés';
 	@override String get datePlayed => 'Lejátszás dátuma';
 	@override String get playCount => 'Lejátszások száma';
 	@override String get productionYear => 'Gyártási év';
@@ -2743,8 +2601,6 @@ class _Translations$libraries$sortLabels$hu extends Translations$libraries$sortL
 	@override String get airTime => 'Adásidő';
 	@override String get studio => 'Stúdió';
 	@override String get random => 'Véletlenszerű';
-	@override String get dateShared => 'Megosztás dátuma';
-	@override String get latestEpisodeAirDate => 'A legutóbbi epizód sugárzási dátuma';
 	@override String get lastEpisodeDateAdded => 'Utolsó epizód hozzáadásának dátuma';
 	@override String get dateDownloaded => 'Letöltés dátuma';
 	@override String get size => 'Méret';
@@ -3371,14 +3227,7 @@ extension on TranslationsHu {
 			'appIcon.names.strata' => 'Rétegek',
 			'appIcon.names.facet' => 'Fazetta',
 			'appIcon.names.tilde' => 'Tilde',
-			'auth.signInWithPlex' => 'Bejelentkezés Plexszel',
-			'auth.showQRCode' => 'QR-kód megjelenítése',
-			'auth.authenticate' => 'Hitelesítés',
-			'auth.authenticationTimeout' => 'A hitelesítés időtúllépés miatt megszakadt. Próbáld újra.',
-			'auth.scanQRToSignIn' => 'Olvasd be ezt a QR-kódot a bejelentkezéshez',
 			'auth.waitingForAuth' => 'Várakozás a hitelesítésre...\nJelentkezz be a böngésződben.',
-			'auth.useBrowser' => 'Böngésző használata',
-			'auth.or' => 'vagy',
 			'auth.connectToMediaBrowser' => ({required Object product}) => 'Csatlakozás a(z) ${product} szolgáltatáshoz',
 			'auth.quickConnect' => 'Quick Connect',
 			'auth.useQuickConnect' => 'Quick Connect használata',
@@ -3387,7 +3236,6 @@ extension on TranslationsHu {
 			'auth.quickConnectCancel' => 'Mégse',
 			'auth.quickConnectExpired' => 'A Quick Connect kód lejárt. Próbáld újra.',
 			'auth.localDataRecoveryRequired' => 'A Natchofin nem tudta biztonságosan helyreállítani a helyi bejelentkezés és a függőben lévő lejátszás adatait. Jelentkezz be újra.',
-			'auth.pinCheckRejected' => 'A Plex PIN ellenőrzését elutasították',
 			'common.cancel' => 'Mégse',
 			'common.save' => 'Mentés',
 			'common.close' => 'Bezárás',
@@ -3851,8 +3699,6 @@ extension on TranslationsHu {
 			'themeEditor.slots.outline' => 'Körvonal',
 			'themeEditor.slots.text' => 'Szöveg',
 			'themeEditor.slots.textMuted' => 'Másodlagos szöveg',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.slots.accent' => 'Kiemelőszín',
 			'themeEditor.opacity' => 'Átlátszatlanság',
 			'themeEditor.hexHint' => '#RRGGBB vagy #AARRGGBB',
@@ -3861,6 +3707,8 @@ extension on TranslationsHu {
 			'themeEditor.contrast.textOnBg' => 'Szöveg a háttéren',
 			'themeEditor.contrast.textOnSurface' => 'Szöveg a felületen',
 			'themeEditor.contrast.textMutedOnBg' => 'Másodlagos szöveg a háttéren',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.contrast.textMutedOnSurface' => 'Másodlagos szöveg a felületen',
 			'themeEditor.contrast.accentOnBg' => 'Kiemelőszín a háttéren',
 			'themeEditor.contrast.accentOnSurface' => 'Kiemelőszín a felületen',
@@ -4173,14 +4021,6 @@ extension on TranslationsHu {
 			'videoControls.queue' => 'Lejátszási sor',
 			'videoControls.noQueueItems' => 'Nincsenek elemek a sorban',
 			'videoControls.noAudioDevicesAvailable' => 'Nincsenek elérhető audioeszközök',
-			'videoControls.searchSubtitles' => 'Feliratok keresése',
-			'videoControls.language' => 'Nyelv',
-			'videoControls.noSubtitlesFound' => 'Nem találhatók feliratok',
-			'videoControls.subtitleDownloaded' => 'Felirat letöltve',
-			'videoControls.subtitleDownloadedNotApplied' => 'Felirat letöltve, de nem sikerült kiválasztani',
-			'videoControls.subtitleDownloadFailed' => 'Nem sikerült a felirat letöltése',
-			'videoControls.subtitleDownloadTimedOut' => 'A felirat nem jelent meg időben. Lehet, hogy a letöltés nem sikerült',
-			'videoControls.searchLanguages' => 'Nyelvek keresése...',
 			'videoControls.skipIntro' => 'Főcím átugrása',
 			'videoControls.skipCredits' => 'Stáblista átugrása',
 			'videoControls.nextEpisode' => 'Következő epizód',
@@ -4253,8 +4093,6 @@ extension on TranslationsHu {
 			'messages.noVideoUrl' => 'Nem érhető el videó-URL',
 			'messages.playbackNoMediaSources' => 'A szerver nem adott vissza lejátszható médiaforrást',
 			'messages.playbackDataNotPrepared' => 'A lejátszás az adatok elkészülte előtt indult el',
-			'messages.streamSelectionUnavailable' => 'Ehhez a forráshoz nem érhető el a streamek kiválasztása',
-			'messages.streamSelectionFailed' => 'Nem sikerült alkalmazni a kiválasztott streameket',
 			'messages.trackSelectionNotRemembered' => 'Ez a sávválasztás csak az aktuális lejátszásra érvényes.',
 			'messages.serverUnavailableForProfile' => 'Az aktív profilhoz nem érhető el szerver',
 			'subtitlingStyling.text' => 'Szöveg',
@@ -4308,13 +4146,6 @@ extension on TranslationsHu {
 			'profiles.active' => 'Aktív',
 			'profiles.manage' => 'Kezelés',
 			'profiles.delete' => 'Törlés',
-			'profiles.signOut' => 'Kijelentkezés',
-			'profiles.signOutPlexTitle' => 'Kijelentkezel a Plexből?',
-			'profiles.signOutPlexMessage' => ({required Object displayName}) => 'Eltávolítod a(z) ${displayName} profilt és az összes Plex Home-felhasználót? Bármikor visszajelentkezhetsz.',
-			'profiles.signOutPlexDeleteDownloads' => 'A letöltések törlése is',
-			'profiles.signOutPlexDeleteDownloadsDescription' => 'Ellenkező esetben az eszközön maradnak, és újra megjelennek, amikor visszajelentkezel ebbe a fiókba.',
-			'profiles.signedOutPlex' => 'Kijelentkezve a Plexből.',
-			'profiles.signOutFailed' => 'A kijelentkezés nem sikerült.',
 			'profiles.sectionTitle' => 'Profilok',
 			'profiles.summarySingle' => 'Adj hozzá profilokat a kezelt felhasználók és a helyi profilok együttes használatához',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profil · aktív: ${activeName}',
@@ -4325,8 +4156,6 @@ extension on TranslationsHu {
 			'profiles.deleteProfileMessage' => ({required Object displayName}) => 'Eltávolítod a(z) ${displayName} profilt és annak kapcsolatait. A szerverek elérhetőek maradnak.',
 			'profiles.profileNameLabel' => 'Profil neve',
 			'profiles.pinProtectionLabel' => 'PIN-kódos védelem',
-			'profiles.pinManagedByPlex' => 'A PIN-kódot a Plex kezeli. Szerkesztés a plex.tv oldalon.',
-			'profiles.noPinSetEditOnPlex' => 'Nincs PIN beállítva. PIN kéréséhez szerkeszd az otthoni felhasználót a plex.tv-n.',
 			'profiles.setPin' => 'PIN beállítása',
 			'profiles.setPinTitle' => 'PIN beállítása',
 			'profiles.confirmPinTitle' => 'PIN megerősítése',
@@ -4338,11 +4167,7 @@ extension on TranslationsHu {
 			'profiles.deleteProfileButton' => 'Profil törlése',
 			'profiles.noConnectionsHint' => 'Nincsenek kapcsolatok — adj hozzá egyet a profil használatához.',
 			'profiles.noConnections' => 'Nincsenek kapcsolatok',
-			'profiles.plexHomeAccount' => 'Plex Home-fiók',
-			'profiles.plexAccountChip' => ({required Object account}) => 'Plex-fiók: ${account}',
-			'profiles.plexAccountUserChip' => ({required Object account, required Object user}) => '${account} fiókján keresztül: ${user}',
 			'profiles.connectionDefault' => 'Alapértelmezett',
-			'profiles.connectionAs' => ({required Object displayName}) => 'mint ${displayName}',
 			'profiles.makeDefault' => 'Beállítás alapértelmezettként',
 			'profiles.removeConnection' => 'Eltávolítás',
 			'profiles.profileRenamed' => 'Profil átnevezve.',
@@ -4356,18 +4181,12 @@ extension on TranslationsHu {
 			'profiles.borrowFailed' => 'Nem sikerült átvenni a kapcsolatot.',
 			'profiles.incorrectPin' => 'Helytelen PIN-kód.',
 			'profiles.incorrectPinTryAgain' => 'Helytelen PIN-kód. Próbáld újra.',
-			'profiles.sourceProfileMissingParentAccount' => 'A forrásprofilból hiányzik a szülőfiók.',
-			'profiles.failedToLoadHomeUsers' => 'Nem sikerült betölteni a Plex Home-felhasználókat. Ellenőrizd a kapcsolatot, majd próbáld újra.',
-			'profiles.failedToVerifyPin' => 'Nem sikerült a PIN-kód ellenőrzése.',
 			'profiles.newProfile' => 'Új profil',
 			'profiles.profileNameHint' => 'pl. Vendégek, Gyerekek, Nappali',
 			'profiles.pinProtectionOptional' => 'PIN-védelem (opcionális)',
 			'profiles.pinExplain' => '4 jegyű PIN-kód szükséges a profilváltáshoz.',
 			'profiles.continueButton' => 'Folytatás',
 			'profiles.pinsDontMatch' => 'A PIN-kódok nem egyeznek',
-			_ => null,
-		} ?? switch (path) {
-			'profiles.tokenIdentityMismatch' => 'A Plex-profil tokenje nem a várt szerverhez tartozik',
 			'connections.sectionTitle' => 'Kapcsolatok',
 			'connections.addConnection' => 'Kapcsolat hozzáadása',
 			'connections.addConnectionSubtitleNoProfile' => 'Jelentkezz be Plexszel, vagy csatlakoztass egy Jellyfin- vagy Emby-szervert',
@@ -4402,6 +4221,8 @@ extension on TranslationsHu {
 			'accountPreferences.subtitleModes.noneDescription' => 'Soha ne kapcsolja be magától a feliratokat.',
 			'accountPreferences.subtitleModes.defaultMode' => 'A sáv jelzőinek követése',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Az egyes feliratsávokon tárolt alapértelmezett és kényszerített jelzők használata.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Mindig engedélyezve',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Feliratsáv bekapcsolása az elsődleges nyelven, ha van ilyen.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Csak kényszerített feliratok',
@@ -4472,9 +4293,6 @@ extension on TranslationsHu {
 			'errors.connectionFailed' => 'Nem sikerült csatlakozni a médiaszerverhez',
 			'errors.unableToLoad' => ({required Object context}) => 'Nem sikerült betölteni a következőt: ${context}. Próbáld újra.',
 			'errors.noClientAvailable' => 'Nincs elérhető kliens',
-			'errors.pleaseEnterToken' => 'Adj meg egy tokent',
-			'errors.invalidToken' => 'Érvénytelen token',
-			'errors.failedToVerifyToken' => ({required Object error}) => 'Nem sikerült a token ellenőrzése: ${error}',
 			'errors.failedToSwitchProfile' => ({required Object displayName}) => 'Nem sikerült átváltani a következő profilra: ${displayName}',
 			'errors.failedToDeleteProfile' => ({required Object displayName}) => 'Nem sikerült törölni a következőt: ${displayName}',
 			'errors.failedToRate' => 'Nem sikerült frissíteni az értékelést',
@@ -4489,16 +4307,7 @@ extension on TranslationsHu {
 			'libraries.fallbackTitle' => 'Könyvtár',
 			'libraries.scanLibraryFiles' => 'Könyvtárfájlok beolvasása',
 			'libraries.scanLibrary' => 'Könyvtár beolvasása',
-			'libraries.analyze' => 'Elemzés',
-			'libraries.analyzeLibrary' => 'Könyvtár elemzése',
 			'libraries.refreshMetadata' => 'Metaadatok frissítése',
-			'libraries.emptyTrash' => 'Lomtár ürítése',
-			'libraries.emptyingTrash' => ({required Object title}) => 'Lomtár ürítése a következőhöz: "${title}"...',
-			'libraries.trashEmptied' => ({required Object title}) => 'Lomtár kiürítve a következőhöz: "${title}"',
-			'libraries.failedToEmptyTrash' => ({required Object error}) => 'Nem sikerült a lomtár ürítése: ${error}',
-			'libraries.analyzing' => ({required Object title}) => '"${title}" elemzése...',
-			'libraries.analysisStarted' => ({required Object title}) => 'Elemzés elindítva a következőhöz: "${title}"',
-			'libraries.failedToAnalyze' => ({required Object error}) => 'Nem sikerült a könyvtár elemzése: ${error}',
 			'libraries.noLibrariesFound' => 'Nem találhatók könyvtárak',
 			'libraries.allLibrariesHidden' => 'Minden könyvtár el van rejtve',
 			'libraries.hiddenLibrariesCount' => ({required Object count}) => 'Rejtett könyvtárak (${count})',
@@ -4508,9 +4317,7 @@ extension on TranslationsHu {
 			'libraries.all' => 'Összes',
 			'libraries.clearAll' => 'Összes törlése',
 			'libraries.scanLibraryConfirm' => ({required Object title}) => 'Biztosan be szeretnéd olvasni a következőt: "${title}"?',
-			'libraries.analyzeLibraryConfirm' => ({required Object title}) => 'Biztosan elemezni szeretnéd a következőt: "${title}"?',
 			'libraries.refreshMetadataConfirm' => ({required Object title}) => 'Biztosan frissíteni szeretnéd a metaadatokat a következőhöz: "${title}"?',
-			'libraries.emptyTrashConfirm' => ({required Object title}) => 'Biztosan ki szeretnéd üríteni a lomtárat a következőnél: "${title}"?',
 			'libraries.manageLibraries' => 'Könyvtárak kezelése',
 			'libraries.sort' => 'Rendezés',
 			'libraries.sortBy' => 'Rendezés ez alapján',
@@ -4547,14 +4354,12 @@ extension on TranslationsHu {
 			'libraries.filterCategories.unwatched' => 'Nem látott',
 			'libraries.filterCategories.unplayed' => 'Nem lejátszott',
 			'libraries.filterCategories.favorites' => 'Kedvencek',
-			'libraries.filterCategories.filePath' => 'Fájl elérési útja',
 			'libraries.sortLabels.title' => 'Cím',
 			'libraries.sortLabels.dateAdded' => 'Hozzáadás dátuma',
 			'libraries.sortLabels.releaseDate' => 'Bemutató dátuma',
 			'libraries.sortLabels.rating' => 'Értékelés',
 			'libraries.sortLabels.communityRating' => 'Közösségi értékelés',
 			'libraries.sortLabels.criticRating' => 'Kritikusi értékelés',
-			'libraries.sortLabels.userRating' => 'Saját értékelés',
 			'libraries.sortLabels.datePlayed' => 'Lejátszás dátuma',
 			'libraries.sortLabels.playCount' => 'Lejátszások száma',
 			'libraries.sortLabels.productionYear' => 'Gyártási év',
@@ -4565,8 +4370,6 @@ extension on TranslationsHu {
 			'libraries.sortLabels.airTime' => 'Adásidő',
 			'libraries.sortLabels.studio' => 'Stúdió',
 			'libraries.sortLabels.random' => 'Véletlenszerű',
-			'libraries.sortLabels.dateShared' => 'Megosztás dátuma',
-			'libraries.sortLabels.latestEpisodeAirDate' => 'A legutóbbi epizód sugárzási dátuma',
 			'libraries.sortLabels.lastEpisodeDateAdded' => 'Utolsó epizód hozzáadásának dátuma',
 			'libraries.sortLabels.dateDownloaded' => 'Letöltés dátuma',
 			'libraries.sortLabels.size' => 'Méret',
@@ -4602,9 +4405,6 @@ extension on TranslationsHu {
 			'about.versionLabel' => ({required Object version}) => 'Verzió: ${version}',
 			'about.appDescription' => 'Gyönyörű Flutter-kliens a Plexhez, a Jellyfinhez és az Embyhez',
 			'about.viewLicensesDescription' => 'Külső fejlesztésű programkönyvtárak licenceinek megtekintése',
-			'serverSelection.noServersFoundForAccount' => ({required Object username, required Object email}) => 'Nem találhatók szerverek ehhez a fiókhoz: ${username} (${email})',
-			'serverSelection.failedToLoadServers' => ({required Object error}) => 'Nem sikerült a szerverek betöltése: ${error}',
-			'serverSelection.noValidServers' => 'Nem található használható szerver ehhez a fiókhoz',
 			'hubDetail.title' => 'Cím',
 			'hubDetail.releaseYear' => 'Kiadási év',
 			'hubDetail.dateAdded' => 'Hozzáadás dátuma',
@@ -4806,8 +4606,6 @@ extension on TranslationsHu {
 			'liveTv.noPrograms' => 'Nincsenek elérhető műsoradatok',
 			'liveTv.liveStreamFailed' => 'Nem sikerült elindítani az élő adást',
 			'liveTv.unknownProgram' => 'Ismeretlen műsor',
-			'liveTv.unknownHub' => 'Ismeretlen',
-			'liveTv.unknownError' => 'Ismeretlen hiba',
 			'liveTv.channelNumber' => ({required Object number}) => '${number}. csatorna',
 			'liveTv.unknownChannel' => 'Ismeretlen csatorna',
 			'liveTv.live' => 'ÉLŐ',
@@ -4826,7 +4624,6 @@ extension on TranslationsHu {
 			'liveTv.daytime' => 'Napközben',
 			'liveTv.evening' => 'Este',
 			'liveTv.lateNight' => 'Éjszaka',
-			'liveTv.whatsOn' => 'Mi megy most?',
 			'liveTv.watchChannel' => 'Csatorna nézése',
 			'liveTv.favorites' => 'Kedvencek',
 			'liveTv.reorderFavorites' => 'Kedvencek rendezése',
@@ -4879,8 +4676,6 @@ extension on TranslationsHu {
 			'liveTv.recordSettings.newOnly' => 'Csak új epizódok',
 			'liveTv.recordSettings.anyChannel' => 'Felvétel bármelyik csatornáról',
 			'liveTv.recordSettings.anyTime' => 'Felvétel bármikor',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.recordSettings.skipInLibrary' => 'A könyvtárban már meglévő epizódok kihagyása',
 			'liveTv.recordSettings.keepUpTo' => 'Megtartandó epizódok',
 			'liveTv.recordSettings.keepUpToHint' => 'A 0 minden epizódot megtart',
@@ -4940,6 +4735,8 @@ extension on TranslationsHu {
 			'music.goToAlbum' => 'Ugrás az albumhoz',
 			'music.goToArtist' => 'Ugrás az előadóhoz',
 			'music.instantMix' => 'Azonnali keverés',
+			_ => null,
+		} ?? switch (path) {
 			'music.playNext' => 'Következő lejátszása',
 			'music.addToQueue' => 'Hozzáadás a lejátszási sorhoz',
 			'music.discNumber' => ({required Object n}) => '${n}. lemez',
@@ -5393,8 +5190,6 @@ extension on TranslationsHu {
 			'performanceOverlay.decoderNvidiaHw' => 'NVIDIA HW',
 			'performanceOverlay.decoderQualcommHw' => 'Qualcomm HW',
 			'performanceOverlay.decoderMediatekHw' => 'MediaTek HW',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.decoderExynosHw' => 'Exynos HW',
 			'performanceOverlay.decoderSoftware' => 'Szoftveres',
 			'performanceOverlay.decoderHardware' => 'Hardveres',
@@ -5420,7 +5215,6 @@ extension on TranslationsHu {
 			'metadataEdit.screenTitle' => 'Metaadatok szerkesztése',
 			'metadataEdit.basicInfo' => 'Alapinformációk',
 			'metadataEdit.artwork' => 'Borítók és képek',
-			'metadataEdit.advancedSettings' => 'Haladó beállítások',
 			'metadataEdit.title' => 'Cím',
 			'metadataEdit.sortTitle' => 'Rendezési cím',
 			'metadataEdit.originalTitle' => 'Eredeti cím',
@@ -5449,63 +5243,17 @@ extension on TranslationsHu {
 			'metadataEdit.artworkOption' => ({required Object index}) => '${index}. képváltozat',
 			'metadataEdit.selectedArtworkOption' => ({required Object index}) => '${index}. képváltozat, kiválasztva',
 			'metadataEdit.notSet' => 'Nincs beállítva',
-			'metadataEdit.libraryDefault' => 'Könyvtári alapértelmezés',
-			'metadataEdit.accountDefault' => 'Fiók alapértelmezése',
-			'metadataEdit.seriesDefault' => 'Sorozat alapértelmezése',
-			'metadataEdit.episodeSorting' => 'Epizódok rendezése',
-			'metadataEdit.oldestFirst' => 'Legrégebbi elöl',
-			'metadataEdit.newestFirst' => 'Legújabb elöl',
-			'metadataEdit.keep' => 'Megtartás',
-			'metadataEdit.allEpisodes' => 'Minden epizód',
-			'metadataEdit.latestEpisodes' => ({required Object count}) => 'Legutóbbi ${count} epizód',
-			'metadataEdit.latestEpisode' => 'Legutóbbi epizód',
-			'metadataEdit.episodesAddedPastDays' => ({required Object count}) => 'Az elmúlt ${count} napban hozzáadott epizódok',
-			'metadataEdit.deleteAfterPlaying' => 'Epizódok törlése lejátszás után',
-			'metadataEdit.never' => 'Soha',
-			'metadataEdit.afterADay' => 'Egy nap után',
-			'metadataEdit.afterAWeek' => 'Egy hét után',
-			'metadataEdit.afterAMonth' => 'Egy hónap után',
-			'metadataEdit.onNextRefresh' => 'A következő frissítéskor',
-			'metadataEdit.seasons' => 'Évadok',
-			'metadataEdit.show' => 'Megjelenítés',
-			'metadataEdit.hide' => 'Elrejtés',
-			'metadataEdit.episodeOrdering' => 'Epizódok sorrendje',
-			'metadataEdit.tmdbAiring' => 'The Movie Database (sugárzási sorrend)',
-			'metadataEdit.tvdbAiring' => 'TheTVDB (sugárzási sorrend)',
-			'metadataEdit.tvdbAbsolute' => 'TheTVDB (abszolút sorrend)',
-			'metadataEdit.metadataLanguage' => 'Metaadatok nyelve',
-			'metadataEdit.useOriginalTitle' => 'Eredeti cím használata',
-			'metadataEdit.preferredAudioLanguage' => 'Elsődleges hangnyelv',
-			'metadataEdit.preferredSubtitleLanguage' => 'Elsődleges feliratnyelv',
-			'metadataEdit.subtitleMode' => 'Automatikus feliratválasztási mód',
-			'metadataEdit.manuallySelected' => 'Kézzel kiválasztva',
-			'metadataEdit.shownWithForeignAudio' => 'Idegen nyelvű hang esetén megjelenítve',
-			'metadataEdit.alwaysEnabled' => 'Mindig engedélyezve',
 			'metadataEdit.tags' => 'Címkék',
 			'metadataEdit.addTag' => 'Címke hozzáadása',
 			'metadataEdit.genre' => 'Műfaj',
 			'metadataEdit.director' => 'Rendező',
 			'metadataEdit.writer' => 'Író',
 			'metadataEdit.producer' => 'Producer',
+			_ => null,
+		} ?? switch (path) {
 			'metadataEdit.country' => 'Ország',
-			'metadataEdit.collection' => 'Gyűjtemény',
 			'metadataEdit.label' => 'Kiadó',
 			'metadataEdit.quickTag' => 'Gyors címke...',
-			'matchScreen.match' => 'Párosítás...',
-			'matchScreen.fixMatch' => 'Párosítás javítása...',
-			'matchScreen.unmatch' => 'Párosítás megszüntetése',
-			'matchScreen.unmatchConfirm' => 'Törlöd ezt a párosítást? A Plex párosítatlanként kezeli az újrapárosításig.',
-			'matchScreen.unmatchSuccess' => 'Párosítás megszüntetve',
-			'matchScreen.unmatchFailed' => 'Nem sikerült a párosítás megszüntetése',
-			'matchScreen.matchApplied' => 'Párosítás alkalmazva',
-			'matchScreen.matchFailed' => 'Nem sikerült a párosítás alkalmazása',
-			'matchScreen.titleHint' => 'Cím',
-			'matchScreen.yearHint' => 'Év',
-			'matchScreen.search' => 'Keresés',
-			'matchScreen.noMatchesFound' => 'Nincsenek egyezések',
-			'serverTasks.title' => 'Szerverfeladatok',
-			'serverTasks.failedToLoad' => 'Nem sikerült a feladatok betöltése',
-			'serverTasks.noTasks' => 'Nincsenek futó feladatok',
 			'trakt.title' => 'Trakt',
 			'trakt.connected' => 'Csatlakoztatva',
 			'trakt.connectedAs' => ({required Object username}) => '@${username} néven csatlakoztatva',
@@ -5568,15 +5316,9 @@ extension on TranslationsHu {
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Nem sikerült elérni a szervert: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'A bejelentkezés nem sikerült: ${error}',
 			'addServer.quickConnectFailed' => ({required Object error}) => 'A Quick Connect használata nem sikerült: ${error}',
-			'addServer.addPlexTitle' => 'Bejelentkezés Plexszel',
-			'addServer.pinExpired' => 'A PIN-kód a bejelentkezés előtt lejárt. Próbáld újra.',
-			'addServer.failedToRegisterAccount' => ({required Object error}) => 'Nem sikerült a fiók regisztrálása: ${error}',
 			'addServer.enterMediaBrowserUrlError' => ({required Object product}) => 'Adja meg a(z) ${product} szerver URL-jét',
 			'addServer.addConnectionTitle' => 'Kapcsolat hozzáadása',
 			'addServer.addConnectionTitleScoped' => ({required Object name}) => 'Hozzáadás a következőhöz: ${name}',
-			'addServer.signInWithPlexCard' => 'Bejelentkezés Plexszel',
-			'addServer.signInWithPlexCardSubtitle' => 'Eszköz engedélyezése. A megosztott szerverek hozzáadásra kerülnek.',
-			'addServer.signInWithPlexCardSubtitleScoped' => 'Plex-fiók engedélyezése. A Plex Home-felhasználókból profilok lesznek.',
 			'addServer.connectToMediaBrowserCard' => ({required Object product}) => 'Csatlakozás a(z) ${product} szolgáltatáshoz',
 			'addServer.connectToMediaBrowserCardSubtitle' => 'Adja meg a szerver URL-jét, felhasználónevét és jelszavát.',
 			'addServer.connectToMediaBrowserCardSubtitleScoped' => ({required Object product, required Object name}) => 'Jelentkezzen be a(z) ${product} szerverére. A(z) ${name} szolgáltatáshoz kötődik.',

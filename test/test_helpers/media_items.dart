@@ -73,7 +73,7 @@ MediaItem testMediaItem({
   // the fields synthetic call sites actually use. Mirrors the old compat
   // dispatch.
   return switch (backend) {
-    MediaBackend.jellyfin || MediaBackend.emby => MediaItem.jellyfin(
+    MediaBackend.jellyfin => MediaItem.jellyfin(
       dialect: backend.dialect!,
       id: id,
       kind: kind,

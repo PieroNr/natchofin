@@ -11,9 +11,7 @@ class MediaBrowserAccountPreferencesSource implements AccountPreferencesSource {
   /// Emby drops the rewatching switch — see
   /// [MediaBrowserDialect.supportsNextUpRewatching].
   @override
-  AccountPreferencesCapabilities get capabilities => _client.dialect == MediaBrowserDialect.emby
-      ? AccountPreferencesCapabilities.emby
-      : AccountPreferencesCapabilities.jellyfin;
+  AccountPreferencesCapabilities get capabilities => AccountPreferencesCapabilities.jellyfin;
 
   @override
   Future<AccountPreferences> read() => _client.fetchAccountPreferences(checkCurrent: _captureIdentity());

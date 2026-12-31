@@ -75,7 +75,6 @@ Future<void> _expectNativeLibraryMatch(
 
   final MediaServerClient client = switch (backend) {
     MediaBackend.jellyfin => testJellyfinClient(handler: respond),
-    MediaBackend.emby => testEmbyClient(handler: respond),
   };
   final manager = MultiServerManager()..debugRegisterClientForTesting(client);
   final multiServer = MultiServerProvider(manager, DataAggregationService(manager));

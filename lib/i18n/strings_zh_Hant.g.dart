@@ -69,7 +69,6 @@ class TranslationsZhHant extends TranslationsZh with BaseTranslations<AppLocale,
 	@override late final _Translations$errors$zh_Hant errors = _Translations$errors$zh_Hant._(_root);
 	@override late final _Translations$libraries$zh_Hant libraries = _Translations$libraries$zh_Hant._(_root);
 	@override late final _Translations$about$zh_Hant about = _Translations$about$zh_Hant._(_root);
-	@override late final _Translations$serverSelection$zh_Hant serverSelection = _Translations$serverSelection$zh_Hant._(_root);
 	@override late final _Translations$hubDetail$zh_Hant hubDetail = _Translations$hubDetail$zh_Hant._(_root);
 	@override late final _Translations$logs$zh_Hant logs = _Translations$logs$zh_Hant._(_root);
 	@override late final _Translations$startup$zh_Hant startup = _Translations$startup$zh_Hant._(_root);
@@ -88,8 +87,6 @@ class TranslationsZhHant extends TranslationsZh with BaseTranslations<AppLocale,
 	@override late final _Translations$performanceOverlay$zh_Hant performanceOverlay = _Translations$performanceOverlay$zh_Hant._(_root);
 	@override late final _Translations$externalPlayer$zh_Hant externalPlayer = _Translations$externalPlayer$zh_Hant._(_root);
 	@override late final _Translations$metadataEdit$zh_Hant metadataEdit = _Translations$metadataEdit$zh_Hant._(_root);
-	@override late final _Translations$matchScreen$zh_Hant matchScreen = _Translations$matchScreen$zh_Hant._(_root);
-	@override late final _Translations$serverTasks$zh_Hant serverTasks = _Translations$serverTasks$zh_Hant._(_root);
 	@override late final _Translations$trakt$zh_Hant trakt = _Translations$trakt$zh_Hant._(_root);
 	@override late final _Translations$services$zh_Hant services = _Translations$services$zh_Hant._(_root);
 	@override late final _Translations$addServer$zh_Hant addServer = _Translations$addServer$zh_Hant._(_root);
@@ -130,14 +127,7 @@ class _Translations$auth$zh_Hant extends Translations$auth$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
-	@override String get signInWithPlex => '使用 Plex 登入';
-	@override String get showQRCode => '顯示 QR 碼';
-	@override String get authenticate => '驗證';
-	@override String get authenticationTimeout => '驗證逾時。請重試。';
-	@override String get scanQRToSignIn => '掃描此 QR 碼以登入';
 	@override String get waitingForAuth => '正在等待驗證…\n請在瀏覽器中登入。';
-	@override String get useBrowser => '使用瀏覽器';
-	@override String get or => '或';
 	@override String connectToMediaBrowser({required Object product}) => '連線至 ${product}';
 	@override String get quickConnect => '快速連線（Quick Connect）';
 	@override String get useQuickConnect => '使用快速連線（Quick Connect）';
@@ -146,7 +136,6 @@ class _Translations$auth$zh_Hant extends Translations$auth$zh {
 	@override String get quickConnectCancel => '取消';
 	@override String get quickConnectExpired => '快速連線代碼已過期。請重試。';
 	@override String get localDataRecoveryRequired => 'Natchofin 無法安全地復原本機登入資料與待處理的播放資料。請重新登入。';
-	@override String get pinCheckRejected => 'Plex PIN 檢查遭到拒絕';
 }
 
 // Path: common
@@ -1001,14 +990,6 @@ class _Translations$videoControls$zh_Hant extends Translations$videoControls$zh 
 	@override String get queue => '播放佇列';
 	@override String get noQueueItems => '佇列中沒有項目';
 	@override String get noAudioDevicesAvailable => '沒有可用的音訊裝置';
-	@override String get searchSubtitles => '搜尋字幕';
-	@override String get language => '語言';
-	@override String get noSubtitlesFound => '找不到字幕';
-	@override String get subtitleDownloaded => '字幕下載成功';
-	@override String get subtitleDownloadedNotApplied => '字幕已下載，但無法套用';
-	@override String get subtitleDownloadFailed => '字幕下載失敗';
-	@override String get subtitleDownloadTimedOut => '字幕未及時出現，下載可能已失敗';
-	@override String get searchLanguages => '搜尋語言…';
 	@override String get skipIntro => '略過片頭';
 	@override String get skipCredits => '略過片尾';
 	@override String get nextEpisode => '下一集';
@@ -1092,8 +1073,6 @@ class _Translations$messages$zh_Hant extends Translations$messages$zh {
 	@override String get noVideoUrl => '沒有可用的視訊 URL';
 	@override String get playbackNoMediaSources => '伺服器未傳回可播放的媒體來源';
 	@override String get playbackDataNotPrepared => '播放資料尚未準備完成就已開始播放';
-	@override String get streamSelectionUnavailable => '此來源不支援選擇串流';
-	@override String get streamSelectionFailed => '無法套用所選串流';
 	@override String get trackSelectionNotRemembered => '此軌道選擇僅套用於目前播放。';
 	@override String get serverUnavailableForProfile => '使用中的使用者設定檔沒有可用的伺服器';
 }
@@ -1183,13 +1162,6 @@ class _Translations$profiles$zh_Hant extends Translations$profiles$zh {
 	@override String get active => '使用中';
 	@override String get manage => '管理';
 	@override String get delete => '刪除';
-	@override String get signOut => '登出';
-	@override String get signOutPlexTitle => '登出 Plex？';
-	@override String signOutPlexMessage({required Object displayName}) => '確定要移除 ${displayName} 與所有 Plex Home 使用者嗎？您可以隨時重新登入。';
-	@override String get signOutPlexDeleteDownloads => '一併刪除下載內容';
-	@override String get signOutPlexDeleteDownloadsDescription => '否則下載內容會保留在此裝置上，並在您重新登入此帳號時恢復。';
-	@override String get signedOutPlex => '已登出 Plex。';
-	@override String get signOutFailed => '登出失敗。';
 	@override String get sectionTitle => '使用者設定檔';
 	@override String get summarySingle => '新增使用者設定檔，以同時管理託管使用者與本地身分';
 	@override String summaryMultipleWithActive({required Object count, required Object activeName}) => '${count} 個設定檔 · 使用中：${activeName}';
@@ -1200,8 +1172,6 @@ class _Translations$profiles$zh_Hant extends Translations$profiles$zh {
 	@override String deleteProfileMessage({required Object displayName}) => '將移除 ${displayName} 及其連線資訊。伺服器仍維持可用狀態。';
 	@override String get profileNameLabel => '使用者設定檔名稱';
 	@override String get pinProtectionLabel => 'PIN 碼保護';
-	@override String get pinManagedByPlex => 'PIN 碼由 Plex 管理。請至 plex.tv 進行編輯。';
-	@override String get noPinSetEditOnPlex => '未設定 PIN 碼。如需啟用 PIN 碼限制，請在 plex.tv 編輯 Home 使用者設定。';
 	@override String get setPin => '設定 PIN 碼';
 	@override String get setPinTitle => '設定 PIN 碼';
 	@override String get confirmPinTitle => '確認 PIN 碼';
@@ -1213,11 +1183,7 @@ class _Translations$profiles$zh_Hant extends Translations$profiles$zh {
 	@override String get deleteProfileButton => '刪除使用者設定檔';
 	@override String get noConnectionsHint => '無連線 — 請新增一個連線以啟用此設定檔。';
 	@override String get noConnections => '無連線資訊';
-	@override String get plexHomeAccount => 'Plex Home 帳戶';
-	@override String plexAccountChip({required Object account}) => 'Plex 帳戶：${account}';
-	@override String plexAccountUserChip({required Object account, required Object user}) => '${account} 帳戶下的 ${user}';
 	@override String get connectionDefault => '預設';
-	@override String connectionAs({required Object displayName}) => '以 ${displayName} 身分';
 	@override String get makeDefault => '設為預設值';
 	@override String get removeConnection => '移除';
 	@override String get profileRenamed => '使用者設定檔已重新命名。';
@@ -1231,16 +1197,12 @@ class _Translations$profiles$zh_Hant extends Translations$profiles$zh {
 	@override String get borrowFailed => '無法共用連線。';
 	@override String get incorrectPin => 'PIN 碼不正確。';
 	@override String get incorrectPinTryAgain => 'PIN 碼不正確。請重試。';
-	@override String get sourceProfileMissingParentAccount => '來源使用者設定檔缺少其父帳戶資訊。';
-	@override String get failedToLoadHomeUsers => '無法載入您的 Plex Home 使用者。請檢查網路連線後重試。';
-	@override String get failedToVerifyPin => '無法驗證 PIN 碼。';
 	@override String get newProfile => '建立使用者設定檔';
 	@override String get profileNameHint => '例如：訪客、兒童、客廳';
 	@override String get pinProtectionOptional => 'PIN 碼保護（選填）';
 	@override String get pinExplain => '切換至此使用者設定檔時需要 4 位數 PIN 碼。';
 	@override String get continueButton => '繼續';
 	@override String get pinsDontMatch => 'PIN 碼不符合';
-	@override String get tokenIdentityMismatch => 'Plex 使用者設定檔權杖解析到非預期的伺服器';
 }
 
 // Path: connections
@@ -1356,9 +1318,6 @@ class _Translations$errors$zh_Hant extends Translations$errors$zh {
 	@override String get connectionFailed => '無法連線至媒體伺服器';
 	@override String unableToLoad({required Object context}) => '無法載入 ${context}。請重試。';
 	@override String get noClientAvailable => '沒有可用用戶端';
-	@override String get pleaseEnterToken => '請輸入 Token';
-	@override String get invalidToken => 'Token 無效';
-	@override String failedToVerifyToken({required Object error}) => '無法驗證 Token：${error}';
 	@override String failedToSwitchProfile({required Object displayName}) => '無法切換至 ${displayName}';
 	@override String failedToDeleteProfile({required Object displayName}) => '無法刪除 ${displayName}';
 	@override String get failedToRate => '無法更新評分';
@@ -1382,16 +1341,7 @@ class _Translations$libraries$zh_Hant extends Translations$libraries$zh {
 	@override String get fallbackTitle => '媒體庫';
 	@override String get scanLibraryFiles => '掃描媒體庫檔案';
 	@override String get scanLibrary => '掃描媒體庫';
-	@override String get analyze => '分析';
-	@override String get analyzeLibrary => '分析媒體庫';
 	@override String get refreshMetadata => '重新整理中繼資料';
-	@override String get emptyTrash => '清空垃圾桶';
-	@override String emptyingTrash({required Object title}) => '正在清空「${title}」的垃圾桶…';
-	@override String trashEmptied({required Object title}) => '已清空「${title}」的垃圾桶';
-	@override String failedToEmptyTrash({required Object error}) => '無法清空垃圾桶：${error}';
-	@override String analyzing({required Object title}) => '正在分析「${title}」…';
-	@override String analysisStarted({required Object title}) => '已開始分析「${title}」';
-	@override String failedToAnalyze({required Object error}) => '無法分析媒體庫：${error}';
 	@override String get noLibrariesFound => '找不到媒體庫';
 	@override String get allLibrariesHidden => '所有媒體庫都已隱藏';
 	@override String hiddenLibrariesCount({required Object count}) => '已隱藏的媒體庫（${count}）';
@@ -1401,9 +1351,7 @@ class _Translations$libraries$zh_Hant extends Translations$libraries$zh {
 	@override String get all => '全部';
 	@override String get clearAll => '全部清除';
 	@override String scanLibraryConfirm({required Object title}) => '確定要掃描「${title}」嗎？';
-	@override String analyzeLibraryConfirm({required Object title}) => '確定要分析「${title}」嗎？';
 	@override String refreshMetadataConfirm({required Object title}) => '確定要重新整理「${title}」的中繼資料嗎？';
-	@override String emptyTrashConfirm({required Object title}) => '確定要清空「${title}」的垃圾桶嗎？';
 	@override String get manageLibraries => '管理媒體庫';
 	@override String get sort => '排序';
 	@override String get sortBy => '排序依據';
@@ -1438,18 +1386,6 @@ class _Translations$about$zh_Hant extends Translations$about$zh {
 	@override String versionLabel({required Object version}) => '版本 ${version}';
 	@override String get appDescription => '一款精美的 Plex、Jellyfin 與 Emby Flutter 用戶端';
 	@override String get viewLicensesDescription => '查看第三方套件的授權條款';
-}
-
-// Path: serverSelection
-class _Translations$serverSelection$zh_Hant extends Translations$serverSelection$zh {
-	_Translations$serverSelection$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
-
-	final TranslationsZhHant _root; // ignore: unused_field
-
-	// Translations
-	@override String noServersFoundForAccount({required Object username, required Object email}) => '找不到 ${username}（${email}） 的伺服器';
-	@override String failedToLoadServers({required Object error}) => '無法載入伺服器：${error}';
-	@override String get noValidServers => '此帳號中找不到可用的伺服器';
 }
 
 // Path: hubDetail
@@ -1608,8 +1544,6 @@ class _Translations$liveTv$zh_Hant extends Translations$liveTv$zh {
 	@override String get noPrograms => '沒有可用的節目資料';
 	@override String get liveStreamFailed => '即時串流失敗';
 	@override String get unknownProgram => '未知節目';
-	@override String get unknownHub => '未知';
-	@override String get unknownError => '未知錯誤';
 	@override String channelNumber({required Object number}) => '頻道 ${number}';
 	@override String get unknownChannel => '未知頻道';
 	@override String get live => '直播';
@@ -1628,7 +1562,6 @@ class _Translations$liveTv$zh_Hant extends Translations$liveTv$zh {
 	@override String get daytime => '白天';
 	@override String get evening => '晚上';
 	@override String get lateNight => '深夜';
-	@override String get whatsOn => '正在播出';
 	@override String get watchChannel => '觀看頻道';
 	@override String get favorites => '最愛';
 	@override String get reorderFavorites => '重新排序最愛頻道';
@@ -2187,7 +2120,6 @@ class _Translations$metadataEdit$zh_Hant extends Translations$metadataEdit$zh {
 	@override String get screenTitle => '編輯中繼資料';
 	@override String get basicInfo => '基本資訊';
 	@override String get artwork => '海報與背景';
-	@override String get advancedSettings => '進階設定';
 	@override String get title => '標題';
 	@override String get sortTitle => '排序標題';
 	@override String get originalTitle => '原始標題';
@@ -2216,38 +2148,6 @@ class _Translations$metadataEdit$zh_Hant extends Translations$metadataEdit$zh {
 	@override String artworkOption({required Object index}) => '封面圖片選項 ${index}';
 	@override String selectedArtworkOption({required Object index}) => '封面圖片選項 ${index}，已選擇';
 	@override String get notSet => '未設定';
-	@override String get libraryDefault => '媒體庫預設';
-	@override String get accountDefault => '帳戶預設';
-	@override String get seriesDefault => '影集預設';
-	@override String get episodeSorting => '單集排序方式';
-	@override String get oldestFirst => '由舊到新';
-	@override String get newestFirst => '由新到舊';
-	@override String get keep => '保留集數';
-	@override String get allEpisodes => '所有單集';
-	@override String latestEpisodes({required Object count}) => '最新 ${count} 集';
-	@override String get latestEpisode => '最新一集';
-	@override String episodesAddedPastDays({required Object count}) => '過去 ${count} 天內新增的單集';
-	@override String get deleteAfterPlaying => '播放後刪除單集';
-	@override String get never => '從不';
-	@override String get afterADay => '一天後';
-	@override String get afterAWeek => '一週後';
-	@override String get afterAMonth => '一個月後';
-	@override String get onNextRefresh => '下次重新整理時';
-	@override String get seasons => '季';
-	@override String get show => '顯示';
-	@override String get hide => '隱藏';
-	@override String get episodeOrdering => '單集排序資料源';
-	@override String get tmdbAiring => 'The Movie Database（播出順序）';
-	@override String get tvdbAiring => 'TheTVDB（播出順序）';
-	@override String get tvdbAbsolute => 'TheTVDB（絕對集數順序）';
-	@override String get metadataLanguage => '中繼資料語言';
-	@override String get useOriginalTitle => '使用原始標題';
-	@override String get preferredAudioLanguage => '偏好音訊語言';
-	@override String get preferredSubtitleLanguage => '偏好字幕語言';
-	@override String get subtitleMode => '自動選擇字幕模式';
-	@override String get manuallySelected => '手動選擇';
-	@override String get shownWithForeignAudio => '外語配音時顯示';
-	@override String get alwaysEnabled => '一律啟用';
 	@override String get tags => '標籤';
 	@override String get addTag => '新增標籤';
 	@override String get genre => '類型';
@@ -2255,42 +2155,8 @@ class _Translations$metadataEdit$zh_Hant extends Translations$metadataEdit$zh {
 	@override String get writer => '編劇';
 	@override String get producer => '製片';
 	@override String get country => '國家/地區';
-	@override String get collection => '收藏集';
 	@override String get label => '標記';
 	@override String get quickTag => '快速標籤…';
-}
-
-// Path: matchScreen
-class _Translations$matchScreen$zh_Hant extends Translations$matchScreen$zh {
-	_Translations$matchScreen$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
-
-	final TranslationsZhHant _root; // ignore: unused_field
-
-	// Translations
-	@override String get match => '配對…';
-	@override String get fixMatch => '修正配對…';
-	@override String get unmatch => '取消配對';
-	@override String get unmatchConfirm => '清除此配對資訊？在重新配對前，Plex 會將其視為未配對媒體。';
-	@override String get unmatchSuccess => '已取消配對';
-	@override String get unmatchFailed => '無法取消配對';
-	@override String get matchApplied => '配對已套用';
-	@override String get matchFailed => '套用配對失敗';
-	@override String get titleHint => '標題';
-	@override String get yearHint => '年份';
-	@override String get search => '搜尋';
-	@override String get noMatchesFound => '找不到符合的配對';
-}
-
-// Path: serverTasks
-class _Translations$serverTasks$zh_Hant extends Translations$serverTasks$zh {
-	_Translations$serverTasks$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
-
-	final TranslationsZhHant _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => '伺服器工作';
-	@override String get failedToLoad => '載入工作失敗';
-	@override String get noTasks => '目前沒有執行中的工作';
 }
 
 // Path: trakt
@@ -2357,15 +2223,9 @@ class _Translations$addServer$zh_Hant extends Translations$addServer$zh {
 	@override String couldNotReachServer({required Object error}) => '無法連線至伺服器：${error}';
 	@override String signInFailed({required Object error}) => '登入失敗：${error}';
 	@override String quickConnectFailed({required Object error}) => '快速連線失敗：${error}';
-	@override String get addPlexTitle => '使用 Plex 登入';
-	@override String get pinExpired => 'PIN 碼在登入前已過期。請重試。';
-	@override String failedToRegisterAccount({required Object error}) => '註冊帳戶失敗：${error}';
 	@override String enterMediaBrowserUrlError({required Object product}) => '請輸入您的 ${product} 伺服器 URL';
 	@override String get addConnectionTitle => '新增連線';
 	@override String addConnectionTitleScoped({required Object name}) => '新增連線至 ${name}';
-	@override String get signInWithPlexCard => '使用 Plex 登入';
-	@override String get signInWithPlexCardSubtitle => '授權此裝置。將會新增共享的伺服器連線。';
-	@override String get signInWithPlexCardSubtitleScoped => '授權 Plex 帳戶。Home 使用者會建立為個別的使用者設定檔。';
 	@override String connectToMediaBrowserCard({required Object product}) => '連線至 ${product}';
 	@override String get connectToMediaBrowserCardSubtitle => '輸入您的伺服器 URL、使用者名稱與密碼。';
 	@override String connectToMediaBrowserCardSubtitleScoped({required Object product, required Object name}) => '登入您的 ${product} 伺服器。將綁定至 ${name}。';
@@ -2707,7 +2567,6 @@ class _Translations$libraries$filterCategories$zh_Hant extends Translations$libr
 	@override String get unwatched => '未觀看';
 	@override String get unplayed => '未播放';
 	@override String get favorites => '我的最愛';
-	@override String get filePath => '檔案路徑';
 }
 
 // Path: libraries.sortLabels
@@ -2723,7 +2582,6 @@ class _Translations$libraries$sortLabels$zh_Hant extends Translations$libraries$
 	@override String get rating => '評分';
 	@override String get communityRating => '社群評分';
 	@override String get criticRating => '影評人評分';
-	@override String get userRating => '使用者評分';
 	@override String get datePlayed => '播放日期';
 	@override String get playCount => '播放次數';
 	@override String get productionYear => '製作年份';
@@ -2734,8 +2592,6 @@ class _Translations$libraries$sortLabels$zh_Hant extends Translations$libraries$
 	@override String get airTime => '播出時間';
 	@override String get studio => '工作室';
 	@override String get random => '隨機';
-	@override String get dateShared => '分享日期';
-	@override String get latestEpisodeAirDate => '最新一集播出日期';
 	@override String get lastEpisodeDateAdded => '最新一集新增日期';
 	@override String get dateDownloaded => '下載日期';
 	@override String get size => '大小';
@@ -3360,14 +3216,7 @@ extension on TranslationsZhHant {
 			'appIcon.names.strata' => '層疊',
 			'appIcon.names.facet' => '切面',
 			'appIcon.names.tilde' => '波浪號',
-			'auth.signInWithPlex' => '使用 Plex 登入',
-			'auth.showQRCode' => '顯示 QR 碼',
-			'auth.authenticate' => '驗證',
-			'auth.authenticationTimeout' => '驗證逾時。請重試。',
-			'auth.scanQRToSignIn' => '掃描此 QR 碼以登入',
 			'auth.waitingForAuth' => '正在等待驗證…\n請在瀏覽器中登入。',
-			'auth.useBrowser' => '使用瀏覽器',
-			'auth.or' => '或',
 			'auth.connectToMediaBrowser' => ({required Object product}) => '連線至 ${product}',
 			'auth.quickConnect' => '快速連線（Quick Connect）',
 			'auth.useQuickConnect' => '使用快速連線（Quick Connect）',
@@ -3376,7 +3225,6 @@ extension on TranslationsZhHant {
 			'auth.quickConnectCancel' => '取消',
 			'auth.quickConnectExpired' => '快速連線代碼已過期。請重試。',
 			'auth.localDataRecoveryRequired' => 'Natchofin 無法安全地復原本機登入資料與待處理的播放資料。請重新登入。',
-			'auth.pinCheckRejected' => 'Plex PIN 檢查遭到拒絕',
 			'common.cancel' => '取消',
 			'common.save' => '儲存',
 			'common.close' => '關閉',
@@ -3840,8 +3688,6 @@ extension on TranslationsZhHant {
 			'themeEditor.slots.outline' => '外框',
 			'themeEditor.slots.text' => '文字',
 			'themeEditor.slots.textMuted' => '次要文字',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.slots.accent' => '強調色',
 			'themeEditor.opacity' => '不透明度',
 			'themeEditor.hexHint' => '#RRGGBB 或 #AARRGGBB',
@@ -3850,6 +3696,8 @@ extension on TranslationsZhHant {
 			'themeEditor.contrast.textOnBg' => '背景上的文字',
 			'themeEditor.contrast.textOnSurface' => '面板上的文字',
 			'themeEditor.contrast.textMutedOnBg' => '背景上的次要文字',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.contrast.textMutedOnSurface' => '面板上的次要文字',
 			'themeEditor.contrast.accentOnBg' => '背景上的強調色',
 			'themeEditor.contrast.accentOnSurface' => '面板上的強調色',
@@ -4162,14 +4010,6 @@ extension on TranslationsZhHant {
 			'videoControls.queue' => '播放佇列',
 			'videoControls.noQueueItems' => '佇列中沒有項目',
 			'videoControls.noAudioDevicesAvailable' => '沒有可用的音訊裝置',
-			'videoControls.searchSubtitles' => '搜尋字幕',
-			'videoControls.language' => '語言',
-			'videoControls.noSubtitlesFound' => '找不到字幕',
-			'videoControls.subtitleDownloaded' => '字幕下載成功',
-			'videoControls.subtitleDownloadedNotApplied' => '字幕已下載，但無法套用',
-			'videoControls.subtitleDownloadFailed' => '字幕下載失敗',
-			'videoControls.subtitleDownloadTimedOut' => '字幕未及時出現，下載可能已失敗',
-			'videoControls.searchLanguages' => '搜尋語言…',
 			'videoControls.skipIntro' => '略過片頭',
 			'videoControls.skipCredits' => '略過片尾',
 			'videoControls.nextEpisode' => '下一集',
@@ -4242,8 +4082,6 @@ extension on TranslationsZhHant {
 			'messages.noVideoUrl' => '沒有可用的視訊 URL',
 			'messages.playbackNoMediaSources' => '伺服器未傳回可播放的媒體來源',
 			'messages.playbackDataNotPrepared' => '播放資料尚未準備完成就已開始播放',
-			'messages.streamSelectionUnavailable' => '此來源不支援選擇串流',
-			'messages.streamSelectionFailed' => '無法套用所選串流',
 			'messages.trackSelectionNotRemembered' => '此軌道選擇僅套用於目前播放。',
 			'messages.serverUnavailableForProfile' => '使用中的使用者設定檔沒有可用的伺服器',
 			'subtitlingStyling.text' => '文字',
@@ -4297,13 +4135,6 @@ extension on TranslationsZhHant {
 			'profiles.active' => '使用中',
 			'profiles.manage' => '管理',
 			'profiles.delete' => '刪除',
-			'profiles.signOut' => '登出',
-			'profiles.signOutPlexTitle' => '登出 Plex？',
-			'profiles.signOutPlexMessage' => ({required Object displayName}) => '確定要移除 ${displayName} 與所有 Plex Home 使用者嗎？您可以隨時重新登入。',
-			'profiles.signOutPlexDeleteDownloads' => '一併刪除下載內容',
-			'profiles.signOutPlexDeleteDownloadsDescription' => '否則下載內容會保留在此裝置上，並在您重新登入此帳號時恢復。',
-			'profiles.signedOutPlex' => '已登出 Plex。',
-			'profiles.signOutFailed' => '登出失敗。',
 			'profiles.sectionTitle' => '使用者設定檔',
 			'profiles.summarySingle' => '新增使用者設定檔，以同時管理託管使用者與本地身分',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} 個設定檔 · 使用中：${activeName}',
@@ -4314,8 +4145,6 @@ extension on TranslationsZhHant {
 			'profiles.deleteProfileMessage' => ({required Object displayName}) => '將移除 ${displayName} 及其連線資訊。伺服器仍維持可用狀態。',
 			'profiles.profileNameLabel' => '使用者設定檔名稱',
 			'profiles.pinProtectionLabel' => 'PIN 碼保護',
-			'profiles.pinManagedByPlex' => 'PIN 碼由 Plex 管理。請至 plex.tv 進行編輯。',
-			'profiles.noPinSetEditOnPlex' => '未設定 PIN 碼。如需啟用 PIN 碼限制，請在 plex.tv 編輯 Home 使用者設定。',
 			'profiles.setPin' => '設定 PIN 碼',
 			'profiles.setPinTitle' => '設定 PIN 碼',
 			'profiles.confirmPinTitle' => '確認 PIN 碼',
@@ -4327,11 +4156,7 @@ extension on TranslationsZhHant {
 			'profiles.deleteProfileButton' => '刪除使用者設定檔',
 			'profiles.noConnectionsHint' => '無連線 — 請新增一個連線以啟用此設定檔。',
 			'profiles.noConnections' => '無連線資訊',
-			'profiles.plexHomeAccount' => 'Plex Home 帳戶',
-			'profiles.plexAccountChip' => ({required Object account}) => 'Plex 帳戶：${account}',
-			'profiles.plexAccountUserChip' => ({required Object account, required Object user}) => '${account} 帳戶下的 ${user}',
 			'profiles.connectionDefault' => '預設',
-			'profiles.connectionAs' => ({required Object displayName}) => '以 ${displayName} 身分',
 			'profiles.makeDefault' => '設為預設值',
 			'profiles.removeConnection' => '移除',
 			'profiles.profileRenamed' => '使用者設定檔已重新命名。',
@@ -4345,18 +4170,12 @@ extension on TranslationsZhHant {
 			'profiles.borrowFailed' => '無法共用連線。',
 			'profiles.incorrectPin' => 'PIN 碼不正確。',
 			'profiles.incorrectPinTryAgain' => 'PIN 碼不正確。請重試。',
-			'profiles.sourceProfileMissingParentAccount' => '來源使用者設定檔缺少其父帳戶資訊。',
-			'profiles.failedToLoadHomeUsers' => '無法載入您的 Plex Home 使用者。請檢查網路連線後重試。',
-			'profiles.failedToVerifyPin' => '無法驗證 PIN 碼。',
 			'profiles.newProfile' => '建立使用者設定檔',
 			'profiles.profileNameHint' => '例如：訪客、兒童、客廳',
 			'profiles.pinProtectionOptional' => 'PIN 碼保護（選填）',
 			'profiles.pinExplain' => '切換至此使用者設定檔時需要 4 位數 PIN 碼。',
 			'profiles.continueButton' => '繼續',
 			'profiles.pinsDontMatch' => 'PIN 碼不符合',
-			_ => null,
-		} ?? switch (path) {
-			'profiles.tokenIdentityMismatch' => 'Plex 使用者設定檔權杖解析到非預期的伺服器',
 			'connections.sectionTitle' => '連線',
 			'connections.addConnection' => '新增連線',
 			'connections.addConnectionSubtitleNoProfile' => '使用 Plex 登入或連線至 Jellyfin 或 Emby 伺服器',
@@ -4391,6 +4210,8 @@ extension on TranslationsZhHant {
 			'accountPreferences.subtitleModes.noneDescription' => '絕不自行開啟字幕。',
 			'accountPreferences.subtitleModes.defaultMode' => '遵循軌道旗標',
 			'accountPreferences.subtitleModes.defaultModeDescription' => '使用每個字幕軌上儲存的預設與強制旗標。',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => '一律啟用',
 			'accountPreferences.subtitleModes.alwaysDescription' => '只要有偏好語言的字幕軌就自動開啟。',
 			'accountPreferences.subtitleModes.onlyForced' => '僅強制字幕',
@@ -4461,9 +4282,6 @@ extension on TranslationsZhHant {
 			'errors.connectionFailed' => '無法連線至媒體伺服器',
 			'errors.unableToLoad' => ({required Object context}) => '無法載入 ${context}。請重試。',
 			'errors.noClientAvailable' => '沒有可用用戶端',
-			'errors.pleaseEnterToken' => '請輸入 Token',
-			'errors.invalidToken' => 'Token 無效',
-			'errors.failedToVerifyToken' => ({required Object error}) => '無法驗證 Token：${error}',
 			'errors.failedToSwitchProfile' => ({required Object displayName}) => '無法切換至 ${displayName}',
 			'errors.failedToDeleteProfile' => ({required Object displayName}) => '無法刪除 ${displayName}',
 			'errors.failedToRate' => '無法更新評分',
@@ -4478,16 +4296,7 @@ extension on TranslationsZhHant {
 			'libraries.fallbackTitle' => '媒體庫',
 			'libraries.scanLibraryFiles' => '掃描媒體庫檔案',
 			'libraries.scanLibrary' => '掃描媒體庫',
-			'libraries.analyze' => '分析',
-			'libraries.analyzeLibrary' => '分析媒體庫',
 			'libraries.refreshMetadata' => '重新整理中繼資料',
-			'libraries.emptyTrash' => '清空垃圾桶',
-			'libraries.emptyingTrash' => ({required Object title}) => '正在清空「${title}」的垃圾桶…',
-			'libraries.trashEmptied' => ({required Object title}) => '已清空「${title}」的垃圾桶',
-			'libraries.failedToEmptyTrash' => ({required Object error}) => '無法清空垃圾桶：${error}',
-			'libraries.analyzing' => ({required Object title}) => '正在分析「${title}」…',
-			'libraries.analysisStarted' => ({required Object title}) => '已開始分析「${title}」',
-			'libraries.failedToAnalyze' => ({required Object error}) => '無法分析媒體庫：${error}',
 			'libraries.noLibrariesFound' => '找不到媒體庫',
 			'libraries.allLibrariesHidden' => '所有媒體庫都已隱藏',
 			'libraries.hiddenLibrariesCount' => ({required Object count}) => '已隱藏的媒體庫（${count}）',
@@ -4497,9 +4306,7 @@ extension on TranslationsZhHant {
 			'libraries.all' => '全部',
 			'libraries.clearAll' => '全部清除',
 			'libraries.scanLibraryConfirm' => ({required Object title}) => '確定要掃描「${title}」嗎？',
-			'libraries.analyzeLibraryConfirm' => ({required Object title}) => '確定要分析「${title}」嗎？',
 			'libraries.refreshMetadataConfirm' => ({required Object title}) => '確定要重新整理「${title}」的中繼資料嗎？',
-			'libraries.emptyTrashConfirm' => ({required Object title}) => '確定要清空「${title}」的垃圾桶嗎？',
 			'libraries.manageLibraries' => '管理媒體庫',
 			'libraries.sort' => '排序',
 			'libraries.sortBy' => '排序依據',
@@ -4536,14 +4343,12 @@ extension on TranslationsZhHant {
 			'libraries.filterCategories.unwatched' => '未觀看',
 			'libraries.filterCategories.unplayed' => '未播放',
 			'libraries.filterCategories.favorites' => '我的最愛',
-			'libraries.filterCategories.filePath' => '檔案路徑',
 			'libraries.sortLabels.title' => '標題',
 			'libraries.sortLabels.dateAdded' => '新增日期',
 			'libraries.sortLabels.releaseDate' => '發行日期',
 			'libraries.sortLabels.rating' => '評分',
 			'libraries.sortLabels.communityRating' => '社群評分',
 			'libraries.sortLabels.criticRating' => '影評人評分',
-			'libraries.sortLabels.userRating' => '使用者評分',
 			'libraries.sortLabels.datePlayed' => '播放日期',
 			'libraries.sortLabels.playCount' => '播放次數',
 			'libraries.sortLabels.productionYear' => '製作年份',
@@ -4554,8 +4359,6 @@ extension on TranslationsZhHant {
 			'libraries.sortLabels.airTime' => '播出時間',
 			'libraries.sortLabels.studio' => '工作室',
 			'libraries.sortLabels.random' => '隨機',
-			'libraries.sortLabels.dateShared' => '分享日期',
-			'libraries.sortLabels.latestEpisodeAirDate' => '最新一集播出日期',
 			'libraries.sortLabels.lastEpisodeDateAdded' => '最新一集新增日期',
 			'libraries.sortLabels.dateDownloaded' => '下載日期',
 			'libraries.sortLabels.size' => '大小',
@@ -4591,9 +4394,6 @@ extension on TranslationsZhHant {
 			'about.versionLabel' => ({required Object version}) => '版本 ${version}',
 			'about.appDescription' => '一款精美的 Plex、Jellyfin 與 Emby Flutter 用戶端',
 			'about.viewLicensesDescription' => '查看第三方套件的授權條款',
-			'serverSelection.noServersFoundForAccount' => ({required Object username, required Object email}) => '找不到 ${username}（${email}） 的伺服器',
-			'serverSelection.failedToLoadServers' => ({required Object error}) => '無法載入伺服器：${error}',
-			'serverSelection.noValidServers' => '此帳號中找不到可用的伺服器',
 			'hubDetail.title' => '標題',
 			'hubDetail.releaseYear' => '發行年份',
 			'hubDetail.dateAdded' => '新增日期',
@@ -4795,8 +4595,6 @@ extension on TranslationsZhHant {
 			'liveTv.noPrograms' => '沒有可用的節目資料',
 			'liveTv.liveStreamFailed' => '即時串流失敗',
 			'liveTv.unknownProgram' => '未知節目',
-			'liveTv.unknownHub' => '未知',
-			'liveTv.unknownError' => '未知錯誤',
 			'liveTv.channelNumber' => ({required Object number}) => '頻道 ${number}',
 			'liveTv.unknownChannel' => '未知頻道',
 			'liveTv.live' => '直播',
@@ -4815,7 +4613,6 @@ extension on TranslationsZhHant {
 			'liveTv.daytime' => '白天',
 			'liveTv.evening' => '晚上',
 			'liveTv.lateNight' => '深夜',
-			'liveTv.whatsOn' => '正在播出',
 			'liveTv.watchChannel' => '觀看頻道',
 			'liveTv.favorites' => '最愛',
 			'liveTv.reorderFavorites' => '重新排序最愛頻道',
@@ -4868,8 +4665,6 @@ extension on TranslationsZhHant {
 			'liveTv.recordSettings.newOnly' => '僅新劇集',
 			'liveTv.recordSettings.anyChannel' => '在任何頻道錄影',
 			'liveTv.recordSettings.anyTime' => '在任何時間錄影',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.recordSettings.skipInLibrary' => '略過媒體庫中已有的劇集',
 			'liveTv.recordSettings.keepUpTo' => '要保留的劇集數',
 			'liveTv.recordSettings.keepUpToHint' => '0 表示保留所有劇集',
@@ -4929,6 +4724,8 @@ extension on TranslationsZhHant {
 			'music.goToAlbum' => '前往專輯',
 			'music.goToArtist' => '前往演出者',
 			'music.instantMix' => '即時混音',
+			_ => null,
+		} ?? switch (path) {
 			'music.playNext' => '下一首播放',
 			'music.addToQueue' => '新增至佇列',
 			'music.discNumber' => ({required Object n}) => 'CD ${n}',
@@ -5382,8 +5179,6 @@ extension on TranslationsZhHant {
 			'performanceOverlay.decoderNvidiaHw' => 'NVIDIA 硬體',
 			'performanceOverlay.decoderQualcommHw' => 'Qualcomm 硬體',
 			'performanceOverlay.decoderMediatekHw' => 'MediaTek 硬體',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.decoderExynosHw' => 'Exynos 硬體',
 			'performanceOverlay.decoderSoftware' => '軟體',
 			'performanceOverlay.decoderHardware' => '硬體',
@@ -5409,7 +5204,6 @@ extension on TranslationsZhHant {
 			'metadataEdit.screenTitle' => '編輯中繼資料',
 			'metadataEdit.basicInfo' => '基本資訊',
 			'metadataEdit.artwork' => '海報與背景',
-			'metadataEdit.advancedSettings' => '進階設定',
 			'metadataEdit.title' => '標題',
 			'metadataEdit.sortTitle' => '排序標題',
 			'metadataEdit.originalTitle' => '原始標題',
@@ -5438,63 +5232,17 @@ extension on TranslationsZhHant {
 			'metadataEdit.artworkOption' => ({required Object index}) => '封面圖片選項 ${index}',
 			'metadataEdit.selectedArtworkOption' => ({required Object index}) => '封面圖片選項 ${index}，已選擇',
 			'metadataEdit.notSet' => '未設定',
-			'metadataEdit.libraryDefault' => '媒體庫預設',
-			'metadataEdit.accountDefault' => '帳戶預設',
-			'metadataEdit.seriesDefault' => '影集預設',
-			'metadataEdit.episodeSorting' => '單集排序方式',
-			'metadataEdit.oldestFirst' => '由舊到新',
-			'metadataEdit.newestFirst' => '由新到舊',
-			'metadataEdit.keep' => '保留集數',
-			'metadataEdit.allEpisodes' => '所有單集',
-			'metadataEdit.latestEpisodes' => ({required Object count}) => '最新 ${count} 集',
-			'metadataEdit.latestEpisode' => '最新一集',
-			'metadataEdit.episodesAddedPastDays' => ({required Object count}) => '過去 ${count} 天內新增的單集',
-			'metadataEdit.deleteAfterPlaying' => '播放後刪除單集',
-			'metadataEdit.never' => '從不',
-			'metadataEdit.afterADay' => '一天後',
-			'metadataEdit.afterAWeek' => '一週後',
-			'metadataEdit.afterAMonth' => '一個月後',
-			'metadataEdit.onNextRefresh' => '下次重新整理時',
-			'metadataEdit.seasons' => '季',
-			'metadataEdit.show' => '顯示',
-			'metadataEdit.hide' => '隱藏',
-			'metadataEdit.episodeOrdering' => '單集排序資料源',
-			'metadataEdit.tmdbAiring' => 'The Movie Database（播出順序）',
-			'metadataEdit.tvdbAiring' => 'TheTVDB（播出順序）',
-			'metadataEdit.tvdbAbsolute' => 'TheTVDB（絕對集數順序）',
-			'metadataEdit.metadataLanguage' => '中繼資料語言',
-			'metadataEdit.useOriginalTitle' => '使用原始標題',
-			'metadataEdit.preferredAudioLanguage' => '偏好音訊語言',
-			'metadataEdit.preferredSubtitleLanguage' => '偏好字幕語言',
-			'metadataEdit.subtitleMode' => '自動選擇字幕模式',
-			'metadataEdit.manuallySelected' => '手動選擇',
-			'metadataEdit.shownWithForeignAudio' => '外語配音時顯示',
-			'metadataEdit.alwaysEnabled' => '一律啟用',
 			'metadataEdit.tags' => '標籤',
 			'metadataEdit.addTag' => '新增標籤',
 			'metadataEdit.genre' => '類型',
 			'metadataEdit.director' => '導演',
 			'metadataEdit.writer' => '編劇',
 			'metadataEdit.producer' => '製片',
+			_ => null,
+		} ?? switch (path) {
 			'metadataEdit.country' => '國家/地區',
-			'metadataEdit.collection' => '收藏集',
 			'metadataEdit.label' => '標記',
 			'metadataEdit.quickTag' => '快速標籤…',
-			'matchScreen.match' => '配對…',
-			'matchScreen.fixMatch' => '修正配對…',
-			'matchScreen.unmatch' => '取消配對',
-			'matchScreen.unmatchConfirm' => '清除此配對資訊？在重新配對前，Plex 會將其視為未配對媒體。',
-			'matchScreen.unmatchSuccess' => '已取消配對',
-			'matchScreen.unmatchFailed' => '無法取消配對',
-			'matchScreen.matchApplied' => '配對已套用',
-			'matchScreen.matchFailed' => '套用配對失敗',
-			'matchScreen.titleHint' => '標題',
-			'matchScreen.yearHint' => '年份',
-			'matchScreen.search' => '搜尋',
-			'matchScreen.noMatchesFound' => '找不到符合的配對',
-			'serverTasks.title' => '伺服器工作',
-			'serverTasks.failedToLoad' => '載入工作失敗',
-			'serverTasks.noTasks' => '目前沒有執行中的工作',
 			'trakt.title' => 'Trakt',
 			'trakt.connected' => '已連線',
 			'trakt.connectedAs' => ({required Object username}) => '已以 @${username} 身分連線',
@@ -5557,15 +5305,9 @@ extension on TranslationsZhHant {
 			'addServer.couldNotReachServer' => ({required Object error}) => '無法連線至伺服器：${error}',
 			'addServer.signInFailed' => ({required Object error}) => '登入失敗：${error}',
 			'addServer.quickConnectFailed' => ({required Object error}) => '快速連線失敗：${error}',
-			'addServer.addPlexTitle' => '使用 Plex 登入',
-			'addServer.pinExpired' => 'PIN 碼在登入前已過期。請重試。',
-			'addServer.failedToRegisterAccount' => ({required Object error}) => '註冊帳戶失敗：${error}',
 			'addServer.enterMediaBrowserUrlError' => ({required Object product}) => '請輸入您的 ${product} 伺服器 URL',
 			'addServer.addConnectionTitle' => '新增連線',
 			'addServer.addConnectionTitleScoped' => ({required Object name}) => '新增連線至 ${name}',
-			'addServer.signInWithPlexCard' => '使用 Plex 登入',
-			'addServer.signInWithPlexCardSubtitle' => '授權此裝置。將會新增共享的伺服器連線。',
-			'addServer.signInWithPlexCardSubtitleScoped' => '授權 Plex 帳戶。Home 使用者會建立為個別的使用者設定檔。',
 			'addServer.connectToMediaBrowserCard' => ({required Object product}) => '連線至 ${product}',
 			'addServer.connectToMediaBrowserCardSubtitle' => '輸入您的伺服器 URL、使用者名稱與密碼。',
 			'addServer.connectToMediaBrowserCardSubtitleScoped' => ({required Object product, required Object name}) => '登入您的 ${product} 伺服器。將綁定至 ${name}。',

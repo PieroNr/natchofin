@@ -46,10 +46,7 @@ mixin _JellyfinAccountPreferencesMethods on _JellyfinClientInternals {
     AccountPreferencesPatch patch, {
     void Function()? checkCurrent,
   }) async {
-    (dialect == MediaBrowserDialect.emby
-            ? AccountPreferencesCapabilities.emby
-            : AccountPreferencesCapabilities.jellyfin)
-        .validate(patch);
+    AccountPreferencesCapabilities.jellyfin.validate(patch);
     checkCurrent?.call();
     final rewatchingRequested = patch.contains(AccountPreferenceKey.rewatchingInNextUp);
     final configurationPatch = AccountPreferencesPatch({

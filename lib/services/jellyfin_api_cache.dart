@@ -23,10 +23,7 @@ import 'jellyfin_mappers.dart';
 /// the bare machine id; the compound prefix only isolates local user-scoped
 /// state such as `UserData`.
 class JellyfinApiCache extends ApiCache {
-  static final _singleton = ApiCacheSingleton<JellyfinApiCache>(const {
-    MediaBackend.jellyfin,
-    MediaBackend.emby,
-  }, 'JellyfinApiCache');
+  static final _singleton = ApiCacheSingleton<JellyfinApiCache>(const {MediaBackend.jellyfin}, 'JellyfinApiCache');
   static JellyfinApiCache get instance => _singleton.instance;
 
   JellyfinApiCache._(super.db);

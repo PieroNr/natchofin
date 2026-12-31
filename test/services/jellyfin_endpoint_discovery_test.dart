@@ -61,24 +61,6 @@ void main() {
       expect(JellyfinEndpointDiscovery.buildUserInputCandidates(['host.lan']).probeBaseUrls, expected);
     });
 
-    test('Emby bare host expansion includes the 8920 HTTPS candidate in order', () {
-      const expected = [
-        'http://host.lan:8096',
-        'https://host.lan',
-        'https://host.lan:8920',
-        'https://host.lan:8096',
-        'http://host.lan',
-      ];
-
-      expect(JellyfinEndpointDiscovery.expandInputToBaseUrls('host.lan', dialect: MediaBrowserDialect.emby), expected);
-      expect(
-        JellyfinEndpointDiscovery.buildUserInputCandidates([
-          'host.lan',
-        ], dialect: MediaBrowserDialect.emby).probeBaseUrls,
-        expected,
-      );
-    });
-
     test('explicit URLs are never expanded for either dialect', () {
       const explicitUrl = 'https://host.lan:9443/emby';
 
@@ -90,37 +72,6 @@ void main() {
         expect(candidates.probeBaseUrls, [explicitUrl], reason: dialect.id);
         expect(candidates.explicitBaseUrls, [explicitUrl], reason: dialect.id);
       }
-    });
-
-    test('probe records Jellyfin, Emby, and unknown public-info dialects', () async {
-      Future<JellyfinServerInfo> probe(Map<String, Object?> publicInfo) {
-        final discovery = JellyfinEndpointDiscovery(
-          testHttpClientFactory: () => MockClient((request) async {
-            expect(request.url.path, '/System/Info/Public');
-            return http.Response(jsonEncode(publicInfo), 200, headers: {'content-type': 'application/json'});
-          }),
-        );
-        return discovery.probe('https://server.example.com');
-      }
-
-      final jellyfin = await probe({
-        'Id': 'jellyfin-server',
-        'ServerName': 'Jellyfin Home',
-        'Version': '10.10.7',
-        'ProductName': 'Jellyfin Server',
-      });
-      final emby = await probe({
-        'Id': 'emby-server',
-        'ServerName': 'Emby Home',
-        'Version': '4.9.5.0',
-        'LocalAddresses': <String>[],
-        'RemoteAddresses': <String>[],
-      });
-      final unknown = await probe({'Id': 'unknown-server', 'ServerName': 'Unknown Home', 'Version': '1.0.0'});
-
-      expect(jellyfin.dialect, MediaBrowserDialect.jellyfin);
-      expect(emby.dialect, MediaBrowserDialect.emby);
-      expect(unknown.dialect, isNull);
     });
 
     test('expands host and port input without changing the port', () {
@@ -329,39 +280,6 @@ void main() {
       await expectLater(
         discovery.raceEndpoints(['https://jf.example.com'], expectedMachineId: 'srv-1'),
         throwsA(isA<MediaServerUrlException>()),
-      );
-    });
-
-    test('Emby empty-input errors name the selected product', () async {
-      final discovery = JellyfinEndpointDiscovery(dialect: MediaBrowserDialect.emby);
-
-      await expectLater(
-        discovery.raceEndpoints(const []),
-        throwsA(
-          isA<MediaServerUrlException>().having(
-            (exception) => exception.message,
-            'message',
-            'Enter at least one Emby server URL',
-          ),
-        ),
-      );
-    });
-
-    test('Emby machine-id mismatch errors name the selected product', () async {
-      final discovery = JellyfinEndpointDiscovery(
-        dialect: MediaBrowserDialect.emby,
-        testHttpClientFactory: () => MockClient((_) async => _info(id: 'srv-2')),
-      );
-
-      await expectLater(
-        discovery.raceEndpoints(['https://emby.example.com'], expectedMachineId: 'srv-1', baseUrlsToValidate: const []),
-        throwsA(
-          isA<MediaServerUrlException>().having(
-            (exception) => exception.message,
-            'message',
-            'The URL does not match this Emby server',
-          ),
-        ),
       );
     });
 

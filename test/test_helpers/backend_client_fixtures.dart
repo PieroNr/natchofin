@@ -4,9 +4,7 @@ import 'package:plezy/connection/connection.dart';
 import 'package:plezy/media/media_browser_dialect.dart';
 import 'package:plezy/services/jellyfin_client.dart';
 
-/// A MediaBrowser-family connection fixture. Defaults to the Jellyfin dialect;
-/// pass `dialect: MediaBrowserDialect.emby` (or use [testEmbyConnection]) to
-/// exercise the Emby routes.
+/// A Jellyfin connection fixture.
 JellyfinConnection testJellyfinConnection({
   String machineId = 'srv-1',
   String userId = 'user-1',
@@ -39,40 +37,6 @@ JellyfinConnection testJellyfinConnection({
   );
 }
 
-/// Emby-dialect twin of [testJellyfinConnection]. Same field defaults so a
-/// suite can be parameterized over both dialects and assert only the route
-/// differences.
-JellyfinConnection testEmbyConnection({
-  String machineId = 'srv-1',
-  String userId = 'user-1',
-  String? id,
-  String baseUrl = 'https://emby.example.com',
-  List<String>? baseUrls,
-  String serverName = 'Home',
-  String userName = 'User',
-  String accessToken = 'token',
-  String deviceId = 'device-1',
-  bool isAdministrator = false,
-  DateTime? createdAt,
-  DateTime? lastAuthenticatedAt,
-}) {
-  return testJellyfinConnection(
-    machineId: machineId,
-    userId: userId,
-    id: id,
-    baseUrl: baseUrl,
-    baseUrls: baseUrls,
-    serverName: serverName,
-    userName: userName,
-    accessToken: accessToken,
-    deviceId: deviceId,
-    isAdministrator: isAdministrator,
-    createdAt: createdAt,
-    lastAuthenticatedAt: lastAuthenticatedAt,
-    dialect: MediaBrowserDialect.emby,
-  );
-}
-
 JellyfinClient testJellyfinClient({
   JellyfinConnection? connection,
   http.Client? httpClient,
@@ -83,22 +47,6 @@ JellyfinClient testJellyfinClient({
   return JellyfinClient.forTesting(
     connection: connection ?? testJellyfinConnection(),
     httpClient: httpClient ?? MockClient(handler ?? _defaultResponse),
-    onAllEndpointsExhausted: onAllEndpointsExhausted,
-  );
-}
-
-/// Emby-dialect twin of [testJellyfinClient] — same `JellyfinClient` class, an
-/// Emby connection underneath.
-JellyfinClient testEmbyClient({
-  JellyfinConnection? connection,
-  http.Client? httpClient,
-  Future<http.Response> Function(http.Request request)? handler,
-  void Function()? onAllEndpointsExhausted,
-}) {
-  return testJellyfinClient(
-    connection: connection ?? testEmbyConnection(),
-    httpClient: httpClient,
-    handler: handler,
     onAllEndpointsExhausted: onAllEndpointsExhausted,
   );
 }

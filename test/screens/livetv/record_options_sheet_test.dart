@@ -5,7 +5,6 @@ import 'package:plezy/exceptions/media_server_exceptions.dart';
 import 'package:plezy/media/ids.dart';
 import 'package:plezy/media/live_tv_support.dart';
 import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/media/media_library.dart';
 import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/media/server_capabilities.dart';
@@ -134,25 +133,6 @@ void main() {
     expect(request.targetLibrarySectionID, isNull);
     expect(request.parameters, '{"ServiceName":"Emby"}');
     expect(request.prefs['PrePaddingSeconds'], 60);
-  });
-
-  testWidgets('Emby numeric library ids are not treated as Plex recording targets', (tester) async {
-    final client = _FakeClient()
-      ..backend = MediaBackend.emby
-      ..libraries = [
-        MediaLibrary(
-          id: '12',
-          title: 'TV',
-          kind: MediaKind.show,
-          backend: MediaBackend.emby,
-          serverId: ServerId('server-1'),
-        ),
-      ];
-
-    final outcome = await _pumpAndSave(tester, client, _mediaBrowserEntry());
-
-    expect(outcome, RecordOutcome.scheduled);
-    expect(client.dvr.created.single.targetLibrarySectionID, isNull);
   });
 
   testWidgets('RecordingConflictException maps to the alreadyScheduled outcome', (tester) async {

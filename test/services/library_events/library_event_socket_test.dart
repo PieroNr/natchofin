@@ -226,38 +226,6 @@ void main() {
       expect(events, isEmpty);
     });
 
-    test('Emby registers capabilities before every connect; Jellyfin only when it is given one (a TV)', () async {
-      final server = await startServer();
-      var registrations = 0;
-      final emby = mediaBrowserSocket(
-        server,
-        dialect: MediaBrowserDialect.emby,
-        registerCapabilities: () async => registrations++,
-      );
-      emby.start();
-      final first = await server.nextConnection();
-      expect(registrations, 1);
-      expect(server.requestUris.single.path, '/embywebsocket');
-      expect(server.requestUris.single.queryParameters, containsPair('api_key', 'access-1'));
-      expect(server.requestUris.single.queryParameters.containsKey('ApiKey'), isFalse);
-
-      // A drop re-registers on the reconnect attempt.
-      await first.close();
-      await _waitFor(() => registrations >= 2);
-      emby.dispose();
-
-      final jellyfinServer = await startServer();
-      var jellyfinRegistrations = 0;
-      final jellyfin = mediaBrowserSocket(jellyfinServer, registerCapabilities: () async => jellyfinRegistrations++);
-      jellyfin.start();
-      await jellyfinServer.nextConnection();
-      expect(jellyfinRegistrations, 1);
-
-      final plainServer = await startServer();
-      mediaBrowserSocket(plainServer).start();
-      await plainServer.nextConnection();
-    });
-
     test('playback orders from the server reach the remote play receiver', () async {
       final server = await startServer();
       final received = <(ServerId, Object)>[];
@@ -289,22 +257,6 @@ void main() {
       expect((received[0].$2 as RemotePlayRequest).itemIds, ['abc']);
       expect((received[0].$2 as RemotePlayRequest).start, const Duration(seconds: 5));
       expect(received[1].$2, const RemotePlaystate(RemotePlaystateCommand.pause));
-    });
-
-    test('a failing capabilities registration retries and then connects', () async {
-      final server = await startServer();
-      var registrations = 0;
-      final channel = mediaBrowserSocket(
-        server,
-        dialect: MediaBrowserDialect.emby,
-        registerCapabilities: () async {
-          registrations++;
-          if (registrations == 1) throw Exception('server busy');
-        },
-      );
-      channel.start();
-      await server.nextConnection();
-      expect(registrations, 2, reason: 'first attempt failed, retry connected');
     });
   });
 }

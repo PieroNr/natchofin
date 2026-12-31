@@ -19,19 +19,16 @@ import 'media_backend.dart';
 /// - Emby tolerates unknown `Fields`/`SortBy` values, so the shared field sets
 ///   need no per-dialect pruning.
 enum MediaBrowserDialect {
-  jellyfin,
-  emby;
+  jellyfin;
 
   /// Stable wire/persistence id. Matches the [MediaBackend] ids for the
   /// same server kind.
   String get id => switch (this) {
     MediaBrowserDialect.jellyfin => 'jellyfin',
-    MediaBrowserDialect.emby => 'emby',
   };
 
   static MediaBrowserDialect fromId(String id) => switch (id) {
     'jellyfin' => MediaBrowserDialect.jellyfin,
-    'emby' => MediaBrowserDialect.emby,
     _ => throw ArgumentError('Unknown MediaBrowserDialect id: $id'),
   };
 
@@ -39,26 +36,22 @@ enum MediaBrowserDialect {
   /// Jellyfin. Persisted connection rows written before Emby support carry no
   /// `dialect` key at all, and those are Jellyfin by construction.
   static MediaBrowserDialect fromIdOrJellyfin(Object? id) => switch (id) {
-    'emby' => MediaBrowserDialect.emby,
     _ => MediaBrowserDialect.jellyfin,
   };
 
   MediaBackend get backend => switch (this) {
     MediaBrowserDialect.jellyfin => MediaBackend.jellyfin,
-    MediaBrowserDialect.emby => MediaBackend.emby,
   };
 
   /// Product name, used verbatim in UI that names the backend. These are
   /// trademarks, so they are not localized.
   String get productName => switch (this) {
     MediaBrowserDialect.jellyfin => 'Jellyfin',
-    MediaBrowserDialect.emby => 'Emby',
   };
 
   /// Placeholder host shown in the "server URL" field.
   String get exampleBaseUrl => switch (this) {
     MediaBrowserDialect.jellyfin => 'https://jellyfin.example.com',
-    MediaBrowserDialect.emby => 'https://emby.example.com',
   };
 
   /// UDP payload the server answers on port 7359. Emby ignores Jellyfin's
@@ -66,21 +59,18 @@ enum MediaBrowserDialect {
   /// dialect discriminator during LAN discovery.
   String get lanDiscoveryMessage => switch (this) {
     MediaBrowserDialect.jellyfin => 'who is JellyfinServer?',
-    MediaBrowserDialect.emby => 'who is EmbyServer?',
   };
 
   /// Ports appended when the user types a bare host, most-likely first.
   /// Both ship 8096 for HTTP; Emby's default HTTPS port is 8920.
   List<int> get httpsPortGuesses => switch (this) {
     MediaBrowserDialect.jellyfin => const [8096],
-    MediaBrowserDialect.emby => const [8920, 8096],
   };
 
   /// Jellyfin 12 rejects legacy `api_key` when `EnableLegacyAuthorization` is
   /// false, while Emby requires it; `ApiKey` works across Jellyfin versions.
   String get tokenQueryParam => switch (this) {
     MediaBrowserDialect.jellyfin => 'ApiKey',
-    MediaBrowserDialect.emby => 'api_key',
   };
 
   /// Path of the realtime notification websocket. Same protocol on both
@@ -90,7 +80,6 @@ enum MediaBrowserDialect {
   /// 10.11 (`/socket`) and Emby 4.9.5 (`/embywebsocket`).
   String get webSocketPath => switch (this) {
     MediaBrowserDialect.jellyfin => '/socket',
-    MediaBrowserDialect.emby => '/embywebsocket',
   };
 
   /// Emby only routes `LibraryChanged` frames to sessions that registered
@@ -98,7 +87,7 @@ enum MediaBrowserDialect {
   /// with `api_key` received `RefreshProgress` but no `LibraryChanged` until
   /// the device POSTed `/Sessions/Capabilities/Full`; Jellyfin 10.11 pushes
   /// to every authenticated socket without it.
-  bool get requiresSessionCapabilitiesForLibraryEvents => this == MediaBrowserDialect.emby;
+  bool get requiresSessionCapabilitiesForLibraryEvents => false;
 
   /// `/QuickConnect/*` plus `POST /Users/AuthenticateWithQuickConnect`.
   bool get supportsQuickConnect => this == MediaBrowserDialect.jellyfin;
@@ -129,7 +118,7 @@ enum MediaBrowserDialect {
   /// fail with missing initialization metadata in affected setups (#2273),
   /// while the same sources play as TS. VOD keeps fMP4; this is a transport
   /// compatibility policy, not a restriction on direct play or stream copy.
-  bool get requiresMpegTsForLiveTv => this == MediaBrowserDialect.emby;
+  bool get requiresMpegTsForLiveTv => false;
 
   /// `GET /Audio/{id}/Lyrics` (Jellyfin 10.9+). Never call this on Emby: the
   /// route resolves to audio streaming with `Lyrics` as the container and
@@ -157,7 +146,7 @@ enum MediaBrowserDialect {
   /// [resumeReturnsOnlyStartedItems]. Reporting new playback clears the flag
   /// server-side, so a removed item legitimately returns once the user resumes
   /// it.
-  bool get supportsContinueWatchingRemoval => this == MediaBrowserDialect.emby;
+  bool get supportsContinueWatchingRemoval => false;
 
   /// `POST /Items/{id}` persists genre and tag edits from the `GenreItems` /
   /// `TagItems` name-pair arrays rather than the plain `Genres` / `Tags` string
@@ -169,7 +158,7 @@ enum MediaBrowserDialect {
   /// sibling fields (`Studios`, `People`, `ProductionLocations`, `Taglines`,
   /// `Overview`, `OriginalTitle`) all persist from their ordinary shapes on
   /// both dialects.
-  bool get metadataWritesUseNamePairLists => this == MediaBrowserDialect.emby;
+  bool get metadataWritesUseNamePairLists => false;
 
   /// `GET /Shows/NextUp` answers an unscoped, library-wide query.
   ///
@@ -213,7 +202,7 @@ enum MediaBrowserDialect {
   /// without one. Callers that never negotiated a PlaybackInfo session — the
   /// offline watch-progress sync is the live example — therefore need a
   /// synthesized id on Emby or their progress is silently dropped.
-  bool get requiresPlaySessionId => this == MediaBrowserDialect.emby;
+  bool get requiresPlaySessionId => false;
 
   /// The `AudioStreamIndex` / `SubtitleStreamIndex` a progress report carries
   /// become the account's stored pick, and the next play's default, only while
@@ -252,7 +241,7 @@ enum MediaBrowserDialect {
   /// through `/Items` answers in 40–75 ms with the same `Person` DTOs and,
   /// apart from the cut-off at the limit, the same people — it is what the
   /// Emby web client uses. Jellyfin keeps `/Persons`.
-  bool get searchesPeopleThroughItems => this == MediaBrowserDialect.emby;
+  bool get searchesPeopleThroughItems => false;
 
   /// A scoped title search of a movie library filters on `MediaTypes=Video`
   /// instead of `IncludeItemTypes=Movie`.
@@ -267,11 +256,11 @@ enum MediaBrowserDialect {
   /// and ignores them in `ExcludeItemTypes`, so a media-type filter is the
   /// cheapest one that keeps them out. Rows are still checked for `Movie`
   /// client-side in case a library holds other video items.
-  bool get searchesMovieLibrariesByMediaType => this == MediaBrowserDialect.emby;
+  bool get searchesMovieLibrariesByMediaType => false;
 
   /// True when the dialect only accepts the pre-10.9 `/Users/{userId}/…`
   /// spelling of the user-scoped item routes.
-  bool get requiresUserScopedItemRoutes => this == MediaBrowserDialect.emby;
+  bool get requiresUserScopedItemRoutes => false;
 
   /// Best-effort dialect detection from a `/System/Info/Public` body.
   ///
@@ -284,9 +273,7 @@ enum MediaBrowserDialect {
     if (productName is String && productName.isNotEmpty) {
       final normalized = productName.toLowerCase();
       if (normalized.contains('jellyfin')) return MediaBrowserDialect.jellyfin;
-      if (normalized.contains('emby')) return MediaBrowserDialect.emby;
     }
-    if (json.containsKey('RemoteAddresses')) return MediaBrowserDialect.emby;
     return null;
   }
 }

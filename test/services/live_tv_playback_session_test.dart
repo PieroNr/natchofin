@@ -36,7 +36,6 @@ void main() {
 
   for (final (connection, liveContainers) in [
     (testJellyfinConnection(), ['mp4', 'ts']),
-    (testEmbyConnection(), ['ts']),
   ]) {
     test('${connection.dialect.productName} allows cold live tune and recovery beyond ten seconds', () {
       fakeAsync((async) {
@@ -577,51 +576,6 @@ void main() {
     // What Emby answers for an HDHomeRun channel, tvheadend's emulation
     // included (#2411): direct stream only, with a `DirectStreamUrl` and no
     // `TranscodingUrl` — the shape Emby 4.10 returns for that decision.
-    Map<String, dynamic> embyDirectStreamSource(String liveStreamId) => {
-      'Id': 'native_1',
-      'Container': 'ts',
-      'LiveStreamId': liveStreamId,
-      'IsInfiniteStream': true,
-      'SupportsDirectPlay': false,
-      'SupportsDirectStream': true,
-      'SupportsTranscoding': true,
-      'DirectStreamUrl': '/videos/channel-1/original.ts?MediaSourceId=native_1&LiveStreamId=$liveStreamId',
-    };
-
-    test('Emby direct-streams a live source it will not direct-play', () async {
-      final reports = <http.Request>[];
-      final closes = <http.Request>[];
-      final client = JellyfinClient.forTesting(
-        connection: testEmbyConnection(),
-        httpClient: MockClient((request) async {
-          if (request.url.path.contains('PlaybackInfo')) {
-            return jsonResponse({
-              'PlaySessionId': 'play-1',
-              'MediaSources': [embyDirectStreamSource('live-1')],
-            });
-          }
-          if (request.url.path.contains('LiveStreams/Close')) closes.add(request);
-          if (request.url.path.contains('Sessions/Playing')) reports.add(request);
-          return jsonResponse(const {});
-        }),
-      );
-      addTearDown(client.close);
-
-      final session = await client.liveTv.startPlayback('channel-1');
-
-      final url = Uri.parse((await session!.streamUrlAt())!);
-      expect(url.path, '/Videos/channel-1/stream.ts');
-      expect(url.queryParameters['Static'], 'true');
-      expect(url.queryParameters['MediaSourceId'], 'native_1');
-      expect(url.queryParameters['LiveStreamId'], 'live-1');
-
-      await session.reportTimeline(state: 'playing', positionMs: 1000, durationMs: 0);
-      final report = jsonDecode(reports.single.body) as Map<String, dynamic>;
-      expect(report['PlayMethod'], 'DirectStream');
-      expect(report['LiveStreamId'], 'live-1');
-      await pumpEventQueue();
-      expect(closes, isEmpty, reason: 'the stream being played must stay open');
-    });
 
     test('an HLS TranscodingUrl outranks a direct-stream grant', () async {
       final client = JellyfinClient.forTesting(
@@ -692,7 +646,6 @@ void main() {
         conn(),
         <String, dynamic>{'Id': 'source-1', 'Container': 'ts', 'LiveStreamId': 'live-1', 'SupportsDirectPlay': true},
       ),
-      ('an Emby direct-stream', testEmbyConnection(), embyDirectStreamSource('live-1')),
     ]) {
       test('recover degrades $name session to a forced transcode and releases its stream', () async {
         final negotiations = <http.Request>[];

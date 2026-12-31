@@ -7,17 +7,14 @@ import 'media_browser_dialect.dart';
 /// backend-specific behavior and so persisted records can round-trip the
 /// source of an item.
 enum MediaBackend {
-  jellyfin,
-  emby;
+  jellyfin;
 
   String get id => switch (this) {
     MediaBackend.jellyfin => 'jellyfin',
-    MediaBackend.emby => 'emby',
   };
 
   static MediaBackend fromId(String id) => switch (id) {
     'jellyfin' => MediaBackend.jellyfin,
-    'emby' => MediaBackend.emby,
     _ => throw ArgumentError('Unknown MediaBackend id: $id'),
   };
 
@@ -25,13 +22,10 @@ enum MediaBackend {
   /// Jellyfin. Used by JSON deserialization of cached offline data; an
   /// unrecognized non-null id logs a warning to surface schema drift.
   static MediaBackend fromString(String? id) {
-    if (id != null && id != 'jellyfin' && id != 'emby') {
+    if (id != null && id != 'jellyfin') {
       appLogger.w('Unknown MediaBackend id "$id"; defaulting to jellyfin');
     }
-    return switch (id) {
-      'emby' => MediaBackend.emby,
-      _ => MediaBackend.jellyfin,
-    };
+    return MediaBackend.jellyfin;
   }
 
   /// True for backends served by the MediaBrowser HTTP API — Jellyfin and its
@@ -43,6 +37,5 @@ enum MediaBackend {
   /// The MediaBrowser dialect this backend speaks.
   MediaBrowserDialect? get dialect => switch (this) {
     MediaBackend.jellyfin => MediaBrowserDialect.jellyfin,
-    MediaBackend.emby => MediaBrowserDialect.emby,
   };
 }

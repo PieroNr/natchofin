@@ -407,7 +407,6 @@ class AccountPreferencesController extends ChangeNotifier with DisposableChangeN
     }
     switch (ref.backend) {
       case MediaBackend.jellyfin:
-      case MediaBackend.emby:
         final client = _serverManager?.getJellyfinClientByCompoundId(ref.connectionId);
         if (client is! JellyfinClient) return null;
         final connection = selected.connection;
