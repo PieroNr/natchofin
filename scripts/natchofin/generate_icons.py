@@ -7,7 +7,7 @@ violet vers bleu, N blanc au centre, fond sombre.
 Usage : python3 -I scripts/natchofin/generate_icons.py (depuis la racine du dépôt).
 Dépendances : rsvg-convert (brew install librsvg), Pillow.
 Chaque PNG existant est régénéré à ses dimensions actuelles. Les icônes
-alternatives Supporter héritées de Plezy ne sont pas touchées.
+alternatives Supporter héritées de Natchofin ne sont pas touchées.
 """
 
 from __future__ import annotations
@@ -107,10 +107,10 @@ def main() -> int:
     (src / 'monochrome.svg').write_text(mono(1024, 1024))
     (src / 'tv_banner.svg').write_text(banner(1600, 900))
 
-    # Flutter (même noms de fichiers que Plezy pour ne pas toucher au code).
-    put('assets/plezy.png', full)
-    (ROOT / 'assets/plezy.svg').write_text(full(1024, 1024))
-    (ROOT / 'assets/plezy_adaptive_foreground.svg').write_text(fg(1024, 1024))
+    # Flutter (même noms de fichiers que Natchofin pour ne pas toucher au code).
+    put('assets/natchofin.png', full)
+    (ROOT / 'assets/natchofin.svg').write_text(full(1024, 1024))
+    (ROOT / 'assets/natchofin_adaptive_foreground.svg').write_text(fg(1024, 1024))
 
     # Android : icône classique, calques adaptatifs, bannière TV.
     res = ROOT / 'android/app/src/main/res'
@@ -141,12 +141,12 @@ def main() -> int:
 
     # iOS et macOS (Icon Composer) : marque seule, fond sombre.
     for plat in ('ios', 'macos'):
-        icon = ROOT / f'{plat}/plezy.icon'
-        (icon / 'Assets/plezy-cropped.svg').write_text(scene(700, 700, bg=False, mark_frac=0.98))
+        icon = ROOT / f'{plat}/natchofin.icon'
+        (icon / 'Assets/natchofin-cropped.svg').write_text(scene(700, 700, bg=False, mark_frac=0.98))
         meta = json.loads((icon / 'icon.json').read_text())
         meta['fill'] = {'solid': 'srgb:0.06275,0.06275,0.09412,1.00000'}
         (icon / 'icon.json').write_text(json.dumps(meta, indent=2) + '\n')
-        done.append(f'{plat}/plezy.icon')
+        done.append(f'{plat}/natchofin.icon')
 
     # Windows.
     ico = ROOT / 'windows/runner/resources/app_icon.ico'

@@ -252,7 +252,7 @@ class _AppIconPreview extends StatelessWidget {
 /// * Android phones: the adaptive foreground on `ic_launcher_background`, white
 ///   or #1A1A1A with the system night mode the launcher resolves it in
 ///   (res/values/colors.xml, res/values-night/colors.xml).
-/// * iOS: ios/plezy.icon's one light fill, which its dark appearance inherits.
+/// * iOS: ios/natchofin.icon's one light fill, which its dark appearance inherits.
 class _DefaultIconPreview extends StatelessWidget {
   const _DefaultIconPreview();
 
@@ -275,7 +275,7 @@ class _DefaultIconPreview extends StatelessWidget {
         : _androidDayFill;
     return ColoredBox(
       color: fill,
-      child: SvgPicture.asset('assets/plezy_adaptive_foreground.svg', fit: BoxFit.contain),
+      child: SvgPicture.asset('assets/natchofin_adaptive_foreground.svg', fit: BoxFit.contain),
     );
   }
 }

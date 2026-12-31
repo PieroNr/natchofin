@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/models/catalog/catalog_item.dart';
-import 'package:plezy/services/catalog/catalog_title_localizer.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/models/catalog/catalog_item.dart';
+import 'package:natchofin/services/catalog/catalog_title_localizer.dart';
 
 CatalogItem _item(int tmdb, String title, {MediaKind kind = MediaKind.movie}) => CatalogItem(
   source: CatalogSourceId.holyarrs,

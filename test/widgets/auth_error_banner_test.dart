@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/providers/multi_server_provider.dart';
-import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/widgets/auth_error_banner.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/providers/multi_server_provider.dart';
+import 'package:natchofin/services/multi_server_manager.dart';
+import 'package:natchofin/widgets/auth_error_banner.dart';
 import 'package:provider/provider.dart';
 
 import '../test_helpers/multi_server_fixtures.dart';

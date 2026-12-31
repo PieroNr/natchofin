@@ -5,12 +5,12 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/database/download_collection_operations.dart';
-import 'package:plezy/database/download_operations.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/models/download_models.dart';
-import 'package:plezy/services/base_shared_preferences_service.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/database/download_collection_operations.dart';
+import 'package:natchofin/database/download_operations.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/models/download_models.dart';
+import 'package:natchofin/services/base_shared_preferences_service.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import '../test_helpers/download_fixtures.dart';
@@ -113,7 +113,7 @@ class _AppDatabaseTestSuite {
       test('desktop open removes orphaned sidecars when the main database is absent', () async {
         await db.close();
         resetSharedPreferencesForTest();
-        final tempDir = await Directory.systemTemp.createTemp('plezy_db_orphaned_sidecars_test_');
+        final tempDir = await Directory.systemTemp.createTemp('natchofin_db_orphaned_sidecars_test_');
         final file = File('${tempDir.path}/plezy_downloads.db');
         final wal = File('${file.path}-wal');
         final shm = File('${file.path}-shm');
@@ -146,7 +146,7 @@ class _AppDatabaseTestSuite {
       test('desktop open preserves sidecars when the main database exists', () async {
         await db.close();
         resetSharedPreferencesForTest();
-        final tempDir = await Directory.systemTemp.createTemp('plezy_db_live_sidecars_test_');
+        final tempDir = await Directory.systemTemp.createTemp('natchofin_db_live_sidecars_test_');
         final file = File('${tempDir.path}/plezy_downloads.db');
         final wal = File('${file.path}-wal');
         final shm = File('${file.path}-shm');
@@ -179,7 +179,7 @@ class _AppDatabaseTestSuite {
 
       test('retried v14 migration tolerates an existing connections table', () async {
         await db.close();
-        final tempDir = await Directory.systemTemp.createTemp('plezy_db_existing_connections_test_');
+        final tempDir = await Directory.systemTemp.createTemp('natchofin_db_existing_connections_test_');
         final file = File('${tempDir.path}/plezy_downloads.db');
         AppDatabase? seeded;
         AppDatabase? reopened;
@@ -211,7 +211,7 @@ class _AppDatabaseTestSuite {
 
       test('retried v14 migration tolerates existing indices', () async {
         await db.close();
-        final tempDir = await Directory.systemTemp.createTemp('plezy_db_migration_test_');
+        final tempDir = await Directory.systemTemp.createTemp('natchofin_db_migration_test_');
         final file = File('${tempDir.path}/plezy_downloads.db');
         AppDatabase? seeded;
         AppDatabase? reopened;
@@ -238,7 +238,7 @@ class _AppDatabaseTestSuite {
       });
       test('v18 migration preserves v17 downloads and adds nullable SAF roots', () async {
         await db.close();
-        final tempDir = await Directory.systemTemp.createTemp('plezy_db_v18_migration_test_');
+        final tempDir = await Directory.systemTemp.createTemp('natchofin_db_v18_migration_test_');
         final file = File('${tempDir.path}/plezy_downloads.db');
         AppDatabase? seeded;
         AppDatabase? reopened;
@@ -310,7 +310,7 @@ class _AppDatabaseTestSuite {
 
       test('v20 migration creates sync download associations without claiming legacy rules', () async {
         await db.close();
-        final tempDir = await Directory.systemTemp.createTemp('plezy_db_v20_migration_test_');
+        final tempDir = await Directory.systemTemp.createTemp('natchofin_db_v20_migration_test_');
         final file = File('${tempDir.path}/plezy_downloads.db');
         AppDatabase? seeded;
         AppDatabase? reopened;
@@ -359,7 +359,7 @@ class _AppDatabaseTestSuite {
       });
       test('v21 migration drops connections.is_default without touching api_cache.cached_at', () async {
         await db.close();
-        final tempDir = await Directory.systemTemp.createTemp('plezy_db_v21_migration_test_');
+        final tempDir = await Directory.systemTemp.createTemp('natchofin_db_v21_migration_test_');
         final file = File('${tempDir.path}/plezy_downloads.db');
         AppDatabase? seeded;
         AppDatabase? reopened;
@@ -421,7 +421,7 @@ class _AppDatabaseTestSuite {
       });
       test('v22 migration adds the music_sessions table', () async {
         await db.close();
-        final tempDir = await Directory.systemTemp.createTemp('plezy_db_v22_migration_test_');
+        final tempDir = await Directory.systemTemp.createTemp('natchofin_db_v22_migration_test_');
         final file = File('${tempDir.path}/plezy_downloads.db');
         AppDatabase? seeded;
         AppDatabase? reopened;
@@ -464,7 +464,7 @@ class _AppDatabaseTestSuite {
       });
       test('v23 migration adds library identity columns and leaves existing rows unstamped', () async {
         await db.close();
-        final tempDir = await Directory.systemTemp.createTemp('plezy_db_v23_migration_test_');
+        final tempDir = await Directory.systemTemp.createTemp('natchofin_db_v23_migration_test_');
         final file = File('${tempDir.path}/plezy_downloads.db');
         AppDatabase? seeded;
         AppDatabase? reopened;
@@ -518,7 +518,7 @@ class _AppDatabaseTestSuite {
       });
       test('v24 migration adds stacked file paths and leaves existing rows single-file', () async {
         await db.close();
-        final tempDir = await Directory.systemTemp.createTemp('plezy_db_v24_migration_test_');
+        final tempDir = await Directory.systemTemp.createTemp('natchofin_db_v24_migration_test_');
         final file = File('${tempDir.path}/plezy_downloads.db');
         AppDatabase? seeded;
         AppDatabase? reopened;
@@ -571,7 +571,7 @@ class _AppDatabaseTestSuite {
       });
       test('v25 migration adds profile-scoped download collection membership', () async {
         await db.close();
-        final tempDir = await Directory.systemTemp.createTemp('plezy_db_v25_migration_test_');
+        final tempDir = await Directory.systemTemp.createTemp('natchofin_db_v25_migration_test_');
         final file = File('${tempDir.path}/plezy_downloads.db');
         AppDatabase? seeded;
         AppDatabase? reopened;
@@ -635,7 +635,7 @@ class _AppDatabaseTestSuite {
       late Directory tempDir;
 
       setUp(() async {
-        tempDir = await Directory.systemTemp.createTemp('plezy_legacy_migration_test_');
+        tempDir = await Directory.systemTemp.createTemp('natchofin_legacy_migration_test_');
       });
 
       tearDown(() async {

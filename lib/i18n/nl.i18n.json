@@ -1018,7 +1018,7 @@
     "confirmAction": "Bevestig actie"
   },
   "profiles": {
-    "addPlezyProfile": "Natchofin-profiel toevoegen",
+    "addNatchofinProfile": "Natchofin-profiel toevoegen",
     "switchingProfile": "Profiel wisselen…",
     "deleteThisProfileTitle": "Dit profiel verwijderen?",
     "deleteThisProfileMessage": "Verwijder ${displayName}. Verbindingen blijven ongewijzigd.",
@@ -1359,7 +1359,7 @@
     "repairSucceeded": "Opslag gerepareerd",
     "repairNeedsRestart": "Opslag gerepareerd — herstart vereist",
     "restartRequiredBody": "Je gegevens zijn gerepareerd, maar Natchofin moet opnieuw starten voordat het ze kan gebruiken. Sluit Natchofin en open het opnieuw.",
-    "quitPlezy": "Natchofin afsluiten",
+    "quitNatchofin": "Natchofin afsluiten",
     "repairFailed": "Repareren mislukt",
     "repairKeptSignIns": "Je servers en profielen zijn nog steeds aangemeld.",
     "repairLostSignIns": "De sleutel die je opgeslagen aanmeldingen beschermt, kon niet worden hersteld. Je moet je opnieuw aanmelden bij elke server en elk profiel.",

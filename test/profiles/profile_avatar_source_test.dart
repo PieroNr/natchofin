@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/connection/connection.dart';
-import 'package:plezy/profiles/profile.dart';
-import 'package:plezy/profiles/profile_avatar_source.dart';
-import 'package:plezy/profiles/profile_connection.dart';
+import 'package:natchofin/connection/connection.dart';
+import 'package:natchofin/profiles/profile.dart';
+import 'package:natchofin/profiles/profile_avatar_source.dart';
+import 'package:natchofin/profiles/profile_connection.dart';
 
 JellyfinConnection _jellyfin(
   String id, {

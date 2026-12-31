@@ -1018,7 +1018,7 @@
     "confirmAction": "Bekreft handling"
   },
   "profiles": {
-    "addPlezyProfile": "Legg til Natchofin-profil",
+    "addNatchofinProfile": "Legg til Natchofin-profil",
     "switchingProfile": "Bytter profil…",
     "deleteThisProfileTitle": "Slett denne profilen?",
     "deleteThisProfileMessage": "Fjern ${displayName}. Tilkoblinger påvirkes ikke.",
@@ -1359,7 +1359,7 @@
     "repairSucceeded": "Lagring reparert",
     "repairNeedsRestart": "Lagring reparert – omstart kreves",
     "restartRequiredBody": "Dataene dine ble reparert, men Natchofin må starte på nytt før det kan bruke dem. Lukk Natchofin og åpne det igjen.",
-    "quitPlezy": "Avslutt Natchofin",
+    "quitNatchofin": "Avslutt Natchofin",
     "repairFailed": "Reparasjon mislyktes",
     "repairKeptSignIns": "Serverne og profilene dine er fortsatt pålogget.",
     "repairLostSignIns": "Nøkkelen som beskytter de lagrede påloggingene dine kunne ikke gjenvinnes. Du må logge på alle servere og profiler på nytt.",

@@ -7,23 +7,23 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/branding.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/database/download_operations.dart';
-import 'package:plezy/database/tvos_database_recovery_store.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/main.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/models/download_models.dart';
-import 'package:plezy/providers/theme_provider.dart';
-import 'package:plezy/services/base_shared_preferences_service.dart';
-import 'package:plezy/services/prefs_recovery.dart';
-import 'package:plezy/services/settings_service.dart' as settings;
-import 'package:plezy/services/startup_diagnostics.dart';
-import 'package:plezy/theme/mono_theme.dart';
-import 'package:plezy/utils/dialogs.dart';
-import 'package:plezy/utils/layout_constants.dart';
-import 'package:plezy/widgets/startup_failure_view.dart';
+import 'package:natchofin/branding.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/database/download_operations.dart';
+import 'package:natchofin/database/tvos_database_recovery_store.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/main.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/models/download_models.dart';
+import 'package:natchofin/providers/theme_provider.dart';
+import 'package:natchofin/services/base_shared_preferences_service.dart';
+import 'package:natchofin/services/prefs_recovery.dart';
+import 'package:natchofin/services/settings_service.dart' as settings;
+import 'package:natchofin/services/startup_diagnostics.dart';
+import 'package:natchofin/theme/mono_theme.dart';
+import 'package:natchofin/utils/dialogs.dart';
+import 'package:natchofin/utils/layout_constants.dart';
+import 'package:natchofin/widgets/startup_failure_view.dart';
 
 import 'test_helpers/download_fixtures.dart';
 import 'test_helpers/prefs.dart';
@@ -85,7 +85,7 @@ void main() {
   });
 
   // The window behind Flutter already holds the launch colour: on Android
-  // `PlezyActivity` restores the persisted one and the television resource
+  // `NatchofinActivity` restores the persisted one and the television resource
   // qualifier pins the default to black. Anything the loading frame paints
   // over it lasts the whole gate, so #1833 saw a near-white #F7F7F8 sheet in
   // place of a black TV splash.
@@ -465,7 +465,7 @@ void main() {
     // Copy and Upload stay live — the whole point of the failure screen is
     // that a stuck user can still get the diagnostic out.
     expect(find.byKey(startupFailureCopyKey), findsOneWidget);
-    expect(find.byKey(startupFailureUploadKey), plezyHostedServicesEnabled ? findsOneWidget : findsNothing);
+    expect(find.byKey(startupFailureUploadKey), upstreamHostedServicesEnabled ? findsOneWidget : findsNothing);
   });
 
   testWidgets('repair receives a context below the bootstrap MaterialApp that can show its dialogs', (tester) async {
@@ -601,7 +601,7 @@ void main() {
 
   test('storage-full lazy database open discards native work before retrying', () async {
     resetSharedPreferencesForTest();
-    final tempDir = await Directory.systemTemp.createTemp('plezy_startup_storage_full_');
+    final tempDir = await Directory.systemTemp.createTemp('natchofin_startup_storage_full_');
     final file = File('${tempDir.path}/plezy_downloads.db');
     final prefs = await BaseSharedPreferencesService.sharedCache();
     final failedOpen = _OpenTrackingInterceptor(
@@ -678,7 +678,7 @@ void main() {
 
   test('post-recovery download failure closes the reopened database before rethrowing', () async {
     resetSharedPreferencesForTest();
-    final tempDir = await Directory.systemTemp.createTemp('plezy_startup_recovery_update_failure_');
+    final tempDir = await Directory.systemTemp.createTemp('natchofin_startup_recovery_update_failure_');
     final file = File('${tempDir.path}/plezy_downloads.db');
     final prefs = await BaseSharedPreferencesService.sharedCache();
     final failedOpen = _OpenTrackingInterceptor(
@@ -729,7 +729,7 @@ void main() {
 
   test('non-storage lazy database-open errors bypass download recovery', () async {
     resetSharedPreferencesForTest();
-    final tempDir = await Directory.systemTemp.createTemp('plezy_startup_open_error_');
+    final tempDir = await Directory.systemTemp.createTemp('natchofin_startup_open_error_');
     final file = File('${tempDir.path}/plezy_downloads.db');
     final prefs = await BaseSharedPreferencesService.sharedCache();
     final error = StateError('injected database setup failure');

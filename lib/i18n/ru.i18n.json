@@ -1026,7 +1026,7 @@
     "confirmAction": "Подтвердить действие"
   },
   "profiles": {
-    "addPlezyProfile": "Добавить профиль Natchofin",
+    "addNatchofinProfile": "Добавить профиль Natchofin",
     "switchingProfile": "Переключение профиля…",
     "deleteThisProfileTitle": "Удалить этот профиль?",
     "deleteThisProfileMessage": "Удалить ${displayName}. Подключения не изменятся.",
@@ -1369,7 +1369,7 @@
     "repairSucceeded": "Хранилище восстановлено",
     "repairNeedsRestart": "Хранилище восстановлено — требуется перезапуск",
     "restartRequiredBody": "Ваши данные были восстановлены, но Natchofin должен запуститься заново, чтобы использовать их. Закройте Natchofin и откройте его снова.",
-    "quitPlezy": "Выйти из Natchofin",
+    "quitNatchofin": "Выйти из Natchofin",
     "repairFailed": "Не удалось восстановить",
     "repairKeptSignIns": "Ваши серверы и профили по-прежнему в системе.",
     "repairLostSignIns": "Ключ, защищающий сохранённые входы, не удалось восстановить. Вам придётся снова войти на каждый сервер и в каждый профиль.",

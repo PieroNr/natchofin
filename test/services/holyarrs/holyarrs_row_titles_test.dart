@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/services/holyarrs/holyarrs_row_titles.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_row_titles.dart';
 
 void main() {
   setUp(() => LocaleSettings.setLocale(AppLocale.fr));

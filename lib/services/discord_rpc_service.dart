@@ -11,7 +11,7 @@ import '../utils/app_logger.dart';
 import '../utils/media_image_helper.dart';
 import '../utils/platform_detector.dart';
 import '../utils/media_server_http_client.dart';
-import 'plezy_server.dart';
+import 'natchofin_server.dart';
 import 'settings_service.dart';
 import '../branding.dart';
 
@@ -55,7 +55,7 @@ class _CachedUrl {
 /// Discord not running.
 class DiscordRPCService {
   static const String _applicationId = '1453773470306402439';
-  static const String _posterUploadUrl = '$plezyServerBaseUrl/posters';
+  static const String _posterUploadUrl = '$natchofinServerBaseUrl/posters';
   static const int _maxPosterUploadBytes = 5 * 1024 * 1024;
 
   /// Cache of thumbnail paths to hosted poster URLs. Keyed by
@@ -103,7 +103,7 @@ class DiscordRPCService {
   final DiscordRPC Function() _rpcFactory;
 
   static bool get isAvailable {
-    if (!plezyHostedServicesEnabled || !PlatformDetector.isDesktopOS()) {
+    if (!upstreamHostedServicesEnabled || !PlatformDetector.isDesktopOS()) {
       return false;
     }
     return DiscordRPC.isAvailable;
@@ -389,7 +389,7 @@ class DiscordRPCService {
         return hostedUrl;
       }
     } catch (e) {
-      appLogger.d('Failed to upload thumbnail to Plezy poster host', error: e);
+      appLogger.d('Failed to upload thumbnail to Natchofin poster host', error: e);
     }
     return null;
   }

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/models/catalog/catalog_item.dart';
-import 'package:plezy/models/catalog/catalog_metadata.dart';
-import 'package:plezy/services/catalog/catalog_library_dedupe.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/models/catalog/catalog_item.dart';
+import 'package:natchofin/models/catalog/catalog_metadata.dart';
+import 'package:natchofin/services/catalog/catalog_library_dedupe.dart';
 
 import '../../test_helpers/media_items.dart';
 

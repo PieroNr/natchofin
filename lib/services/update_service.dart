@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:auto_updater/auto_updater.dart';
-import 'package:plezy/utils/app_logger.dart';
-import 'package:plezy/utils/app_version.dart';
-import 'package:plezy/utils/media_server_http_client.dart';
-import 'package:plezy/utils/platform_detector.dart';
+import 'package:natchofin/utils/app_logger.dart';
+import 'package:natchofin/utils/app_version.dart';
+import 'package:natchofin/utils/media_server_http_client.dart';
+import 'package:natchofin/utils/platform_detector.dart';
 import 'apk_updater.dart';
 import '../platform/io.dart';
 import 'base_shared_preferences_service.dart';

@@ -1158,7 +1158,7 @@ class _Translations$profiles$tr extends Translations$profiles$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get addPlezyProfile => 'Natchofin profili ekle';
+	@override String get addNatchofinProfile => 'Natchofin profili ekle';
 	@override String get switchingProfile => 'Profil değiştiriliyor…';
 	@override String get deleteThisProfileTitle => 'Bu profil silinsin mi?';
 	@override String deleteThisProfileMessage({required Object displayName}) => '${displayName} kişisi kaldırılacak. Bağlantılar etkilenmez.';
@@ -1445,7 +1445,7 @@ class _Translations$startup$tr extends Translations$startup$en {
 	@override String get repairSucceeded => 'Depolama alanı onarıldı';
 	@override String get repairNeedsRestart => 'Depolama alanı onarıldı — yeniden başlatma gerekli';
 	@override String get restartRequiredBody => 'Verileriniz onarıldı, ancak Natchofin\'nin bunları kullanabilmesi için temiz bir başlangıç yapması gerekiyor. Natchofin\'yi kapatıp yeniden açın.';
-	@override String get quitPlezy => 'Natchofin\'den Çık';
+	@override String get quitNatchofin => 'Natchofin\'den Çık';
 	@override String get repairFailed => 'Onarım başarısız oldu';
 	@override String get repairKeptSignIns => 'Sunucularınız ve profilleriniz hâlâ giriş yapılı.';
 	@override String get repairLostSignIns => 'Kayıtlı girişlerinizi koruyan anahtar kurtarılamadı. Her sunucuya ve profile yeniden giriş yapmanız gerekecek.';
@@ -4139,7 +4139,7 @@ extension on TranslationsTr {
 			'mpvConfig.removeLine' => 'Satırı Kaldır',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context ve gpu-api Linux\'ta yok sayılır: gömülü video her zaman video düzleminde vo=libmpv üzerinden işlenir ve gpu-next (ArtCNN gibi compute shader\'ların ihtiyaç duyduğu) gömülü olarak çalışamaz.',
 			'dialog.confirmAction' => 'Eylemi Onayla',
-			'profiles.addPlezyProfile' => 'Natchofin profili ekle',
+			'profiles.addNatchofinProfile' => 'Natchofin profili ekle',
 			'profiles.switchingProfile' => 'Profil değiştiriliyor…',
 			'profiles.deleteThisProfileTitle' => 'Bu profil silinsin mi?',
 			'profiles.deleteThisProfileMessage' => ({required Object displayName}) => '${displayName} kişisi kaldırılacak. Bağlantılar etkilenmez.',
@@ -4433,7 +4433,7 @@ extension on TranslationsTr {
 			'startup.repairSucceeded' => 'Depolama alanı onarıldı',
 			'startup.repairNeedsRestart' => 'Depolama alanı onarıldı — yeniden başlatma gerekli',
 			'startup.restartRequiredBody' => 'Verileriniz onarıldı, ancak Natchofin\'nin bunları kullanabilmesi için temiz bir başlangıç yapması gerekiyor. Natchofin\'yi kapatıp yeniden açın.',
-			'startup.quitPlezy' => 'Natchofin\'den Çık',
+			'startup.quitNatchofin' => 'Natchofin\'den Çık',
 			'startup.repairFailed' => 'Onarım başarısız oldu',
 			'startup.repairKeptSignIns' => 'Sunucularınız ve profilleriniz hâlâ giriş yapılı.',
 			'startup.repairLostSignIns' => 'Kayıtlı girişlerinizi koruyan anahtar kurtarılamadı. Her sunucuya ve profile yeniden giriş yapmanız gerekecek.',

@@ -5,12 +5,12 @@ import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/models/catalog/catalog_item.dart';
-import 'package:plezy/providers/holyarrs_account_provider.dart';
-import 'package:plezy/services/catalog/catalog_title_localizer.dart';
-import 'package:plezy/services/catalog/holyarrs_catalog_source.dart';
-import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/models/catalog/catalog_item.dart';
+import 'package:natchofin/providers/holyarrs_account_provider.dart';
+import 'package:natchofin/services/catalog/catalog_title_localizer.dart';
+import 'package:natchofin/services/catalog/holyarrs_catalog_source.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_auth_service.dart';
 
 import '../holyarrs/holyarrs_test_server.dart';
 

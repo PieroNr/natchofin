@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/primary_trailer.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/primary_trailer.dart';
 
 import '../test_helpers/media_items.dart';
 

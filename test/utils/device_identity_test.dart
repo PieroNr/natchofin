@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/utils/device_identity.dart';
+import 'package:natchofin/utils/device_identity.dart';
 
 void main() {
   group('sanitizeHeaderValue', () {

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/profiles/profile.dart';
-import 'package:plezy/profiles/profile_connection.dart';
-import 'package:plezy/services/account_preferences_accounts.dart';
+import 'package:natchofin/profiles/profile.dart';
+import 'package:natchofin/profiles/profile_connection.dart';
+import 'package:natchofin/services/account_preferences_accounts.dart';
 
 import '../test_helpers/backend_client_fixtures.dart';
 

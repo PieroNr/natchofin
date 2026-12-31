@@ -3,27 +3,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/focus/dpad_navigator.dart';
-import 'package:plezy/focus/input_mode_tracker.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/focus/locked_hub_controller.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_hub.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/profiles/active_profile_provider.dart';
-import 'package:plezy/providers/multi_server_provider.dart';
-import 'package:plezy/services/device_performance.dart';
-import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/theme/mono_theme.dart';
-import 'package:plezy/utils/platform_detector.dart';
-import 'package:plezy/widgets/animated_dim_scrim.dart';
-import 'package:plezy/widgets/media_card.dart';
-import 'package:plezy/widgets/rasterized_gradient.dart';
-import 'package:plezy/widgets/side_navigation_rail.dart';
-import 'package:plezy/widgets/tv_browse_rail.dart';
+import 'package:natchofin/focus/dpad_navigator.dart';
+import 'package:natchofin/focus/input_mode_tracker.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/focus/locked_hub_controller.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_hub.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/profiles/active_profile_provider.dart';
+import 'package:natchofin/providers/multi_server_provider.dart';
+import 'package:natchofin/services/device_performance.dart';
+import 'package:natchofin/services/multi_server_manager.dart';
+import 'package:natchofin/services/settings_service.dart';
+import 'package:natchofin/theme/mono_theme.dart';
+import 'package:natchofin/utils/platform_detector.dart';
+import 'package:natchofin/widgets/animated_dim_scrim.dart';
+import 'package:natchofin/widgets/media_card.dart';
+import 'package:natchofin/widgets/rasterized_gradient.dart';
+import 'package:natchofin/widgets/side_navigation_rail.dart';
+import 'package:natchofin/widgets/tv_browse_rail.dart';
 import 'package:provider/provider.dart';
 
 import '../test_helpers/prefs.dart';
@@ -36,7 +36,7 @@ void main() {
 
   group('TvBrowseRailLayout', () {
     test('every density step changes card width on the 960x540 TV canvas', () {
-      // Every mainstream TV lays Plezy out at 960x540 logical, so the rail
+      // Every mainstream TV lays Natchofin out at 960x540 logical, so the rail
       // gets the 0.85 scale floor and the width left beside the collapsed
       // sidebar. A card-width floor above the fitted width collapses several
       // densities onto one size, which made densities 1-3 look identical.

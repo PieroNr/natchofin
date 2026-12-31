@@ -1,13 +1,13 @@
 import 'package:drift/native.dart';
-import 'package:plezy/media/ids.dart';
+import 'package:natchofin/media/ids.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/providers/download_provider.dart';
-import 'package:plezy/providers/offline_watch_provider.dart';
-import 'package:plezy/services/download_manager_service.dart';
-import 'package:plezy/services/download_storage_service.dart';
-import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/services/offline_watch_sync_service.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/providers/download_provider.dart';
+import 'package:natchofin/providers/offline_watch_provider.dart';
+import 'package:natchofin/services/download_manager_service.dart';
+import 'package:natchofin/services/download_storage_service.dart';
+import 'package:natchofin/services/multi_server_manager.dart';
+import 'package:natchofin/services/offline_watch_sync_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

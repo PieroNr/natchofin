@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/models/catalog/catalog_item.dart';
-import 'package:plezy/models/catalog/catalog_metadata.dart';
-import 'package:plezy/theme/mono_theme.dart';
-import 'package:plezy/utils/external_url.dart';
-import 'package:plezy/widgets/catalog_context_menu.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/models/catalog/catalog_item.dart';
+import 'package:natchofin/models/catalog/catalog_metadata.dart';
+import 'package:natchofin/theme/mono_theme.dart';
+import 'package:natchofin/utils/external_url.dart';
+import 'package:natchofin/widgets/catalog_context_menu.dart';
 
 const _item = CatalogItem(
   source: CatalogSourceId.trakt,
@@ -57,7 +57,7 @@ void main() {
   });
 
   group('tvOS runner', () {
-    const handoffChannel = MethodChannel('com.plezy/external_player');
+    const handoffChannel = MethodChannel('fr.natchofin/external_player');
     late bool youTubeInstalled;
     late List<String> opened;
 

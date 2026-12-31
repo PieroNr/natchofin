@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/models/external_player_models.dart';
-import 'package:plezy/services/external_player_service.dart';
+import 'package:natchofin/models/external_player_models.dart';
+import 'package:natchofin/services/external_player_service.dart';
 
 /// The POSIX one-liner `_posixCommandExists` hands to `sh`.
 const _commandProbe = r'command -v "$1" >/dev/null 2>&1';
@@ -52,9 +52,9 @@ void main() {
       expect(
         probe.runs,
         unorderedEquals([
-          ['sh', '-c', _commandProbe, 'plezy-command-probe', 'vlc'],
-          ['sh', '-c', _commandProbe, 'plezy-command-probe', 'mpv'],
-          ['sh', '-c', _commandProbe, 'plezy-command-probe', 'celluloid'],
+          ['sh', '-c', _commandProbe, 'natchofin-command-probe', 'vlc'],
+          ['sh', '-c', _commandProbe, 'natchofin-command-probe', 'mpv'],
+          ['sh', '-c', _commandProbe, 'natchofin-command-probe', 'celluloid'],
         ]),
       );
     });
@@ -65,7 +65,7 @@ void main() {
 
       expect(probe.bundleLookups, unorderedEquals(['org.videolan.vlc', 'com.colliderli.iina']));
       expect(probe.runs, [
-        ['sh', '-c', _commandProbe, 'plezy-command-probe', 'mpv'],
+        ['sh', '-c', _commandProbe, 'natchofin-command-probe', 'mpv'],
       ]);
     });
 

@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/media/media_person.dart';
-import 'package:plezy/media/search_hit.dart';
-import 'package:plezy/utils/search_relevance.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/media/media_person.dart';
+import 'package:natchofin/media/search_hit.dart';
+import 'package:natchofin/utils/search_relevance.dart';
 
 import '../test_helpers/media_items.dart';
 

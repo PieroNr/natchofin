@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/utils/ready_ask_announcer.dart';
+import 'package:natchofin/utils/ready_ask_announcer.dart';
 
 import '../test_helpers/media_items.dart';
 import '../test_helpers/prefs.dart';

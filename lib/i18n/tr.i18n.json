@@ -1018,7 +1018,7 @@
     "confirmAction": "Eylemi Onayla"
   },
   "profiles": {
-    "addPlezyProfile": "Natchofin profili ekle",
+    "addNatchofinProfile": "Natchofin profili ekle",
     "switchingProfile": "Profil değiştiriliyor…",
     "deleteThisProfileTitle": "Bu profil silinsin mi?",
     "deleteThisProfileMessage": "${displayName} kişisi kaldırılacak. Bağlantılar etkilenmez.",
@@ -1359,7 +1359,7 @@
     "repairSucceeded": "Depolama alanı onarıldı",
     "repairNeedsRestart": "Depolama alanı onarıldı — yeniden başlatma gerekli",
     "restartRequiredBody": "Verileriniz onarıldı, ancak Natchofin'nin bunları kullanabilmesi için temiz bir başlangıç yapması gerekiyor. Natchofin'yi kapatıp yeniden açın.",
-    "quitPlezy": "Natchofin'den Çık",
+    "quitNatchofin": "Natchofin'den Çık",
     "repairFailed": "Onarım başarısız oldu",
     "repairKeptSignIns": "Sunucularınız ve profilleriniz hâlâ giriş yapılı.",
     "repairLostSignIns": "Kayıtlı girişlerinizi koruyan anahtar kurtarılamadı. Her sunucuya ve profile yeniden giriş yapmanız gerekecek.",

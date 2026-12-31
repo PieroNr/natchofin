@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/utils/trailer_urls.dart';
+import 'package:natchofin/utils/trailer_urls.dart';
 
 void main() {
   group('youTubeVideoId', () {

@@ -5,11 +5,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
-import 'package:plezy/services/holyarrs/holyarrs_exceptions.dart';
-import 'package:plezy/services/holyarrs/holyarrs_http_client.dart';
-import 'package:plezy/services/holyarrs/holyarrs_session.dart';
-import 'package:plezy/services/holyarrs/holyarrs_session_store.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_auth_service.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_exceptions.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_http_client.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_session.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_session_store.dart';
 
 import 'holyarrs_test_server.dart';
 

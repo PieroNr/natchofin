@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/focus/dpad_navigator.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/models/hotkey_model.dart';
-import 'package:plezy/screens/settings/hotkey_recorder_widget.dart';
-import 'package:plezy/widgets/dialog_action_button.dart';
-import 'package:plezy/widgets/hotkey_recorder.dart';
+import 'package:natchofin/focus/dpad_navigator.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/models/hotkey_model.dart';
+import 'package:natchofin/screens/settings/hotkey_recorder_widget.dart';
+import 'package:natchofin/widgets/dialog_action_button.dart';
+import 'package:natchofin/widgets/hotkey_recorder.dart';
 
 void main() {
   tearDown(SelectKeyUpSuppressor.clearSuppression);

@@ -37,7 +37,7 @@ class NoUserSignedInException extends SettingsExportException {
   const NoUserSignedInException() : super('No user is signed in');
 }
 
-/// Thrown when the chosen file isn't a valid Plezy settings export.
+/// Thrown when the chosen file isn't a valid Natchofin settings export.
 class InvalidExportFileException extends SettingsExportException {
   const InvalidExportFileException(super.message);
 }
@@ -433,7 +433,7 @@ class SettingsExportService {
     final y = padNumber(now.year, 4);
     final m = padNumber(now.month, 2);
     final d = padNumber(now.day, 2);
-    return 'plezy-settings-$y$m$d.$fileExtension';
+    return 'natchofin-settings-$y$m$d.$fileExtension';
   }
 
   /// Serializes the current user's settings and writes them to a location of

@@ -1,9 +1,9 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/models/catalog/catalog_item.dart';
-import 'package:plezy/providers/catalog_sources_provider.dart';
-import 'package:plezy/providers/holyarrs_account_provider.dart';
-import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
+import 'package:natchofin/models/catalog/catalog_item.dart';
+import 'package:natchofin/providers/catalog_sources_provider.dart';
+import 'package:natchofin/providers/holyarrs_account_provider.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_auth_service.dart';
 
 import '../services/holyarrs/holyarrs_test_server.dart';
 import '../test_helpers/prefs.dart';

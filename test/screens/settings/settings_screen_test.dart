@@ -8,41 +8,41 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:plezy/services/holyarrs/holyarrs_config.dart';
-import 'package:plezy/connection/connection_registry.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/media/media_library.dart';
-import 'package:plezy/profiles/active_profile_provider.dart';
-import 'package:plezy/profiles/profile_connection_registry.dart';
-import 'package:plezy/profiles/profile_registry.dart';
-import 'package:plezy/providers/account_preferences_controller.dart';
-import 'package:plezy/providers/hidden_libraries_provider.dart';
-import 'package:plezy/providers/libraries_provider.dart';
-import 'package:plezy/providers/download_provider.dart';
-import 'package:plezy/providers/theme_provider.dart';
-import 'package:plezy/providers/trackers_provider.dart';
-import 'package:plezy/screens/settings/settings_screen.dart';
-import 'package:plezy/services/background_work_diagnostics_service.dart';
-import 'package:plezy/services/donation_service.dart';
-import 'package:plezy/services/download_storage_service.dart';
-import 'package:plezy/services/download_manager_service.dart';
-import 'package:plezy/services/file_picker_service.dart';
-import 'package:plezy/services/settings_export_service.dart';
-import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/services/storage_service.dart';
-import 'package:plezy/services/supporter/supporter_mode.dart';
-import 'package:plezy/services/supporter/supporter_service.dart';
-import 'package:plezy/services/update_service.dart';
-import 'package:plezy/theme/mono_theme.dart';
-import 'package:plezy/utils/platform_detector.dart';
-import 'package:plezy/widgets/app_icon.dart';
-import 'package:plezy/widgets/dialog_action_button.dart';
-import 'package:plezy/widgets/focusable_list_tile.dart';
-import 'package:plezy/widgets/loading_indicator_box.dart';
-import 'package:plezy/widgets/setting_tile.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_config.dart';
+import 'package:natchofin/connection/connection_registry.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/media/media_library.dart';
+import 'package:natchofin/profiles/active_profile_provider.dart';
+import 'package:natchofin/profiles/profile_connection_registry.dart';
+import 'package:natchofin/profiles/profile_registry.dart';
+import 'package:natchofin/providers/account_preferences_controller.dart';
+import 'package:natchofin/providers/hidden_libraries_provider.dart';
+import 'package:natchofin/providers/libraries_provider.dart';
+import 'package:natchofin/providers/download_provider.dart';
+import 'package:natchofin/providers/theme_provider.dart';
+import 'package:natchofin/providers/trackers_provider.dart';
+import 'package:natchofin/screens/settings/settings_screen.dart';
+import 'package:natchofin/services/background_work_diagnostics_service.dart';
+import 'package:natchofin/services/donation_service.dart';
+import 'package:natchofin/services/download_storage_service.dart';
+import 'package:natchofin/services/download_manager_service.dart';
+import 'package:natchofin/services/file_picker_service.dart';
+import 'package:natchofin/services/settings_export_service.dart';
+import 'package:natchofin/services/settings_service.dart';
+import 'package:natchofin/services/storage_service.dart';
+import 'package:natchofin/services/supporter/supporter_mode.dart';
+import 'package:natchofin/services/supporter/supporter_service.dart';
+import 'package:natchofin/services/update_service.dart';
+import 'package:natchofin/theme/mono_theme.dart';
+import 'package:natchofin/utils/platform_detector.dart';
+import 'package:natchofin/widgets/app_icon.dart';
+import 'package:natchofin/widgets/dialog_action_button.dart';
+import 'package:natchofin/widgets/focusable_list_tile.dart';
+import 'package:natchofin/widgets/loading_indicator_box.dart';
+import 'package:natchofin/widgets/setting_tile.dart';
 import 'package:provider/provider.dart';
 
 import '../../test_helpers/io_fakes.dart';
@@ -64,7 +64,7 @@ void main() {
     resetSharedPreferencesForTest();
     SettingsService.resetForTesting();
     DownloadStorageService.resetForTesting();
-    temporaryDirectory = await Directory.systemTemp.createTemp('plezy_settings_screen_test_');
+    temporaryDirectory = await Directory.systemTemp.createTemp('natchofin_settings_screen_test_');
     PathProviderPlatform.instance = FakePathProvider(temporaryDirectory);
     TvDetectionService.debugSetAppleTVOverride(false);
     PlatformDetector.debugSetIsDesktopOSOverride(false);
@@ -127,7 +127,7 @@ void main() {
     expect(find.text(t.connections.addConnection), findsNothing);
   });
 
-  testWidgets('the services row speaks of HolyArrs, not of Plezy trackers', (tester) async {
+  testWidgets('the services row speaks of HolyArrs, not of Natchofin trackers', (tester) async {
     final harness = await _pumpSettingsScreen(tester);
     addTearDown(() => harness.dispose(tester));
 
@@ -289,7 +289,7 @@ void main() {
   });
 
   testWidgets('background downloads tile renders and opens the injected blocked status', (tester) async {
-    const channel = MethodChannel('com.plezy/device.settings-background-test');
+    const channel = MethodChannel('fr.natchofin/device.settings-background-test');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
       return switch (call.method) {
         'getBackgroundWorkSignals' => {

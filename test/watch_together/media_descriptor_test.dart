@@ -2,18 +2,18 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:openwatchparty/openwatchparty.dart' as owp;
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/media/media_part.dart';
-import 'package:plezy/media/media_server_client.dart';
-import 'package:plezy/media/media_version.dart';
-import 'package:plezy/services/jellyfin_api_cache.dart';
-import 'package:plezy/utils/external_ids.dart';
-import 'package:plezy/watch_together/models/watch_copy.dart';
-import 'package:plezy/watch_together/services/media_descriptor.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/media/media_part.dart';
+import 'package:natchofin/media/media_server_client.dart';
+import 'package:natchofin/media/media_version.dart';
+import 'package:natchofin/services/jellyfin_api_cache.dart';
+import 'package:natchofin/utils/external_ids.dart';
+import 'package:natchofin/watch_together/models/watch_copy.dart';
+import 'package:natchofin/watch_together/services/media_descriptor.dart';
 
 import '../test_helpers/backend_client_fixtures.dart';
 import '../test_helpers/http_fixtures.dart';
@@ -137,7 +137,7 @@ void main() {
         expect(media.durationMs, 8160000);
         expect(media.file?.name, 'The Matrix.mkv');
         expect(media.ext, {
-          plezyExtName: {'server': item.serverId, 'item': 'movie-1', 'version': 'src-1'},
+          natchofinExtName: {'server': item.serverId, 'item': 'movie-1', 'version': 'src-1'},
         });
       });
 
@@ -270,7 +270,7 @@ void main() {
       expect(media.durationMs, 7020000);
       expect(media.file, isNull);
       expect(media.ext, {
-        plezyExtName: {'server': 'fake-1', 'item': 'movie-1'},
+        natchofinExtName: {'server': 'fake-1', 'item': 'movie-1'},
       }, reason: 'an item without versions names no version');
     });
 
@@ -409,7 +409,7 @@ void main() {
     });
   });
 
-  group('plezyExt', () {
+  group('natchofinExt', () {
     owp.Media media(Map<String, Object?>? ext) =>
         owp.Media(kind: owp.MediaKind.movie, title: 'Alien', durationMs: 1, ext: ext);
 
@@ -422,7 +422,7 @@ void main() {
       );
       final described = await _describe(WatchCopy.of(item, item.mediaVersions!.single), _FakeClient());
       final received = owp.parseMedia(described.toJson());
-      expect(plezyExt(received), (server: 'fake-1', item: 'movie-1', version: 'v1'));
+      expect(natchofinExt(received), (server: 'fake-1', item: 'movie-1', version: 'v1'));
     });
 
     test('ignores hostile or foreign shapes', () {
@@ -432,33 +432,33 @@ void main() {
         {
           'com.example': {'server': 's', 'item': 'i'},
         },
-        {plezyExtName: 'server:item'},
+        {natchofinExtName: 'server:item'},
         {
-          plezyExtName: ['s', 'i'],
+          natchofinExtName: ['s', 'i'],
         },
         {
-          plezyExtName: {'server': 's'},
+          natchofinExtName: {'server': 's'},
         },
         {
-          plezyExtName: {'item': 'i'},
+          natchofinExtName: {'item': 'i'},
         },
         {
-          plezyExtName: {'server': '', 'item': 'i'},
+          natchofinExtName: {'server': '', 'item': 'i'},
         },
         {
-          plezyExtName: {'server': 's', 'item': ''},
+          natchofinExtName: {'server': 's', 'item': ''},
         },
         {
-          plezyExtName: {'server': 1, 'item': 'i'},
+          natchofinExtName: {'server': 1, 'item': 'i'},
         },
         {
-          plezyExtName: {
+          natchofinExtName: {
             'server': 's',
             'item': {'id': 'i'},
           },
         },
       ]) {
-        expect(plezyExt(media(ext)), isNull, reason: '$ext');
+        expect(natchofinExt(media(ext)), isNull, reason: '$ext');
       }
     });
 
@@ -471,9 +471,9 @@ void main() {
         {'id': 'v'},
       ]) {
         expect(
-          plezyExt(
+          natchofinExt(
             media({
-              plezyExtName: {'server': 's', 'item': 'i', 'version': version},
+              natchofinExtName: {'server': 's', 'item': 'i', 'version': version},
             }),
           ),
           (server: 's', item: 'i', version: null),

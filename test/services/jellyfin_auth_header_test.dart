@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/services/jellyfin_auth_header.dart';
-import 'package:plezy/utils/device_identity.dart';
+import 'package:natchofin/services/jellyfin_auth_header.dart';
+import 'package:natchofin/utils/device_identity.dart';
 
 /// Every field value Jellyfin reads back out of the header, mirroring the
 /// server's own parse: split on the top-level commas, strip the quotes, then
@@ -19,7 +19,7 @@ void main() {
   group('buildJellyfinAuthHeader', () {
     test('formats the SDK-style MediaBrowser header', () {
       final header = buildJellyfinAuthHeader(
-        clientName: 'Plezy',
+        clientName: 'Natchofin',
         clientVersion: '1.2.3',
         deviceName: 'Living Room TV',
         deviceId: 'dev-1',
@@ -27,16 +27,16 @@ void main() {
       );
       expect(
         header,
-        'MediaBrowser Client="Plezy", Device="Living%20Room%20TV", DeviceId="dev-1", Version="1.2.3", Token="tok"',
+        'MediaBrowser Client="Natchofin", Device="Living%20Room%20TV", DeviceId="dev-1", Version="1.2.3", Token="tok"',
       );
     });
 
     test('omits Token when access token is null or empty', () {
       for (final token in [null, '']) {
         final header = buildJellyfinAuthHeader(
-          clientName: 'Plezy',
+          clientName: 'Natchofin',
           clientVersion: '1.2.3',
-          deviceName: 'Plezy',
+          deviceName: 'Natchofin',
           deviceId: 'dev-1',
           accessToken: token,
         );
@@ -51,7 +51,7 @@ void main() {
     test('keeps a non-ASCII device name on the wire as ASCII the server decodes back', () {
       const deviceName = 'Bjørn stue-TV 客厅 📺';
       final header = buildJellyfinAuthHeader(
-        clientName: 'Plezy',
+        clientName: 'Natchofin',
         clientVersion: '2.10.0',
         deviceName: deviceName,
         deviceId: 'dev-1',
@@ -66,7 +66,7 @@ void main() {
     test('keeps a device name that would corrupt the header grammar intact', () {
       const deviceName = 'My "cool", TV = 1+2 100%';
       final header = buildJellyfinAuthHeader(
-        clientName: 'Plezy',
+        clientName: 'Natchofin',
         clientVersion: '1.2.3',
         deviceName: deviceName,
         deviceId: 'dev-1',
@@ -75,7 +75,7 @@ void main() {
 
       final parsed = parseAsJellyfinWould(header);
       expect(parsed['Device'], deviceName);
-      expect(parsed['Client'], 'Plezy');
+      expect(parsed['Client'], 'Natchofin');
       expect(parsed['DeviceId'], 'dev-1');
       expect(parsed['Version'], '1.2.3');
       expect(parsed['Token'], 'tok');
@@ -94,7 +94,7 @@ void main() {
 
     test('omits an empty device ID instead of emitting a malformed field', () {
       final header = buildJellyfinAuthHeader(
-        clientName: 'Plezy',
+        clientName: 'Natchofin',
         clientVersion: '1.2.3',
         deviceName: 'Living Room',
         deviceId: '',
@@ -163,7 +163,7 @@ void main() {
 
     test('falls back to the hardware model when the name lookup failed', () {
       // An Apple TV without a resolvable name should be listed as `Apple TV`,
-      // not as a second `Plezy` next to the client name.
+      // not as a second `Natchofin` next to the client name.
       const identity = DeviceIdentity(platform: 'tvOS', deviceModel: 'Apple TV', isTv: true);
       expect(jellyfinDeviceName(identity), 'Apple TV');
       expect(

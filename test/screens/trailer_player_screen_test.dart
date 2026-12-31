@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/mpv/models.dart';
-import 'package:plezy/mpv/player/player.dart';
-import 'package:plezy/mpv/player/player_streams.dart';
-import 'package:plezy/screens/trailer_player_screen.dart';
+import 'package:natchofin/mpv/models.dart';
+import 'package:natchofin/mpv/player/player.dart';
+import 'package:natchofin/mpv/player/player_streams.dart';
+import 'package:natchofin/screens/trailer_player_screen.dart';
 
 class _FakePlayer implements Player {
   final opened = <Media>[];

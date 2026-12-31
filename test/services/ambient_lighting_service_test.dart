@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:plezy/mpv/player/player.dart';
-import 'package:plezy/mpv/player/player_state.dart';
-import 'package:plezy/services/ambient_lighting_service.dart';
+import 'package:natchofin/mpv/player/player.dart';
+import 'package:natchofin/mpv/player/player_state.dart';
+import 'package:natchofin/services/ambient_lighting_service.dart';
 
 import '../test_helpers/io_fakes.dart';
 
@@ -16,7 +16,7 @@ void main() {
 
   setUp(() {
     originalPathProvider = PathProviderPlatform.instance;
-    temporaryRoot = Directory.systemTemp.createTempSync('plezy_ambient_test_');
+    temporaryRoot = Directory.systemTemp.createTempSync('natchofin_ambient_test_');
     PathProviderPlatform.instance = FakePathProvider(temporaryRoot);
   });
 

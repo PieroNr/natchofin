@@ -1018,7 +1018,7 @@
     "confirmAction": "Aktion bestätigen"
   },
   "profiles": {
-    "addPlezyProfile": "Natchofin-Profil hinzufügen",
+    "addNatchofinProfile": "Natchofin-Profil hinzufügen",
     "switchingProfile": "Profil wird gewechselt…",
     "deleteThisProfileTitle": "Dieses Profil löschen?",
     "deleteThisProfileMessage": "${displayName} entfernen. Verbindungen bleiben unberührt.",
@@ -1359,7 +1359,7 @@
     "repairSucceeded": "Speicher repariert",
     "repairNeedsRestart": "Speicher repariert – Neustart erforderlich",
     "restartRequiredBody": "Deine Daten wurden repariert, aber Natchofin muss neu starten, bevor es sie verwenden kann. Schließe Natchofin und öffne es erneut.",
-    "quitPlezy": "Natchofin beenden",
+    "quitNatchofin": "Natchofin beenden",
     "repairFailed": "Reparatur fehlgeschlagen",
     "repairKeptSignIns": "Deine Server und Profile sind weiterhin angemeldet.",
     "repairLostSignIns": "Der Schlüssel, der deine gespeicherten Anmeldungen schützt, konnte nicht wiederhergestellt werden. Du musst dich bei jedem Server und Profil erneut anmelden.",

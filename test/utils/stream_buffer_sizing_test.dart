@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/utils/stream_buffer_sizing.dart';
+import 'package:natchofin/utils/stream_buffer_sizing.dart';
 
 void main() {
   group('nextPowerOfTwo', () {
@@ -18,7 +18,7 @@ void main() {
     test('is true for a download in the app\'s own data directory on Android and iOS', () {
       expect(
         readsUncachedLocalFile(
-          'file:///data/user/0/com.edde746.plezy/app_flutter/downloads/Movie [1a2b3c4d].mkv',
+          'file:///data/user/0/fr.natchofin.app/app_flutter/downloads/Movie [1a2b3c4d].mkv',
           platform: TargetPlatform.android,
         ),
         isTrue,
@@ -47,12 +47,12 @@ void main() {
         isFalse,
       );
       expect(
-        readsUncachedLocalFile('file:///storage/1A2B-3C4D/Plezy/Movie.mkv', platform: TargetPlatform.android),
+        readsUncachedLocalFile('file:///storage/1A2B-3C4D/Natchofin/Movie.mkv', platform: TargetPlatform.android),
         isFalse,
       );
       expect(
         readsUncachedLocalFile(
-          'content://com.android.externalstorage.documents/tree/primary%3APlezy/document/primary%3APlezy%2FMovie.mkv',
+          'content://com.android.externalstorage.documents/tree/primary%3ANatchofin/document/primary%3ANatchofin%2FMovie.mkv',
           platform: TargetPlatform.android,
         ),
         isFalse,
@@ -78,7 +78,7 @@ void main() {
     test('is false on desktop, where a download folder may be a network mount', () {
       for (final platform in [TargetPlatform.macOS, TargetPlatform.windows, TargetPlatform.linux]) {
         expect(
-          readsUncachedLocalFile('file:///home/user/.local/share/plezy/downloads/Movie.mkv', platform: platform),
+          readsUncachedLocalFile('file:///home/user/.local/share/natchofin/downloads/Movie.mkv', platform: platform),
           isFalse,
         );
       }

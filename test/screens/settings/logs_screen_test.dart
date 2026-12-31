@@ -10,17 +10,17 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:logger/logger.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:plezy/branding.dart';
-import 'package:plezy/focus/focusable_action_bar.dart';
-import 'package:plezy/focus/input_mode_tracker.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/screens/settings/logs_screen.dart';
-import 'package:plezy/services/log_upload_service.dart';
-import 'package:plezy/services/startup_diagnostics.dart';
-import 'package:plezy/utils/app_logger.dart';
-import 'package:plezy/utils/media_server_http_client.dart';
-import 'package:plezy/utils/platform_detector.dart';
-import 'package:plezy/widgets/app_bar_back_button.dart';
+import 'package:natchofin/branding.dart';
+import 'package:natchofin/focus/focusable_action_bar.dart';
+import 'package:natchofin/focus/input_mode_tracker.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/screens/settings/logs_screen.dart';
+import 'package:natchofin/services/log_upload_service.dart';
+import 'package:natchofin/services/startup_diagnostics.dart';
+import 'package:natchofin/utils/app_logger.dart';
+import 'package:natchofin/utils/media_server_http_client.dart';
+import 'package:natchofin/utils/platform_detector.dart';
+import 'package:natchofin/widgets/app_bar_back_button.dart';
 
 void main() {
   setUpAll(() {
@@ -35,7 +35,7 @@ void main() {
     MemoryLogOutput.clearLogs();
   });
   test('log upload payload preserves the header and newest complete lines', () {
-    const header = 'Plezy test device\n---\n';
+    const header = 'Natchofin test device\n---\n';
     const logs = 'oldest line that should be removed\nmiddle line that should be removed\nnewest 🚀 line';
 
     final payload = constrainLogUploadPayload(header: header, logs: logs, maxBytes: 52);
@@ -55,15 +55,15 @@ void main() {
 
   testWidgets('long upload capability displays and copies at narrow width', (tester) async {
     // Natchofin : l'envoi vers ice.plezy.app est coupé.
-    if (!plezyHostedServicesEnabled) return;
+    if (!upstreamHostedServicesEnabled) return;
     const capability = 'abcdefghijklmnopqrstuvwxy';
     String? uploadedBody;
     http.Request? uploadedRequest;
     String? clipboardText;
 
     PackageInfo.setMockInitialValues(
-      appName: 'Plezy',
-      packageName: 'com.plezy.test',
+      appName: 'Natchofin',
+      packageName: 'fr.natchofin.test',
       version: '1.2.3',
       buildNumber: '45',
       buildSignature: '',
@@ -174,8 +174,8 @@ void main() {
 
     Future<void> pumpLogs(WidgetTester tester) async {
       PackageInfo.setMockInitialValues(
-        appName: 'Plezy',
-        packageName: 'com.plezy.test',
+        appName: 'Natchofin',
+        packageName: 'fr.natchofin.test',
         version: '2.11.0',
         buildNumber: '124',
         buildSignature: '',
@@ -228,7 +228,7 @@ void main() {
       // Gating these on the log buffer alone would show the record and then
       // refuse to let the user do anything with it.
       final bar = tester.widget<FocusableActionBar>(find.byType(FocusableActionBar));
-      for (final tooltip in [if (plezyHostedServicesEnabled) t.logs.uploadLogs, t.logs.copyLogs, t.logs.clearLogs]) {
+      for (final tooltip in [if (upstreamHostedServicesEnabled) t.logs.uploadLogs, t.logs.copyLogs, t.logs.clearLogs]) {
         final action = bar.actions.singleWhere((candidate) => candidate.tooltip == tooltip);
         expect(action.onPressed, isNotNull, reason: tooltip);
       }
@@ -240,8 +240,8 @@ void main() {
 
     setUp(() {
       PackageInfo.setMockInitialValues(
-        appName: 'Plezy',
-        packageName: 'com.plezy.test',
+        appName: 'Natchofin',
+        packageName: 'fr.natchofin.test',
         version: '1.2.3',
         buildNumber: '45',
         buildSignature: '',
@@ -504,8 +504,8 @@ void main() {
       await TvDetectionService.getInstance(forceTv: true);
       TvDetectionService.setForceTVSync(true);
       PackageInfo.setMockInitialValues(
-        appName: 'Plezy',
-        packageName: 'com.plezy.test',
+        appName: 'Natchofin',
+        packageName: 'fr.natchofin.test',
         version: '1.2.3',
         buildNumber: '45',
         buildSignature: '',

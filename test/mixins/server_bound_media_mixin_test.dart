@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
-import 'package:plezy/media/ids.dart';
+import 'package:natchofin/media/ids.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/mixins/server_bound_media_mixin.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/mixins/server_bound_media_mixin.dart';
 import '../test_helpers/media_items.dart';
 
 /// Probe widget exposing the mixin's surface so tests can read its getters

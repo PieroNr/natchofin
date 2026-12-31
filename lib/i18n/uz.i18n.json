@@ -1018,7 +1018,7 @@
     "confirmAction": "Harakatni tasdiqlash"
   },
   "profiles": {
-    "addPlezyProfile": "Natchofin profilini qoʻshish",
+    "addNatchofinProfile": "Natchofin profilini qoʻshish",
     "switchingProfile": "Profil almashtirilmoqda…",
     "deleteThisProfileTitle": "Ushbu profil oʻchirilsinmi?",
     "deleteThisProfileMessage": "${displayName} oʻchiriladi. Ulanishlarga taʼsir qilmaydi.",
@@ -1359,7 +1359,7 @@
     "repairSucceeded": "Saqlash tiklandi",
     "repairNeedsRestart": "Saqlash tiklandi — qayta ishga tushirish kerak",
     "restartRequiredBody": "Maʼlumotlaringiz tiklandi, lekin Natchofin ulardan foydalanishi uchun yangidan ishga tushishi kerak. Natchofin-ni yoping va qayta oching.",
-    "quitPlezy": "Natchofin-dan chiqish",
+    "quitNatchofin": "Natchofin-dan chiqish",
     "repairFailed": "Tiklash amalga oshmadi",
     "repairKeptSignIns": "Serverlaringiz va profillaringiz hali ham tizimga kirgan.",
     "repairLostSignIns": "Saqlangan kirish maʼlumotlaringizni himoya qiluvchi kalitni tiklab boʻlmadi. Har bir server va profilga qaytadan kirishingiz kerak boʻladi.",

@@ -28,17 +28,17 @@ class MpvPlayerPlugin: NSObject, FlutterPlugin, FlutterStreamHandler, MpvPluginS
 
   static func register(with registrar: FlutterPluginRegistrar) {
     let methodChannel = FlutterMethodChannel(
-      name: "com.plezy/mpv_player",
+      name: "fr.natchofin/mpv_player",
       binaryMessenger: registrar.messenger
     )
 
     let eventChannel = FlutterEventChannel(
-      name: "com.plezy/mpv_player/events",
+      name: "fr.natchofin/mpv_player/events",
       binaryMessenger: registrar.messenger
     )
 
     let pipChannel = FlutterMethodChannel(
-      name: "com.plezy/pip",
+      name: "fr.natchofin/pip",
       binaryMessenger: registrar.messenger
     )
 

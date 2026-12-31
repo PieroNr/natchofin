@@ -1018,7 +1018,7 @@
     "confirmAction": "Əməliyyatı təsdiqlə"
   },
   "profiles": {
-    "addPlezyProfile": "Natchofin profili əlavə et",
+    "addNatchofinProfile": "Natchofin profili əlavə et",
     "switchingProfile": "Profil dəyişdirilir…",
     "deleteThisProfileTitle": "Bu profil silinsin?",
     "deleteThisProfileMessage": "${displayName} silinəcək. Qoşulmalar təsirlənmir.",
@@ -1359,7 +1359,7 @@
     "repairSucceeded": "Yaddaş təmir edildi",
     "repairNeedsRestart": "Yaddaş təmir edildi — yenidən başlatma tələb olunur",
     "restartRequiredBody": "Məlumatlarınız təmir edildi, lakin Natchofin ondan istifadə etmək üçün yenidən başlamalıdır. Natchofin-ni bağlayın və yenidən açın.",
-    "quitPlezy": "Natchofin-dən çıx",
+    "quitNatchofin": "Natchofin-dən çıx",
     "repairFailed": "Təmir uğursuz oldu",
     "repairKeptSignIns": "Serverləriniz və profilləriniz hələ də daxil olub.",
     "repairLostSignIns": "Saxlanmış daxil olmalarınızı qoruyan açar bərpa edilə bilmədi. Hər serverə və profilə yenidən daxil olmalı olacaqsınız.",

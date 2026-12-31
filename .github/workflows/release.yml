@@ -13,7 +13,7 @@ permissions:
 
 env:
   FLUTTER_VERSION: "3.50.1"
-  # Le moteur Windows modifié de Plezy (vidéo mpv sous l'interface) n'existe
+  # Le moteur Windows modifié de Natchofin (vidéo mpv sous l'interface) n'existe
   # qu'en 3.47.1 : windows/tool/install-patched-engine.ps1.
   FLUTTER_WINDOWS_VERSION: "3.47.1"
 

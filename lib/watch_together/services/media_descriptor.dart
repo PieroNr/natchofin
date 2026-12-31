@@ -9,12 +9,12 @@ import '../../utils/app_logger.dart';
 import '../../utils/external_ids.dart';
 import '../models/watch_copy.dart';
 
-/// Plezy's `ext` member (SPEC.md §10): reverse-DNS, owned by Plezy. It names
+/// Natchofin's `ext` member (SPEC.md §10): reverse-DNS, owned by Natchofin. It names
 /// the server, item and version the host shared, so a guest who reaches the
 /// same server opens that exact file. Other apps ignore it.
-const String plezyExtName = 'app.plezy';
+const String natchofinExtName = 'app.natchofin';
 
-/// How a Plezy item is described to a room. Movies and episodes carry their
+/// How a Natchofin item is described to a room. Movies and episodes carry their
 /// catalogue identity and match on any server and in any OWP app; every other
 /// video (Plex clips, home videos, Jellyfin/Emby `Video` items) goes out as a
 /// `video` without IDs, which only participants on the same server, or with a
@@ -55,7 +55,7 @@ Future<({owp.Media? media, DescribeFailure? failure})> describeCopy(
   if (kind == owp.MediaKind.episode) series = await _seriesOf(client, item);
 
   final ext = <String, Object?>{
-    plezyExtName: {
+    natchofinExtName: {
       'server': copy.serverId,
       'item': copy.itemId,
       if (copy.versionId.isNotEmpty) 'version': copy.versionId,
@@ -201,10 +201,10 @@ owp.Media _withFile(owp.Media media, owp.MediaFile? file) => owp.Media(
   ext: media.ext,
 );
 
-/// The `app.plezy` member of a received descriptor, when it is Plezy's shape.
+/// The `app.natchofin` member of a received descriptor, when it is Natchofin's shape.
 /// Untrusted (SDK.md §9.7): only ever used to look up this user's own servers.
-({String server, String item, String? version})? plezyExt(owp.Media media) {
-  final member = media.ext?[plezyExtName];
+({String server, String item, String? version})? natchofinExt(owp.Media media) {
+  final member = media.ext?[natchofinExtName];
   if (member is! Map) return null;
   final server = member['server'];
   final item = member['item'];

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/navigation/navigation_tabs.dart';
-import 'package:plezy/utils/platform_detector.dart';
+import 'package:natchofin/navigation/navigation_tabs.dart';
+import 'package:natchofin/utils/platform_detector.dart';
 
 void main() {
   group('NavigationTab.resolveDefaultTab', () {

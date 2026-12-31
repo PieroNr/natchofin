@@ -84,7 +84,7 @@ enum ShelfSourceStore {
   /// into RunnerTests without TopShelfProvider.swift).
   static let schemaVersion = 3
   static let appGroupIdentifier = "group.fr.natchofin.app"
-  static let sourcesKey = "PlezySystemShelfSources"
+  static let sourcesKey = "NatchofinSystemShelfSources"
   static let tokenKeychainService = "fr.natchofin.app.systemshelf.tokens"
   static let defaultMaxItems = 20
   static let maxItemsLimit = 20

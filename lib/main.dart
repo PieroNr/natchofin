@@ -148,7 +148,7 @@ void _registerTvosPlatformPlugins() {
 }
 
 void main() {
-  final binding = PlezyWidgetsBinding.ensureInitialized();
+  final binding = NatchofinWidgetsBinding.ensureInitialized();
   if (agentControlEnabled) AgentControlService.instance.register();
   AndroidExitDiagnostics.markStartupPhase(AndroidStartupPhase.dartMain);
   // Keep the accessibility tree available to Maestro and other UI automation
@@ -194,7 +194,7 @@ void _bootstrapApp() {
       darkTheme: monoTheme(MonoPalette.dark),
       resolveTheme: _resolveStartupTheme,
       // Android runs the Flutter surface in transparent mode over a window
-      // whose background PlezyActivity already restored, so the loading frame
+      // whose background NatchofinActivity already restored, so the loading frame
       // can leave the launch screen on display. Every other platform composites
       // opaquely and has nothing behind Flutter worth showing.
       transparentWhileLoading: Platform.isAndroid,
@@ -280,7 +280,7 @@ Future<_StartupDependencies> _initializeApplication() async {
   if (_enableSentry) {
     // Crash reporting is observability: it must never veto the launch it
     // exists to report on. `Sentry.init` runs its integrations eagerly, so an
-    // integration throwing used to fail the gate before any Plezy code ran.
+    // integration throwing used to fail the gate before any Natchofin code ran.
     //
     // Deliberately no `appRunner`. On every non-web platform `Sentry.init`
     // reduces it to `await appRunner()` after the integrations — error capture
@@ -332,9 +332,9 @@ Future<_StartupDependencies> _initializeApplication() async {
 /// `GIT_COMMIT`, so resolve that first and only pay the platform read — inside
 /// a guard — when there is no commit to use.
 String _sentryRelease() {
-  if (gitCommit.length >= 7) return 'plezy@${gitCommit.substring(0, 7)}';
-  if (gitCommit.isNotEmpty) return 'plezy@$gitCommit';
-  return 'plezy@unknown';
+  if (gitCommit.length >= 7) return 'natchofin@${gitCommit.substring(0, 7)}';
+  if (gitCommit.isNotEmpty) return 'natchofin@$gitCommit';
+  return 'natchofin@unknown';
 }
 
 Future<String?> _sentryNativeDatabasePath() async {
@@ -689,7 +689,7 @@ class StartupBootstrap<T> extends StatefulWidget {
   /// background, so the loading frame must not cover it.
   ///
   /// True only on Android, where `TransparencyMode.transparent` lets the
-  /// window decor show through and `PlezyActivity` has already restored the
+  /// window decor show through and `NatchofinActivity` has already restored the
   /// persisted launch colour.
   final bool transparentWhileLoading;
 
@@ -1081,7 +1081,7 @@ Future<void> _logEnvironmentDiagnostics() async {
   final commitSuffix = gitCommit.isNotEmpty ? ' (${gitCommit.substring(0, 7)})' : '';
   String renderer = '';
   if (Platform.isAndroid) {
-    final rendererName = await const MethodChannel('com.plezy/theme').invokeMethod<String>('getRenderer');
+    final rendererName = await const MethodChannel('fr.natchofin/theme').invokeMethod<String>('getRenderer');
     renderer = ' [$rendererName]';
     await Future.sync(() => Sentry.configureScope((scope) => scope.setTag('renderer', rendererName ?? 'unknown')));
   }
@@ -1191,7 +1191,7 @@ FutureOr<SentryEvent?> _beforeSend(SentryEvent event, Hint _) {
   return event;
 }
 
-/// Registers notices for code Plezy ships outside its pub packages.
+/// Registers notices for code Natchofin ships outside its pub packages.
 ///
 /// Runs in [main], before `SentryFlutter.init`, and must stay ahead of every
 /// [LicenseRegistry.licenses] reader. Sentry's event enricher walks the
@@ -2470,7 +2470,7 @@ class _SetupScreenState extends State<SetupScreen> with MountedSetStateMixin {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset('assets/plezy_adaptive_foreground.svg', width: 160, height: 160),
+                  SvgPicture.asset('assets/natchofin_adaptive_foreground.svg', width: 160, height: 160),
                   _buildStatusText(context),
                   const SizedBox(height: 16),
                   Center(
@@ -2493,7 +2493,7 @@ class _SetupScreenState extends State<SetupScreen> with MountedSetStateMixin {
       color: Theme.of(context).scaffoldBackgroundColor,
       child: Stack(
         children: [
-          Center(child: SvgPicture.asset('assets/plezy_adaptive_foreground.svg', width: 288, height: 288)),
+          Center(child: SvgPicture.asset('assets/natchofin_adaptive_foreground.svg', width: 288, height: 288)),
           Positioned(left: 0, right: 0, bottom: height * 0.5 - 170, child: _buildStatusText(context)),
           Positioned(
             left: 0,

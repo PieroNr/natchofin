@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/services/apk_updater.dart';
+import 'package:natchofin/services/apk_updater.dart';
 
 void main() {
   final release = [

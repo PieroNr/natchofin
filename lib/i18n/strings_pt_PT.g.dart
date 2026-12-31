@@ -1163,7 +1163,7 @@ class _Translations$profiles$pt_PT extends Translations$profiles$pt {
 	final TranslationsPtPt _root; // ignore: unused_field
 
 	// Translations
-	@override String get addPlezyProfile => 'Adicionar perfil Natchofin';
+	@override String get addNatchofinProfile => 'Adicionar perfil Natchofin';
 	@override String get switchingProfile => 'A mudar de perfil…';
 	@override String get deleteThisProfileTitle => 'Eliminar este perfil?';
 	@override String deleteThisProfileMessage({required Object displayName}) => 'Remover ${displayName}. As ligações não serão afetadas.';
@@ -1453,7 +1453,7 @@ class _Translations$startup$pt_PT extends Translations$startup$pt {
 	@override String get repairSucceeded => 'Armazenamento reparado';
 	@override String get repairNeedsRestart => 'Armazenamento reparado — reinício necessário';
 	@override String get restartRequiredBody => 'Os seus dados foram reparados, mas o Natchofin tem de iniciar do zero antes de os usar. Feche o Natchofin e abra-o novamente.';
-	@override String get quitPlezy => 'Sair do Natchofin';
+	@override String get quitNatchofin => 'Sair do Natchofin';
 	@override String get repairFailed => 'Falha na reparação';
 	@override String get repairKeptSignIns => 'Os seus servidores e perfis ainda estão ligados.';
 	@override String get repairLostSignIns => 'A chave que protege os seus inícios de sessão guardados não pôde ser recuperada. Terá de iniciar sessão novamente em todos os servidores e perfis.';
@@ -4179,7 +4179,7 @@ extension on TranslationsPtPt {
 			'mpvConfig.removeLine' => 'Remover linha',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context e gpu-api são ignorados no Linux: o vídeo incorporado é sempre renderizado via vo=libmpv no plano de vídeo, e gpu-next (necessário para shaders de computação como ArtCNN) não pode ser executado incorporado.',
 			'dialog.confirmAction' => 'Confirmar ação',
-			'profiles.addPlezyProfile' => 'Adicionar perfil Natchofin',
+			'profiles.addNatchofinProfile' => 'Adicionar perfil Natchofin',
 			'profiles.switchingProfile' => 'A mudar de perfil…',
 			'profiles.deleteThisProfileTitle' => 'Eliminar este perfil?',
 			'profiles.deleteThisProfileMessage' => ({required Object displayName}) => 'Remover ${displayName}. As ligações não serão afetadas.',
@@ -4477,7 +4477,7 @@ extension on TranslationsPtPt {
 			'startup.repairSucceeded' => 'Armazenamento reparado',
 			'startup.repairNeedsRestart' => 'Armazenamento reparado — reinício necessário',
 			'startup.restartRequiredBody' => 'Os seus dados foram reparados, mas o Natchofin tem de iniciar do zero antes de os usar. Feche o Natchofin e abra-o novamente.',
-			'startup.quitPlezy' => 'Sair do Natchofin',
+			'startup.quitNatchofin' => 'Sair do Natchofin',
 			'startup.repairFailed' => 'Falha na reparação',
 			'startup.repairKeptSignIns' => 'Os seus servidores e perfis ainda estão ligados.',
 			'startup.repairLostSignIns' => 'A chave que protege os seus inícios de sessão guardados não pôde ser recuperada. Terá de iniciar sessão novamente em todos os servidores e perfis.',

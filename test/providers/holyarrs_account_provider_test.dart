@@ -2,10 +2,10 @@ import 'package:http/http.dart' as http;
 import 'dart:async';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/providers/holyarrs_account_provider.dart';
-import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
-import 'package:plezy/services/holyarrs/holyarrs_image_auth.dart';
-import 'package:plezy/services/holyarrs/holyarrs_session_store.dart';
+import 'package:natchofin/providers/holyarrs_account_provider.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_auth_service.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_image_auth.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_session_store.dart';
 
 import '../services/holyarrs/holyarrs_test_server.dart';
 

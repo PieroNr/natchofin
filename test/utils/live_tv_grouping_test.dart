@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/models/livetv_channel.dart';
-import 'package:plezy/utils/live_tv_grouping.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/models/livetv_channel.dart';
+import 'package:natchofin/utils/live_tv_grouping.dart';
 
 LiveTvChannel _channel({
   required String key,

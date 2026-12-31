@@ -5,18 +5,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/mpv/mpv.dart';
-import 'package:plezy/providers/playback_state_provider.dart';
-import 'package:plezy/services/device_adjustment_service.dart';
-import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/services/video_volume_controller.dart';
-import 'package:plezy/utils/platform_detector.dart';
-import 'package:plezy/watch_together/providers/watch_together_provider.dart';
-import 'package:plezy/widgets/video_controls/player_chrome_controller.dart';
-import 'package:plezy/widgets/video_controls/video_controls.dart';
-import 'package:plezy/widgets/video_controls/widgets/player_toast_indicator.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/mpv/mpv.dart';
+import 'package:natchofin/providers/playback_state_provider.dart';
+import 'package:natchofin/services/device_adjustment_service.dart';
+import 'package:natchofin/services/settings_service.dart';
+import 'package:natchofin/services/video_volume_controller.dart';
+import 'package:natchofin/utils/platform_detector.dart';
+import 'package:natchofin/watch_together/providers/watch_together_provider.dart';
+import 'package:natchofin/widgets/video_controls/player_chrome_controller.dart';
+import 'package:natchofin/widgets/video_controls/video_controls.dart';
+import 'package:natchofin/widgets/video_controls/widgets/player_toast_indicator.dart';
 
 import '../test_helpers/media_items.dart';
 import '../test_helpers/prefs.dart';
@@ -31,7 +31,7 @@ import '../test_helpers/theme.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const adjustmentChannel = MethodChannel('com.plezy/device_adjustment');
+  const adjustmentChannel = MethodChannel('fr.natchofin/device_adjustment');
 
   late _RecordingPlayer player;
   late PlayerChromeController chrome;

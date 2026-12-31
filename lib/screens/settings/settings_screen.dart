@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:plezy/widgets/app_icon.dart';
+import 'package:natchofin/widgets/app_icon.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -339,7 +339,7 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
         ];
         final holyArrs = context.watch<HolyArrsAccountProvider?>();
         final holyArrsName = holyArrs?.status == HolyArrsAccountStatus.signedIn ? holyArrs?.displayName : null;
-        final subtitle = !plezyHostedServicesEnabled
+        final subtitle = !upstreamHostedServicesEnabled
             ? (holyArrsName != null ? t.holyarrs.signedInAs(name: holyArrsName) : t.holyarrs.servicesSubtitle)
             : connectedNames.isEmpty
             ? t.settings.servicesDescription

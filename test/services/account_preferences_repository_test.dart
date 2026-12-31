@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/media/account_preferences.dart';
-import 'package:plezy/media/account_preferences_source.dart';
-import 'package:plezy/media/account_ref.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_server_user_profile.dart';
-import 'package:plezy/models/jellyfin/jellyfin_account_preferences.dart';
-import 'package:plezy/services/account_preferences_repository.dart';
+import 'package:natchofin/media/account_preferences.dart';
+import 'package:natchofin/media/account_preferences_source.dart';
+import 'package:natchofin/media/account_ref.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_server_user_profile.dart';
+import 'package:natchofin/models/jellyfin/jellyfin_account_preferences.dart';
+import 'package:natchofin/services/account_preferences_repository.dart';
 
 void main() {
   const ref = AccountRef.mediaBrowser(backend: MediaBackend.jellyfin, connectionId: 'machine/parent');

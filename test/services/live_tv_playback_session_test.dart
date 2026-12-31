@@ -6,15 +6,15 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:plezy/connection/connection.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/exceptions/media_server_exceptions.dart';
-import 'package:plezy/media/live_tv_support.dart';
-import 'package:plezy/media/media_source_info.dart';
-import 'package:plezy/services/jellyfin_client.dart';
-import 'package:plezy/services/playback_initialization_types.dart';
-import 'package:plezy/models/transcode_quality_preset.dart';
-import 'package:plezy/utils/media_server_timeouts.dart';
+import 'package:natchofin/connection/connection.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/exceptions/media_server_exceptions.dart';
+import 'package:natchofin/media/live_tv_support.dart';
+import 'package:natchofin/media/media_source_info.dart';
+import 'package:natchofin/services/jellyfin_client.dart';
+import 'package:natchofin/services/playback_initialization_types.dart';
+import 'package:natchofin/models/transcode_quality_preset.dart';
+import 'package:natchofin/utils/media_server_timeouts.dart';
 import '../test_helpers/backend_client_fixtures.dart';
 import '../test_helpers/http_fixtures.dart';
 
@@ -480,7 +480,7 @@ void main() {
       final deviceProfile = body['DeviceProfile'] as Map<String, dynamic>;
       expect(body['EnableDirectPlay'], isTrue);
       expect(body['EnableDirectStream'], isTrue);
-      // Original uses Plezy's normal high negotiation ceiling. 100 Mbps is
+      // Original uses Natchofin's normal high negotiation ceiling. 100 Mbps is
       // above MediaBrowser's 40 Mbps unknown-live estimate and prevents an
       // omitted DeviceProfile value from falling back to 8 Mbps server-side.
       expect(request.url.queryParameters['MaxStreamingBitrate'], '100000000');

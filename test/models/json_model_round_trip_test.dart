@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/models/companion_remote/remote_command.dart';
-import 'package:plezy/models/mpv_config_models.dart';
-import 'package:plezy/models/trakt/trakt_ids.dart';
-import 'package:plezy/watch_together/services/recent_rooms_service.dart';
+import 'package:natchofin/models/companion_remote/remote_command.dart';
+import 'package:natchofin/models/mpv_config_models.dart';
+import 'package:natchofin/models/trakt/trakt_ids.dart';
+import 'package:natchofin/watch_together/services/recent_rooms_service.dart';
 
 void main() {
   group('JSON model round trips', () {

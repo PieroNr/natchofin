@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/services/remote_play/remote_play.dart';
+import 'package:natchofin/services/remote_play/remote_play.dart';
 
 void main() {
   group('ordres reçus par la télé', () {

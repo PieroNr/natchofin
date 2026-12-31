@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/models/catalog/catalog_metadata.dart';
-import 'package:plezy/services/catalog/holyarrs_catalog_source.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/models/catalog/catalog_metadata.dart';
+import 'package:natchofin/services/catalog/holyarrs_catalog_source.dart';
 
 void main() {
   test('suggestions keep movies and shows from two characters, with their state', () async {

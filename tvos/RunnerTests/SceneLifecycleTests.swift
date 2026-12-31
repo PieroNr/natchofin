@@ -21,11 +21,11 @@ final class SceneLifecycleTests: XCTestCase {
     XCTAssertEqual(configuration["UISceneStoryboardFile"] as? String, "Main")
   }
 
-  func testEveryPlezyLinkIsForwardedVerbatim() throws {
+  func testEveryNatchofinLinkIsForwardedVerbatim() throws {
     let links = [
       "natchofin://open",
       "natchofin://open?profile=Kids%20Room",
-      "natchofin://play?content_id=plezy_server_item",
+      "natchofin://play?content_id=natchofin_server_item",
       "natchofin://play?server=abc123&id=42&mode=shuffle&profile=p1",
       "natchofin://play?type=show&tvdb=81189&mode=next",
       "natchofin://live?channel=5.1&server=abc123&start=beginning",
@@ -43,11 +43,11 @@ final class SceneLifecycleTests: XCTestCase {
 
   func testOtherSchemesAreNotForwarded() throws {
     let others = [
-      "https://example.com/play?content_id=plezy_server_item",
+      "https://example.com/play?content_id=natchofin_server_item",
       "plezy://play?server=abc123&id=42",
       "plezyx://play?server=abc123&id=42",
-      "vlc-x-callback://x-callback-url/stream?url=plezy%3A%2F%2Fplay",
-      "file:///tmp/plezy",
+      "vlc-x-callback://x-callback-url/stream?url=natchofin%3A%2F%2Fplay",
+      "file:///tmp/natchofin",
     ]
     for other in others {
       let url = try XCTUnwrap(URL(string: other))
@@ -58,7 +58,7 @@ final class SceneLifecycleTests: XCTestCase {
   func testSceneURLRoutingReportsAcceptedURLAndVisitsEveryContext() {
     let urls = [
       URL(string: "https://example.com/first")!,
-      URL(string: "natchofin://play?content_id=plezy_server_item")!,
+      URL(string: "natchofin://play?content_id=natchofin_server_item")!,
       URL(string: "https://example.com/last")!,
     ]
     var visited: [URL] = []

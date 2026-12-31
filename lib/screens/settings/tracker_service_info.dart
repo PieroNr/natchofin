@@ -61,7 +61,7 @@ class TrackerServiceInfo {
 
   /// Display order shared by every list. Built per call because [displayName]
   /// reads the active locale.
-  static List<TrackerServiceInfo> get all => !plezyHostedServicesEnabled
+  static List<TrackerServiceInfo> get all => !upstreamHostedServicesEnabled
       ? const []
       : [
           TrackerServiceInfo(

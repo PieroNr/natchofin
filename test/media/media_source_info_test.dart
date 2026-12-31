@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/media/chapter_marker_classifier.dart';
-import 'package:plezy/media/media_source_info.dart';
-import 'package:plezy/utils/track_label_builder.dart';
+import 'package:natchofin/media/chapter_marker_classifier.dart';
+import 'package:natchofin/media/media_source_info.dart';
+import 'package:natchofin/utils/track_label_builder.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

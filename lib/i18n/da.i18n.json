@@ -1018,7 +1018,7 @@
     "confirmAction": "Bekræft handling"
   },
   "profiles": {
-    "addPlezyProfile": "Tilføj Natchofin-profil",
+    "addNatchofinProfile": "Tilføj Natchofin-profil",
     "switchingProfile": "Skifter profil…",
     "deleteThisProfileTitle": "Slet denne profil?",
     "deleteThisProfileMessage": "Fjern ${displayName}. Forbindelser påvirkes ikke.",
@@ -1359,7 +1359,7 @@
     "repairSucceeded": "Lager repareret",
     "repairNeedsRestart": "Lager repareret — genstart påkrævet",
     "restartRequiredBody": "Dine data er blevet repareret, men Natchofin skal starte på ny, før det kan bruge dem. Luk Natchofin, og åbn det igen.",
-    "quitPlezy": "Afslut Natchofin",
+    "quitNatchofin": "Afslut Natchofin",
     "repairFailed": "Reparation mislykkedes",
     "repairKeptSignIns": "Dine servere og profiler er stadig logget ind.",
     "repairLostSignIns": "Nøglen, der beskytter dine gemte loginoplysninger, kunne ikke gendannes. Du skal logge ind på alle servere og profiler igen.",

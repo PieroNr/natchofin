@@ -1,18 +1,18 @@
 import 'package:drift/native.dart';
-import 'package:plezy/media/ids.dart';
+import 'package:natchofin/media/ids.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_part.dart';
-import 'package:plezy/media/media_part_timeline.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/media/media_server_client.dart';
-import 'package:plezy/services/external_player_service.dart';
-import 'package:plezy/services/deep_links/deep_link.dart';
-import 'package:plezy/services/jellyfin_api_cache.dart';
-import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/services/offline_watch_sync_service.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_part.dart';
+import 'package:natchofin/media/media_part_timeline.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/media/media_server_client.dart';
+import 'package:natchofin/services/external_player_service.dart';
+import 'package:natchofin/services/deep_links/deep_link.dart';
+import 'package:natchofin/services/jellyfin_api_cache.dart';
+import 'package:natchofin/services/multi_server_manager.dart';
+import 'package:natchofin/services/offline_watch_sync_service.dart';
 import '../test_helpers/media_items.dart';
 import '../test_helpers/playback_report_fakes.dart';
 
@@ -389,7 +389,7 @@ void main() {
       }
     });
 
-    test('other plezy links are not callbacks', () async {
+    test('other natchofin links are not callbacks', () async {
       expect(await ExternalPlayerService.handleCallbackUrl(Uri.parse('natchofin://live?channel=4.1')), isFalse);
     });
 

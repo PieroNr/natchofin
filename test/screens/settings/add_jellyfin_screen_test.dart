@@ -7,33 +7,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:plezy/branding.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/providers/holyarrs_account_provider.dart';
-import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
-import 'package:plezy/services/holyarrs/holyarrs_session.dart';
-import 'package:plezy/services/holyarrs/holyarrs_session_store.dart';
-import 'package:plezy/connection/connection.dart';
-import 'package:plezy/connection/connection_registry.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/focus/input_mode_tracker.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/media/media_browser_dialect.dart';
-import 'package:plezy/profiles/active_profile_binder.dart';
-import 'package:plezy/profiles/active_profile_provider.dart';
-import 'package:plezy/profiles/profile.dart';
-import 'package:plezy/profiles/profile_connection.dart';
-import 'package:plezy/profiles/profile_connection_registry.dart';
-import 'package:plezy/profiles/profile_registry.dart';
-import 'package:plezy/providers/multi_server_provider.dart';
-import 'package:plezy/screens/settings/add_jellyfin_screen.dart';
-import 'package:plezy/services/jellyfin_auth_service.dart';
-import 'package:plezy/services/credential_vault.dart';
-import 'package:plezy/services/jellyfin_lan_discovery_service.dart';
-import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/services/storage_service.dart';
-import 'package:plezy/theme/mono_theme.dart';
-import 'package:plezy/utils/platform_detector.dart';
+import 'package:natchofin/branding.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/providers/holyarrs_account_provider.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_auth_service.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_session.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_session_store.dart';
+import 'package:natchofin/connection/connection.dart';
+import 'package:natchofin/connection/connection_registry.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/focus/input_mode_tracker.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/media/media_browser_dialect.dart';
+import 'package:natchofin/profiles/active_profile_binder.dart';
+import 'package:natchofin/profiles/active_profile_provider.dart';
+import 'package:natchofin/profiles/profile.dart';
+import 'package:natchofin/profiles/profile_connection.dart';
+import 'package:natchofin/profiles/profile_connection_registry.dart';
+import 'package:natchofin/profiles/profile_registry.dart';
+import 'package:natchofin/providers/multi_server_provider.dart';
+import 'package:natchofin/screens/settings/add_jellyfin_screen.dart';
+import 'package:natchofin/services/jellyfin_auth_service.dart';
+import 'package:natchofin/services/credential_vault.dart';
+import 'package:natchofin/services/jellyfin_lan_discovery_service.dart';
+import 'package:natchofin/services/multi_server_manager.dart';
+import 'package:natchofin/services/storage_service.dart';
+import 'package:natchofin/theme/mono_theme.dart';
+import 'package:natchofin/utils/platform_detector.dart';
 import 'package:provider/provider.dart';
 
 import '../../test_helpers/multi_server_fixtures.dart';
@@ -48,7 +48,7 @@ Widget _testApp(Widget home) => MaterialApp(theme: monoTheme(MonoPalette.dark), 
 
 JellyfinConnectionAuthService _jellyfinAuthService({bool quickConnectEnabled = false, Duration? initiateDelay}) {
   return JellyfinConnectionAuthService(
-    clientName: 'Plezy',
+    clientName: 'Natchofin',
     clientVersion: 'test',
     deviceName: 'TestDevice',
     testHttpClientFactory: () => MockClient((request) async {
@@ -83,7 +83,7 @@ JellyfinConnectionAuthService _jellyfinAuthService({bool quickConnectEnabled = f
 
 JellyfinConnectionAuthService _jellyfinAuthServiceForBareHost() {
   return JellyfinConnectionAuthService(
-    clientName: 'Plezy',
+    clientName: 'Natchofin',
     clientVersion: 'test',
     deviceName: 'TestDevice',
     testHttpClientFactory: () => MockClient((request) async {
@@ -116,7 +116,7 @@ JellyfinConnectionAuthService _successfulAuthService({required bool quickConnect
   };
 
   return JellyfinConnectionAuthService(
-    clientName: 'Plezy',
+    clientName: 'Natchofin',
     clientVersion: 'test',
     deviceName: 'Opaque Device',
     testHttpClientFactory: () => MockClient((request) async {

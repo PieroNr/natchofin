@@ -2889,7 +2889,7 @@ class Translations$profiles$en {
 	// Translations
 
 	/// en: 'Add Natchofin profile'
-	String get addPlezyProfile => 'Add Natchofin profile';
+	String get addNatchofinProfile => 'Add Natchofin profile';
 
 	/// en: 'Switching profile…'
 	String get switchingProfile => 'Switching profile…';
@@ -3614,7 +3614,7 @@ class Translations$startup$en {
 	String get restartRequiredBody => 'Your data was repaired, but Natchofin has to start fresh before it can use it. Close Natchofin and open it again.';
 
 	/// en: 'Quit Natchofin'
-	String get quitPlezy => 'Quit Natchofin';
+	String get quitNatchofin => 'Quit Natchofin';
 
 	/// en: 'Repair failed'
 	String get repairFailed => 'Repair failed';
@@ -8939,7 +8939,7 @@ extension on Translations {
 			'mpvConfig.removeLine' => 'Remove line',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context and gpu-api are ignored on Linux: embedded video always renders through vo=libmpv on the video plane, and gpu-next (which compute shaders like ArtCNN need) cannot run embedded.',
 			'dialog.confirmAction' => 'Confirm Action',
-			'profiles.addPlezyProfile' => 'Add Natchofin profile',
+			'profiles.addNatchofinProfile' => 'Add Natchofin profile',
 			'profiles.switchingProfile' => 'Switching profile…',
 			'profiles.deleteThisProfileTitle' => 'Delete this profile?',
 			'profiles.deleteThisProfileMessage' => ({required Object displayName}) => 'Remove ${displayName}. Connections aren\'t affected.',
@@ -9250,7 +9250,7 @@ extension on Translations {
 			'startup.repairSucceeded' => 'Storage repaired',
 			'startup.repairNeedsRestart' => 'Storage repaired — restart required',
 			'startup.restartRequiredBody' => 'Your data was repaired, but Natchofin has to start fresh before it can use it. Close Natchofin and open it again.',
-			'startup.quitPlezy' => 'Quit Natchofin',
+			'startup.quitNatchofin' => 'Quit Natchofin',
 			'startup.repairFailed' => 'Repair failed',
 			'startup.repairKeptSignIns' => 'Your servers and profiles are still signed in.',
 			'startup.repairLostSignIns' => 'The key protecting your saved sign-ins could not be recovered. You will have to sign in to every server and profile again.',

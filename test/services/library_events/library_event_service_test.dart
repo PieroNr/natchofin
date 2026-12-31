@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/media/library_change_event.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_server_client.dart';
-import 'package:plezy/media/server_capabilities.dart';
-import 'package:plezy/services/library_events/library_event_service.dart';
-import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/utils/deletion_notifier.dart';
-import 'package:plezy/utils/library_content_notifier.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/media/library_change_event.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_server_client.dart';
+import 'package:natchofin/media/server_capabilities.dart';
+import 'package:natchofin/services/library_events/library_event_service.dart';
+import 'package:natchofin/services/multi_server_manager.dart';
+import 'package:natchofin/utils/deletion_notifier.dart';
+import 'package:natchofin/utils/library_content_notifier.dart';
 
 class _FakeChannel implements LibraryEventChannel {
   final _controller = StreamController<LibraryChangeEvent>.broadcast();

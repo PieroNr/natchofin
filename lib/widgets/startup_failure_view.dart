@@ -232,7 +232,7 @@ class _StartupFailureViewState extends State<StartupFailureView> {
                       child: FilledButton(
                         key: startupFailureQuitKey,
                         onPressed: enabled ? _quit : null,
-                        child: Text(t.startup.quitPlezy),
+                        child: Text(t.startup.quitNatchofin),
                       ),
                     ),
                   FocusableButton(
@@ -243,7 +243,7 @@ class _StartupFailureViewState extends State<StartupFailureView> {
                       child: Text(t.startup.copyDetails),
                     ),
                   ),
-                  if (plezyHostedServicesEnabled)
+                  if (upstreamHostedServicesEnabled)
                     FocusableButton(
                       onPressed: enabled ? () => _uploadDetails() : null,
                       child: OutlinedButton(

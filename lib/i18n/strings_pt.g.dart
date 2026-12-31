@@ -1158,7 +1158,7 @@ class Translations$profiles$pt extends Translations$profiles$en {
 	final TranslationsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String get addPlezyProfile => 'Adicionar perfil Natchofin';
+	@override String get addNatchofinProfile => 'Adicionar perfil Natchofin';
 	@override String get switchingProfile => 'Mudando perfil…';
 	@override String get deleteThisProfileTitle => 'Excluir este perfil?';
 	@override String deleteThisProfileMessage({required Object displayName}) => 'Remover ${displayName}. As conexões não serão afetadas.';
@@ -1445,7 +1445,7 @@ class Translations$startup$pt extends Translations$startup$en {
 	@override String get repairSucceeded => 'Armazenamento reparado';
 	@override String get repairNeedsRestart => 'Armazenamento reparado — reinício necessário';
 	@override String get restartRequiredBody => 'Seus dados foram reparados, mas o Natchofin precisa iniciar do zero antes de usá-los. Feche o Natchofin e abra-o novamente.';
-	@override String get quitPlezy => 'Sair do Natchofin';
+	@override String get quitNatchofin => 'Sair do Natchofin';
 	@override String get repairFailed => 'Falha no reparo';
 	@override String get repairKeptSignIns => 'Seus servidores e perfis ainda estão conectados.';
 	@override String get repairLostSignIns => 'A chave que protege seus logins salvos não pôde ser recuperada. Você terá que entrar novamente em todos os servidores e perfis.';
@@ -4139,7 +4139,7 @@ extension on TranslationsPt {
 			'mpvConfig.removeLine' => 'Remover linha',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context e gpu-api são ignorados no Linux: o vídeo incorporado é sempre renderizado via vo=libmpv no plano de vídeo, e gpu-next (necessário para shaders de computação como ArtCNN) não pode ser executado incorporado.',
 			'dialog.confirmAction' => 'Confirmar Ação',
-			'profiles.addPlezyProfile' => 'Adicionar perfil Natchofin',
+			'profiles.addNatchofinProfile' => 'Adicionar perfil Natchofin',
 			'profiles.switchingProfile' => 'Mudando perfil…',
 			'profiles.deleteThisProfileTitle' => 'Excluir este perfil?',
 			'profiles.deleteThisProfileMessage' => ({required Object displayName}) => 'Remover ${displayName}. As conexões não serão afetadas.',
@@ -4433,7 +4433,7 @@ extension on TranslationsPt {
 			'startup.repairSucceeded' => 'Armazenamento reparado',
 			'startup.repairNeedsRestart' => 'Armazenamento reparado — reinício necessário',
 			'startup.restartRequiredBody' => 'Seus dados foram reparados, mas o Natchofin precisa iniciar do zero antes de usá-los. Feche o Natchofin e abra-o novamente.',
-			'startup.quitPlezy' => 'Sair do Natchofin',
+			'startup.quitNatchofin' => 'Sair do Natchofin',
 			'startup.repairFailed' => 'Falha no reparo',
 			'startup.repairKeptSignIns' => 'Seus servidores e perfis ainda estão conectados.',
 			'startup.repairLostSignIns' => 'A chave que protege seus logins salvos não pôde ser recuperada. Você terá que entrar novamente em todos os servidores e perfis.',

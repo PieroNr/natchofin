@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/services/companion_remote/companion_remote_peer_service.dart';
-import 'package:plezy/widgets/companion_remote/discovery_view.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/services/companion_remote/companion_remote_peer_service.dart';
+import 'package:natchofin/widgets/companion_remote/discovery_view.dart';
 
 void main() {
   setUpAll(() => LocaleSettings.setLocaleSync(AppLocale.en));

@@ -5,25 +5,25 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:plezy/exceptions/media_server_exceptions.dart';
-import 'package:plezy/connection/connection.dart';
-import 'package:plezy/media/artist_discography.dart';
-import 'package:plezy/media/library_query.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/media/media_library.dart';
-import 'package:plezy/media/media_playlist.dart';
-import 'package:plezy/media/media_server_client.dart';
-import 'package:plezy/models/transcode_quality_preset.dart';
-import 'package:plezy/mpv/mpv.dart';
-import 'package:plezy/services/jellyfin_client.dart';
-import 'package:plezy/services/playback_initialization_types.dart';
-import 'package:plezy/services/subtitle_preference.dart';
-import 'package:plezy/utils/device_identity.dart';
-import 'package:plezy/utils/media_server_http_client.dart';
-import 'package:plezy/services/video_decode_capabilities.dart';
-import 'package:plezy/services/settings_service.dart';
+import 'package:natchofin/exceptions/media_server_exceptions.dart';
+import 'package:natchofin/connection/connection.dart';
+import 'package:natchofin/media/artist_discography.dart';
+import 'package:natchofin/media/library_query.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/media/media_library.dart';
+import 'package:natchofin/media/media_playlist.dart';
+import 'package:natchofin/media/media_server_client.dart';
+import 'package:natchofin/models/transcode_quality_preset.dart';
+import 'package:natchofin/mpv/mpv.dart';
+import 'package:natchofin/services/jellyfin_client.dart';
+import 'package:natchofin/services/playback_initialization_types.dart';
+import 'package:natchofin/services/subtitle_preference.dart';
+import 'package:natchofin/utils/device_identity.dart';
+import 'package:natchofin/utils/media_server_http_client.dart';
+import 'package:natchofin/services/video_decode_capabilities.dart';
+import 'package:natchofin/services/settings_service.dart';
 
 import '../test_helpers/backend_client_fixtures.dart';
 import '../test_helpers/http_fixtures.dart';
@@ -1965,7 +1965,7 @@ void main() {
 
     test('single-source direct play still pins MediaSourceId when the source id equals the item id', () async {
       // The real-world shape for an ordinary Jellyfin episode: exactly one
-      // MediaSource whose Id is the item's own GUID. Plezy used to drop
+      // MediaSource whose Id is the item's own GUID. Natchofin used to drop
       // MediaSourceId here, leaving Jellyfin to resolve its own first sorted
       // source — a different file as soon as the item gains an alternate
       // version. Every official client sends it unconditionally.

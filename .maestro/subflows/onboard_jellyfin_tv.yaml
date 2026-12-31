@@ -1,10 +1,10 @@
-appId: com.edde746.plezy
+appId: fr.natchofin.app
 ---
 - retry:
     maxRetries: 1
     commands:
       - launchApp:
-          appId: com.edde746.plezy
+          appId: fr.natchofin.app
           clearState: true
           permissions:
             all: allow

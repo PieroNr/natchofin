@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/utils/webvtt.dart';
+import 'package:natchofin/utils/webvtt.dart';
 
 void main() {
   test('lit les répliques, avec ou sans heures, réglages et identifiants', () {

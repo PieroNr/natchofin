@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
 
-import 'package:plezy/connection/connection.dart';
-import 'package:plezy/models/livetv_channel.dart';
-import 'package:plezy/services/base_shared_preferences_service.dart';
-import 'package:plezy/services/favorite_channels_repository.dart';
-import 'package:plezy/services/jellyfin_client.dart';
+import 'package:natchofin/connection/connection.dart';
+import 'package:natchofin/models/livetv_channel.dart';
+import 'package:natchofin/services/base_shared_preferences_service.dart';
+import 'package:natchofin/services/favorite_channels_repository.dart';
+import 'package:natchofin/services/jellyfin_client.dart';
 
 import '../test_helpers/backend_client_fixtures.dart';
 import '../test_helpers/prefs.dart';

@@ -67,7 +67,7 @@ class WatchTogetherProvider extends ChangeNotifier {
        _displayName = displayName ?? _defaultName,
        _profileId = profileId ?? _noProfile,
        _customRelayBaseUrl = customRelayBaseUrl ?? _relaySetting,
-       _clientName = clientName ?? _plezyClientName,
+       _clientName = clientName ?? _natchofinClientName,
        _partyFactory = partyFactory ?? _defaultParty,
        _resolver = LibraryResolver(clientFor: clientFor ?? _noClient, findCopies: findCopies ?? _noCopies);
 
@@ -103,7 +103,7 @@ class WatchTogetherProvider extends ChangeNotifier {
   ({owp.Relays relays, String? base})? _relays;
 
   /// The player that has a file open, whether or not the room follows it.
-  ({PlezyPlayerAdapter adapter, bool shareable})? _player;
+  ({NatchofinPlayerAdapter adapter, bool shareable})? _player;
   bool _attached = false;
 
   /// Why the user is away from the player (the app in the background, a car
@@ -128,7 +128,7 @@ class WatchTogetherProvider extends ChangeNotifier {
   /// Opens the room's file when no player is open; set by the main screen.
   ChoiceOpener? navigatorOpener;
 
-  static Future<String> _plezyClientName() async => '$appDisplayName/${(await AppVersion.current()).versionOrUnknown}';
+  static Future<String> _natchofinClientName() async => '$appDisplayName/${(await AppVersion.current()).versionOrUnknown}';
 
   static owp.WatchParty<WatchCopy> _defaultParty({
     required owp.Relays relays,
@@ -177,7 +177,7 @@ class WatchTogetherProvider extends ChangeNotifier {
 
   /// The room drives [adapter]: it is the attached player and has the room's
   /// file open.
-  bool follows(PlezyPlayerAdapter adapter) {
+  bool follows(NatchofinPlayerAdapter adapter) {
     final choice = _state.choice;
     final match = _state.match?.state;
     return isConnected &&
@@ -459,7 +459,7 @@ class WatchTogetherProvider extends ChangeNotifier {
   /// A host shares the file with the room. A guest's player follows the room
   /// when it opened the room's file or another version of it, and else sits
   /// out so the room doesn't wait for it.
-  void playerOpened(PlezyPlayerAdapter adapter, {required bool shareable, required bool roomLaunch}) {
+  void playerOpened(NatchofinPlayerAdapter adapter, {required bool shareable, required bool roomLaunch}) {
     final previous = _player?.adapter;
     if (previous != null && !identical(previous, adapter)) previous.release();
     _player = (adapter: adapter, shareable: shareable);
@@ -508,7 +508,7 @@ class WatchTogetherProvider extends ChangeNotifier {
   /// Picks the file [adapter] has open for the room's media. When the party
   /// refuses it (its length is unknown), the player sits out: attached to a
   /// file the room never commands, it would keep the room waiting for it.
-  Future<void> _chooseOpened(owp.WatchParty<WatchCopy> party, PlezyPlayerAdapter adapter) async {
+  Future<void> _chooseOpened(owp.WatchParty<WatchCopy> party, NatchofinPlayerAdapter adapter) async {
     final copy = adapter.copy;
     final epoch = party.state.room?.epoch;
     // choose() bumps the generation before its first await.
@@ -528,7 +528,7 @@ class WatchTogetherProvider extends ChangeNotifier {
   /// [continuing] (another player takes over, such as the next episode).
   /// Completes once the party no longer commands [adapter]: dispose of the
   /// player after it.
-  Future<void> playerClosed(PlezyPlayerAdapter adapter, {required bool continuing}) {
+  Future<void> playerClosed(NatchofinPlayerAdapter adapter, {required bool continuing}) {
     adapter.release();
     if (!identical(_player?.adapter, adapter)) return Future.value();
     _player = null;
@@ -577,7 +577,7 @@ class WatchTogetherProvider extends ChangeNotifier {
   }
 
   /// The player's state changed: the party reads it now.
-  void playerChanged(PlezyPlayerAdapter adapter) {
+  void playerChanged(NatchofinPlayerAdapter adapter) {
     if (_attached && identical(_player?.adapter, adapter)) _party?.playerChanged();
   }
 
@@ -585,7 +585,7 @@ class WatchTogetherProvider extends ChangeNotifier {
   /// [positionMs]. Waits up to 30 s for the player's length when the server
   /// has none. When the room can't get it, the room's media stops and the
   /// host is told.
-  Future<bool> shareCopy(PlezyPlayerAdapter adapter, {int positionMs = 0}) async {
+  Future<bool> shareCopy(NatchofinPlayerAdapter adapter, {int positionMs = 0}) async {
     final party = _party;
     final copy = adapter.copy;
     if (party == null || !isHost || copy.item == null) return false;

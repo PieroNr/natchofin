@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/focus/input_mode_tracker.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/providers/holyarrs_account_provider.dart';
-import 'package:plezy/screens/settings/holyarrs_sign_in_dialog.dart';
-import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
-import 'package:plezy/utils/platform_detector.dart';
+import 'package:natchofin/focus/input_mode_tracker.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/providers/holyarrs_account_provider.dart';
+import 'package:natchofin/screens/settings/holyarrs_sign_in_dialog.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_auth_service.dart';
+import 'package:natchofin/utils/platform_detector.dart';
 
 import '../../services/holyarrs/holyarrs_test_server.dart';
 

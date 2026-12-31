@@ -1,27 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/branding.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/media/media_server_client.dart';
-import 'package:plezy/media/server_capabilities.dart';
-import 'package:plezy/providers/trackers_provider.dart';
-import 'package:plezy/services/base_shared_preferences_service.dart';
-import 'package:plezy/services/trackers/anilist/anilist_tracker.dart';
-import 'package:plezy/services/trackers/mal/mal_tracker.dart';
-import 'package:plezy/services/trackers/mdblist/mdblist_tracker.dart';
-import 'package:plezy/services/trackers/simkl/simkl_tracker.dart';
-import 'package:plezy/services/trackers/tracker_account_store.dart';
-import 'package:plezy/services/trackers/tracker_constants.dart';
-import 'package:plezy/services/trackers/tracker_session.dart';
-import 'package:plezy/services/trackers/trakt/trakt_tracker.dart';
-import 'package:plezy/utils/external_ids.dart';
-import 'package:plezy/utils/platform_detector.dart';
-import 'package:plezy/widgets/overlay_sheet.dart';
-import 'package:plezy/widgets/rating_bottom_sheet.dart';
+import 'package:natchofin/branding.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/media/media_server_client.dart';
+import 'package:natchofin/media/server_capabilities.dart';
+import 'package:natchofin/providers/trackers_provider.dart';
+import 'package:natchofin/services/base_shared_preferences_service.dart';
+import 'package:natchofin/services/trackers/anilist/anilist_tracker.dart';
+import 'package:natchofin/services/trackers/mal/mal_tracker.dart';
+import 'package:natchofin/services/trackers/mdblist/mdblist_tracker.dart';
+import 'package:natchofin/services/trackers/simkl/simkl_tracker.dart';
+import 'package:natchofin/services/trackers/tracker_account_store.dart';
+import 'package:natchofin/services/trackers/tracker_constants.dart';
+import 'package:natchofin/services/trackers/tracker_session.dart';
+import 'package:natchofin/services/trackers/trakt/trakt_tracker.dart';
+import 'package:natchofin/utils/external_ids.dart';
+import 'package:natchofin/utils/platform_detector.dart';
+import 'package:natchofin/widgets/overlay_sheet.dart';
+import 'package:natchofin/widgets/rating_bottom_sheet.dart';
 import 'package:provider/provider.dart';
 
 import '../test_helpers/io_fakes.dart';
@@ -44,8 +44,8 @@ void main() {
   tearDown(_resetTrackerBindings);
 
   testWidgets('an unratable tracker keeps its row so the sheet cannot resize under the user', (tester) async {
-    // Natchofin : les trackers de Plezy sont masqués.
-    if (!plezyHostedServicesEnabled) return;
+    // Natchofin : les trackers de Natchofin sont masqués.
+    if (!upstreamHostedServicesEnabled) return;
     // The score load resolves asynchronously and finds every tracker unratable
     // for this item. Removing those rows would shorten the sheet hundreds of ms
     // after it opens, and because sheets are bottom-anchored that slides the
@@ -75,8 +75,8 @@ void main() {
   });
 
   testWidgets('tracker rows settle with an error when the item ids cannot be resolved', (tester) async {
-    // Natchofin : les trackers de Plezy sont masqués.
-    if (!plezyHostedServicesEnabled) return;
+    // Natchofin : les trackers de Natchofin sont masqués.
+    if (!upstreamHostedServicesEnabled) return;
     await _seedAllTrackerSessions(_profileUuid);
     await _pumpRatingSheet(
       tester,

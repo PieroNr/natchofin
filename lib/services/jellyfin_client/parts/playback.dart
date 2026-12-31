@@ -584,7 +584,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
   /// Restrict sidecar identity to the subtitle rows this open actually fetched
   /// as sidecars.
   ///
-  /// Plezy's device profile declares every *text* subtitle format with
+  /// Natchofin's device profile declares every *text* subtitle format with
   /// `Method: External`, so Jellyfin returns `DeliveryMethod: External` and a
   /// `DeliveryUrl` even for text streams embedded in a direct-played container
   /// whose container cannot carry subtitles in the delivered form.
@@ -1106,7 +1106,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
   String? _resolvePlaySessionId(String? playSessionId, String itemId) {
     if (playSessionId != null) return playSessionId;
     if (!dialect.requiresPlaySessionId) return null;
-    return 'plezy-replay-$itemId';
+    return 'natchofin-replay-$itemId';
   }
 
   /// Tell the server the user has started playing [itemId].

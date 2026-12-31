@@ -15,7 +15,7 @@ import '../../branding.dart';
 /// natchofin://open
 /// natchofin://play?server=<serverId>&id=<itemId>[&mode=next|shuffle]
 /// natchofin://play?type=movie|show&tmdb=<n>|tvdb=<n>|imdb=tt<n>|plex=<hash>[&mode=next|shuffle]
-/// natchofin://play?content_id=plezy_<serverId>_<itemId>      (launcher shelf rows)
+/// natchofin://play?content_id=natchofin_<serverId>_<itemId>      (launcher shelf rows)
 /// natchofin://live?channel=<channel>[&server=<serverId>][&start=beginning|live]
 /// natchofin://external-player/<result>/<session>?...           (external player return links)
 /// ```
@@ -35,7 +35,7 @@ sealed class DeepLink {
   /// The profile the link names, as written in the link.
   final String? profile;
 
-  /// Parses [link], or returns null when it is not a well-formed Plezy link.
+  /// Parses [link], or returns null when it is not a well-formed Natchofin link.
   static DeepLink? tryParse(String link) {
     final uri = Uri.tryParse(link.trim());
     if (uri == null || uri.scheme != scheme) return null;
@@ -285,7 +285,7 @@ final class LiveLink extends DeepLink {
 }
 
 /// `natchofin://external-player/<result>/<session>`: an external player handing
-/// control back to Plezy (x-callback-url). The player appends its own query
+/// control back to Natchofin (x-callback-url). The player appends its own query
 /// parameters, so the whole [uri] is kept for `ExternalPlayerService`.
 final class ExternalPlayerReturnLink extends DeepLink {
   const ExternalPlayerReturnLink(this.uri);

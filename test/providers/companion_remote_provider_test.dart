@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/connection/connection.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/models/companion_remote/remote_command.dart';
-import 'package:plezy/models/companion_remote/remote_session.dart';
-import 'package:plezy/profiles/profile.dart';
-import 'package:plezy/profiles/profile_connection.dart';
-import 'package:plezy/providers/companion_remote_provider.dart';
-import 'package:plezy/services/companion_remote/companion_remote_peer_service.dart';
-import 'package:plezy/services/companion_remote/lan_discovery_service.dart';
-import 'package:plezy/services/companion_remote/remote_auth_context.dart';
-import 'package:plezy/services/companion_remote/remote_auth_service.dart';
+import 'package:natchofin/connection/connection.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/models/companion_remote/remote_command.dart';
+import 'package:natchofin/models/companion_remote/remote_session.dart';
+import 'package:natchofin/profiles/profile.dart';
+import 'package:natchofin/profiles/profile_connection.dart';
+import 'package:natchofin/providers/companion_remote_provider.dart';
+import 'package:natchofin/services/companion_remote/companion_remote_peer_service.dart';
+import 'package:natchofin/services/companion_remote/lan_discovery_service.dart';
+import 'package:natchofin/services/companion_remote/remote_auth_context.dart';
+import 'package:natchofin/services/companion_remote/remote_auth_service.dart';
 
 import '../test_helpers/backend_client_fixtures.dart';
 import '../test_helpers/prefs.dart';

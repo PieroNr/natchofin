@@ -1,15 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/media/media_server_client.dart';
-import 'package:plezy/models/trackers/anime_lists_mapping.dart';
-import 'package:plezy/models/trackers/fribb_mapping_row.dart';
-import 'package:plezy/services/trackers/anime_episode_progress_resolver.dart';
-import 'package:plezy/services/trackers/anime_lists_index.dart';
-import 'package:plezy/services/trackers/fribb_index.dart';
-import 'package:plezy/services/trackers/tracker_id_resolver.dart';
-import 'package:plezy/utils/external_ids.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/media/media_server_client.dart';
+import 'package:natchofin/models/trackers/anime_lists_mapping.dart';
+import 'package:natchofin/models/trackers/fribb_mapping_row.dart';
+import 'package:natchofin/services/trackers/anime_episode_progress_resolver.dart';
+import 'package:natchofin/services/trackers/anime_lists_index.dart';
+import 'package:natchofin/services/trackers/fribb_index.dart';
+import 'package:natchofin/services/trackers/tracker_id_resolver.dart';
+import 'package:natchofin/utils/external_ids.dart';
 import '../../test_helpers/media_items.dart';
 
 class _FakeMediaServerClient implements MediaServerClient {

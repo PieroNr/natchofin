@@ -1,6 +1,6 @@
 /// Marque Natchofin et interrupteurs propres au fork.
 ///
-/// Tout ce qui distingue Natchofin de Plezy passe par ce fichier, pour garder
+/// Tout ce qui distingue Natchofin du projet amont passe par ce fichier, pour garder
 /// des fusions simples avec le dépôt amont.
 library;
 
@@ -17,9 +17,9 @@ const String appUrlScheme = 'natchofin';
 /// Dépôt GitHub de Natchofin.
 const String appRepository = 'PieroNr/Natchofin';
 
-/// Services hébergés par le projet Plezy (ice.plezy.app, bugs.plezy.app,
+/// Services hébergés par le projet amont (ice.plezy.app, bugs.plezy.app,
 /// Discord, inscriptions des trackers). Toujours faux pour Natchofin.
-const bool plezyHostedServicesEnabled = false;
+const bool upstreamHostedServicesEnabled = false;
 
 /// Quick Connect de Jellyfin. Natchofin : identifiant et mot de passe
 /// uniquement, la même saisie ouvrant aussi la session HolyArrs.
@@ -40,7 +40,7 @@ bool downloadsAvailableHere() =>
 const bool fullLibraryToolsOnTvEnabled = false;
 bool fullLibraryToolsHere() => fullLibraryToolsOnTvEnabled || !PlatformDetector.isTV();
 
-/// « Regarder ensemble » et la télécommande compagnon de Plezy, qui passent
-/// par des services Plezy.
+/// « Regarder ensemble » et la télécommande compagnon de Natchofin, qui passent
+/// par des services Natchofin.
 const bool watchTogetherEnabled = false;
 const bool companionRemoteEnabled = false;

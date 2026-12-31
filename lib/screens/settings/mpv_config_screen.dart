@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:plezy/widgets/app_icon.dart';
+import 'package:natchofin/widgets/app_icon.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../platform/io.dart' show Platform;
 import '../../focus/dpad_navigator.dart';

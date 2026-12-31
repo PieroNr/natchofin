@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:plezy/widgets/app_icon.dart';
+import 'package:natchofin/widgets/app_icon.dart';
 
 import '../../platform/io.dart';
 import '../../widgets/dialog_action_button.dart';

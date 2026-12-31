@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/services/holyarrs/holyarrs_catalog_mapper.dart';
-import 'package:plezy/services/holyarrs/holyarrs_image_auth.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_catalog_mapper.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_image_auth.dart';
 
 void main() {
   tearDown(HolyArrsImageAuth.clear);

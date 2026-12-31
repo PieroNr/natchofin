@@ -5,13 +5,13 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:plezy/services/trackers/simkl/simkl_auth_service.dart';
-import 'package:plezy/services/trackers/simkl/simkl_client.dart';
-import 'package:plezy/services/trackers/simkl/simkl_constants.dart';
-import 'package:plezy/services/trackers/tracker_constants.dart';
-import 'package:plezy/services/trackers/tracker_exceptions.dart';
-import 'package:plezy/services/trackers/tracker_session.dart';
-import 'package:plezy/utils/app_version.dart';
+import 'package:natchofin/services/trackers/simkl/simkl_auth_service.dart';
+import 'package:natchofin/services/trackers/simkl/simkl_client.dart';
+import 'package:natchofin/services/trackers/simkl/simkl_constants.dart';
+import 'package:natchofin/services/trackers/tracker_constants.dart';
+import 'package:natchofin/services/trackers/tracker_exceptions.dart';
+import 'package:natchofin/services/trackers/tracker_session.dart';
+import 'package:natchofin/utils/app_version.dart';
 
 int get _nowSeconds => DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
@@ -81,9 +81,9 @@ void main() {
 
         expect(captured.url.queryParameters['client_id'], clientId);
         expect(captured.headers['simkl-api-key'], clientId);
-        expect(captured.url.queryParameters['app-name'], 'plezy');
+        expect(captured.url.queryParameters['app-name'], 'natchofin');
         expect(captured.url.queryParameters['app-version'], appVersion);
-        expect(captured.headers['user-agent'], 'plezy/$appVersion');
+        expect(captured.headers['user-agent'], 'natchofin/$appVersion');
         expect(captured.headers['authorization'], 'Bearer ${session.accessToken}');
       });
     }

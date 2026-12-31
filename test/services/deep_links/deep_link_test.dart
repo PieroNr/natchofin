@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/models/livetv_channel.dart';
-import 'package:plezy/profiles/profile.dart';
-import 'package:plezy/screens/video_player/live_tv_session_args.dart';
-import 'package:plezy/services/deep_links/deep_link.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/models/livetv_channel.dart';
+import 'package:natchofin/profiles/profile.dart';
+import 'package:natchofin/screens/video_player/live_tv_session_args.dart';
+import 'package:natchofin/services/deep_links/deep_link.dart';
 
 LiveTvChannel _channel(String key, {String? identifier, String? number, String? callSign}) =>
     LiveTvChannel(key: key, identifier: identifier, number: number, callSign: callSign, hd: false);
@@ -12,7 +12,7 @@ Profile _local(String id, String name) => Profile.local(id: id, displayName: nam
 
 void main() {
   group('DeepLink.tryParse', () {
-    test('ignores links meant for Plezy', () {
+    test('ignores links meant for Natchofin', () {
       expect(DeepLink.tryParse('plezy://play?server=abc123&id=42'), isNull);
       expect(DeepLink.tryParse('plezy://open'), isNull);
     });
@@ -25,7 +25,7 @@ void main() {
     });
 
     test('reads the launcher shelf content id', () {
-      final link = DeepLink.tryParse('natchofin://play?content_id=plezy_abc123_42') as PlayLink;
+      final link = DeepLink.tryParse('natchofin://play?content_id=natchofin_abc123_42') as PlayLink;
       expect(link.target, ItemPlayTarget(serverId: ServerId('abc123'), itemId: '42'));
       expect(link.mode, PlayMode.next);
     });

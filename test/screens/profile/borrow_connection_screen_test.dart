@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/i18n/strings.g.dart';
+import 'package:natchofin/i18n/strings.g.dart';
 
 import '../../test_helpers/prefs.dart';
 

@@ -8,7 +8,7 @@
 
 int APIENTRY
 wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev, _In_ wchar_t* command_line, _In_ int show_command) {
-  // Plezy requires the bundled flutter-plezy engine, which presents the Flutter
+  // Natchofin requires the bundled flutter-natchofin engine, which presents the Flutter
   // UI on a topmost DirectComposition visual when FLUTTER_WINDOWS_DCOMP is set.
   // The mpv video window is then a plain child composed beneath the UI in the
   // same HWND: window capture (Discord/OBS) works, there is no transparency

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/theme/mono_theme.dart';
-import 'package:plezy/utils/media_image_helper.dart';
-import 'package:plezy/utils/platform_detector.dart';
-import 'package:plezy/widgets/cast_member_strip.dart';
-import 'package:plezy/widgets/optimized_media_image.dart';
+import 'package:natchofin/services/settings_service.dart';
+import 'package:natchofin/theme/mono_theme.dart';
+import 'package:natchofin/utils/media_image_helper.dart';
+import 'package:natchofin/utils/platform_detector.dart';
+import 'package:natchofin/widgets/cast_member_strip.dart';
+import 'package:natchofin/widgets/optimized_media_image.dart';
 
 import '../test_helpers/prefs.dart';
 

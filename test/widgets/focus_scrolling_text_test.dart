@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/focus/card_focus_scope.dart';
-import 'package:plezy/widgets/focus_scrolling_text.dart';
+import 'package:natchofin/focus/card_focus_scope.dart';
+import 'package:natchofin/widgets/focus_scrolling_text.dart';
 
 void main() {
   const long = 'Dune : Deuxième partie, version longue';

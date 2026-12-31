@@ -4,10 +4,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
-import 'package:plezy/main.dart';
-import 'package:plezy/services/sensitive_prefs.dart';
-import 'package:plezy/services/startup_diagnostics.dart';
-import 'package:plezy/utils/log_redaction_manager.dart';
+import 'package:natchofin/main.dart';
+import 'package:natchofin/services/sensitive_prefs.dart';
+import 'package:natchofin/services/startup_diagnostics.dart';
+import 'package:natchofin/utils/log_redaction_manager.dart';
 
 StartupFailureRecord _record({
   StartupPhase? phase = StartupPhase.database,
@@ -29,7 +29,7 @@ void main() {
   setUp(() async {
     LogRedactionManager.clearTrackedValues();
     StartupDiagnosticsStore.resetForTesting();
-    tempDir = await Directory.systemTemp.createTemp('plezy-startup-diagnostics');
+    tempDir = await Directory.systemTemp.createTemp('natchofin-startup-diagnostics');
     StartupDiagnosticsStore.debugDirectoryOverride = tempDir;
   });
 

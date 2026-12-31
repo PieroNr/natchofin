@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/providers/playback_state_provider.dart';
+import 'package:natchofin/providers/playback_state_provider.dart';
 
 void main() {
   group('PlaybackStateProvider', () {

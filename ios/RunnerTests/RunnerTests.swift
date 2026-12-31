@@ -4,7 +4,7 @@ import UIKit
 import Flutter
 import XCTest
 
-@testable import Plezy
+@testable import Natchofin
 
 final class ControllablePropertyCore: MpvPlayerCoreBase {
   var nextResult: Result<Void, Error>?
@@ -255,7 +255,7 @@ final class MpvPlayerContractTests: XCTestCase {
     XCTAssertTrue(core.isPaused, "A rejected raw pause write must not change the cache")
 
     XCTAssertFailure(
-      awaitProperty(core, name: "plezy-property-does-not-exist", value: "ignored")
+      awaitProperty(core, name: "natchofin-property-does-not-exist", value: "ignored")
     )
     XCTAssertTrue(core.isPaused)
 
@@ -398,7 +398,7 @@ final class MpvPlayerContractTests: XCTestCase {
     let core = MpvPlayerCore()
     XCTAssertTrue(core.initialize(in: window))
     let file = FileManager.default.temporaryDirectory
-      .appendingPathComponent("plezy-silence-\(UUID().uuidString).wav")
+      .appendingPathComponent("natchofin-silence-\(UUID().uuidString).wav")
     defer {
       core.dispose()
       // Waited for on the run loop: a video core's teardown may need the
@@ -703,7 +703,7 @@ final class MpvPlayerContractTests: XCTestCase {
     }
 
     let missingFile = FileManager.default.temporaryDirectory
-      .appendingPathComponent("plezy-missing-\(UUID().uuidString).mkv").path
+      .appendingPathComponent("natchofin-missing-\(UUID().uuidString).mkv").path
     let events = eventsOfOpenFailingBehindHeldQueue(core, recorder: recorder, url: missingFile)
 
     guard let endFile = events.firstIndex(where: { $0.name == "end-file" }) else {
@@ -728,7 +728,7 @@ final class MpvPlayerContractTests: XCTestCase {
     }
 
     let missingFile = FileManager.default.temporaryDirectory
-      .appendingPathComponent("plezy-missing-\(UUID().uuidString).mkv").path
+      .appendingPathComponent("natchofin-missing-\(UUID().uuidString).mkv").path
     let events = eventsOfOpenFailingBehindHeldQueue(core, recorder: recorder, url: missingFile)
 
     guard let endFile = events.firstIndex(where: { $0.name == "end-file" }) else {
@@ -1070,7 +1070,7 @@ final class MpvPlayerContractTests: XCTestCase {
   /// seconds, long enough to fill the renderer's read-ahead.
   private func startSilentPlayback() throws -> (MpvAudioPlayerCore, URL) {
     let file = FileManager.default.temporaryDirectory
-      .appendingPathComponent("plezy-silence-\(UUID().uuidString).wav")
+      .appendingPathComponent("natchofin-silence-\(UUID().uuidString).wav")
     try silentWav(seconds: 30).write(to: file)
     let core = MpvAudioPlayerCore()
     XCTAssertTrue(core.initialize())
@@ -1201,7 +1201,7 @@ final class MpvPlayerContractTests: XCTestCase {
           .compactMap { $0 as? UIWindowScene }
           .filter { !ExternalDisplayManager.isExternalDisplayRole($0.session.role) }
           .flatMap(\.windows)
-          .lazy.compactMap { $0.rootViewController as? PlezyFlutterViewController }
+          .lazy.compactMap { $0.rootViewController as? NatchofinFlutterViewController }
           .first)
       let registration = try XCTUnwrap(controller.externalDisplayAccessory as? UISceneAccessoryRegistration)
       XCTAssertTrue(registration.isEnabled)

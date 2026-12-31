@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/focus/focusable_button.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/models/external_player_models.dart';
-import 'package:plezy/screens/settings/external_player_screen.dart';
-import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/theme/mono_theme.dart';
-import 'package:plezy/widgets/focusable_list_tile.dart';
+import 'package:natchofin/focus/focusable_button.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/models/external_player_models.dart';
+import 'package:natchofin/screens/settings/external_player_screen.dart';
+import 'package:natchofin/services/settings_service.dart';
+import 'package:natchofin/theme/mono_theme.dart';
+import 'package:natchofin/widgets/focusable_list_tile.dart';
 
 import '../../test_helpers/prefs.dart';
 
@@ -78,7 +78,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
 
-    // VLC is supported on every platform Plezy ships, so with detection
+    // VLC is supported on every platform Natchofin ships, so with detection
     // reporting nothing installed it is always one of the filtered-out ids.
     KnownPlayers.resetForTesting();
     KnownPlayers.probe = const _NoPlayersInstalled();

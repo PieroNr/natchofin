@@ -8,34 +8,34 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openwatchparty/openwatchparty.dart' as owp;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_server_client.dart';
-import 'package:plezy/media/play_queue.dart';
-import 'package:plezy/media/server_capabilities.dart';
-import 'package:plezy/models/transcode_quality_preset.dart';
-import 'package:plezy/models/livetv_channel.dart';
-import 'package:plezy/mpv/mpv.dart';
-import 'package:plezy/providers/account_preferences_controller.dart';
-import 'package:plezy/providers/multi_server_provider.dart';
-import 'package:plezy/providers/companion_remote_provider.dart';
-import 'package:plezy/providers/playback_state_provider.dart';
-import 'package:plezy/screens/video_player_screen.dart';
-import 'package:plezy/screens/video_player/live_tv_session_args.dart';
-import 'package:plezy/services/download_storage_service.dart';
-import 'package:plezy/services/episode_navigation_service.dart';
-import 'package:plezy/services/offline_watch_sync_service.dart';
-import 'package:plezy/services/playback_initialization_types.dart';
-import 'package:plezy/services/playback_coordinator.dart';
-import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/services/sleep_timer_service.dart';
-import 'package:plezy/utils/platform_detector.dart';
-import 'package:plezy/utils/external_ids.dart';
-import 'package:plezy/utils/video_player_navigation.dart';
-import 'package:plezy/widgets/video_controls/video_controls.dart';
-import 'package:plezy/watch_together/models/watch_notice.dart';
-import 'package:plezy/watch_together/providers/watch_together_provider.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_server_client.dart';
+import 'package:natchofin/media/play_queue.dart';
+import 'package:natchofin/media/server_capabilities.dart';
+import 'package:natchofin/models/transcode_quality_preset.dart';
+import 'package:natchofin/models/livetv_channel.dart';
+import 'package:natchofin/mpv/mpv.dart';
+import 'package:natchofin/providers/account_preferences_controller.dart';
+import 'package:natchofin/providers/multi_server_provider.dart';
+import 'package:natchofin/providers/companion_remote_provider.dart';
+import 'package:natchofin/providers/playback_state_provider.dart';
+import 'package:natchofin/screens/video_player_screen.dart';
+import 'package:natchofin/screens/video_player/live_tv_session_args.dart';
+import 'package:natchofin/services/download_storage_service.dart';
+import 'package:natchofin/services/episode_navigation_service.dart';
+import 'package:natchofin/services/offline_watch_sync_service.dart';
+import 'package:natchofin/services/playback_initialization_types.dart';
+import 'package:natchofin/services/playback_coordinator.dart';
+import 'package:natchofin/services/settings_service.dart';
+import 'package:natchofin/services/sleep_timer_service.dart';
+import 'package:natchofin/utils/platform_detector.dart';
+import 'package:natchofin/utils/external_ids.dart';
+import 'package:natchofin/utils/video_player_navigation.dart';
+import 'package:natchofin/widgets/video_controls/video_controls.dart';
+import 'package:natchofin/watch_together/models/watch_notice.dart';
+import 'package:natchofin/watch_together/providers/watch_together_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../test_helpers/fake_owp_relay.dart';
@@ -90,7 +90,7 @@ void main() {
     final watchTogether = WatchTogetherProvider(
       clientFor: (serverId) => serverId == client.serverId ? client : null,
       partyFactory: relay.party,
-      clientName: () async => 'Plezy/1.0',
+      clientName: () async => 'Natchofin/1.0',
       displayName: () => 'Anna',
     );
     final created = watchTogether.createRoom();
@@ -151,8 +151,8 @@ void main() {
           await tester.pump();
         });
         await withMockPlayerChannels(
-          methodChannelName: 'com.plezy/mpv_player',
-          eventChannelName: 'com.plezy/mpv_player/events',
+          methodChannelName: 'fr.natchofin/mpv_player',
+          eventChannelName: 'fr.natchofin/mpv_player/events',
           testBody: () async {
             final key = GlobalKey<VideoPlayerScreenState>();
             await tester.pumpWidget(
@@ -350,8 +350,8 @@ void main() {
       );
       try {
         await withMockPlayerChannels(
-          methodChannelName: 'com.plezy/mpv_player',
-          eventChannelName: 'com.plezy/mpv_player/events',
+          methodChannelName: 'fr.natchofin/mpv_player',
+          eventChannelName: 'fr.natchofin/mpv_player/events',
           testBody: () async {
             final screen = await _pushExitScreen(tester, db: db, client: client, fakePlayer: fakePlayer);
             if (blocked == 'started') {
@@ -445,8 +445,8 @@ void main() {
       final (:watchTogether, :relay) = await hostRoom(tester, client);
       final oldPlayer = _ExitPlayer();
       await withMockPlayerChannels(
-        methodChannelName: 'com.plezy/mpv_player',
-        eventChannelName: 'com.plezy/mpv_player/events',
+        methodChannelName: 'fr.natchofin/mpv_player',
+        eventChannelName: 'fr.natchofin/mpv_player/events',
         testBody: () async {
           final screen = await _pushExitScreen(
             tester,
@@ -523,8 +523,8 @@ void main() {
     addTearDown(timer.cancelTimer);
     final oldPlayer = _ExitPlayer();
     await withMockPlayerChannels(
-      methodChannelName: 'com.plezy/mpv_player',
-      eventChannelName: 'com.plezy/mpv_player/events',
+      methodChannelName: 'fr.natchofin/mpv_player',
+      eventChannelName: 'fr.natchofin/mpv_player/events',
       testBody: () async {
         final screen = await _pushExitScreen(tester, db: db, client: _ReloadClient(), fakePlayer: oldPlayer);
         timer.armEndOfVideo();
@@ -567,7 +567,7 @@ void main() {
         final (:watchTogether, :relay) = await hostRoom(tester, client);
         final guest = WatchTogetherProvider(
           partyFactory: relay.party,
-          clientName: () async => 'Plezy/1.0',
+          clientName: () async => 'Natchofin/1.0',
           displayName: () => 'Ben',
         );
         final joining = guest.joinRoom(FakeOwpRelay.code);
@@ -575,8 +575,8 @@ void main() {
         await joining;
         final fakePlayer = _ExitPlayer();
         await withMockPlayerChannels(
-          methodChannelName: 'com.plezy/mpv_player',
-          eventChannelName: 'com.plezy/mpv_player/events',
+          methodChannelName: 'fr.natchofin/mpv_player',
+          eventChannelName: 'fr.natchofin/mpv_player/events',
           testBody: () async {
             final screen = await _pushExitScreen(
               tester,
@@ -622,7 +622,7 @@ void main() {
     final (:watchTogether, :relay) = await hostRoom(tester, client);
     final guest = WatchTogetherProvider(
       partyFactory: relay.party,
-      clientName: () async => 'Plezy/1.0',
+      clientName: () async => 'Natchofin/1.0',
       displayName: () => 'Ben',
     );
     final joining = guest.joinRoom(FakeOwpRelay.code);
@@ -630,8 +630,8 @@ void main() {
     await joining;
     final fakePlayer = _ExitPlayer();
     await withMockPlayerChannels(
-      methodChannelName: 'com.plezy/mpv_player',
-      eventChannelName: 'com.plezy/mpv_player/events',
+      methodChannelName: 'fr.natchofin/mpv_player',
+      eventChannelName: 'fr.natchofin/mpv_player/events',
       testBody: () async {
         final screen = await _pushExitScreen(
           tester,
@@ -722,8 +722,8 @@ void main() {
       });
 
       await withMockPlayerChannels(
-        methodChannelName: 'com.plezy/mpv_player',
-        eventChannelName: 'com.plezy/mpv_player/events',
+        methodChannelName: 'fr.natchofin/mpv_player',
+        eventChannelName: 'fr.natchofin/mpv_player/events',
         testBody: () async {
           final screen = await pumpReloadScreen(tester);
           final state = screen.key.currentState!;
@@ -807,8 +807,8 @@ void main() {
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
 
     await withMockPlayerChannels(
-      methodChannelName: 'com.plezy/mpv_player',
-      eventChannelName: 'com.plezy/mpv_player/events',
+      methodChannelName: 'fr.natchofin/mpv_player',
+      eventChannelName: 'fr.natchofin/mpv_player/events',
       testBody: () async {
         final screen = await pumpReloadScreen(tester);
         final state = screen.key.currentState!;
@@ -872,8 +872,8 @@ void main() {
 
       try {
         await withMockPlayerChannels(
-          methodChannelName: 'com.plezy/mpv_player',
-          eventChannelName: 'com.plezy/mpv_player/events',
+          methodChannelName: 'fr.natchofin/mpv_player',
+          eventChannelName: 'fr.natchofin/mpv_player/events',
           testBody: () async {
             final screen = await _pushExitScreen(tester, db: db, client: client, fakePlayer: fakePlayer);
             final state = screen.key.currentState!;
@@ -913,8 +913,8 @@ void main() {
       final (:watchTogether, :relay) = await hostRoom(tester, client);
 
       await withMockPlayerChannels(
-        methodChannelName: 'com.plezy/mpv_player',
-        eventChannelName: 'com.plezy/mpv_player/events',
+        methodChannelName: 'fr.natchofin/mpv_player',
+        eventChannelName: 'fr.natchofin/mpv_player/events',
         testBody: () async {
           final screen = await pumpReloadScreen(tester, watchTogether: watchTogether, client: client);
           final fakePlayer = screen.player;
@@ -953,8 +953,8 @@ void main() {
       final (:watchTogether, :relay) = await hostRoom(tester, client);
 
       await withMockPlayerChannels(
-        methodChannelName: 'com.plezy/mpv_player',
-        eventChannelName: 'com.plezy/mpv_player/events',
+        methodChannelName: 'fr.natchofin/mpv_player',
+        eventChannelName: 'fr.natchofin/mpv_player/events',
         testBody: () async {
           final screen = await pumpReloadScreen(tester, watchTogether: watchTogether, client: client);
           final fakePlayer = screen.player;
@@ -1012,8 +1012,8 @@ void main() {
 
     testWidgets("a source reload during the hold owns the replacement's play state", (tester) async {
       await withMockPlayerChannels(
-        methodChannelName: 'com.plezy/mpv_player',
-        eventChannelName: 'com.plezy/mpv_player/events',
+        methodChannelName: 'fr.natchofin/mpv_player',
+        eventChannelName: 'fr.natchofin/mpv_player/events',
         testBody: () async {
           final screen = await pumpReloadScreen(tester);
           final fakePlayer = screen.player;
@@ -1066,8 +1066,8 @@ void main() {
           addTearDown(noticesSubscription.cancel);
 
           await withMockPlayerChannels(
-            methodChannelName: 'com.plezy/mpv_player',
-            eventChannelName: 'com.plezy/mpv_player/events',
+            methodChannelName: 'fr.natchofin/mpv_player',
+            eventChannelName: 'fr.natchofin/mpv_player/events',
             testBody: () async {
               final screen = await pumpReloadScreen(
                 tester,

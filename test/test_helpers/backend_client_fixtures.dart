@@ -1,8 +1,8 @@
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:plezy/connection/connection.dart';
-import 'package:plezy/media/media_browser_dialect.dart';
-import 'package:plezy/services/jellyfin_client.dart';
+import 'package:natchofin/connection/connection.dart';
+import 'package:natchofin/media/media_browser_dialect.dart';
+import 'package:natchofin/services/jellyfin_client.dart';
 
 /// A Jellyfin connection fixture.
 JellyfinConnection testJellyfinConnection({

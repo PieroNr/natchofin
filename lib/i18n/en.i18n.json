@@ -1025,7 +1025,7 @@
     "confirmAction": "Confirm Action"
   },
   "profiles": {
-    "addPlezyProfile": "Add Natchofin profile",
+    "addNatchofinProfile": "Add Natchofin profile",
     "switchingProfile": "Switching profile…",
     "deleteThisProfileTitle": "Delete this profile?",
     "deleteThisProfileMessage": "Remove ${displayName}. Connections aren't affected.",
@@ -1379,7 +1379,7 @@
     "repairSucceeded": "Storage repaired",
     "repairNeedsRestart": "Storage repaired — restart required",
     "restartRequiredBody": "Your data was repaired, but Natchofin has to start fresh before it can use it. Close Natchofin and open it again.",
-    "quitPlezy": "Quit Natchofin",
+    "quitNatchofin": "Quit Natchofin",
     "repairFailed": "Repair failed",
     "repairKeptSignIns": "Your servers and profiles are still signed in.",
     "repairLostSignIns": "The key protecting your saved sign-ins could not be recovered. You will have to sign in to every server and profile again.",

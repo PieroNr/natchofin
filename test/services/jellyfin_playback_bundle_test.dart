@@ -5,11 +5,11 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:plezy/connection/connection.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/media/media_server_client.dart';
-import 'package:plezy/services/jellyfin_api_cache.dart';
-import 'package:plezy/services/jellyfin_client.dart';
+import 'package:natchofin/connection/connection.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/media/media_server_client.dart';
+import 'package:natchofin/services/jellyfin_api_cache.dart';
+import 'package:natchofin/services/jellyfin_client.dart';
 
 import '../test_helpers/backend_client_fixtures.dart';
 

@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:plezy/i18n/strings.g.dart';
+import 'package:natchofin/i18n/strings.g.dart';
 
 import '../platform/io.dart' show Platform;
 
 class PipService {
-  static const MethodChannel _channel = MethodChannel('com.plezy/pip');
+  static const MethodChannel _channel = MethodChannel('fr.natchofin/pip');
 
   /// PiP is only implemented natively on Android, iOS, and macOS.
   static bool get _isAvailable => Platform.isAndroid || Platform.isIOS || Platform.isMacOS;

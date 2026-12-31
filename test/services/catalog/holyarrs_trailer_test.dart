@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/services/catalog/holyarrs_catalog_source.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/services/catalog/holyarrs_catalog_source.dart';
 
 http.Response _json(Object body, int status) => http.Response.bytes(utf8.encode(jsonEncode(body)), status);
 

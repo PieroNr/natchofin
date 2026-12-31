@@ -62,7 +62,7 @@ class DeepLinkService {
   }
 
   static final DeepLinkService instance = DeepLinkService._(
-    const MethodChannel('com.plezy/deep_link'),
+    const MethodChannel('fr.natchofin/deep_link'),
     // Windows and Linux register no URL scheme yet.
     Platform.isAndroid || Platform.isIOS || Platform.isMacOS,
   );
@@ -124,7 +124,7 @@ class DeepLinkService {
 
     final link = DeepLink.tryParse(url);
     if (link == null) {
-      appLogger.w('Deep link: not a valid Plezy link (host "${Uri.tryParse(url)?.host}")');
+      appLogger.w('Deep link: not a valid Natchofin link (host "${Uri.tryParse(url)?.host}")');
       _report(t.deepLinks.invalid);
       return;
     }

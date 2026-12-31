@@ -5,28 +5,28 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_server_client.dart';
-import 'package:plezy/media/media_source_info.dart';
-import 'package:plezy/media/server_capabilities.dart';
-import 'package:plezy/models/transcode_quality_preset.dart';
-import 'package:plezy/mpv/mpv.dart';
-import 'package:plezy/providers/account_preferences_controller.dart';
-import 'package:plezy/providers/multi_server_provider.dart';
-import 'package:plezy/providers/offline_mode_provider.dart';
-import 'package:plezy/providers/playback_state_provider.dart';
-import 'package:plezy/screens/video_player_screen.dart';
-import 'package:plezy/services/download_storage_service.dart';
-import 'package:plezy/services/music/music_playback_service.dart';
-import 'package:plezy/services/offline_watch_sync_service.dart';
-import 'package:plezy/services/playback_coordinator.dart';
-import 'package:plezy/services/playback_initialization_types.dart';
-import 'package:plezy/services/scrub_preview_source.dart';
-import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/utils/video_player_navigation.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_server_client.dart';
+import 'package:natchofin/media/media_source_info.dart';
+import 'package:natchofin/media/server_capabilities.dart';
+import 'package:natchofin/models/transcode_quality_preset.dart';
+import 'package:natchofin/mpv/mpv.dart';
+import 'package:natchofin/providers/account_preferences_controller.dart';
+import 'package:natchofin/providers/multi_server_provider.dart';
+import 'package:natchofin/providers/offline_mode_provider.dart';
+import 'package:natchofin/providers/playback_state_provider.dart';
+import 'package:natchofin/screens/video_player_screen.dart';
+import 'package:natchofin/services/download_storage_service.dart';
+import 'package:natchofin/services/music/music_playback_service.dart';
+import 'package:natchofin/services/offline_watch_sync_service.dart';
+import 'package:natchofin/services/playback_coordinator.dart';
+import 'package:natchofin/services/playback_initialization_types.dart';
+import 'package:natchofin/services/scrub_preview_source.dart';
+import 'package:natchofin/services/settings_service.dart';
+import 'package:natchofin/utils/video_player_navigation.dart';
 import 'package:provider/provider.dart';
 
 import '../../test_helpers/io_fakes.dart';
@@ -114,8 +114,8 @@ void main() {
     testWidgets(description, (tester) async {
       final player = _HeldDecoderPlayer(containerFps: containerFps, presentedFps: presentedFps);
       await withMockPlayerChannels(
-        methodChannelName: 'com.plezy/mpv_player',
-        eventChannelName: 'com.plezy/mpv_player/events',
+        methodChannelName: 'fr.natchofin/mpv_player',
+        eventChannelName: 'fr.natchofin/mpv_player/events',
         testBody: () async {
           final key = await _pushScreen(tester, db: db, player: player, client: _MovieClient());
           player.events.clear();

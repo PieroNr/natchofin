@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import '../utils/media_server_http_client.dart';
-import 'plezy_server.dart';
+import 'natchofin_server.dart';
 import '../branding.dart';
 
-/// Plezy server endpoint that returns a short, quotable Log ID.
-const String logUploadEndpoint = '$plezyServerBaseUrl/logs';
+/// Natchofin server endpoint that returns a short, quotable Log ID.
+const String logUploadEndpoint = '$natchofinServerBaseUrl/logs';
 
 /// The server's `/logs` accepts 1 MiB. The in-memory buffer intentionally remains
 /// larger for local viewing and copying; uploads retain the device header and
@@ -49,8 +49,8 @@ String constrainLogUploadPayload({required String header, required String logs, 
 /// [payload] must already be redacted and allowlisted by the caller; this
 /// function performs no sanitisation of its own.
 Future<String> uploadDiagnosticText(String payload, {MediaServerHttpClient? client}) async {
-  if (!plezyHostedServicesEnabled) {
-    throw StateError('Natchofin n\'envoie pas de diagnostics au relais de Plezy');
+  if (!upstreamHostedServicesEnabled) {
+    throw StateError('Natchofin n\'envoie pas de diagnostics au relais de Natchofin');
   }
   final response = await (client ?? httpClient).post(
     logUploadEndpoint,

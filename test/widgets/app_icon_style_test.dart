@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:plezy/widgets/app_icon.dart';
+import 'package:natchofin/widgets/app_icon.dart';
 
 Icon _icon(WidgetTester tester) => tester.widget<Icon>(find.byType(Icon));
 

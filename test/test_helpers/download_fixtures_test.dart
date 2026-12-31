@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/database/download_operations.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/models/download_models.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/database/download_operations.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/models/download_models.dart';
 
 import 'download_fixtures.dart';
 

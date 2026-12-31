@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/providers/playback_state_provider.dart';
-import 'package:plezy/screens/video_player_screen.dart';
-import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/utils/platform_detector.dart';
-import 'package:plezy/widgets/video_controls/player_chrome_controller.dart';
+import 'package:natchofin/providers/playback_state_provider.dart';
+import 'package:natchofin/screens/video_player_screen.dart';
+import 'package:natchofin/services/settings_service.dart';
+import 'package:natchofin/utils/platform_detector.dart';
+import 'package:natchofin/widgets/video_controls/player_chrome_controller.dart';
 import 'package:provider/provider.dart';
 
 import '../../test_helpers/media_items.dart';
@@ -70,8 +70,8 @@ Future<PlayerChromeController> _openPlayerChrome(WidgetTester tester, {VoidCallb
   late PlayerChromeController chrome;
 
   await withMockPlayerChannels(
-    methodChannelName: 'com.plezy/mpv_player',
-    eventChannelName: 'com.plezy/mpv_player/events',
+    methodChannelName: 'fr.natchofin/mpv_player',
+    eventChannelName: 'fr.natchofin/mpv_player/events',
     testBody: () async {
       await tester.pumpWidget(
         ChangeNotifierProvider(

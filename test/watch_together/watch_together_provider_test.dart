@@ -5,25 +5,25 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openwatchparty/openwatchparty.dart' as owp;
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/media/media_part.dart';
-import 'package:plezy/media/media_server_client.dart';
-import 'package:plezy/media/media_version.dart';
-import 'package:plezy/media/title_copies.dart';
-import 'package:plezy/services/data_aggregation_service.dart';
-import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/utils/app_version.dart';
-import 'package:plezy/utils/external_ids.dart';
-import 'package:plezy/watch_together/models/watch_copy.dart';
-import 'package:plezy/watch_together/models/watch_notice.dart';
-import 'package:plezy/watch_together/providers/watch_together_provider.dart';
-import 'package:plezy/watch_together/services/library_resolver.dart';
-import 'package:plezy/watch_together/services/player_adapter.dart';
-import 'package:plezy/watch_together/services/recent_rooms_service.dart';
-import 'package:plezy/watch_together/services/watch_party_relays.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/media/media_part.dart';
+import 'package:natchofin/media/media_server_client.dart';
+import 'package:natchofin/media/media_version.dart';
+import 'package:natchofin/media/title_copies.dart';
+import 'package:natchofin/services/data_aggregation_service.dart';
+import 'package:natchofin/services/settings_service.dart';
+import 'package:natchofin/utils/app_version.dart';
+import 'package:natchofin/utils/external_ids.dart';
+import 'package:natchofin/watch_together/models/watch_copy.dart';
+import 'package:natchofin/watch_together/models/watch_notice.dart';
+import 'package:natchofin/watch_together/providers/watch_together_provider.dart';
+import 'package:natchofin/watch_together/services/library_resolver.dart';
+import 'package:natchofin/watch_together/services/player_adapter.dart';
+import 'package:natchofin/watch_together/services/recent_rooms_service.dart';
+import 'package:natchofin/watch_together/services/watch_party_relays.dart';
 
 import '../test_helpers/fake_owp_relay.dart';
 import '../test_helpers/library_lookup.dart';
@@ -74,7 +74,7 @@ final _hostServer = _Server('host-nas', ids: {'alien': const ExternalIds(imdb: '
 final _hostAlien = _alien('alien', 'host-nas');
 final _guestAlien = _alien('g-alien', 'guest-nas', durationMs: _alienMs + 800, version: 'g-hd');
 
-typedef _OpenPlayer = ({PlezyPlayerAdapter adapter, FakeSyncPlayer player});
+typedef _OpenPlayer = ({NatchofinPlayerAdapter adapter, FakeSyncPlayer player});
 
 /// A player with [copy] open, as the player screen hands it to the provider.
 /// [refusePlay] makes its play command throw, as a car or a browser refusing
@@ -84,7 +84,7 @@ _OpenPlayer _openPlayer(WatchCopy copy, {Duration? duration, bool Function()? re
     hasRenderedFrame: true,
     duration: duration ?? Duration(milliseconds: copy.durationMs ?? 0),
   );
-  final adapter = PlezyPlayerAdapter(
+  final adapter = NatchofinPlayerAdapter(
     player: player,
     copy: copy,
     commands: PlayerCommands(
@@ -294,7 +294,7 @@ final class _FakeWorld extends _World {
     required Duration shareDurationWait,
   }) => WatchTogetherProvider(
     partyFactory: relay.party,
-    clientName: () async => 'Plezy/9.9.9',
+    clientName: () async => 'Natchofin/9.9.9',
     displayName: () => name,
     profileId: () => profileId,
     clientFor: clientFor,
@@ -399,7 +399,7 @@ void main() {
           {for (final p in view.provider.participants) p.peerId: p.name},
           {h.peerId: 'Host', g.peerId: 'Guest One'},
         );
-        expect(view.provider.participants.map((p) => p.client).toSet(), {'Plezy/9.9.9'});
+        expect(view.provider.participants.map((p) => p.client).toSet(), {'Natchofin/9.9.9'});
       }
       expect(world.relay.sent('join').single['name'], 'Guest One');
       await world.noticed<JoinedNotice>(h, 'the host is told', (n) => n.name == 'Guest One');
@@ -415,7 +415,7 @@ void main() {
       }
     });
 
-    _roomTest('a code without a room is refused, and a display name without text is Plezy', (world) async {
+    _roomTest('a code without a room is refused, and a display name without text is Natchofin', (world) async {
       final h = world.member('\u202E\n');
       await world.settle(h.provider.createRoom());
       final g = world.guest();
@@ -425,12 +425,12 @@ void main() {
       expect(h.provider.participants.single.name, 'Natchofin');
     });
 
-    _roomTest('a build without a package version creates rooms as Plezy/unknown', (world) async {
+    _roomTest('a build without a package version creates rooms as Natchofin/unknown', (world) async {
       // A distro package that splits the Linux bundle leaves package_info_plus
-      // no version.json, and the SDK refuses a `client` of `Plezy/` (#3074).
+      // no version.json, and the SDK refuses a `client` of `Natchofin/` (#3074).
       PackageInfo.setMockInitialValues(
-        appName: 'Plezy',
-        packageName: 'com.plezy.test',
+        appName: 'Natchofin',
+        packageName: 'fr.natchofin.test',
         version: '',
         buildNumber: '',
         buildSignature: '',
@@ -533,7 +533,7 @@ void main() {
       expect((media.kind, media.title, media.year, media.durationMs), (owp.MediaKind.movie, 'Alien', 1979, _alienMs));
       expect(media.ids, {'imdb': 'tt0078748', 'tmdb': '348'});
       expect(media.ext, {
-        'app.plezy': {'server': 'host-nas', 'item': 'alien', 'version': 'hd'},
+        'app.natchofin': {'server': 'host-nas', 'item': 'alien', 'version': 'hd'},
       });
       expect(h.provider.roomCopy?.id, '');
       expect(h.provider.isFollowing, isTrue);
@@ -949,7 +949,7 @@ final class _RealWorld extends _World {
     required TitleCopyFinder? findCopies,
     required Duration shareDurationWait,
   }) => WatchTogetherProvider(
-    clientName: () async => 'Plezy/9.9.9',
+    clientName: () async => 'Natchofin/9.9.9',
     displayName: () => name,
     customRelayBaseUrl: () => baseUrl,
     profileId: () => profileId,

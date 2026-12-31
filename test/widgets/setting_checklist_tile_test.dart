@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:plezy/focus/input_mode_tracker.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/screens/settings/settings_utils.dart';
-import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/widgets/setting_tile.dart';
+import 'package:natchofin/focus/input_mode_tracker.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/screens/settings/settings_utils.dart';
+import 'package:natchofin/services/settings_service.dart';
+import 'package:natchofin/widgets/setting_tile.dart';
 
 import '../test_helpers/prefs.dart';
 

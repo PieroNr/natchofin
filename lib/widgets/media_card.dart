@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../providers/natchofin_home_provider.dart';
 import 'package:intl/intl.dart';
-import 'package:plezy/widgets/app_icon.dart';
+import 'package:natchofin/widgets/app_icon.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import '../focus/card_focus_scope.dart';

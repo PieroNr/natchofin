@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/i18n/strings.g.dart';
-import 'package:plezy/providers/holyarrs_account_provider.dart';
-import 'package:plezy/screens/settings/services_settings_screen.dart';
-import 'package:plezy/services/holyarrs/holyarrs_auth_service.dart';
-import 'package:plezy/theme/mono_theme.dart';
+import 'package:natchofin/i18n/strings.g.dart';
+import 'package:natchofin/providers/holyarrs_account_provider.dart';
+import 'package:natchofin/screens/settings/services_settings_screen.dart';
+import 'package:natchofin/services/holyarrs/holyarrs_auth_service.dart';
+import 'package:natchofin/theme/mono_theme.dart';
 import 'package:provider/provider.dart';
 
 import '../../services/holyarrs/holyarrs_test_server.dart';

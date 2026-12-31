@@ -2,7 +2,7 @@ import XCTest
 @testable import Runner
 
 final class DeepLinkDeliveryCoordinatorTests: XCTestCase {
-  private let link = "natchofin://play?content_id=plezy_server_item"
+  private let link = "natchofin://play?content_id=natchofin_server_item"
 
   func testColdLaunchTransitionsToLiveWithoutChangingFlutterEnvelope() {
     var now: TimeInterval = 10

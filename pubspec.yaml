@@ -1,7 +1,7 @@
-name: plezy
-description: "A beautiful Plex and Jellyfin client for Flutter"
+name: natchofin
+description: "Natchofin, client télé Jellyfin et HolyArrs"
 publish_to: "none"
-version: 0.1.0+161
+version: 1.0.0+1000
 
 environment:
   # Dart floor stays 3.12: freezed 3.x emits `final` constructor parameters,
@@ -163,8 +163,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/licenses/SpatialAudioBridge.txt
-    - assets/plezy.png
-    - assets/plezy_adaptive_foreground.svg
+    - assets/natchofin.png
+    - assets/natchofin_adaptive_foreground.svg
     - assets/jellyfin_icon.svg
     - assets/emby_icon.svg
     - assets/trakt_circlemark.svg

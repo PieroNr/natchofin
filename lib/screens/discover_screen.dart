@@ -5,7 +5,7 @@ import '../media/ids.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:plezy/widgets/app_icon.dart';
+import 'package:natchofin/widgets/app_icon.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import '../focus/covered_route_focus_boundary.dart';

@@ -1018,7 +1018,7 @@
     "confirmAction": "Confirmar Ação"
   },
   "profiles": {
-    "addPlezyProfile": "Adicionar perfil Natchofin",
+    "addNatchofinProfile": "Adicionar perfil Natchofin",
     "switchingProfile": "Mudando perfil…",
     "deleteThisProfileTitle": "Excluir este perfil?",
     "deleteThisProfileMessage": "Remover ${displayName}. As conexões não serão afetadas.",
@@ -1359,7 +1359,7 @@
     "repairSucceeded": "Armazenamento reparado",
     "repairNeedsRestart": "Armazenamento reparado — reinício necessário",
     "restartRequiredBody": "Seus dados foram reparados, mas o Natchofin precisa iniciar do zero antes de usá-los. Feche o Natchofin e abra-o novamente.",
-    "quitPlezy": "Sair do Natchofin",
+    "quitNatchofin": "Sair do Natchofin",
     "repairFailed": "Falha no reparo",
     "repairKeptSignIns": "Seus servidores e perfis ainda estão conectados.",
     "repairLostSignIns": "A chave que protege seus logins salvos não pôde ser recuperada. Você terá que entrar novamente em todos os servidores e perfis.",

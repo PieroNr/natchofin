@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/main.dart';
-import 'package:plezy/profiles/profile.dart';
-import 'package:plezy/services/base_shared_preferences_service.dart';
-import 'package:plezy/services/credential_vault.dart';
-import 'package:plezy/services/prefs_recovery.dart';
-import 'package:plezy/services/sensitive_prefs.dart';
-import 'package:plezy/services/startup_diagnostics.dart';
-import 'package:plezy/services/settings_service.dart';
+import 'package:natchofin/main.dart';
+import 'package:natchofin/profiles/profile.dart';
+import 'package:natchofin/services/base_shared_preferences_service.dart';
+import 'package:natchofin/services/credential_vault.dart';
+import 'package:natchofin/services/prefs_recovery.dart';
+import 'package:natchofin/services/sensitive_prefs.dart';
+import 'package:natchofin/services/startup_diagnostics.dart';
+import 'package:natchofin/services/settings_service.dart';
 
 import '../test_helpers/prefs.dart';
 

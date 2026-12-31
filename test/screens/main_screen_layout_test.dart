@@ -4,15 +4,15 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/connection/connection_registry.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/profiles/active_profile_provider.dart';
-import 'package:plezy/profiles/profile.dart';
-import 'package:plezy/profiles/profile_connection_registry.dart';
-import 'package:plezy/profiles/profile_registry.dart';
-import 'package:plezy/screens/main_screen.dart';
-import 'package:plezy/services/storage_service.dart';
-import 'package:plezy/widgets/side_navigation_rail.dart';
+import 'package:natchofin/connection/connection_registry.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/profiles/active_profile_provider.dart';
+import 'package:natchofin/profiles/profile.dart';
+import 'package:natchofin/profiles/profile_connection_registry.dart';
+import 'package:natchofin/profiles/profile_registry.dart';
+import 'package:natchofin/screens/main_screen.dart';
+import 'package:natchofin/services/storage_service.dart';
+import 'package:natchofin/widgets/side_navigation_rail.dart';
 
 import '../test_helpers/prefs.dart';
 

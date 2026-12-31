@@ -1,5 +1,5 @@
 <h1>
-  <img src="assets/plezy.png" alt="Logo Natchofin" height="24" style="vertical-align: middle;" />
+  <img src="assets/natchofin.png" alt="Logo Natchofin" height="24" style="vertical-align: middle;" />
   Natchofin
 </h1>
 
@@ -17,9 +17,10 @@ Windows, Linux. Une version navigateur (PWA) est prévue.
 
 ## État
 
-- Phase 1 : renommage, services Plezy coupés, connexion Plex masquée.
-- À venir : connexion unifiée Jellyfin et HolyArrs, Explorateur, demandes,
-  passage direct de la fiche au lecteur, CI, PWA.
+Version 1.0 : client Jellyfin uniquement (Plex, Emby et Seerr retirés),
+connexion unifiée Jellyfin et HolyArrs, Explorateur, demandes, passage
+direct de la fiche au lecteur, accueil télé, mise à jour depuis
+l'application. À venir : version navigateur (PWA).
 
 ## Compiler
 

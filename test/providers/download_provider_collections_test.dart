@@ -1,20 +1,20 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/database/download_collection_operations.dart';
-import 'package:plezy/media/download_resolution.dart';
-import 'package:plezy/media/ids.dart';
-import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/media/media_server_client.dart';
-import 'package:plezy/models/download_models.dart';
-import 'package:plezy/providers/download_provider.dart';
-import 'package:plezy/services/download_manager_service.dart';
-import 'package:plezy/services/download_storage_service.dart';
-import 'package:plezy/services/jellyfin_api_cache.dart';
-import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/utils/media_server_http_client.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/database/download_collection_operations.dart';
+import 'package:natchofin/media/download_resolution.dart';
+import 'package:natchofin/media/ids.dart';
+import 'package:natchofin/media/media_backend.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/media/media_server_client.dart';
+import 'package:natchofin/models/download_models.dart';
+import 'package:natchofin/providers/download_provider.dart';
+import 'package:natchofin/services/download_manager_service.dart';
+import 'package:natchofin/services/download_storage_service.dart';
+import 'package:natchofin/services/jellyfin_api_cache.dart';
+import 'package:natchofin/services/multi_server_manager.dart';
+import 'package:natchofin/utils/media_server_http_client.dart';
 
 import '../test_helpers/media_items.dart';
 

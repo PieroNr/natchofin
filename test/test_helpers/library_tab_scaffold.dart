@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/focus/input_mode_tracker.dart';
-import 'package:plezy/navigation/main_screen_scope.dart';
-import 'package:plezy/providers/download_provider.dart';
-import 'package:plezy/providers/multi_server_provider.dart';
-import 'package:plezy/theme/mono_theme.dart';
+import 'package:natchofin/focus/input_mode_tracker.dart';
+import 'package:natchofin/navigation/main_screen_scope.dart';
+import 'package:natchofin/providers/download_provider.dart';
+import 'package:natchofin/providers/multi_server_provider.dart';
+import 'package:natchofin/theme/mono_theme.dart';
 import 'package:provider/provider.dart';
 
 /// Pumps [tab] under the ancestors every library tab requires: [provider], an

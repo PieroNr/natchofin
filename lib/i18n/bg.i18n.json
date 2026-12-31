@@ -1018,7 +1018,7 @@
     "confirmAction": "Потвърждение на действие"
   },
   "profiles": {
-    "addPlezyProfile": "Добави Natchofin профил",
+    "addNatchofinProfile": "Добави Natchofin профил",
     "switchingProfile": "Смяна на профил…",
     "deleteThisProfileTitle": "Да се изтрие ли този профил?",
     "deleteThisProfileMessage": "Премахване на ${displayName}. Връзките не се засягат.",
@@ -1359,7 +1359,7 @@
     "repairSucceeded": "Хранилището е ремонтирано",
     "repairNeedsRestart": "Хранилището е ремонтирано — изисква се рестартиране",
     "restartRequiredBody": "Данните ви бяха ремонтирани, но Natchofin трябва да стартира наново, преди да ги използва. Затворете Natchofin и го отворете отново.",
-    "quitPlezy": "Изход от Natchofin",
+    "quitNatchofin": "Изход от Natchofin",
     "repairFailed": "Ремонтът се провали",
     "repairKeptSignIns": "Сървърите и профилите ви са все още вписани.",
     "repairLostSignIns": "Ключът, защитаващ запазените ви вписвания, не можа да бъде възстановен. Ще трябва да се впишете отново във всеки сървър и профил.",

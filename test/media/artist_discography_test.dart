@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/media/artist_discography.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_browser_dialect.dart';
-import 'package:plezy/media/media_kind.dart';
+import 'package:natchofin/media/artist_discography.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_browser_dialect.dart';
+import 'package:natchofin/media/media_kind.dart';
 
 void main() {
   MediaItem album(String id) =>

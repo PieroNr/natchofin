@@ -1,12 +1,12 @@
 import 'dart:convert';
-import 'package:plezy/media/ids.dart';
+import 'package:natchofin/media/ids.dart';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/database/app_database.dart';
-import 'package:plezy/services/credential_vault.dart';
-import 'package:plezy/services/jellyfin_api_cache.dart';
+import 'package:natchofin/database/app_database.dart';
+import 'package:natchofin/services/credential_vault.dart';
+import 'package:natchofin/services/jellyfin_api_cache.dart';
 
 import '../test_helpers/prefs.dart';
 

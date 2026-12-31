@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:plezy/widgets/app_icon.dart';
+import 'package:natchofin/widgets/app_icon.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
@@ -534,7 +534,7 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
                 mainAxisSize: .min,
                 crossAxisAlignment: .stretch,
                 children: [
-                  Center(child: Image.asset('assets/plezy.png', width: 96, height: 96)),
+                  Center(child: Image.asset('assets/natchofin.png', width: 96, height: 96)),
                   const SizedBox(height: 16),
                   Text(
                     t.app.title,

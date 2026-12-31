@@ -5,7 +5,7 @@ import TVServices
 private enum TopShelfShared {
   static let schemaVersion = 3
   static let appGroupIdentifier = "group.fr.natchofin.app"
-  static let cacheDataKey = "PlezySystemShelfCacheData"
+  static let cacheDataKey = "NatchofinSystemShelfCacheData"
   static let artworkDirectoryName = "SystemShelfArtwork"
   /// English fallback for sources persisted before the localized title existed.
   static let fallbackSectionTitle = "Continue Watching"

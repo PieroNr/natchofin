@@ -3,18 +3,18 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
-import 'package:plezy/media/media_item.dart';
-import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/media/media_part.dart';
-import 'package:plezy/media/media_server_client.dart';
-import 'package:plezy/media/media_version.dart';
-import 'package:plezy/utils/delete_impact.dart';
+import 'package:natchofin/media/media_item.dart';
+import 'package:natchofin/media/media_kind.dart';
+import 'package:natchofin/media/media_part.dart';
+import 'package:natchofin/media/media_server_client.dart';
+import 'package:natchofin/media/media_version.dart';
+import 'package:natchofin/utils/delete_impact.dart';
 
 import '../test_helpers/media_items.dart';
 
 /// Plex is the backend that actually produces multi-episode files, and #1781
 /// was reported against it. These drive the real [PlexClient] and Plex mappers
-/// over a [MockClient], so the wire shape Plezy depends on — `Media` → `Part` →
+/// over a [MockClient], so the wire shape Natchofin depends on — `Media` → `Part` →
 /// `file` on both `/library/metadata/{id}` and `/library/metadata/{id}/children`
 /// — is asserted rather than assumed.
 ///
