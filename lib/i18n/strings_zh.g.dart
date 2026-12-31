@@ -90,7 +90,6 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final Translations$matchScreen$zh matchScreen = Translations$matchScreen$zh.internal(_root);
 	@override late final Translations$serverTasks$zh serverTasks = Translations$serverTasks$zh.internal(_root);
 	@override late final Translations$trakt$zh trakt = Translations$trakt$zh.internal(_root);
-	@override late final Translations$seerr$zh seerr = Translations$seerr$zh.internal(_root);
 	@override late final Translations$services$zh services = Translations$services$zh.internal(_root);
 	@override late final Translations$addServer$zh addServer = Translations$addServer$zh.internal(_root);
 }
@@ -2311,65 +2310,6 @@ class Translations$trakt$zh extends Translations$trakt$en {
 	@override String get watchedSyncDescription => '在 Natchofin 中将内容标记为已观看时，也会在 Trakt 上标记为已观看。';
 }
 
-// Path: seerr
-class Translations$seerr$zh extends Translations$seerr$en {
-	Translations$seerr$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Seerr';
-	@override String get connectTitle => '连接 Seerr';
-	@override String get serverUrl => '服务器 URL';
-	@override String get serverUrlHelper => '你的 Seerr 实例的地址';
-	@override String get checkServer => '继续';
-	@override String get signInWithJellyfin => '使用 Jellyfin 登录';
-	@override String get signInWithEmby => '使用 Emby 登录';
-	@override String get signInWithLocal => '使用本地账户';
-	@override String get email => '邮箱';
-	@override String get noSignInMethods => '此 Seerr 实例未提供 Natchofin 支持的登录方式。';
-	@override String get instance => '实例';
-	@override String get disconnectConfirm => '断开 Seerr 连接？';
-	@override String get disconnectConfirmBody => 'Natchofin 将忘记此 Seerr 实例。可随时重新连接。';
-	@override String get request => '请求';
-	@override String get request4k => '请求 4K';
-	@override String get seasons => '季';
-	@override String get allSeasons => '全部季';
-	@override String get advancedOptions => '高级';
-	@override String get destinationServer => '目标服务器';
-	@override String get qualityProfile => '画质配置';
-	@override String get rootFolder => '根目录';
-	@override String get languageProfile => '语言配置';
-	@override String get tags => '标签';
-	@override String get noTags => '无标签';
-	@override String defaultOption({required Object name}) => '${name}（默认）';
-	@override String get animeNote => '此剧集为动画。';
-	@override String get requestSubmitted => '请求已提交';
-	@override String requestFailed({required Object error}) => '请求失败：${error}';
-	@override String get requestsLoadFailed => '无法加载请求选项';
-	@override String get nothingToRequest => '所有内容都已可用或已请求。';
-	@override String get statusAvailable => '可用';
-	@override String get statusPartiallyAvailable => '部分可用';
-	@override String get statusRequested => '已请求';
-	@override String get statusProcessing => '处理中';
-	@override String get statusBlocklisted => '已加入屏蔽列表';
-	@override String couldNotReach({required Object url, required Object error}) => '无法连接到 ${url}：${error}';
-	@override String noInstanceAtUrl({required Object url, required Object status}) => '${url} 上没有 Seerr 实例（HTTP ${status}）';
-	@override String get behindAuthProxy => '响应来自需要身份验证的反向代理（SSO 或 HTTP 认证），而非 Seerr。Natchofin 无法通过它登录：请让 Seerr 的 /api/v1 路径为此应用绕过代理，或使用可直接访问 Seerr 的地址。';
-	@override String get invalidUrl => '输入服务器地址，例如 https://seerr.example.com';
-	@override String get quickConnectUnsupported => '此 Seerr 实例不支持 Quick Connect。需要 Seerr 3.4 或更高版本。';
-	@override String get notInitialized => '此 Seerr 实例尚未完成首次运行设置';
-	@override String get noPlexTokenForReauth => '没有可用于重新登录的 Plex 令牌';
-	@override String get noStoredCredentials => '没有已保存的凭据可用于重新登录';
-	@override String get signInRejected => '登录被拒绝';
-	@override String get noSessionCookie => 'Seerr 未签发会话 Cookie';
-	@override String get freshCookieRejected => 'Seerr 拒绝了新的会话 Cookie';
-	@override String get noUserInformation => 'Seerr 未返回用户信息';
-	@override String get sessionRejectedAfterReauth => '重新登录后会话被拒绝';
-	@override String get permissionDenied => 'Seerr 拒绝了此操作：你的账户不再拥有所需权限';
-	@override String get permissionRevoked => '你不再拥有请求此内容的权限';
-}
-
 // Path: services
 class Translations$services$zh extends Translations$services$en {
 	Translations$services$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
@@ -3306,7 +3246,6 @@ class Translations$services$names$zh extends Translations$services$names$en {
 	@override String get mal => 'MyAnimeList';
 	@override String get anilist => 'AniList';
 	@override String get simkl => 'Simkl';
-	@override String get seerr => 'Seerr';
 	@override String get mdblist => 'MDBList';
 }
 
@@ -5564,56 +5503,6 @@ extension on TranslationsZh {
 			'trakt.scrobbleDescription' => '播放期间将播放、暂停和停止事件发送到 Trakt。',
 			'trakt.watchedSync' => '同步已观看状态',
 			'trakt.watchedSyncDescription' => '在 Natchofin 中将内容标记为已观看时，也会在 Trakt 上标记为已观看。',
-			'seerr.title' => 'Seerr',
-			'seerr.connectTitle' => '连接 Seerr',
-			'seerr.serverUrl' => '服务器 URL',
-			'seerr.serverUrlHelper' => '你的 Seerr 实例的地址',
-			'seerr.checkServer' => '继续',
-			'seerr.signInWithJellyfin' => '使用 Jellyfin 登录',
-			'seerr.signInWithEmby' => '使用 Emby 登录',
-			'seerr.signInWithLocal' => '使用本地账户',
-			'seerr.email' => '邮箱',
-			'seerr.noSignInMethods' => '此 Seerr 实例未提供 Natchofin 支持的登录方式。',
-			'seerr.instance' => '实例',
-			'seerr.disconnectConfirm' => '断开 Seerr 连接？',
-			'seerr.disconnectConfirmBody' => 'Natchofin 将忘记此 Seerr 实例。可随时重新连接。',
-			'seerr.request' => '请求',
-			'seerr.request4k' => '请求 4K',
-			'seerr.seasons' => '季',
-			'seerr.allSeasons' => '全部季',
-			'seerr.advancedOptions' => '高级',
-			'seerr.destinationServer' => '目标服务器',
-			'seerr.qualityProfile' => '画质配置',
-			'seerr.rootFolder' => '根目录',
-			'seerr.languageProfile' => '语言配置',
-			'seerr.tags' => '标签',
-			'seerr.noTags' => '无标签',
-			'seerr.defaultOption' => ({required Object name}) => '${name}（默认）',
-			'seerr.animeNote' => '此剧集为动画。',
-			'seerr.requestSubmitted' => '请求已提交',
-			'seerr.requestFailed' => ({required Object error}) => '请求失败：${error}',
-			'seerr.requestsLoadFailed' => '无法加载请求选项',
-			'seerr.nothingToRequest' => '所有内容都已可用或已请求。',
-			'seerr.statusAvailable' => '可用',
-			'seerr.statusPartiallyAvailable' => '部分可用',
-			'seerr.statusRequested' => '已请求',
-			'seerr.statusProcessing' => '处理中',
-			'seerr.statusBlocklisted' => '已加入屏蔽列表',
-			'seerr.couldNotReach' => ({required Object url, required Object error}) => '无法连接到 ${url}：${error}',
-			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => '${url} 上没有 Seerr 实例（HTTP ${status}）',
-			'seerr.behindAuthProxy' => '响应来自需要身份验证的反向代理（SSO 或 HTTP 认证），而非 Seerr。Natchofin 无法通过它登录：请让 Seerr 的 /api/v1 路径为此应用绕过代理，或使用可直接访问 Seerr 的地址。',
-			'seerr.invalidUrl' => '输入服务器地址，例如 https://seerr.example.com',
-			'seerr.quickConnectUnsupported' => '此 Seerr 实例不支持 Quick Connect。需要 Seerr 3.4 或更高版本。',
-			'seerr.notInitialized' => '此 Seerr 实例尚未完成首次运行设置',
-			'seerr.noPlexTokenForReauth' => '没有可用于重新登录的 Plex 令牌',
-			'seerr.noStoredCredentials' => '没有已保存的凭据可用于重新登录',
-			'seerr.signInRejected' => '登录被拒绝',
-			'seerr.noSessionCookie' => 'Seerr 未签发会话 Cookie',
-			'seerr.freshCookieRejected' => 'Seerr 拒绝了新的会话 Cookie',
-			'seerr.noUserInformation' => 'Seerr 未返回用户信息',
-			'seerr.sessionRejectedAfterReauth' => '重新登录后会话被拒绝',
-			'seerr.permissionDenied' => 'Seerr 拒绝了此操作：你的账户不再拥有所需权限',
-			'seerr.permissionRevoked' => '你不再拥有请求此内容的权限',
 			'services.title' => '服务',
 			'services.hubSubtitle' => '同步观看进度并请求新内容。',
 			'services.integrations' => '集成',
@@ -5627,7 +5516,6 @@ extension on TranslationsZh {
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
 			'services.names.simkl' => 'Simkl',
-			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => '重新连接 Simkl',
 			'services.simklReconnect.subtitle' => 'Simkl 即将停用此连接所使用的登录方式。重新连接将打开 simkl.com 以授权 Natchofin — Natchofin 永远不会看到你的密码。你的观看记录仍保留在 Simkl 上。',

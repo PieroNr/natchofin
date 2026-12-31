@@ -90,7 +90,6 @@ class TranslationsJa extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$ja matchScreen = _Translations$matchScreen$ja._(_root);
 	@override late final _Translations$serverTasks$ja serverTasks = _Translations$serverTasks$ja._(_root);
 	@override late final _Translations$trakt$ja trakt = _Translations$trakt$ja._(_root);
-	@override late final _Translations$seerr$ja seerr = _Translations$seerr$ja._(_root);
 	@override late final _Translations$services$ja services = _Translations$services$ja._(_root);
 	@override late final _Translations$addServer$ja addServer = _Translations$addServer$ja._(_root);
 }
@@ -2311,65 +2310,6 @@ class _Translations$trakt$ja extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Natchofinで項目を視聴済みにすると、Traktでも視聴済みになります。';
 }
 
-// Path: seerr
-class _Translations$seerr$ja extends Translations$seerr$en {
-	_Translations$seerr$ja._(TranslationsJa root) : this._root = root, super.internal(root);
-
-	final TranslationsJa _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Seerr';
-	@override String get connectTitle => 'Seerrに接続';
-	@override String get serverUrl => 'サーバー URL';
-	@override String get serverUrlHelper => 'Seerr インスタンスのアドレス';
-	@override String get checkServer => '続ける';
-	@override String get signInWithJellyfin => 'Jellyfinでサインイン';
-	@override String get signInWithEmby => 'Embyでサインイン';
-	@override String get signInWithLocal => 'ローカルアカウントを使う';
-	@override String get email => 'メールアドレス';
-	@override String get noSignInMethods => 'この Seerr インスタンスには Natchofin が対応しているサインイン方法がありません。';
-	@override String get instance => 'インスタンス';
-	@override String get disconnectConfirm => 'Seerr の接続を解除しますか？';
-	@override String get disconnectConfirmBody => 'Natchofin はこの Seerr インスタンスの情報を削除します。いつでも再接続できます。';
-	@override String get request => 'リクエスト';
-	@override String get request4k => '4K でリクエスト';
-	@override String get seasons => 'シーズン';
-	@override String get allSeasons => '全シーズン';
-	@override String get advancedOptions => '詳細';
-	@override String get destinationServer => '宛先サーバー';
-	@override String get qualityProfile => '画質プロファイル';
-	@override String get rootFolder => 'ルートフォルダ';
-	@override String get languageProfile => '言語プロファイル';
-	@override String get tags => 'タグ';
-	@override String get noTags => 'タグなし';
-	@override String defaultOption({required Object name}) => '${name}（デフォルト）';
-	@override String get animeNote => 'このシリーズはアニメです。';
-	@override String get requestSubmitted => 'リクエストを送信しました';
-	@override String requestFailed({required Object error}) => 'リクエストに失敗しました: ${error}';
-	@override String get requestsLoadFailed => 'リクエストオプションを読み込めませんでした';
-	@override String get nothingToRequest => 'すべてすでに利用可能またはリクエスト済みです。';
-	@override String get statusAvailable => '利用可能';
-	@override String get statusPartiallyAvailable => '一部利用可能';
-	@override String get statusRequested => 'リクエスト済み';
-	@override String get statusProcessing => '処理中';
-	@override String get statusBlocklisted => 'ブロックリスト登録済み';
-	@override String couldNotReach({required Object url, required Object error}) => '${url}に接続できませんでした: ${error}';
-	@override String noInstanceAtUrl({required Object url, required Object status}) => '${url}にSeerrインスタンスがありません（HTTP ${status}）';
-	@override String get behindAuthProxy => 'Seerrではなく、認証が必要なリバースプロキシ（SSOまたはHTTP認証）が応答しました。Natchofinはこれを通じてサインインできません。このアプリではSeerrの/api/v1パスをプロキシから除外するか、Seerrに直接到達するアドレスを使用してください。';
-	@override String get invalidUrl => 'https://seerr.example.comのようなサーバーアドレスを入力してください';
-	@override String get quickConnectUnsupported => 'このSeerrインスタンスはQuick Connectに対応していません。Seerr 3.4以降が必要です。';
-	@override String get notInitialized => 'このSeerrインスタンスでは初回セットアップが完了していません';
-	@override String get noPlexTokenForReauth => '再サインインに使用できるPlexトークンがありません';
-	@override String get noStoredCredentials => '再サインインに使用できる保存済みの認証情報がありません';
-	@override String get signInRejected => 'サインインが拒否されました';
-	@override String get noSessionCookie => 'Seerrからセッションクッキーが発行されませんでした';
-	@override String get freshCookieRejected => 'Seerrが新しいセッションクッキーを拒否しました';
-	@override String get noUserInformation => 'Seerrからユーザー情報が返されませんでした';
-	@override String get sessionRejectedAfterReauth => '再サインイン後にセッションが拒否されました';
-	@override String get permissionDenied => 'Seerrがこの操作を拒否しました: アカウントに必要な権限がありません';
-	@override String get permissionRevoked => 'これをリクエストする権限がなくなりました';
-}
-
 // Path: services
 class _Translations$services$ja extends Translations$services$en {
 	_Translations$services$ja._(TranslationsJa root) : this._root = root, super.internal(root);
@@ -3306,7 +3246,6 @@ class _Translations$services$names$ja extends Translations$services$names$en {
 	@override String get mal => 'MyAnimeList';
 	@override String get anilist => 'AniList';
 	@override String get simkl => 'Simkl';
-	@override String get seerr => 'Seerr';
 	@override String get mdblist => 'MDBList';
 }
 
@@ -5564,56 +5503,6 @@ extension on TranslationsJa {
 			'trakt.scrobbleDescription' => '再生中に再生・一時停止・停止の各イベントをTraktに送信します。',
 			'trakt.watchedSync' => '視聴済みステータスを同期',
 			'trakt.watchedSyncDescription' => 'Natchofinで項目を視聴済みにすると、Traktでも視聴済みになります。',
-			'seerr.title' => 'Seerr',
-			'seerr.connectTitle' => 'Seerrに接続',
-			'seerr.serverUrl' => 'サーバー URL',
-			'seerr.serverUrlHelper' => 'Seerr インスタンスのアドレス',
-			'seerr.checkServer' => '続ける',
-			'seerr.signInWithJellyfin' => 'Jellyfinでサインイン',
-			'seerr.signInWithEmby' => 'Embyでサインイン',
-			'seerr.signInWithLocal' => 'ローカルアカウントを使う',
-			'seerr.email' => 'メールアドレス',
-			'seerr.noSignInMethods' => 'この Seerr インスタンスには Natchofin が対応しているサインイン方法がありません。',
-			'seerr.instance' => 'インスタンス',
-			'seerr.disconnectConfirm' => 'Seerr の接続を解除しますか？',
-			'seerr.disconnectConfirmBody' => 'Natchofin はこの Seerr インスタンスの情報を削除します。いつでも再接続できます。',
-			'seerr.request' => 'リクエスト',
-			'seerr.request4k' => '4K でリクエスト',
-			'seerr.seasons' => 'シーズン',
-			'seerr.allSeasons' => '全シーズン',
-			'seerr.advancedOptions' => '詳細',
-			'seerr.destinationServer' => '宛先サーバー',
-			'seerr.qualityProfile' => '画質プロファイル',
-			'seerr.rootFolder' => 'ルートフォルダ',
-			'seerr.languageProfile' => '言語プロファイル',
-			'seerr.tags' => 'タグ',
-			'seerr.noTags' => 'タグなし',
-			'seerr.defaultOption' => ({required Object name}) => '${name}（デフォルト）',
-			'seerr.animeNote' => 'このシリーズはアニメです。',
-			'seerr.requestSubmitted' => 'リクエストを送信しました',
-			'seerr.requestFailed' => ({required Object error}) => 'リクエストに失敗しました: ${error}',
-			'seerr.requestsLoadFailed' => 'リクエストオプションを読み込めませんでした',
-			'seerr.nothingToRequest' => 'すべてすでに利用可能またはリクエスト済みです。',
-			'seerr.statusAvailable' => '利用可能',
-			'seerr.statusPartiallyAvailable' => '一部利用可能',
-			'seerr.statusRequested' => 'リクエスト済み',
-			'seerr.statusProcessing' => '処理中',
-			'seerr.statusBlocklisted' => 'ブロックリスト登録済み',
-			'seerr.couldNotReach' => ({required Object url, required Object error}) => '${url}に接続できませんでした: ${error}',
-			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => '${url}にSeerrインスタンスがありません（HTTP ${status}）',
-			'seerr.behindAuthProxy' => 'Seerrではなく、認証が必要なリバースプロキシ（SSOまたはHTTP認証）が応答しました。Natchofinはこれを通じてサインインできません。このアプリではSeerrの/api/v1パスをプロキシから除外するか、Seerrに直接到達するアドレスを使用してください。',
-			'seerr.invalidUrl' => 'https://seerr.example.comのようなサーバーアドレスを入力してください',
-			'seerr.quickConnectUnsupported' => 'このSeerrインスタンスはQuick Connectに対応していません。Seerr 3.4以降が必要です。',
-			'seerr.notInitialized' => 'このSeerrインスタンスでは初回セットアップが完了していません',
-			'seerr.noPlexTokenForReauth' => '再サインインに使用できるPlexトークンがありません',
-			'seerr.noStoredCredentials' => '再サインインに使用できる保存済みの認証情報がありません',
-			'seerr.signInRejected' => 'サインインが拒否されました',
-			'seerr.noSessionCookie' => 'Seerrからセッションクッキーが発行されませんでした',
-			'seerr.freshCookieRejected' => 'Seerrが新しいセッションクッキーを拒否しました',
-			'seerr.noUserInformation' => 'Seerrからユーザー情報が返されませんでした',
-			'seerr.sessionRejectedAfterReauth' => '再サインイン後にセッションが拒否されました',
-			'seerr.permissionDenied' => 'Seerrがこの操作を拒否しました: アカウントに必要な権限がありません',
-			'seerr.permissionRevoked' => 'これをリクエストする権限がなくなりました',
 			'services.title' => 'サービス',
 			'services.hubSubtitle' => '視聴の進捗を同期して、新しいタイトルをリクエストします。',
 			'services.integrations' => 'インテグレーション',
@@ -5627,7 +5516,6 @@ extension on TranslationsJa {
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
 			'services.names.simkl' => 'Simkl',
-			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => 'Simklに再接続',
 			'services.simklReconnect.subtitle' => 'Simklはこの接続で使用しているサインイン方法を廃止します。再接続するとsimkl.comが開き、Natchofinを承認できます。Natchofinがパスワードを知ることはありません。視聴履歴はSimklに残ります。',

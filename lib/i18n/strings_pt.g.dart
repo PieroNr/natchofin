@@ -90,7 +90,6 @@ class TranslationsPt extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final Translations$matchScreen$pt matchScreen = Translations$matchScreen$pt.internal(_root);
 	@override late final Translations$serverTasks$pt serverTasks = Translations$serverTasks$pt.internal(_root);
 	@override late final Translations$trakt$pt trakt = Translations$trakt$pt.internal(_root);
-	@override late final Translations$seerr$pt seerr = Translations$seerr$pt.internal(_root);
 	@override late final Translations$services$pt services = Translations$services$pt.internal(_root);
 	@override late final Translations$addServer$pt addServer = Translations$addServer$pt.internal(_root);
 }
@@ -2321,65 +2320,6 @@ class Translations$trakt$pt extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Ao marcar itens como assistidos no Natchofin, eles também serão marcados no Trakt.';
 }
 
-// Path: seerr
-class Translations$seerr$pt extends Translations$seerr$en {
-	Translations$seerr$pt.internal(TranslationsPt root) : this._root = root, super.internal(root);
-
-	final TranslationsPt _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Seerr';
-	@override String get connectTitle => 'Conectar ao Seerr';
-	@override String get serverUrl => 'URL do servidor';
-	@override String get serverUrlHelper => 'O endereço da sua instância do Seerr';
-	@override String get checkServer => 'Continuar';
-	@override String get signInWithJellyfin => 'Entrar com Jellyfin';
-	@override String get signInWithEmby => 'Entrar com Emby';
-	@override String get signInWithLocal => 'Usar uma conta local';
-	@override String get email => 'E-mail';
-	@override String get noSignInMethods => 'Esta instância do Seerr não oferece nenhum método de acesso compatível com o Natchofin.';
-	@override String get instance => 'Instância';
-	@override String get disconnectConfirm => 'Desconectar Seerr?';
-	@override String get disconnectConfirmBody => 'O Natchofin esquecerá esta instância do Seerr. Reconecte quando quiser.';
-	@override String get request => 'Solicitar';
-	@override String get request4k => 'Solicitar em 4K';
-	@override String get seasons => 'Temporadas';
-	@override String get allSeasons => 'Todas as temporadas';
-	@override String get advancedOptions => 'Avançado';
-	@override String get destinationServer => 'Servidor de destino';
-	@override String get qualityProfile => 'Perfil de qualidade';
-	@override String get rootFolder => 'Pasta raiz';
-	@override String get languageProfile => 'Perfil de idioma';
-	@override String get tags => 'Etiquetas';
-	@override String get noTags => 'Sem etiquetas';
-	@override String defaultOption({required Object name}) => '${name} (padrão)';
-	@override String get animeNote => 'Esta série é um anime.';
-	@override String get requestSubmitted => 'Solicitação enviada';
-	@override String requestFailed({required Object error}) => 'Falha na solicitação: ${error}';
-	@override String get requestsLoadFailed => 'Não foi possível carregar as opções de solicitação';
-	@override String get nothingToRequest => 'Tudo já está disponível ou solicitado.';
-	@override String get statusAvailable => 'Disponível';
-	@override String get statusPartiallyAvailable => 'Parcialmente disponível';
-	@override String get statusRequested => 'Solicitado';
-	@override String get statusProcessing => 'Processando';
-	@override String get statusBlocklisted => 'Na lista de bloqueio';
-	@override String couldNotReach({required Object url, required Object error}) => 'Não foi possível acessar ${url}: ${error}';
-	@override String noInstanceAtUrl({required Object url, required Object status}) => 'Nenhuma instância do Seerr em ${url} (HTTP ${status})';
-	@override String get behindAuthProxy => 'Um proxy reverso com autenticação (SSO ou autenticação HTTP) respondeu no lugar do Seerr. O Natchofin não consegue entrar através dele: permita que o caminho /api/v1 do Seerr ignore o proxy para este aplicativo, ou use um endereço que alcance o Seerr diretamente.';
-	@override String get invalidUrl => 'Insira um endereço de servidor como https://seerr.example.com';
-	@override String get quickConnectUnsupported => 'Esta instância do Seerr não oferece suporte a Quick Connect. Ela precisa do Seerr 3.4 ou mais recente.';
-	@override String get notInitialized => 'Esta instância do Seerr não concluiu a configuração inicial';
-	@override String get noPlexTokenForReauth => 'Nenhum token do Plex está disponível para entrar novamente';
-	@override String get noStoredCredentials => 'Nenhuma credencial armazenada está disponível para entrar novamente';
-	@override String get signInRejected => 'A entrada foi rejeitada';
-	@override String get noSessionCookie => 'O Seerr não forneceu um cookie de sessão';
-	@override String get freshCookieRejected => 'O Seerr rejeitou o novo cookie de sessão';
-	@override String get noUserInformation => 'O Seerr não retornou informações do usuário';
-	@override String get sessionRejectedAfterReauth => 'A sessão foi rejeitada após entrar novamente';
-	@override String get permissionDenied => 'O Seerr negou esta ação: sua conta não tem mais a permissão necessária';
-	@override String get permissionRevoked => 'Você não tem mais permissão para solicitar isso';
-}
-
 // Path: services
 class Translations$services$pt extends Translations$services$en {
 	Translations$services$pt.internal(TranslationsPt root) : this._root = root, super.internal(root);
@@ -3318,7 +3258,6 @@ class Translations$services$names$pt extends Translations$services$names$en {
 	@override String get mal => 'MyAnimeList';
 	@override String get anilist => 'AniList';
 	@override String get simkl => 'Simkl';
-	@override String get seerr => 'Seerr';
 	@override String get mdblist => 'MDBList';
 }
 
@@ -5576,56 +5515,6 @@ extension on TranslationsPt {
 			'trakt.scrobbleDescription' => 'Envia eventos de reprodução, pausa e parada ao Trakt durante a exibição.',
 			'trakt.watchedSync' => 'Sincronizar status de assistido',
 			'trakt.watchedSyncDescription' => 'Ao marcar itens como assistidos no Natchofin, eles também serão marcados no Trakt.',
-			'seerr.title' => 'Seerr',
-			'seerr.connectTitle' => 'Conectar ao Seerr',
-			'seerr.serverUrl' => 'URL do servidor',
-			'seerr.serverUrlHelper' => 'O endereço da sua instância do Seerr',
-			'seerr.checkServer' => 'Continuar',
-			'seerr.signInWithJellyfin' => 'Entrar com Jellyfin',
-			'seerr.signInWithEmby' => 'Entrar com Emby',
-			'seerr.signInWithLocal' => 'Usar uma conta local',
-			'seerr.email' => 'E-mail',
-			'seerr.noSignInMethods' => 'Esta instância do Seerr não oferece nenhum método de acesso compatível com o Natchofin.',
-			'seerr.instance' => 'Instância',
-			'seerr.disconnectConfirm' => 'Desconectar Seerr?',
-			'seerr.disconnectConfirmBody' => 'O Natchofin esquecerá esta instância do Seerr. Reconecte quando quiser.',
-			'seerr.request' => 'Solicitar',
-			'seerr.request4k' => 'Solicitar em 4K',
-			'seerr.seasons' => 'Temporadas',
-			'seerr.allSeasons' => 'Todas as temporadas',
-			'seerr.advancedOptions' => 'Avançado',
-			'seerr.destinationServer' => 'Servidor de destino',
-			'seerr.qualityProfile' => 'Perfil de qualidade',
-			'seerr.rootFolder' => 'Pasta raiz',
-			'seerr.languageProfile' => 'Perfil de idioma',
-			'seerr.tags' => 'Etiquetas',
-			'seerr.noTags' => 'Sem etiquetas',
-			'seerr.defaultOption' => ({required Object name}) => '${name} (padrão)',
-			'seerr.animeNote' => 'Esta série é um anime.',
-			'seerr.requestSubmitted' => 'Solicitação enviada',
-			'seerr.requestFailed' => ({required Object error}) => 'Falha na solicitação: ${error}',
-			'seerr.requestsLoadFailed' => 'Não foi possível carregar as opções de solicitação',
-			'seerr.nothingToRequest' => 'Tudo já está disponível ou solicitado.',
-			'seerr.statusAvailable' => 'Disponível',
-			'seerr.statusPartiallyAvailable' => 'Parcialmente disponível',
-			'seerr.statusRequested' => 'Solicitado',
-			'seerr.statusProcessing' => 'Processando',
-			'seerr.statusBlocklisted' => 'Na lista de bloqueio',
-			'seerr.couldNotReach' => ({required Object url, required Object error}) => 'Não foi possível acessar ${url}: ${error}',
-			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => 'Nenhuma instância do Seerr em ${url} (HTTP ${status})',
-			'seerr.behindAuthProxy' => 'Um proxy reverso com autenticação (SSO ou autenticação HTTP) respondeu no lugar do Seerr. O Natchofin não consegue entrar através dele: permita que o caminho /api/v1 do Seerr ignore o proxy para este aplicativo, ou use um endereço que alcance o Seerr diretamente.',
-			'seerr.invalidUrl' => 'Insira um endereço de servidor como https://seerr.example.com',
-			'seerr.quickConnectUnsupported' => 'Esta instância do Seerr não oferece suporte a Quick Connect. Ela precisa do Seerr 3.4 ou mais recente.',
-			'seerr.notInitialized' => 'Esta instância do Seerr não concluiu a configuração inicial',
-			'seerr.noPlexTokenForReauth' => 'Nenhum token do Plex está disponível para entrar novamente',
-			'seerr.noStoredCredentials' => 'Nenhuma credencial armazenada está disponível para entrar novamente',
-			'seerr.signInRejected' => 'A entrada foi rejeitada',
-			'seerr.noSessionCookie' => 'O Seerr não forneceu um cookie de sessão',
-			'seerr.freshCookieRejected' => 'O Seerr rejeitou o novo cookie de sessão',
-			'seerr.noUserInformation' => 'O Seerr não retornou informações do usuário',
-			'seerr.sessionRejectedAfterReauth' => 'A sessão foi rejeitada após entrar novamente',
-			'seerr.permissionDenied' => 'O Seerr negou esta ação: sua conta não tem mais a permissão necessária',
-			'seerr.permissionRevoked' => 'Você não tem mais permissão para solicitar isso',
 			'services.title' => 'Serviços',
 			'services.hubSubtitle' => 'Sincronize o progresso de exibição e solicite novos títulos.',
 			'services.integrations' => 'Integrações',
@@ -5639,7 +5528,6 @@ extension on TranslationsPt {
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
 			'services.names.simkl' => 'Simkl',
-			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => 'Reconectar o Simkl',
 			'services.simklReconnect.subtitle' => 'O Simkl está desativando o método de acesso usado por esta conexão. Ao reconectar, o simkl.com será aberto para aprovar o Natchofin — o Natchofin nunca vê sua senha. Seu histórico de exibição continua no Simkl.',

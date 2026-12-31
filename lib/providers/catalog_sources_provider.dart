@@ -22,18 +22,15 @@ import '../services/catalog/anilist_catalog_source.dart';
 import '../services/catalog/mdblist_catalog_source.dart';
 import '../services/catalog/mal_catalog_source.dart';
 import '../services/catalog/plex_catalog_source.dart';
-import '../services/catalog/seerr_catalog_source.dart';
 import '../services/catalog/simkl_catalog_source.dart';
 import '../services/catalog/trakt_catalog_source.dart';
 import '../services/trackers/future_coalescer.dart';
 import '../services/plex_discover_client.dart';
-import '../services/seerr/seerr_client.dart';
 import '../services/trackers/anilist/anilist_client.dart';
 import '../services/trackers/mal/mal_client.dart';
 import '../services/trackers/mdblist/mdblist_client.dart';
 import '../services/trackers/simkl/simkl_client.dart';
 import '../services/trackers/trakt/trakt_client.dart';
-import 'seerr_account_provider.dart';
 import 'trackers_provider.dart';
 import '../utils/platform_detector.dart';
 import '../utils/app_logger.dart';
@@ -96,7 +93,7 @@ class _CatalogSourceBinding<Client extends Object, Source extends CatalogSource>
 /// which one the Explore tab shows.
 ///
 /// Profile-scoped. Plex Discover credentials hydrate with the active profile;
-/// tracker/Seerr sources are rebuilt through the proxy-provider update hook so
+/// tracker sources are rebuilt through the proxy-provider update hook so
 /// every source appears and disappears with its owning account connection
 /// (which also drives the Explore tab's visibility).
 class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifierMixin {
@@ -123,7 +120,6 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
   final _CatalogSourceBinding<MdblistClient, MdblistCatalogSource> _mdblist = _CatalogSourceBinding(
     MdblistCatalogSource.new,
   );
-  final _CatalogSourceBinding<SeerrClient, SeerrCatalogSource> _seerr = _CatalogSourceBinding(SeerrCatalogSource.new);
   late final _CatalogSourceBinding<HolyArrsAccountProvider, HolyArrsCatalogSource> _holyArrs = _CatalogSourceBinding(
     (account) => HolyArrsCatalogSource(account.request, baseUrl: account.baseUrl, titles: titleLocalizer),
   );
@@ -157,7 +153,6 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
     ?_simkl.source,
     ?_mdblist.source,
     ?_plex.source,
-    ?_seerr.source,
   ];
 
   bool get hasAnySource => connectedSources.isNotEmpty;
@@ -177,10 +172,6 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
   /// Vue Demandes visible (hors réglage d'affichage).
   bool get showsAsks => hasHolyArrs || holyArrsNeedsSignIn;
 
-  /// The connected Seerr source, for the request surfaces (detail-screen
-  /// Request action and sheet) that need Seerr's client beyond the
-  /// [CatalogSource] interface.
-  SeerrCatalogSource? get seerrSource => _seerr.source;
 
   /// The source whose rows the Explore tab shows: the user's persisted pick
   /// when it is still connected, otherwise the first connected source.
@@ -191,7 +182,7 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
 
   /// The source backing watchlist membership/mutation surfaces (media-detail
   /// action). Independent of [activeSource] so switching the Explore tab to a
-  /// watchlist-less source (e.g. a future Seerr) keeps the action alive.
+  /// watchlist-less source (e.g. HolyArrs) keeps the action alive.
   CatalogSource? get watchlistCapableSource => connectedSources.firstWhereOrNull((s) => s.supportsWatchlist);
 
   /// All connected sources whose watchlist can be read and mutated, for
@@ -202,7 +193,7 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
   /// The watchlist source catalog-item surfaces (detail screen, card menu)
   /// must bind to: the item's OWN source — a MAL card toggles the MAL Plan to
   /// Watch, never another provider's list. An item whose source is connected
-  /// but has no watchlist (Seerr) gets none at all — no falling back to
+  /// but has no watchlist (HolyArrs) gets none at all — no falling back to
   /// another provider's list. The fallback exists only for items whose
   /// source got disconnected mid-session.
   CatalogSource? watchlistSourceFor(CatalogItem item) {
@@ -374,14 +365,13 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
 
   /// Proxy-provider update hook: rebuild a source when its catalog client
   /// was rebound (connect/disconnect/profile switch).
-  void update(TrackersProvider trackers, SeerrAccountProvider seerr) {
+  void update(TrackersProvider trackers) {
     var changed = false;
     changed = _trakt.update(trackers.traktCatalogClient) || changed;
     changed = _mal.update(trackers.malCatalogClient) || changed;
     changed = _anilist.update(trackers.anilistCatalogClient) || changed;
     changed = _simkl.update(trackers.simklCatalogClient) || changed;
     changed = _mdblist.update(trackers.mdblistCatalogClient) || changed;
-    changed = _seerr.update(seerr.catalogClient) || changed;
     if (changed) {
       _invalidateWatchlistCandidates();
       safeNotifyListeners();
@@ -419,7 +409,6 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
     _anilist.dispose();
     _mdblist.dispose();
     _simkl.dispose();
-    _seerr.dispose();
     super.dispose();
   }
 }

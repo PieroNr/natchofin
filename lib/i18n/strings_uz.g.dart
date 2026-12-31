@@ -90,7 +90,6 @@ class TranslationsUz extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$uz matchScreen = _Translations$matchScreen$uz._(_root);
 	@override late final _Translations$serverTasks$uz serverTasks = _Translations$serverTasks$uz._(_root);
 	@override late final _Translations$trakt$uz trakt = _Translations$trakt$uz._(_root);
-	@override late final _Translations$seerr$uz seerr = _Translations$seerr$uz._(_root);
 	@override late final _Translations$services$uz services = _Translations$services$uz._(_root);
 	@override late final _Translations$addServer$uz addServer = _Translations$addServer$uz._(_root);
 }
@@ -2321,65 +2320,6 @@ class _Translations$trakt$uz extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Natchofin-da belgilanganda Trakt-da ham belgilanadi.';
 }
 
-// Path: seerr
-class _Translations$seerr$uz extends Translations$seerr$en {
-	_Translations$seerr$uz._(TranslationsUz root) : this._root = root, super.internal(root);
-
-	final TranslationsUz _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Seerr';
-	@override String get connectTitle => 'Seerr ulash';
-	@override String get serverUrl => 'Server URL-i';
-	@override String get serverUrlHelper => 'Seerr manzilingiz';
-	@override String get checkServer => 'Davom ettirish';
-	@override String get signInWithJellyfin => 'Jellyfin orqali kirish';
-	@override String get signInWithEmby => 'Emby orqali kirish';
-	@override String get signInWithLocal => 'Mahalliy hisobdan foydalanish';
-	@override String get email => 'Elektron pochta';
-	@override String get noSignInMethods => 'Ushbu Seerr qoʻllab-quvvatlanadigan kirish usulini taklif qilmaydi.';
-	@override String get instance => 'Instansiya';
-	@override String get disconnectConfirm => 'Seerr uzilsinmi?';
-	@override String get disconnectConfirmBody => 'Natchofin ushbu Seerr nusxasini unutadi. Istalgan vaqtda qayta ulanishingiz mumkin.';
-	@override String get request => 'Soʻrov yuborish';
-	@override String get request4k => '4K soʻrov yuborish';
-	@override String get seasons => 'Mavsumlar';
-	@override String get allSeasons => 'Barcha mavsumlar';
-	@override String get advancedOptions => 'Kengaytirilgan';
-	@override String get destinationServer => 'Moʻljal server';
-	@override String get qualityProfile => 'Sifat profili';
-	@override String get rootFolder => 'Asosiy jild';
-	@override String get languageProfile => 'Til profili';
-	@override String get tags => 'Yorliqlar';
-	@override String get noTags => 'Yorliqlar yoʻq';
-	@override String defaultOption({required Object name}) => '${name} (Standart)';
-	@override String get animeNote => 'Bu serial anime.';
-	@override String get requestSubmitted => 'Soʻrov yuborildi';
-	@override String requestFailed({required Object error}) => 'Soʻrov xatoligi: ${error}';
-	@override String get requestsLoadFailed => 'Parametrlarni yuklab boʻlmadi';
-	@override String get nothingToRequest => 'Barchasi avvaldan bor yoki soʻralgan.';
-	@override String get statusAvailable => 'Mavjud';
-	@override String get statusPartiallyAvailable => 'Qisman mavjud';
-	@override String get statusRequested => 'Soʻraldi';
-	@override String get statusProcessing => 'Ishlanmoqda';
-	@override String get statusBlocklisted => 'Bloklangan roʻyxatda';
-	@override String couldNotReach({required Object url, required Object error}) => '${url} manziliga ulanib boʻlmadi: ${error}';
-	@override String noInstanceAtUrl({required Object url, required Object status}) => '${url} manzilida Seerr nusxasi yoʻq (HTTP ${status})';
-	@override String get behindAuthProxy => 'Seerr oʻrniga autentifikatsiya qiluvchi teskari proksi (SSO yoki HTTP auth) javob berdi. Natchofin uning orqali kira olmaydi: ushbu ilova uchun Seerrning /api/v1 yoʻli proksini aylanib oʻtishiga ruxsat bering yoki Seerrga toʻgʻridan-toʻgʻri yetadigan manzildan foydalaning.';
-	@override String get invalidUrl => 'Server manzilini kiriting, masalan: https://seerr.example.com';
-	@override String get quickConnectUnsupported => 'Bu Seerr nusxasi Tezkor ulanishni qoʻllab-quvvatlamaydi. Buning uchun Seerr 3.4 yoki undan yangi versiya kerak.';
-	@override String get notInitialized => 'Bu Seerr nusxasining dastlabki sozlamasi yakunlanmagan';
-	@override String get noPlexTokenForReauth => 'Qayta kirish uchun Plex tokeni mavjud emas';
-	@override String get noStoredCredentials => 'Qayta kirish uchun saqlangan kirish maʼlumotlari mavjud emas';
-	@override String get signInRejected => 'Kirish rad etildi';
-	@override String get noSessionCookie => 'Seerr seans cookie-faylini bermadi';
-	@override String get freshCookieRejected => 'Seerr yangi seans cookie-faylini rad etdi';
-	@override String get noUserInformation => 'Seerr foydalanuvchi maʼlumotlarini qaytarmadi';
-	@override String get sessionRejectedAfterReauth => 'Qayta kirilgandan keyin seans rad etildi';
-	@override String get permissionDenied => 'Seerr bu amalni rad etdi: hisobingizda endi kerakli ruxsat yoʻq';
-	@override String get permissionRevoked => 'Buni soʻrash uchun endi ruxsatingiz yoʻq';
-}
-
 // Path: services
 class _Translations$services$uz extends Translations$services$en {
 	_Translations$services$uz._(TranslationsUz root) : this._root = root, super.internal(root);
@@ -3318,7 +3258,6 @@ class _Translations$services$names$uz extends Translations$services$names$en {
 	@override String get mal => 'MyAnimeList';
 	@override String get anilist => 'AniList';
 	@override String get simkl => 'Simkl';
-	@override String get seerr => 'Seerr';
 	@override String get mdblist => 'MDBList';
 }
 
@@ -5576,56 +5515,6 @@ extension on TranslationsUz {
 			'trakt.scrobbleDescription' => 'Ijro paytida Trakt-ga maʼlumot yuborish.',
 			'trakt.watchedSync' => 'Koʻrish holatini sinxronlash',
 			'trakt.watchedSyncDescription' => 'Natchofin-da belgilanganda Trakt-da ham belgilanadi.',
-			'seerr.title' => 'Seerr',
-			'seerr.connectTitle' => 'Seerr ulash',
-			'seerr.serverUrl' => 'Server URL-i',
-			'seerr.serverUrlHelper' => 'Seerr manzilingiz',
-			'seerr.checkServer' => 'Davom ettirish',
-			'seerr.signInWithJellyfin' => 'Jellyfin orqali kirish',
-			'seerr.signInWithEmby' => 'Emby orqali kirish',
-			'seerr.signInWithLocal' => 'Mahalliy hisobdan foydalanish',
-			'seerr.email' => 'Elektron pochta',
-			'seerr.noSignInMethods' => 'Ushbu Seerr qoʻllab-quvvatlanadigan kirish usulini taklif qilmaydi.',
-			'seerr.instance' => 'Instansiya',
-			'seerr.disconnectConfirm' => 'Seerr uzilsinmi?',
-			'seerr.disconnectConfirmBody' => 'Natchofin ushbu Seerr nusxasini unutadi. Istalgan vaqtda qayta ulanishingiz mumkin.',
-			'seerr.request' => 'Soʻrov yuborish',
-			'seerr.request4k' => '4K soʻrov yuborish',
-			'seerr.seasons' => 'Mavsumlar',
-			'seerr.allSeasons' => 'Barcha mavsumlar',
-			'seerr.advancedOptions' => 'Kengaytirilgan',
-			'seerr.destinationServer' => 'Moʻljal server',
-			'seerr.qualityProfile' => 'Sifat profili',
-			'seerr.rootFolder' => 'Asosiy jild',
-			'seerr.languageProfile' => 'Til profili',
-			'seerr.tags' => 'Yorliqlar',
-			'seerr.noTags' => 'Yorliqlar yoʻq',
-			'seerr.defaultOption' => ({required Object name}) => '${name} (Standart)',
-			'seerr.animeNote' => 'Bu serial anime.',
-			'seerr.requestSubmitted' => 'Soʻrov yuborildi',
-			'seerr.requestFailed' => ({required Object error}) => 'Soʻrov xatoligi: ${error}',
-			'seerr.requestsLoadFailed' => 'Parametrlarni yuklab boʻlmadi',
-			'seerr.nothingToRequest' => 'Barchasi avvaldan bor yoki soʻralgan.',
-			'seerr.statusAvailable' => 'Mavjud',
-			'seerr.statusPartiallyAvailable' => 'Qisman mavjud',
-			'seerr.statusRequested' => 'Soʻraldi',
-			'seerr.statusProcessing' => 'Ishlanmoqda',
-			'seerr.statusBlocklisted' => 'Bloklangan roʻyxatda',
-			'seerr.couldNotReach' => ({required Object url, required Object error}) => '${url} manziliga ulanib boʻlmadi: ${error}',
-			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => '${url} manzilida Seerr nusxasi yoʻq (HTTP ${status})',
-			'seerr.behindAuthProxy' => 'Seerr oʻrniga autentifikatsiya qiluvchi teskari proksi (SSO yoki HTTP auth) javob berdi. Natchofin uning orqali kira olmaydi: ushbu ilova uchun Seerrning /api/v1 yoʻli proksini aylanib oʻtishiga ruxsat bering yoki Seerrga toʻgʻridan-toʻgʻri yetadigan manzildan foydalaning.',
-			'seerr.invalidUrl' => 'Server manzilini kiriting, masalan: https://seerr.example.com',
-			'seerr.quickConnectUnsupported' => 'Bu Seerr nusxasi Tezkor ulanishni qoʻllab-quvvatlamaydi. Buning uchun Seerr 3.4 yoki undan yangi versiya kerak.',
-			'seerr.notInitialized' => 'Bu Seerr nusxasining dastlabki sozlamasi yakunlanmagan',
-			'seerr.noPlexTokenForReauth' => 'Qayta kirish uchun Plex tokeni mavjud emas',
-			'seerr.noStoredCredentials' => 'Qayta kirish uchun saqlangan kirish maʼlumotlari mavjud emas',
-			'seerr.signInRejected' => 'Kirish rad etildi',
-			'seerr.noSessionCookie' => 'Seerr seans cookie-faylini bermadi',
-			'seerr.freshCookieRejected' => 'Seerr yangi seans cookie-faylini rad etdi',
-			'seerr.noUserInformation' => 'Seerr foydalanuvchi maʼlumotlarini qaytarmadi',
-			'seerr.sessionRejectedAfterReauth' => 'Qayta kirilgandan keyin seans rad etildi',
-			'seerr.permissionDenied' => 'Seerr bu amalni rad etdi: hisobingizda endi kerakli ruxsat yoʻq',
-			'seerr.permissionRevoked' => 'Buni soʻrash uchun endi ruxsatingiz yoʻq',
 			'services.title' => 'Xizmatlar',
 			'services.hubSubtitle' => 'Koʻrish jarayonini sinxronlang va yangi kontent soʻrang.',
 			'services.integrations' => 'Integratsiyalar',
@@ -5639,7 +5528,6 @@ extension on TranslationsUz {
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
 			'services.names.simkl' => 'Simkl',
-			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => 'Simkl-ni qayta ulash',
 			'services.simklReconnect.subtitle' => 'Simkl bu ulanishda ishlatiladigan kirish usulini toʻxtatmoqda. Qayta ulanganda Natchofin-ni tasdiqlash uchun simkl.com ochiladi — Natchofin parolingizni hech qachon koʻrmaydi. Tomosha tarixingiz Simkl-da saqlanib qoladi.',

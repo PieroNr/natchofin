@@ -18,19 +18,6 @@ String _traktSession({String access = 'trakt-access-token', String refresh = 'tr
   'created_at': 1700000000,
 });
 
-String _seerrSession({String cookie = 'seerr-connect-sid'}) => jsonEncode({
-  'base_url': 'https://seerr.example.com',
-  'method': 'local',
-  'identifier': 'user@example.com',
-  'secret': 'enc:v1:{"c":"AA==","n":"AA==","m":"AA=="}',
-  'cookie': cookie,
-  'user_id': 1,
-  'permissions': 2,
-  'display_name': 'Someone',
-  'instance_label': 'Seerr',
-  'created_at': 1700000000,
-});
-
 void main() {
   late Directory tempDir;
   late File store;
@@ -66,16 +53,15 @@ void main() {
       expect(salvaged.losses, 1);
     });
 
-    test('recovers profile-scoped tracker and Seerr sessions', () {
+    test('recovers profile-scoped tracker sessions', () {
       final raw = jsonEncode({
         'user_abc_trakt_session': _traktSession(),
-        'user_abc_seerr_session': _seerrSession(),
         'theme': 'dark',
       });
 
       final salvaged = PrefsRecovery.salvage(raw);
 
-      expect(salvaged.sessions.keys, containsAll(['user_abc_trakt_session', 'user_abc_seerr_session']));
+      expect(salvaged.sessions.keys, containsAll(['user_abc_trakt_session']));
       expect(salvaged.losses, 0);
     });
 
@@ -120,7 +106,6 @@ void main() {
     test('registers each secret individually, not just the whole payload', () {
       final raw = jsonEncode({
         'trakt_session': _traktSession(access: 'aaa-access-secret', refresh: 'bbb-refresh-secret'),
-        'seerr_session': _seerrSession(cookie: 'ccc-cookie-secret'),
         legacyPlexTokenPref: 'ddd-plex-secret',
       });
 
@@ -128,7 +113,7 @@ void main() {
 
       // A bare token quoted on its own must redact too; registering only the
       // encoded blob would leave these exposed.
-      for (final secret in ['aaa-access-secret', 'bbb-refresh-secret', 'ccc-cookie-secret', 'ddd-plex-secret']) {
+      for (final secret in ['aaa-access-secret', 'bbb-refresh-secret', 'ddd-plex-secret']) {
         expect(LogRedactionManager.redact('value=$secret'), isNot(contains(secret)), reason: secret);
       }
     });
@@ -406,8 +391,6 @@ void main() {
         'user_abc_mal_session',
         'user_abc_anilist_session',
         'user_abc_simkl_session',
-        'seerr_session',
-        'user_abc_seerr_session',
       ]) {
         expect(isSensitivePrefKey(key), isTrue, reason: key);
       }

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../i18n/strings.g.dart';
 import '../../models/catalog/catalog_item.dart';
-import '../../providers/seerr_account_provider.dart';
 import '../../services/discord_rpc_service.dart';
 import '../../services/settings_service.dart';
 import '../../widgets/app_icon.dart';
@@ -13,15 +12,13 @@ import '../../widgets/focused_scroll_scaffold.dart';
 import '../../widgets/focusable_list_tile.dart';
 import '../../widgets/setting_tile.dart';
 import '../../widgets/settings_section.dart';
-import 'seerr_connect_screen.dart';
-import 'seerr_settings_screen.dart';
 import 'holyarrs_sign_in_dialog.dart';
 import 'tracker_service_info.dart';
 import '../../providers/holyarrs_account_provider.dart';
 import '../../branding.dart';
 
 /// Unified hub for all connected services: the watch-progress trackers
-/// (Trakt, MyAnimeList, AniList, Simkl) and the Seerr request server. Each
+/// (Trakt, MyAnimeList, AniList, Simkl) and HolyArrs. Each
 /// row opens its service-specific settings screen.
 class ServicesSettingsScreen extends StatelessWidget {
   const ServicesSettingsScreen({super.key});
@@ -46,7 +43,6 @@ class ServicesSettingsScreen extends StatelessWidget {
               children: [
                 const _HolyArrsRow(),
                 for (final info in TrackerServiceInfo.all) _TrackerHubRow(info),
-                if (seerrEnabled) _seerr(),
               ],
             ),
             if (DiscordRPCService.isAvailable)
@@ -67,22 +63,6 @@ class ServicesSettingsScreen extends StatelessWidget {
       ],
     );
   }
-
-  Widget _seerr() => Consumer<SeerrAccountProvider>(
-    builder: (context, account, _) => _ServiceHubRow(
-      leading: const CatalogSourceLogo(CatalogSourceId.seerr, size: 24),
-      title: t.services.names.seerr,
-      username: account.isConnected ? account.displayName : null,
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => account.isConnected ? const SeerrSettingsScreen() : const SeerrConnectScreen(),
-          ),
-        );
-      },
-    ),
-  );
 }
 
 /// Compte HolyArrs de l'appareil (Natchofin).

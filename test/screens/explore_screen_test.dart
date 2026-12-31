@@ -212,12 +212,11 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
     providerHubTitle: 'Trending on Plex',
     providerHubStyle: plexHubStyle,
   );
-  final seerr = _FakeCatalogSource(CatalogSourceId.seerr, 'Seerr', 7);
   final sources = expiredHolyArrs
       ? (_FakeCatalogSourcesProvider([])
           ..needsSignIn = true
           ..account = HolyArrsAccountProvider(baseUrl: 'https://holyarrs.test'))
-      : _FakeCatalogSourcesProvider([trakt, mal, anilist, simkl, mdblist, plex, seerr]);
+      : _FakeCatalogSourcesProvider([trakt, mal, anilist, simkl, mdblist, plex]);
   final explore = ExploreProvider(sources);
   addTearDown(explore.dispose);
   addTearDown(sources.dispose);
@@ -227,7 +226,6 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
   addTearDown(simkl.dispose);
   addTearDown(mdblist.dispose);
   addTearDown(plex.dispose);
-  addTearDown(seerr.dispose);
 
   await tester.pumpWidget(
     TranslationProvider(
@@ -331,7 +329,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
 
-    for (final name in ['Trakt', 'MyAnimeList', 'AniList', 'Simkl', 'MDBList', 'Plex', 'Seerr']) {
+    for (final name in ['Trakt', 'MyAnimeList', 'AniList', 'Simkl', 'MDBList', 'Plex']) {
       expect(find.text(name), findsAtLeast(1));
     }
     expect(find.byType(CatalogSourceLogo), findsAtLeast(7));

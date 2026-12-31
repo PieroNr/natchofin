@@ -5,7 +5,6 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../platform/io.dart';
-import '../models/seerr/seerr_session.dart';
 import '../utils/app_logger.dart';
 import '../utils/log_redaction_manager.dart';
 import 'sensitive_prefs.dart';
@@ -586,15 +585,6 @@ abstract final class PrefsRecovery {
   /// harvest them while they are in scope.
   static bool _validateAndRegisterSession(String key, String encoded) {
     try {
-      if (isSeerrSessionPrefKey(key)) {
-        final session = SeerrSession.decode(encoded);
-        LogRedactionManager.registerToken(session.cookie);
-        // `secret` is CredentialVault ciphertext at rest; the plaintext is not
-        // available here, so register the stored form.
-        LogRedactionManager.registerCustomValue(session.secret);
-        LogRedactionManager.registerServerUrl(session.baseUrl);
-        return true;
-      }
       final base = profileScopedCredentialBaseKey(key);
       final service = TrackerService.values.where((s) => base == '${s.name}_session').firstOrNull;
       if (service == null) return false;

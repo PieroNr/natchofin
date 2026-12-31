@@ -23,7 +23,6 @@ import 'package:plezy/providers/account_preferences_controller.dart';
 import 'package:plezy/providers/hidden_libraries_provider.dart';
 import 'package:plezy/providers/libraries_provider.dart';
 import 'package:plezy/providers/download_provider.dart';
-import 'package:plezy/providers/seerr_account_provider.dart';
 import 'package:plezy/providers/theme_provider.dart';
 import 'package:plezy/providers/trackers_provider.dart';
 import 'package:plezy/screens/settings/settings_screen.dart';
@@ -646,7 +645,6 @@ class _SettingsHarness {
     required this.theme,
     required this.trackers,
     required this.trackerHttpClients,
-    required this.seerr,
     required this.downloadManager,
     required this.downloadProvider,
     required this.locationEvents,
@@ -661,7 +659,6 @@ class _SettingsHarness {
   final ThemeProvider theme;
   final TrackersProvider trackers;
   final List<FakeHttpClient> trackerHttpClients;
-  final SeerrAccountProvider seerr;
   final DownloadManagerService downloadManager;
   final DownloadProvider downloadProvider;
   final List<String> locationEvents;
@@ -676,7 +673,6 @@ class _SettingsHarness {
     libraries.dispose();
     theme.dispose();
     trackers.dispose();
-    seerr.dispose();
     activeProfile.dispose();
     accountPreferences.dispose();
     await plexHome.dispose();
@@ -733,7 +729,6 @@ Future<_SettingsHarness> _pumpSettingsScreen(
   }
 
   final trackers = TrackersProvider(httpClientFactory: trackerHttpClientFactory);
-  final seerr = SeerrAccountProvider();
   // Left unattached: with no registries wired it resolves no accounts, so the
   // Account preferences row stays hidden and these tests keep their existing
   // section list.
@@ -774,7 +769,6 @@ Future<_SettingsHarness> _pumpSettingsScreen(
     theme: theme,
     trackers: trackers,
     trackerHttpClients: trackerHttpClients,
-    seerr: seerr,
     downloadManager: downloadManager,
     downloadProvider: downloadProvider,
     locationEvents: locationEvents,
@@ -790,7 +784,6 @@ Future<_SettingsHarness> _pumpSettingsScreen(
           ChangeNotifierProvider<HiddenLibrariesProvider>.value(value: hiddenLibraries),
           ChangeNotifierProvider<ThemeProvider>.value(value: theme),
           ChangeNotifierProvider<TrackersProvider>.value(value: trackers),
-          ChangeNotifierProvider<SeerrAccountProvider>.value(value: seerr),
           ChangeNotifierProvider<DownloadProvider>.value(value: downloadProvider),
           ChangeNotifierProvider<AccountPreferencesController>.value(value: accountPreferences),
         ],

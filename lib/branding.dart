@@ -31,8 +31,6 @@ const bool mediaBrowserQuickConnectEnabled = false;
 /// Connexion à un serveur Emby.
 const bool embySignInEnabled = false;
 
-/// Connexion à Seerr (remplacé par HolyArrs).
-const bool seerrEnabled = false;
 
 /// Téléchargements hors ligne sur télé : rien à garder pour un écran de salon.
 const bool downloadsOnTvEnabled = false;

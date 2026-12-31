@@ -124,7 +124,7 @@ void main() {
         outside,
         empty,
         scoring,
-        _PlainSource(CatalogSourceId.seerr),
+        _PlainSource(CatalogSourceId.holyarrs),
       ], (source) async => source == outside ? null : ids).toList();
 
       expect(emissions.map(_scores), [
@@ -136,7 +136,7 @@ void main() {
     test('emits nothing and closes when no connected provider publishes scores', () async {
       final loader = CommunityRatingsLoader();
 
-      expect(await loader.load(MediaKind.movie, [_PlainSource(CatalogSourceId.seerr)], (_) async => ids).toList(), []);
+      expect(await loader.load(MediaKind.movie, [_PlainSource(CatalogSourceId.holyarrs)], (_) async => ids).toList(), []);
     });
 
     test('asks a provider again once its answer is older than the TTL', () async {

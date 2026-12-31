@@ -13,7 +13,6 @@ String catalogSourceLogoAsset(CatalogSourceId id) => switch (id) {
   CatalogSourceId.mal => 'assets/mal_mark.svg',
   CatalogSourceId.anilist => 'assets/anilist_mark.svg',
   CatalogSourceId.simkl => 'assets/simkl_mark.svg',
-  CatalogSourceId.seerr => 'assets/seerr_mark.svg',
   CatalogSourceId.mdblist => 'assets/mdblist_mark.svg',
   CatalogSourceId.holyarrs => 'assets/holyarrs_mark.svg',
 };

@@ -11,8 +11,6 @@
 /// * tracker sessions — `TrackerAccountStore` persists `TrackerSession.encode()`
 ///   verbatim, so raw OAuth `access_token`/`refresh_token` pairs for MAL,
 ///   AniList, Simkl, Trakt and MDBList live here in plaintext.
-/// * Seerr sessions — `SeerrSessionStore` persists a raw `connect.sid` cookie
-///   alongside a vault-protected password.
 /// * [legacyPlexTokenPref] — the pre-connection-registry Plex token slot. It is
 ///   drained by the connection migration but can linger on old installs.
 ///
@@ -27,8 +25,7 @@
 /// Keep this list exhaustive. A credential slot that is missing here is
 /// silently dropped on a type mismatch and silently lost on a repair.
 ///
-/// This lives apart from `CredentialVault`, `TrackerAccountStore` and
-/// `SeerrSessionStore` so `BaseSharedPreferencesService` can depend on it
+/// This lives apart from `CredentialVault` and `TrackerAccountStore` so `BaseSharedPreferencesService` can depend on it
 /// without an import cycle.
 library;
 
@@ -47,12 +44,9 @@ const List<String> trackerSessionBaseKeys = <String>[
   'mdblist_session',
 ];
 
-/// Unscoped base key used by `SeerrSessionStore`.
-const String seerrSessionBaseKey = 'seerr_session';
-
 /// Every credential slot that is profile-scoped through `profileScopedPrefsKey`,
 /// so a stored key is either the bare base key or `user_{scope}_{baseKey}`.
-const List<String> profileScopedCredentialBaseKeys = <String>[...trackerSessionBaseKeys, seerrSessionBaseKey];
+const List<String> profileScopedCredentialBaseKeys = <String>[...trackerSessionBaseKeys];
 
 final RegExp _profileScopedCredentialPattern = RegExp(
   '^(?:user_.+_)?(?:${profileScopedCredentialBaseKeys.join('|')})\$',
@@ -67,9 +61,6 @@ String? profileScopedCredentialBaseKey(String key) {
   }
   return null;
 }
-
-/// Whether [key] is a profile-scoped or global Seerr session slot.
-bool isSeerrSessionPrefKey(String key) => profileScopedCredentialBaseKey(key) == seerrSessionBaseKey;
 
 /// Whether [key] holds a credential and must never be dropped or exported
 /// without an explicit, informed user decision.

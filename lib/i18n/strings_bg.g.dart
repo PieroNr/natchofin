@@ -90,7 +90,6 @@ class TranslationsBg extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$bg matchScreen = _Translations$matchScreen$bg._(_root);
 	@override late final _Translations$serverTasks$bg serverTasks = _Translations$serverTasks$bg._(_root);
 	@override late final _Translations$trakt$bg trakt = _Translations$trakt$bg._(_root);
-	@override late final _Translations$seerr$bg seerr = _Translations$seerr$bg._(_root);
 	@override late final _Translations$services$bg services = _Translations$services$bg._(_root);
 	@override late final _Translations$addServer$bg addServer = _Translations$addServer$bg._(_root);
 }
@@ -2321,65 +2320,6 @@ class _Translations$trakt$bg extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Когато маркирате елементи като гледани в Natchofin, те се маркират и в Trakt.';
 }
 
-// Path: seerr
-class _Translations$seerr$bg extends Translations$seerr$en {
-	_Translations$seerr$bg._(TranslationsBg root) : this._root = root, super.internal(root);
-
-	final TranslationsBg _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Seerr';
-	@override String get connectTitle => 'Свързване със Seerr';
-	@override String get serverUrl => 'URL на сървъра';
-	@override String get serverUrlHelper => 'Адресът на твоята Seerr инстанция';
-	@override String get checkServer => 'Продължи';
-	@override String get signInWithJellyfin => 'Вход с Jellyfin';
-	@override String get signInWithEmby => 'Вход с Emby';
-	@override String get signInWithLocal => 'Използвай локален акаунт';
-	@override String get email => 'Имейл';
-	@override String get noSignInMethods => 'Тази Seerr инстанция не предлага метод за вход, който Natchofin поддържа.';
-	@override String get instance => 'Инстанция';
-	@override String get disconnectConfirm => 'Да се прекъсне ли Seerr?';
-	@override String get disconnectConfirmBody => 'Natchofin ще забрави тази Seerr инстанция. Можете да се свържете отново по всяко време.';
-	@override String get request => 'Заяви';
-	@override String get request4k => 'Заяви в 4K';
-	@override String get seasons => 'Сезони';
-	@override String get allSeasons => 'Всички сезони';
-	@override String get advancedOptions => 'Разширени';
-	@override String get destinationServer => 'Целеви сървър';
-	@override String get qualityProfile => 'Профил за качество';
-	@override String get rootFolder => 'Основна папка';
-	@override String get languageProfile => 'Езиков профил';
-	@override String get tags => 'Етикети';
-	@override String get noTags => 'Няма етикети';
-	@override String defaultOption({required Object name}) => '${name} (по подразбиране)';
-	@override String get animeNote => 'Този сериал е аниме.';
-	@override String get requestSubmitted => 'Заявката е изпратена';
-	@override String requestFailed({required Object error}) => 'Заявката се провали: ${error}';
-	@override String get requestsLoadFailed => 'Неуспешно зареждане на опциите за заявка';
-	@override String get nothingToRequest => 'Всичко вече е налично или заявено.';
-	@override String get statusAvailable => 'Налично';
-	@override String get statusPartiallyAvailable => 'Частично налично';
-	@override String get statusRequested => 'Заявено';
-	@override String get statusProcessing => 'Обработва се';
-	@override String get statusBlocklisted => 'В списъка с блокирани';
-	@override String couldNotReach({required Object url, required Object error}) => 'Неуспешна връзка с ${url}: ${error}';
-	@override String noInstanceAtUrl({required Object url, required Object status}) => 'На ${url} няма инстанция на Seerr (HTTP ${status})';
-	@override String get behindAuthProxy => 'Вместо Seerr отговори удостоверяващ обратен прокси (SSO или HTTP удостоверяване). Natchofin не може да влезе през него: настройте пътя /api/v1 на Seerr да заобикаля проксито за това приложение или използвайте адрес, който достига Seerr директно.';
-	@override String get invalidUrl => 'Въведете адрес на сървър като https://seerr.example.com';
-	@override String get quickConnectUnsupported => 'Тази Seerr инстанция не поддържа Quick Connect. Изисква се Seerr 3.4 или по-нова версия.';
-	@override String get notInitialized => 'Тази инстанция на Seerr не е завършила първоначалната настройка';
-	@override String get noPlexTokenForReauth => 'Няма наличен Plex токен за повторен вход';
-	@override String get noStoredCredentials => 'Няма запазени данни за повторен вход';
-	@override String get signInRejected => 'Входът беше отхвърлен';
-	@override String get noSessionCookie => 'Seerr не издаде бисквитка за сесията';
-	@override String get freshCookieRejected => 'Seerr отхвърли новата бисквитка за сесията';
-	@override String get noUserInformation => 'Seerr не върна информация за потребителя';
-	@override String get sessionRejectedAfterReauth => 'Сесията беше отхвърлена след повторния вход';
-	@override String get permissionDenied => 'Seerr отказа това действие: акаунтът ви вече няма необходимото разрешение';
-	@override String get permissionRevoked => 'Вече нямате разрешение да заявявате това';
-}
-
 // Path: services
 class _Translations$services$bg extends Translations$services$en {
 	_Translations$services$bg._(TranslationsBg root) : this._root = root, super.internal(root);
@@ -3318,7 +3258,6 @@ class _Translations$services$names$bg extends Translations$services$names$en {
 	@override String get mal => 'MyAnimeList';
 	@override String get anilist => 'AniList';
 	@override String get simkl => 'Simkl';
-	@override String get seerr => 'Seerr';
 	@override String get mdblist => 'MDBList';
 }
 
@@ -5576,56 +5515,6 @@ extension on TranslationsBg {
 			'trakt.scrobbleDescription' => 'Изпращай събития за пускане, пауза и спиране към Trakt по време на възпроизвеждане.',
 			'trakt.watchedSync' => 'Синхронизирай статус гледано',
 			'trakt.watchedSyncDescription' => 'Когато маркирате елементи като гледани в Natchofin, те се маркират и в Trakt.',
-			'seerr.title' => 'Seerr',
-			'seerr.connectTitle' => 'Свързване със Seerr',
-			'seerr.serverUrl' => 'URL на сървъра',
-			'seerr.serverUrlHelper' => 'Адресът на твоята Seerr инстанция',
-			'seerr.checkServer' => 'Продължи',
-			'seerr.signInWithJellyfin' => 'Вход с Jellyfin',
-			'seerr.signInWithEmby' => 'Вход с Emby',
-			'seerr.signInWithLocal' => 'Използвай локален акаунт',
-			'seerr.email' => 'Имейл',
-			'seerr.noSignInMethods' => 'Тази Seerr инстанция не предлага метод за вход, който Natchofin поддържа.',
-			'seerr.instance' => 'Инстанция',
-			'seerr.disconnectConfirm' => 'Да се прекъсне ли Seerr?',
-			'seerr.disconnectConfirmBody' => 'Natchofin ще забрави тази Seerr инстанция. Можете да се свържете отново по всяко време.',
-			'seerr.request' => 'Заяви',
-			'seerr.request4k' => 'Заяви в 4K',
-			'seerr.seasons' => 'Сезони',
-			'seerr.allSeasons' => 'Всички сезони',
-			'seerr.advancedOptions' => 'Разширени',
-			'seerr.destinationServer' => 'Целеви сървър',
-			'seerr.qualityProfile' => 'Профил за качество',
-			'seerr.rootFolder' => 'Основна папка',
-			'seerr.languageProfile' => 'Езиков профил',
-			'seerr.tags' => 'Етикети',
-			'seerr.noTags' => 'Няма етикети',
-			'seerr.defaultOption' => ({required Object name}) => '${name} (по подразбиране)',
-			'seerr.animeNote' => 'Този сериал е аниме.',
-			'seerr.requestSubmitted' => 'Заявката е изпратена',
-			'seerr.requestFailed' => ({required Object error}) => 'Заявката се провали: ${error}',
-			'seerr.requestsLoadFailed' => 'Неуспешно зареждане на опциите за заявка',
-			'seerr.nothingToRequest' => 'Всичко вече е налично или заявено.',
-			'seerr.statusAvailable' => 'Налично',
-			'seerr.statusPartiallyAvailable' => 'Частично налично',
-			'seerr.statusRequested' => 'Заявено',
-			'seerr.statusProcessing' => 'Обработва се',
-			'seerr.statusBlocklisted' => 'В списъка с блокирани',
-			'seerr.couldNotReach' => ({required Object url, required Object error}) => 'Неуспешна връзка с ${url}: ${error}',
-			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => 'На ${url} няма инстанция на Seerr (HTTP ${status})',
-			'seerr.behindAuthProxy' => 'Вместо Seerr отговори удостоверяващ обратен прокси (SSO или HTTP удостоверяване). Natchofin не може да влезе през него: настройте пътя /api/v1 на Seerr да заобикаля проксито за това приложение или използвайте адрес, който достига Seerr директно.',
-			'seerr.invalidUrl' => 'Въведете адрес на сървър като https://seerr.example.com',
-			'seerr.quickConnectUnsupported' => 'Тази Seerr инстанция не поддържа Quick Connect. Изисква се Seerr 3.4 или по-нова версия.',
-			'seerr.notInitialized' => 'Тази инстанция на Seerr не е завършила първоначалната настройка',
-			'seerr.noPlexTokenForReauth' => 'Няма наличен Plex токен за повторен вход',
-			'seerr.noStoredCredentials' => 'Няма запазени данни за повторен вход',
-			'seerr.signInRejected' => 'Входът беше отхвърлен',
-			'seerr.noSessionCookie' => 'Seerr не издаде бисквитка за сесията',
-			'seerr.freshCookieRejected' => 'Seerr отхвърли новата бисквитка за сесията',
-			'seerr.noUserInformation' => 'Seerr не върна информация за потребителя',
-			'seerr.sessionRejectedAfterReauth' => 'Сесията беше отхвърлена след повторния вход',
-			'seerr.permissionDenied' => 'Seerr отказа това действие: акаунтът ви вече няма необходимото разрешение',
-			'seerr.permissionRevoked' => 'Вече нямате разрешение да заявявате това',
 			'services.title' => 'Услуги',
 			'services.hubSubtitle' => 'Синхронизирай прогреса на гледане и заявявай нови заглавия.',
 			'services.integrations' => 'Интеграции',
@@ -5639,7 +5528,6 @@ extension on TranslationsBg {
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
 			'services.names.simkl' => 'Simkl',
-			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => 'Свържи отново Simkl',
 			'services.simklReconnect.subtitle' => 'Simkl спира поддръжката на метода за вход, който използва тази връзка. Повторното свързване отваря simkl.com, за да одобрите Natchofin — Natchofin никога не вижда паролата ви. Историята ви на гледане остава в Simkl.',

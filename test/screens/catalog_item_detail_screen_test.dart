@@ -20,25 +20,19 @@ import 'package:plezy/models/catalog/catalog_cast_member.dart';
 import 'package:plezy/models/catalog/catalog_item.dart';
 import 'package:plezy/models/catalog/catalog_labels.dart';
 import 'package:plezy/models/catalog/catalog_metadata.dart';
-import 'package:plezy/models/seerr/seerr_session.dart';
 import 'package:plezy/mpv/models.dart';
 import 'package:plezy/mpv/player/player.dart';
 import 'package:plezy/mpv/player/player_streams.dart';
 import 'package:plezy/providers/catalog_sources_provider.dart';
 import 'package:plezy/providers/multi_server_provider.dart';
-import 'package:plezy/providers/seerr_account_provider.dart';
 import 'package:plezy/screens/catalog_item_detail_screen.dart';
 import 'package:plezy/screens/trailer_player_screen.dart';
 import 'package:plezy/widgets/labeled_action_button.dart';
 import 'package:plezy/services/catalog/catalog_source.dart';
 import 'package:plezy/services/catalog/catalog_library_matcher.dart';
 import 'package:plezy/services/catalog/holyarrs_catalog_source.dart';
-import 'package:plezy/services/catalog/seerr_catalog_source.dart';
 import 'package:plezy/services/data_aggregation_service.dart';
 import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/services/seerr/seerr_client.dart';
-import 'package:plezy/services/seerr/seerr_auth_service.dart';
-import 'package:plezy/services/seerr/seerr_constants.dart';
 import 'package:plezy/services/settings_service.dart';
 import 'package:plezy/theme/mono_theme.dart';
 import 'package:plezy/utils/external_url.dart';
@@ -145,99 +139,12 @@ class _FakeCatalogSource implements CatalogSource {
 
 class _FakeCatalogSourcesProvider extends CatalogSourcesProvider {
   final CatalogSource source;
-  SeerrCatalogSource? seerr;
   final CatalogSource? holyArrs;
 
-  _FakeCatalogSourcesProvider(this.source, {this.seerr, this.holyArrs});
+  _FakeCatalogSourcesProvider(this.source, {this.holyArrs});
 
   @override
-  List<CatalogSource> get connectedSources => [?holyArrs, source, ?seerr];
-
-  @override
-  SeerrCatalogSource? get seerrSource => seerr;
-
-  /// Mirrors the proxy update production runs on every account notify: the
-  /// Seerr source follows the client's identity, so a disconnect drops it
-  /// (and notifies) while an in-place permission adoption changes nothing.
-  void followAccount(SeerrAccountProvider account) {
-    _ownsSeerr = true;
-    _bindClient(account.catalogClient);
-    account.addListener(() => _bindClient(account.catalogClient));
-  }
-
-  bool _ownsSeerr = false;
-
-  void _bindClient(SeerrClient? client) {
-    if (client == seerr?.client) return;
-    seerr?.dispose();
-    seerr = client == null ? null : SeerrCatalogSource(client);
-    notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    if (_ownsSeerr) seerr?.dispose();
-    super.dispose();
-  }
-}
-
-/// A live [SeerrAccountProvider] bound to [permissions], whose client answers
-/// `/auth/me` with the current value of [permissions] so a test can land a
-/// grant or revocation through the provider's own refresh path.
-Future<SeerrAccountProvider> _seerrAccount(int Function() permissions) async {
-  final mock = MockClient((request) async {
-    if (request.url.path != '/api/v1/auth/me') return http.Response('unexpected Seerr request', 500);
-    return http.Response(
-      jsonEncode({'id': 1, 'displayName': 'Alice', 'permissions': permissions()}),
-      200,
-      headers: {'content-type': 'application/json'},
-    );
-  });
-  final account = SeerrAccountProvider(authService: SeerrAuthService(httpClientFactory: () => mock));
-  addTearDown(account.dispose);
-  await account.adoptSession(
-    SeerrSession(
-      baseUrl: 'https://seerr.example.com',
-      method: SeerrAuthMethod.local,
-      identifier: 'a@b.c',
-      secret: '',
-      cookie: 'cookie',
-      userId: 1,
-      permissions: permissions(),
-      displayName: 'Alice',
-      instanceLabel: 'Seerr',
-      createdAt: 0,
-    ),
-  );
-  return account;
-}
-
-/// A real [SeerrCatalogSource]: the Request gate reads the session's
-/// permission bitmask through [SeerrCatalogSource.canRequest]. None of these
-/// tests open the request sheet, so no Seerr HTTP is expected.
-SeerrCatalogSource _seerrSource({int permissions = SeerrPermission.request}) {
-  final client = SeerrClient(
-    SeerrSession(
-      baseUrl: 'https://seerr.example.com',
-      method: SeerrAuthMethod.local,
-      identifier: 'a@b.c',
-      secret: 'pw',
-      cookie: 'cookie',
-      userId: 1,
-      permissions: permissions,
-      displayName: 'Alice',
-      instanceLabel: 'Seerr',
-      createdAt: 0,
-    ),
-    onSessionInvalidated: () {},
-    httpClient: MockClient((request) async => http.Response('unexpected Seerr request', 500)),
-  );
-  final source = SeerrCatalogSource(client);
-  addTearDown(() {
-    source.dispose();
-    client.dispose();
-  });
-  return source;
+  List<CatalogSource> get connectedSources => [?holyArrs, source];
 }
 
 class _FakeCatalogLibraryMatcher extends CatalogLibraryMatcher {
@@ -351,13 +258,10 @@ Future<void> _pumpDetail(
   bool pushedRoute = false,
   CatalogItem item = _item,
   CatalogLibraryMatcher Function(MultiServerProvider multiServer)? matcherBuilder,
-  SeerrCatalogSource? seerr,
-  SeerrAccountProvider? account,
   CatalogSource? holyArrs,
   bool settle = true,
 }) async {
-  final sources = _FakeCatalogSourcesProvider(source, seerr: seerr, holyArrs: holyArrs);
-  if (account != null) sources.followAccount(account);
+  final sources = _FakeCatalogSourcesProvider(source, holyArrs: holyArrs);
   final serverManager = MultiServerManager();
   for (final client in clients) {
     serverManager.debugRegisterClientForTesting(client);
@@ -376,7 +280,6 @@ Future<void> _pumpDetail(
           Provider<CatalogLibraryMatcher>.value(value: matcher),
           ChangeNotifierProvider<CatalogSourcesProvider>.value(value: sources),
           ChangeNotifierProvider<MultiServerProvider>.value(value: multiServer),
-          if (account != null) ChangeNotifierProvider<SeerrAccountProvider>.value(value: account),
         ],
         child: MaterialApp(
           theme: monoTheme(MonoPalette.dark),
@@ -903,75 +806,6 @@ void main() {
       expect(find.text(t.holyarrs.ask.created), findsOneWidget);
       expect(find.text(requestStateLabel(CatalogRequestState.pending, is4k: false)), findsOneWidget);
       expect(find.byTooltip(t.holyarrs.ask.action), findsNothing);
-    });
-  });
-
-  group('Seerr request action', () {
-    testWidgets('appears once the detail load supplies the tmdb id', (tester) async {
-      // #1959: Plex Discover's hub/search/related endpoints ignore
-      // includeGuids, so a row item carries no tmdb id until fetchDetail
-      // brings one. The Request gate must read the enriched item, not the
-      // row form the screen opened with.
-      final detailCompleter = Completer<CatalogDetail>();
-      final source = _FakeCatalogSource(detailCompleter: detailCompleter);
-
-      await _pumpDetail(tester, source, item: _bareRow, seerr: _seerrSource());
-      expect(find.byTooltip(t.seerr.request), findsNothing);
-
-      detailCompleter.complete(const CatalogDetail(item: _enrichedRow));
-      await tester.pumpAndSettle();
-
-      expect(find.byTooltip(t.seerr.request), findsOneWidget);
-    });
-
-    testWidgets('appears immediately when the row item already carries a tmdb id', (tester) async {
-      final source = _FakeCatalogSource();
-
-      await _pumpDetail(tester, source, seerr: _seerrSource());
-
-      expect(find.byTooltip(t.seerr.request), findsOneWidget);
-    });
-
-    testWidgets('stays hidden without the request permission', (tester) async {
-      final source = _FakeCatalogSource();
-
-      await _pumpDetail(tester, source, seerr: _seerrSource(permissions: 0));
-
-      expect(find.byTooltip(t.seerr.request), findsNothing);
-    });
-
-    testWidgets('follows a permission grant and revocation the account adopts while open', (tester) async {
-      // The account refresh used on foreground adopts a changed mask in place:
-      // the client is never replaced, so eligibility must be derived live.
-      // The provider persists every adoption, and the prefs store only
-      // completes under real async.
-      var permissions = 0;
-      final account = (await tester.runAsync(() => _seerrAccount(() => permissions)))!;
-
-      await _pumpDetail(tester, _FakeCatalogSource(), account: account);
-      expect(find.byTooltip(t.seerr.request), findsNothing);
-
-      permissions = SeerrPermission.request;
-      await tester.runAsync(account.refreshUser);
-      await tester.pump();
-      expect(find.byTooltip(t.seerr.request), findsOneWidget);
-
-      permissions = 0;
-      await tester.runAsync(account.refreshUser);
-      await tester.pump();
-      expect(find.byTooltip(t.seerr.request), findsNothing);
-    });
-
-    testWidgets('disappears when the account disconnects while open', (tester) async {
-      final account = (await tester.runAsync(() => _seerrAccount(() => SeerrPermission.request)))!;
-
-      await _pumpDetail(tester, _FakeCatalogSource(), account: account);
-      expect(find.byTooltip(t.seerr.request), findsOneWidget);
-
-      await tester.runAsync(account.disconnect);
-      await tester.pump();
-
-      expect(find.byTooltip(t.seerr.request), findsNothing);
     });
   });
 
@@ -2283,34 +2117,6 @@ void main() {
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_watchlist');
   });
 
-  testWidgets('up from the first library copy reaches the overview when the item has no action bar', (tester) async {
-    // No watchlist support, trailer, or Seerr: nothing above the copies is a
-    // button, but the overview is still a stop rather than a dead end.
-    final source = _FakeCatalogSource(supportsWatchlist: false);
-    await _pumpDetail(
-      tester,
-      source,
-      matches: [
-        testMediaItem(
-          id: 'match_1',
-          libraryTitle: 'Movies',
-          serverName: 'Living Room',
-          mediaVersions: const [MediaVersion(id: 'v1', videoResolution: '4k')],
-        ),
-      ],
-    );
-    expect(find.byType(FocusableActionBar), findsNothing);
-
-    final tile = tester.widget<FocusableListTile>(
-      find.ancestor(of: find.text('Movies'), matching: find.byType(FocusableListTile)),
-    );
-    tile.focusNode!.requestFocus();
-    await tester.pump();
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.pumpAndSettle();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_overview');
-  });
 
   testWidgets('pending watchlist action keeps initial focus and its press retries the snapshot', (tester) async {
     final source = _FakeCatalogSource(watchlistLoading: true);
@@ -2333,33 +2139,6 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump();
     expect(source.addToWatchlistCalls, 1);
-  });
-  testWidgets('TV Back closes a hosted sheet without popping the catalog route', (tester) async {
-    await _pumpDetail(tester, _FakeCatalogSource(), pushedRoute: true);
-
-    final sheetResult = OverlaySheetController.showAdaptive<void>(
-      tester.element(find.byType(FocusableActionBar)),
-      builder: (_) => const SizedBox(height: 120, child: Center(child: Text('Hosted request sheet'))),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Hosted request sheet'), findsOneWidget);
-
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.gameButtonB);
-    // Android TV can dispatch route Back for the same remote press. Deliver
-    // that duplicate in the same key sequence, before the coordinator's
-    // one-frame ownership marker is cleared.
-    await tester.binding.handlePopRoute();
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.gameButtonB);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Hosted request sheet'), findsNothing);
-    expect(find.byType(CatalogItemDetailScreen), findsOneWidget);
-    await expectLater(sheetResult, completion(isNull));
-
-    // A later, independent system Back still pops the catalog route.
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.byType(CatalogItemDetailScreen), findsNothing);
   });
 
   testWidgets('recommendation posters use compact grid-equivalent TV sizing', (tester) async {

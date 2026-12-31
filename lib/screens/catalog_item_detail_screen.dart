@@ -29,14 +29,12 @@ import '../models/catalog/catalog_labels.dart';
 import '../models/catalog/catalog_metadata.dart';
 import '../providers/catalog_sources_provider.dart';
 import '../providers/multi_server_provider.dart';
-import '../providers/seerr_account_provider.dart';
 import '../services/catalog/catalog_library_matcher.dart';
 import '../services/catalog/catalog_source.dart';
 import '../services/catalog/community_ratings.dart';
 import '../services/catalog/holyarrs_catalog_source.dart';
 import '../services/holyarrs/holyarrs_asks.dart';
 import 'holyarrs/holyarrs_ask_sheet.dart';
-import '../services/catalog/seerr_catalog_source.dart';
 import '../services/data_aggregation_service.dart';
 import '../utils/app_logger.dart';
 import '../utils/catalog_navigation_helper.dart';
@@ -65,7 +63,6 @@ import '../widgets/focusable_list_tile.dart';
 import '../widgets/hub_section.dart';
 import '../widgets/optimized_media_image.dart';
 import '../widgets/overlay_sheet.dart';
-import '../widgets/seerr_request_sheet.dart';
 import '../widgets/settings_section.dart';
 import '../widgets/stat_chip.dart';
 
@@ -501,29 +498,9 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       _holyArrsTrailer?.silentStreams.isNotEmpty == true ||
       _externalTrailerUri != null;
 
-  /// The Seerr source when the signed-in user may request this kind. Read
-  /// live rather than captured in initState: the account provider adopts
-  /// permission changes in place (bind-time refresh, silent re-auth, a
-  /// denied request's `/auth/me` probe) without rebuilding the client, and a
-  /// disconnect swaps the source for null — a captured source would outlive
-  /// its disposed client. `build` subscribes to both so the action bar
-  /// tracks grants and revocations.
-  SeerrCatalogSource? get _requestSource {
-    final seerr = context.read<CatalogSourcesProvider>().seerrSource;
-    return seerr != null && seerr.canRequest(widget.item.kind) ? seerr : null;
-  }
-
-  /// Whether the Request action can actually render: the tmdb id may only
-  /// arrive with the detail fetch (see [_loadDetail]), so read the enriched
-  /// item. Trakt items carry one natively and MAL items get theirs from the
-  /// Fribb mapping at row time, but Plex Discover's hub/search/related
-  /// endpoints ignore includeGuids, so a Plex item's tmdb id only arrives
-  /// with the detail fetch (issue #1959).
-  bool get _canRequest => _requestSource != null && _item.ids.tmdb != null;
-
   /// La source HolyArrs pour un titre de son Explorateur qui n'est ni dans
   /// la bibliothèque ni déjà demandé (pour une série : tant qu'elle n'est
-  /// pas refusée, une autre saison reste demandable). Lue en direct, comme [_requestSource] :
+  /// pas refusée, une autre saison reste demandable). Lue en direct :
   /// une déconnexion retire la source.
   HolyArrsCatalogSource? get _holyArrsAskSource {
     if (widget.item.source != CatalogSourceId.holyarrs || _item.ids.tmdb == null) return null;
@@ -592,7 +569,6 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   bool get _hasActions =>
       _playableMatch != null ||
       _watchlistSource != null ||
-      _canRequest ||
       _holyArrsAskSource != null ||
       _hasTrailer ||
       _detailFailed;
@@ -1585,10 +1561,6 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     final theme = Theme.of(context);
     final onWatchlist = _isOnWatchlist;
     final tmdbId = item.ids.tmdb;
-    // Subscriptions for [_requestSource]: the source itself (disconnect) and
-    // the permission mask (grant/revoke), both adopted in place upstream.
-    context.select<CatalogSourcesProvider, SeerrCatalogSource?>((sources) => sources.seerrSource);
-    context.select<SeerrAccountProvider?, int?>((account) => account?.permissions);
     context.select<CatalogSourcesProvider, HolyArrsCatalogSource?>(
       (sources) => sources.connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull,
     );
@@ -1736,22 +1708,6 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                                                       ? t.explore.removeFromWatchlist
                                                       : t.explore.addToWatchlist,
                                                   onPressed: () => unawaited(_toggleWatchlist()),
-                                                ),
-                                              if (_requestSource case final SeerrCatalogSource seerr
-                                                  when tmdbId != null)
-                                                FocusableAction(
-                                                  debugLabel: 'catalog_request',
-                                                  icon: Symbols.download_rounded,
-                                                  tooltip: t.seerr.request,
-                                                  onPressed: () => unawaited(
-                                                    showSeerrRequestSheet(
-                                                      hostContext,
-                                                      source: seerr,
-                                                      kind: item.kind,
-                                                      tmdbId: tmdbId,
-                                                      title: item.title,
-                                                    ),
-                                                  ),
                                                 ),
                                               if (_holyArrsAskSource case final HolyArrsCatalogSource holyArrs)
                                                 FocusableAction(

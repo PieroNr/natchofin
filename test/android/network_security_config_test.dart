@@ -16,7 +16,6 @@ const _expectedDomains = <String>{
   'jsdelivr.net',
   'github.com',
   'githubusercontent.com',
-  'image.tmdb.org',
 };
 // Reached only through a redirect from a listed domain, so no source literal
 // names them: github.com's release asset downloads land on
@@ -32,7 +31,6 @@ const _fixedEndpointSourcePaths = <String>[
   'lib/services/trackers/simkl/simkl_constants.dart',
   'lib/services/trackers/oauth_proxy_client.dart',
   'lib/services/trackers/anime_mappings_store.dart',
-  'lib/services/catalog/seerr_catalog_source.dart',
   'lib/services/discord_rpc_service.dart',
   'lib/services/update_service.dart',
   'lib/services/plezy_server.dart',

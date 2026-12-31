@@ -190,14 +190,14 @@ void main() {
 
     test('enrichedWith lets detail replace a row value and merges ids per key', () {
       const row = CatalogItem(
-        source: CatalogSourceId.seerr,
+        source: CatalogSourceId.holyarrs,
         kind: MediaKind.movie,
         title: 'The Matrix',
         ids: CatalogItemIds(imdb: 'tt0133093'),
         ranks: [CatalogRank(rank: 3, scope: CatalogRankScope.trending, allTime: false)],
       );
       const detail = CatalogItem(
-        source: CatalogSourceId.seerr,
+        source: CatalogSourceId.holyarrs,
         kind: MediaKind.movie,
         title: 'The Matrix',
         overview: 'A full synopsis the row never carried.',

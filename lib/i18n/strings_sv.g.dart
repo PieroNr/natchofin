@@ -90,7 +90,6 @@ class TranslationsSv extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$sv matchScreen = _Translations$matchScreen$sv._(_root);
 	@override late final _Translations$serverTasks$sv serverTasks = _Translations$serverTasks$sv._(_root);
 	@override late final _Translations$trakt$sv trakt = _Translations$trakt$sv._(_root);
-	@override late final _Translations$seerr$sv seerr = _Translations$seerr$sv._(_root);
 	@override late final _Translations$services$sv services = _Translations$services$sv._(_root);
 	@override late final _Translations$addServer$sv addServer = _Translations$addServer$sv._(_root);
 }
@@ -2321,65 +2320,6 @@ class _Translations$trakt$sv extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'När du markerar objekt som sedda i Natchofin markeras de även som sedda på Trakt.';
 }
 
-// Path: seerr
-class _Translations$seerr$sv extends Translations$seerr$en {
-	_Translations$seerr$sv._(TranslationsSv root) : this._root = root, super.internal(root);
-
-	final TranslationsSv _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Seerr';
-	@override String get connectTitle => 'Anslut Seerr';
-	@override String get serverUrl => 'Server-URL';
-	@override String get serverUrlHelper => 'Adressen till din Seerr-instans';
-	@override String get checkServer => 'Fortsätt';
-	@override String get signInWithJellyfin => 'Logga in med Jellyfin';
-	@override String get signInWithEmby => 'Logga in med Emby';
-	@override String get signInWithLocal => 'Använd ett lokalt konto';
-	@override String get email => 'E-post';
-	@override String get noSignInMethods => 'Den här Seerr-instansen erbjuder ingen inloggningsmetod som Natchofin stöder.';
-	@override String get instance => 'Instans';
-	@override String get disconnectConfirm => 'Koppla från Seerr?';
-	@override String get disconnectConfirmBody => 'Natchofin glömmer den här Seerr-instansen. Återanslut när som helst.';
-	@override String get request => 'Begär';
-	@override String get request4k => 'Begär i 4K';
-	@override String get seasons => 'Säsonger';
-	@override String get allSeasons => 'Alla säsonger';
-	@override String get advancedOptions => 'Avancerat';
-	@override String get destinationServer => 'Målserver';
-	@override String get qualityProfile => 'Kvalitetsprofil';
-	@override String get rootFolder => 'Rotmapp';
-	@override String get languageProfile => 'Språkprofil';
-	@override String get tags => 'Taggar';
-	@override String get noTags => 'Inga taggar';
-	@override String defaultOption({required Object name}) => '${name} (standard)';
-	@override String get animeNote => 'Den här serien är en anime.';
-	@override String get requestSubmitted => 'Begäran skickad';
-	@override String requestFailed({required Object error}) => 'Begäran kunde inte genomföras: ${error}';
-	@override String get requestsLoadFailed => 'Det gick inte att läsa in alternativ för begäran';
-	@override String get nothingToRequest => 'Allt är redan tillgängligt eller begärt.';
-	@override String get statusAvailable => 'Tillgänglig';
-	@override String get statusPartiallyAvailable => 'Delvis tillgänglig';
-	@override String get statusRequested => 'Begärd';
-	@override String get statusProcessing => 'Bearbetas';
-	@override String get statusBlocklisted => 'På blockeringslistan';
-	@override String couldNotReach({required Object url, required Object error}) => 'Kunde inte nå ${url}: ${error}';
-	@override String noInstanceAtUrl({required Object url, required Object status}) => 'Det finns ingen Seerr-instans på ${url} (HTTP ${status})';
-	@override String get behindAuthProxy => 'En autentiserande reverse proxy (SSO eller HTTP-autentisering) svarade i stället för Seerr. Natchofin kan inte logga in genom den: låt Seerrs sökväg /api/v1 kringgå proxyn för den här appen, eller använd en adress som når Seerr direkt.';
-	@override String get invalidUrl => 'Ange en serveradress, t.ex. https://seerr.example.com';
-	@override String get quickConnectUnsupported => 'Den här Seerr-instansen stöder inte Quick Connect. Den kräver Seerr 3.4 eller nyare.';
-	@override String get notInitialized => 'Den här Seerr-instansen har inte slutfört den inledande konfigurationen';
-	@override String get noPlexTokenForReauth => 'Det finns ingen Plex-token tillgänglig för att logga in igen';
-	@override String get noStoredCredentials => 'Det finns inga sparade inloggningsuppgifter för att logga in igen';
-	@override String get signInRejected => 'Inloggningen avvisades';
-	@override String get noSessionCookie => 'Seerr skapade ingen sessionscookie';
-	@override String get freshCookieRejected => 'Seerr avvisade den nya sessionscookien';
-	@override String get noUserInformation => 'Seerr returnerade ingen användarinformation';
-	@override String get sessionRejectedAfterReauth => 'Sessionen avvisades efter den nya inloggningen';
-	@override String get permissionDenied => 'Seerr nekade åtgärden: ditt konto har inte längre den behörighet som krävs';
-	@override String get permissionRevoked => 'Du har inte längre behörighet att begära detta';
-}
-
 // Path: services
 class _Translations$services$sv extends Translations$services$en {
 	_Translations$services$sv._(TranslationsSv root) : this._root = root, super.internal(root);
@@ -3318,7 +3258,6 @@ class _Translations$services$names$sv extends Translations$services$names$en {
 	@override String get mal => 'MyAnimeList';
 	@override String get anilist => 'AniList';
 	@override String get simkl => 'Simkl';
-	@override String get seerr => 'Seerr';
 	@override String get mdblist => 'MDBList';
 }
 
@@ -5576,56 +5515,6 @@ extension on TranslationsSv {
 			'trakt.scrobbleDescription' => 'Skicka händelser för uppspelning, paus och stopp till Trakt under uppspelningen.',
 			'trakt.watchedSync' => 'Synkronisera seddstatus',
 			'trakt.watchedSyncDescription' => 'När du markerar objekt som sedda i Natchofin markeras de även som sedda på Trakt.',
-			'seerr.title' => 'Seerr',
-			'seerr.connectTitle' => 'Anslut Seerr',
-			'seerr.serverUrl' => 'Server-URL',
-			'seerr.serverUrlHelper' => 'Adressen till din Seerr-instans',
-			'seerr.checkServer' => 'Fortsätt',
-			'seerr.signInWithJellyfin' => 'Logga in med Jellyfin',
-			'seerr.signInWithEmby' => 'Logga in med Emby',
-			'seerr.signInWithLocal' => 'Använd ett lokalt konto',
-			'seerr.email' => 'E-post',
-			'seerr.noSignInMethods' => 'Den här Seerr-instansen erbjuder ingen inloggningsmetod som Natchofin stöder.',
-			'seerr.instance' => 'Instans',
-			'seerr.disconnectConfirm' => 'Koppla från Seerr?',
-			'seerr.disconnectConfirmBody' => 'Natchofin glömmer den här Seerr-instansen. Återanslut när som helst.',
-			'seerr.request' => 'Begär',
-			'seerr.request4k' => 'Begär i 4K',
-			'seerr.seasons' => 'Säsonger',
-			'seerr.allSeasons' => 'Alla säsonger',
-			'seerr.advancedOptions' => 'Avancerat',
-			'seerr.destinationServer' => 'Målserver',
-			'seerr.qualityProfile' => 'Kvalitetsprofil',
-			'seerr.rootFolder' => 'Rotmapp',
-			'seerr.languageProfile' => 'Språkprofil',
-			'seerr.tags' => 'Taggar',
-			'seerr.noTags' => 'Inga taggar',
-			'seerr.defaultOption' => ({required Object name}) => '${name} (standard)',
-			'seerr.animeNote' => 'Den här serien är en anime.',
-			'seerr.requestSubmitted' => 'Begäran skickad',
-			'seerr.requestFailed' => ({required Object error}) => 'Begäran kunde inte genomföras: ${error}',
-			'seerr.requestsLoadFailed' => 'Det gick inte att läsa in alternativ för begäran',
-			'seerr.nothingToRequest' => 'Allt är redan tillgängligt eller begärt.',
-			'seerr.statusAvailable' => 'Tillgänglig',
-			'seerr.statusPartiallyAvailable' => 'Delvis tillgänglig',
-			'seerr.statusRequested' => 'Begärd',
-			'seerr.statusProcessing' => 'Bearbetas',
-			'seerr.statusBlocklisted' => 'På blockeringslistan',
-			'seerr.couldNotReach' => ({required Object url, required Object error}) => 'Kunde inte nå ${url}: ${error}',
-			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => 'Det finns ingen Seerr-instans på ${url} (HTTP ${status})',
-			'seerr.behindAuthProxy' => 'En autentiserande reverse proxy (SSO eller HTTP-autentisering) svarade i stället för Seerr. Natchofin kan inte logga in genom den: låt Seerrs sökväg /api/v1 kringgå proxyn för den här appen, eller använd en adress som når Seerr direkt.',
-			'seerr.invalidUrl' => 'Ange en serveradress, t.ex. https://seerr.example.com',
-			'seerr.quickConnectUnsupported' => 'Den här Seerr-instansen stöder inte Quick Connect. Den kräver Seerr 3.4 eller nyare.',
-			'seerr.notInitialized' => 'Den här Seerr-instansen har inte slutfört den inledande konfigurationen',
-			'seerr.noPlexTokenForReauth' => 'Det finns ingen Plex-token tillgänglig för att logga in igen',
-			'seerr.noStoredCredentials' => 'Det finns inga sparade inloggningsuppgifter för att logga in igen',
-			'seerr.signInRejected' => 'Inloggningen avvisades',
-			'seerr.noSessionCookie' => 'Seerr skapade ingen sessionscookie',
-			'seerr.freshCookieRejected' => 'Seerr avvisade den nya sessionscookien',
-			'seerr.noUserInformation' => 'Seerr returnerade ingen användarinformation',
-			'seerr.sessionRejectedAfterReauth' => 'Sessionen avvisades efter den nya inloggningen',
-			'seerr.permissionDenied' => 'Seerr nekade åtgärden: ditt konto har inte längre den behörighet som krävs',
-			'seerr.permissionRevoked' => 'Du har inte längre behörighet att begära detta',
 			'services.title' => 'Tjänster',
 			'services.hubSubtitle' => 'Synkronisera visningsstatus och begär nya titlar.',
 			'services.integrations' => 'Integrationer',
@@ -5639,7 +5528,6 @@ extension on TranslationsSv {
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
 			'services.names.simkl' => 'Simkl',
-			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => 'Återanslut Simkl',
 			'services.simklReconnect.subtitle' => 'Simkl fasar ut inloggningsmetoden som den här anslutningen använder. Vid återanslutning öppnas simkl.com så att du kan godkänna Natchofin — Natchofin ser aldrig ditt lösenord. Din visningshistorik finns kvar på Simkl.',

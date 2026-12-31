@@ -90,7 +90,6 @@ class TranslationsHu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$hu matchScreen = _Translations$matchScreen$hu._(_root);
 	@override late final _Translations$serverTasks$hu serverTasks = _Translations$serverTasks$hu._(_root);
 	@override late final _Translations$trakt$hu trakt = _Translations$trakt$hu._(_root);
-	@override late final _Translations$seerr$hu seerr = _Translations$seerr$hu._(_root);
 	@override late final _Translations$services$hu services = _Translations$services$hu._(_root);
 	@override late final _Translations$addServer$hu addServer = _Translations$addServer$hu._(_root);
 }
@@ -2321,65 +2320,6 @@ class _Translations$trakt$hu extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Ha egy elemet megtekintettként jelölsz meg a Natchofinben, a Trakt is megtekintettként jelöli.';
 }
 
-// Path: seerr
-class _Translations$seerr$hu extends Translations$seerr$en {
-	_Translations$seerr$hu._(TranslationsHu root) : this._root = root, super.internal(root);
-
-	final TranslationsHu _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Seerr';
-	@override String get connectTitle => 'Seerr csatlakoztatása';
-	@override String get serverUrl => 'Szerver URL-címe';
-	@override String get serverUrlHelper => 'A Seerr példányod címe';
-	@override String get checkServer => 'Folytatás';
-	@override String get signInWithJellyfin => 'Bejelentkezés Jellyfinnel';
-	@override String get signInWithEmby => 'Bejelentkezés Emby-vel';
-	@override String get signInWithLocal => 'Helyi fiók használata';
-	@override String get email => 'E-mail';
-	@override String get noSignInMethods => 'Ez a Seerr példány nem kínál olyan bejelentkezési módot, amit a Natchofin támogat.';
-	@override String get instance => 'Példány';
-	@override String get disconnectConfirm => 'Leválasztod a Seerr-kapcsolatot?';
-	@override String get disconnectConfirmBody => 'A Natchofin elfelejti ezt a Seerr példányt. Bármikor újracsatlakozhatsz.';
-	@override String get request => 'Igénylés';
-	@override String get request4k => 'Igénylés 4K-ban';
-	@override String get seasons => 'Évadok';
-	@override String get allSeasons => 'Minden évad';
-	@override String get advancedOptions => 'Haladó';
-	@override String get destinationServer => 'Célszerver';
-	@override String get qualityProfile => 'Minőségi profil';
-	@override String get rootFolder => 'Gyökérmappa';
-	@override String get languageProfile => 'Nyelvi profil';
-	@override String get tags => 'Címkék';
-	@override String get noTags => 'Nincsenek címkék';
-	@override String defaultOption({required Object name}) => '${name} (alapértelmezett)';
-	@override String get animeNote => 'Ez a sorozat anime.';
-	@override String get requestSubmitted => 'Igénylés elküldve';
-	@override String requestFailed({required Object error}) => 'Az igénylés nem sikerült: ${error}';
-	@override String get requestsLoadFailed => 'Nem sikerült betölteni az igénylési opciókat';
-	@override String get nothingToRequest => 'Minden elem már elérhető vagy igényelve van.';
-	@override String get statusAvailable => 'Elérhető';
-	@override String get statusPartiallyAvailable => 'Részben elérhető';
-	@override String get statusRequested => 'Igényelve';
-	@override String get statusProcessing => 'Feldolgozás alatt';
-	@override String get statusBlocklisted => 'Tiltólistán';
-	@override String couldNotReach({required Object url, required Object error}) => 'Nem sikerült elérni ezt: ${url}: ${error}';
-	@override String noInstanceAtUrl({required Object url, required Object status}) => 'Nem található Seerr-példány ezen a címen: ${url} (HTTP ${status})';
-	@override String get behindAuthProxy => 'A Seerr helyett egy hitelesítő fordított proxy (SSO vagy HTTP-hitelesítés) válaszolt. A Natchofin nem tud rajta bejelentkezni: engedd, hogy a Seerr /api/v1 útvonala megkerülje a proxyt ennél az alkalmazásnál, vagy használj olyan címet, amely közvetlenül eléri a Seerr-t.';
-	@override String get invalidUrl => 'Adj meg egy szervercímet, például: https://seerr.example.com';
-	@override String get quickConnectUnsupported => 'Ez a Seerr-példány nem támogatja a Quick Connectet. Seerr 3.4 vagy újabb verzió szükséges.';
-	@override String get notInitialized => 'Ennek a Seerr-példánynak a kezdeti beállítása még nem fejeződött be';
-	@override String get noPlexTokenForReauth => 'Nem áll rendelkezésre Plex-token az újbóli bejelentkezéshez';
-	@override String get noStoredCredentials => 'Nem állnak rendelkezésre mentett hitelesítő adatok az újbóli bejelentkezéshez';
-	@override String get signInRejected => 'A bejelentkezést elutasították';
-	@override String get noSessionCookie => 'A Seerr nem adott ki munkamenet-sütit';
-	@override String get freshCookieRejected => 'A Seerr elutasította az új munkamenet-sütit';
-	@override String get noUserInformation => 'A Seerr nem adott vissza felhasználói adatokat';
-	@override String get sessionRejectedAfterReauth => 'A munkamenetet az újbóli bejelentkezés után elutasították';
-	@override String get permissionDenied => 'A Seerr elutasította ezt a műveletet: a fiókod már nem rendelkezik a szükséges jogosultsággal';
-	@override String get permissionRevoked => 'Már nincs jogosultságod ennek az igényléséhez';
-}
-
 // Path: services
 class _Translations$services$hu extends Translations$services$en {
 	_Translations$services$hu._(TranslationsHu root) : this._root = root, super.internal(root);
@@ -3318,7 +3258,6 @@ class _Translations$services$names$hu extends Translations$services$names$en {
 	@override String get mal => 'MyAnimeList';
 	@override String get anilist => 'AniList';
 	@override String get simkl => 'Simkl';
-	@override String get seerr => 'Seerr';
 	@override String get mdblist => 'MDBList';
 }
 
@@ -5576,56 +5515,6 @@ extension on TranslationsHu {
 			'trakt.scrobbleDescription' => 'Lejátszási, szüneteltetési és leállítási események küldése a Traktnak lejátszás közben.',
 			'trakt.watchedSync' => 'Megtekintési állapot szinkronizálása',
 			'trakt.watchedSyncDescription' => 'Ha egy elemet megtekintettként jelölsz meg a Natchofinben, a Trakt is megtekintettként jelöli.',
-			'seerr.title' => 'Seerr',
-			'seerr.connectTitle' => 'Seerr csatlakoztatása',
-			'seerr.serverUrl' => 'Szerver URL-címe',
-			'seerr.serverUrlHelper' => 'A Seerr példányod címe',
-			'seerr.checkServer' => 'Folytatás',
-			'seerr.signInWithJellyfin' => 'Bejelentkezés Jellyfinnel',
-			'seerr.signInWithEmby' => 'Bejelentkezés Emby-vel',
-			'seerr.signInWithLocal' => 'Helyi fiók használata',
-			'seerr.email' => 'E-mail',
-			'seerr.noSignInMethods' => 'Ez a Seerr példány nem kínál olyan bejelentkezési módot, amit a Natchofin támogat.',
-			'seerr.instance' => 'Példány',
-			'seerr.disconnectConfirm' => 'Leválasztod a Seerr-kapcsolatot?',
-			'seerr.disconnectConfirmBody' => 'A Natchofin elfelejti ezt a Seerr példányt. Bármikor újracsatlakozhatsz.',
-			'seerr.request' => 'Igénylés',
-			'seerr.request4k' => 'Igénylés 4K-ban',
-			'seerr.seasons' => 'Évadok',
-			'seerr.allSeasons' => 'Minden évad',
-			'seerr.advancedOptions' => 'Haladó',
-			'seerr.destinationServer' => 'Célszerver',
-			'seerr.qualityProfile' => 'Minőségi profil',
-			'seerr.rootFolder' => 'Gyökérmappa',
-			'seerr.languageProfile' => 'Nyelvi profil',
-			'seerr.tags' => 'Címkék',
-			'seerr.noTags' => 'Nincsenek címkék',
-			'seerr.defaultOption' => ({required Object name}) => '${name} (alapértelmezett)',
-			'seerr.animeNote' => 'Ez a sorozat anime.',
-			'seerr.requestSubmitted' => 'Igénylés elküldve',
-			'seerr.requestFailed' => ({required Object error}) => 'Az igénylés nem sikerült: ${error}',
-			'seerr.requestsLoadFailed' => 'Nem sikerült betölteni az igénylési opciókat',
-			'seerr.nothingToRequest' => 'Minden elem már elérhető vagy igényelve van.',
-			'seerr.statusAvailable' => 'Elérhető',
-			'seerr.statusPartiallyAvailable' => 'Részben elérhető',
-			'seerr.statusRequested' => 'Igényelve',
-			'seerr.statusProcessing' => 'Feldolgozás alatt',
-			'seerr.statusBlocklisted' => 'Tiltólistán',
-			'seerr.couldNotReach' => ({required Object url, required Object error}) => 'Nem sikerült elérni ezt: ${url}: ${error}',
-			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => 'Nem található Seerr-példány ezen a címen: ${url} (HTTP ${status})',
-			'seerr.behindAuthProxy' => 'A Seerr helyett egy hitelesítő fordított proxy (SSO vagy HTTP-hitelesítés) válaszolt. A Natchofin nem tud rajta bejelentkezni: engedd, hogy a Seerr /api/v1 útvonala megkerülje a proxyt ennél az alkalmazásnál, vagy használj olyan címet, amely közvetlenül eléri a Seerr-t.',
-			'seerr.invalidUrl' => 'Adj meg egy szervercímet, például: https://seerr.example.com',
-			'seerr.quickConnectUnsupported' => 'Ez a Seerr-példány nem támogatja a Quick Connectet. Seerr 3.4 vagy újabb verzió szükséges.',
-			'seerr.notInitialized' => 'Ennek a Seerr-példánynak a kezdeti beállítása még nem fejeződött be',
-			'seerr.noPlexTokenForReauth' => 'Nem áll rendelkezésre Plex-token az újbóli bejelentkezéshez',
-			'seerr.noStoredCredentials' => 'Nem állnak rendelkezésre mentett hitelesítő adatok az újbóli bejelentkezéshez',
-			'seerr.signInRejected' => 'A bejelentkezést elutasították',
-			'seerr.noSessionCookie' => 'A Seerr nem adott ki munkamenet-sütit',
-			'seerr.freshCookieRejected' => 'A Seerr elutasította az új munkamenet-sütit',
-			'seerr.noUserInformation' => 'A Seerr nem adott vissza felhasználói adatokat',
-			'seerr.sessionRejectedAfterReauth' => 'A munkamenetet az újbóli bejelentkezés után elutasították',
-			'seerr.permissionDenied' => 'A Seerr elutasította ezt a műveletet: a fiókod már nem rendelkezik a szükséges jogosultsággal',
-			'seerr.permissionRevoked' => 'Már nincs jogosultságod ennek az igényléséhez',
 			'services.title' => 'Szolgáltatások',
 			'services.hubSubtitle' => 'Megtekintési haladás szinkronizálása és új tartalmak igénylése.',
 			'services.integrations' => 'Integrációk',
@@ -5639,7 +5528,6 @@ extension on TranslationsHu {
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
 			'services.names.simkl' => 'Simkl',
-			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => 'Simkl újracsatlakoztatása',
 			'services.simklReconnect.subtitle' => 'A Simkl kivezeti a kapcsolat által használt bejelentkezési módot. Az újracsatlakozás megnyitja a simkl.com oldalt, ahol jóváhagyhatod a Natchofint — a Natchofin sosem látja a jelszavadat. A megtekintési előzményeid a Simklen maradnak.',

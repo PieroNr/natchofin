@@ -10,6 +10,5 @@ void main() {
     expect(plexSignInEnabled, isFalse);
     expect(mediaBrowserQuickConnectEnabled, isFalse);
     expect(embySignInEnabled, isFalse);
-    expect(seerrEnabled, isFalse);
   });
 }

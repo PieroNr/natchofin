@@ -91,7 +91,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$matchScreen$en matchScreen = Translations$matchScreen$en.internal(_root);
 	late final Translations$serverTasks$en serverTasks = Translations$serverTasks$en.internal(_root);
 	late final Translations$trakt$en trakt = Translations$trakt$en.internal(_root);
-	late final Translations$seerr$en seerr = Translations$seerr$en.internal(_root);
 	late final Translations$services$en services = Translations$services$en.internal(_root);
 	late final Translations$addServer$en addServer = Translations$addServer$en.internal(_root);
 	late final Translations$deepLinks$en deepLinks = Translations$deepLinks$en.internal(_root);
@@ -5832,165 +5831,6 @@ class Translations$trakt$en {
 	String get watchedSyncDescription => 'When you mark items as watched in Natchofin, they are also marked as watched on Trakt.';
 }
 
-// Path: seerr
-class Translations$seerr$en {
-	Translations$seerr$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Seerr'
-	String get title => 'Seerr';
-
-	/// en: 'Connect Seerr'
-	String get connectTitle => 'Connect Seerr';
-
-	/// en: 'Server URL'
-	String get serverUrl => 'Server URL';
-
-	/// en: 'The address of your Seerr instance'
-	String get serverUrlHelper => 'The address of your Seerr instance';
-
-	/// en: 'Continue'
-	String get checkServer => 'Continue';
-
-	/// en: 'Sign in with Jellyfin'
-	String get signInWithJellyfin => 'Sign in with Jellyfin';
-
-	/// en: 'Sign in with Emby'
-	String get signInWithEmby => 'Sign in with Emby';
-
-	/// en: 'Use a local account'
-	String get signInWithLocal => 'Use a local account';
-
-	/// en: 'Email'
-	String get email => 'Email';
-
-	/// en: 'This Seerr instance offers no sign-in method Natchofin supports.'
-	String get noSignInMethods => 'This Seerr instance offers no sign-in method Natchofin supports.';
-
-	/// en: 'Instance'
-	String get instance => 'Instance';
-
-	/// en: 'Disconnect Seerr?'
-	String get disconnectConfirm => 'Disconnect Seerr?';
-
-	/// en: 'Natchofin will forget this Seerr instance. Reconnect any time.'
-	String get disconnectConfirmBody => 'Natchofin will forget this Seerr instance. Reconnect any time.';
-
-	/// en: 'Request'
-	String get request => 'Request';
-
-	/// en: 'Request in 4K'
-	String get request4k => 'Request in 4K';
-
-	/// en: 'Seasons'
-	String get seasons => 'Seasons';
-
-	/// en: 'All seasons'
-	String get allSeasons => 'All seasons';
-
-	/// en: 'Advanced'
-	String get advancedOptions => 'Advanced';
-
-	/// en: 'Destination server'
-	String get destinationServer => 'Destination server';
-
-	/// en: 'Quality profile'
-	String get qualityProfile => 'Quality profile';
-
-	/// en: 'Root folder'
-	String get rootFolder => 'Root folder';
-
-	/// en: 'Language profile'
-	String get languageProfile => 'Language profile';
-
-	/// en: 'Tags'
-	String get tags => 'Tags';
-
-	/// en: 'No tags'
-	String get noTags => 'No tags';
-
-	/// en: '${name} (Default)'
-	String defaultOption({required Object name}) => '${name} (Default)';
-
-	/// en: 'This series is an anime.'
-	String get animeNote => 'This series is an anime.';
-
-	/// en: 'Request submitted'
-	String get requestSubmitted => 'Request submitted';
-
-	/// en: 'Request failed: ${error}'
-	String requestFailed({required Object error}) => 'Request failed: ${error}';
-
-	/// en: 'Couldn't load request options'
-	String get requestsLoadFailed => 'Couldn\'t load request options';
-
-	/// en: 'Everything is already available or requested.'
-	String get nothingToRequest => 'Everything is already available or requested.';
-
-	/// en: 'Available'
-	String get statusAvailable => 'Available';
-
-	/// en: 'Partially available'
-	String get statusPartiallyAvailable => 'Partially available';
-
-	/// en: 'Requested'
-	String get statusRequested => 'Requested';
-
-	/// en: 'Processing'
-	String get statusProcessing => 'Processing';
-
-	/// en: 'Blocklisted'
-	String get statusBlocklisted => 'Blocklisted';
-
-	/// en: 'Could not reach ${url}: ${error}'
-	String couldNotReach({required Object url, required Object error}) => 'Could not reach ${url}: ${error}';
-
-	/// en: 'No Seerr instance at ${url} (HTTP ${status})'
-	String noInstanceAtUrl({required Object url, required Object status}) => 'No Seerr instance at ${url} (HTTP ${status})';
-
-	/// en: 'An authenticating reverse proxy (SSO or HTTP auth) answered instead of Seerr. Natchofin cannot sign in through it: let Seerr's /api/v1 path bypass the proxy for this app, or use an address that reaches Seerr directly.'
-	String get behindAuthProxy => 'An authenticating reverse proxy (SSO or HTTP auth) answered instead of Seerr. Natchofin cannot sign in through it: let Seerr\'s /api/v1 path bypass the proxy for this app, or use an address that reaches Seerr directly.';
-
-	/// en: 'Enter a server address like https://seerr.example.com'
-	String get invalidUrl => 'Enter a server address like https://seerr.example.com';
-
-	/// en: 'This Seerr instance does not support Quick Connect. It needs Seerr 3.4 or newer.'
-	String get quickConnectUnsupported => 'This Seerr instance does not support Quick Connect. It needs Seerr 3.4 or newer.';
-
-	/// en: 'This Seerr instance has not completed first-run setup'
-	String get notInitialized => 'This Seerr instance has not completed first-run setup';
-
-	/// en: 'No Plex token is available to sign in again'
-	String get noPlexTokenForReauth => 'No Plex token is available to sign in again';
-
-	/// en: 'No stored credentials are available to sign in again'
-	String get noStoredCredentials => 'No stored credentials are available to sign in again';
-
-	/// en: 'Sign-in was rejected'
-	String get signInRejected => 'Sign-in was rejected';
-
-	/// en: 'Seerr did not issue a session cookie'
-	String get noSessionCookie => 'Seerr did not issue a session cookie';
-
-	/// en: 'Seerr rejected the new session cookie'
-	String get freshCookieRejected => 'Seerr rejected the new session cookie';
-
-	/// en: 'Seerr did not return user information'
-	String get noUserInformation => 'Seerr did not return user information';
-
-	/// en: 'The session was rejected after signing in again'
-	String get sessionRejectedAfterReauth => 'The session was rejected after signing in again';
-
-	/// en: 'Seerr denied this action: your account no longer has the required permission'
-	String get permissionDenied => 'Seerr denied this action: your account no longer has the required permission';
-
-	/// en: 'You no longer have permission to request this'
-	String get permissionRevoked => 'You no longer have permission to request this';
-}
-
 // Path: services
 class Translations$services$en {
 	Translations$services$en.internal(this._root);
@@ -8188,9 +8028,6 @@ class Translations$services$names$en {
 
 	/// en: 'Simkl'
 	String get simkl => 'Simkl';
-
-	/// en: 'Seerr'
-	String get seerr => 'Seerr';
 
 	/// en: 'MDBList'
 	String get mdblist => 'MDBList';
@@ -10729,56 +10566,6 @@ extension on Translations {
 			'trakt.scrobbleDescription' => 'Send play, pause, and stop events to Trakt during playback.',
 			'trakt.watchedSync' => 'Sync watched status',
 			'trakt.watchedSyncDescription' => 'When you mark items as watched in Natchofin, they are also marked as watched on Trakt.',
-			'seerr.title' => 'Seerr',
-			'seerr.connectTitle' => 'Connect Seerr',
-			'seerr.serverUrl' => 'Server URL',
-			'seerr.serverUrlHelper' => 'The address of your Seerr instance',
-			'seerr.checkServer' => 'Continue',
-			'seerr.signInWithJellyfin' => 'Sign in with Jellyfin',
-			'seerr.signInWithEmby' => 'Sign in with Emby',
-			'seerr.signInWithLocal' => 'Use a local account',
-			'seerr.email' => 'Email',
-			'seerr.noSignInMethods' => 'This Seerr instance offers no sign-in method Natchofin supports.',
-			'seerr.instance' => 'Instance',
-			'seerr.disconnectConfirm' => 'Disconnect Seerr?',
-			'seerr.disconnectConfirmBody' => 'Natchofin will forget this Seerr instance. Reconnect any time.',
-			'seerr.request' => 'Request',
-			'seerr.request4k' => 'Request in 4K',
-			'seerr.seasons' => 'Seasons',
-			'seerr.allSeasons' => 'All seasons',
-			'seerr.advancedOptions' => 'Advanced',
-			'seerr.destinationServer' => 'Destination server',
-			'seerr.qualityProfile' => 'Quality profile',
-			'seerr.rootFolder' => 'Root folder',
-			'seerr.languageProfile' => 'Language profile',
-			'seerr.tags' => 'Tags',
-			'seerr.noTags' => 'No tags',
-			'seerr.defaultOption' => ({required Object name}) => '${name} (Default)',
-			'seerr.animeNote' => 'This series is an anime.',
-			'seerr.requestSubmitted' => 'Request submitted',
-			'seerr.requestFailed' => ({required Object error}) => 'Request failed: ${error}',
-			'seerr.requestsLoadFailed' => 'Couldn\'t load request options',
-			'seerr.nothingToRequest' => 'Everything is already available or requested.',
-			'seerr.statusAvailable' => 'Available',
-			'seerr.statusPartiallyAvailable' => 'Partially available',
-			'seerr.statusRequested' => 'Requested',
-			'seerr.statusProcessing' => 'Processing',
-			'seerr.statusBlocklisted' => 'Blocklisted',
-			'seerr.couldNotReach' => ({required Object url, required Object error}) => 'Could not reach ${url}: ${error}',
-			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => 'No Seerr instance at ${url} (HTTP ${status})',
-			'seerr.behindAuthProxy' => 'An authenticating reverse proxy (SSO or HTTP auth) answered instead of Seerr. Natchofin cannot sign in through it: let Seerr\'s /api/v1 path bypass the proxy for this app, or use an address that reaches Seerr directly.',
-			'seerr.invalidUrl' => 'Enter a server address like https://seerr.example.com',
-			'seerr.quickConnectUnsupported' => 'This Seerr instance does not support Quick Connect. It needs Seerr 3.4 or newer.',
-			'seerr.notInitialized' => 'This Seerr instance has not completed first-run setup',
-			'seerr.noPlexTokenForReauth' => 'No Plex token is available to sign in again',
-			'seerr.noStoredCredentials' => 'No stored credentials are available to sign in again',
-			'seerr.signInRejected' => 'Sign-in was rejected',
-			'seerr.noSessionCookie' => 'Seerr did not issue a session cookie',
-			'seerr.freshCookieRejected' => 'Seerr rejected the new session cookie',
-			'seerr.noUserInformation' => 'Seerr did not return user information',
-			'seerr.sessionRejectedAfterReauth' => 'The session was rejected after signing in again',
-			'seerr.permissionDenied' => 'Seerr denied this action: your account no longer has the required permission',
-			'seerr.permissionRevoked' => 'You no longer have permission to request this',
 			'services.title' => 'Services',
 			'services.hubSubtitle' => 'Sync watch progress and request new titles.',
 			'services.integrations' => 'Integrations',
@@ -10792,7 +10579,6 @@ extension on Translations {
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
 			'services.names.simkl' => 'Simkl',
-			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => 'Reconnect Simkl',
 			'services.simklReconnect.subtitle' => 'Simkl is retiring the sign-in method this connection uses. Reconnecting opens simkl.com to approve Natchofin — Natchofin never sees your password. Your watch history stays on Simkl.',

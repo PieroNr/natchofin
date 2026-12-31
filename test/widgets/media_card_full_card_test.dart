@@ -229,7 +229,7 @@ void main() {
 
   testWidgets('HD availability and pending 4K request render as independent badges', (tester) async {
     final item = CatalogItem(
-      source: CatalogSourceId.seerr,
+      source: CatalogSourceId.holyarrs,
       kind: MediaKind.movie,
       title: 'Server Movie',
       ids: const CatalogItemIds(tmdb: 1),
@@ -295,7 +295,7 @@ void main() {
 
   testWidgets('catalog poster badges are capped at three by priority', (tester) async {
     final item = CatalogItem(
-      source: CatalogSourceId.seerr,
+      source: CatalogSourceId.holyarrs,
       kind: MediaKind.show,
       title: 'Busy Show',
       ids: const CatalogItemIds(tmdb: 1),
@@ -348,7 +348,7 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.resetDevicePixelRatio);
     final item = CatalogItem(
-      source: CatalogSourceId.seerr,
+      source: CatalogSourceId.holyarrs,
       kind: MediaKind.movie,
       title: 'Sharp Poster',
       ids: const CatalogItemIds(tmdb: 1),
@@ -367,7 +367,7 @@ void main() {
     // address; a Plex server's transcoder cannot be relied on to fetch it.
     const proxied = 'http://192.168.1.135:5055/imageproxy/tmdb/t/p/w500/poster.jpg';
     final item = CatalogItem(
-      source: CatalogSourceId.seerr,
+      source: CatalogSourceId.holyarrs,
       kind: MediaKind.movie,
       title: 'LAN Poster',
       ids: const CatalogItemIds(tmdb: 1),

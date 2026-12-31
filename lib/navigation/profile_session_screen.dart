@@ -30,7 +30,6 @@ import '../providers/multi_server_provider.dart';
 import '../providers/natchofin_home_provider.dart';
 import '../widgets/idle_screensaver.dart';
 import '../providers/playback_state_provider.dart';
-import '../providers/seerr_account_provider.dart';
 import '../providers/trackers_provider.dart';
 import '../providers/watch_state_store.dart';
 import '../database/app_database.dart';
@@ -246,30 +245,7 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                   return provider;
                 },
               ),
-              ChangeNotifierProvider(
-                create: (context) {
-                  final provider = SeerrAccountProvider();
-                  provider.bindPlexTokenSupplier(
-                    buildSeerrPlexTokenSupplier(
-                      activeProfile: context.read<ActiveProfileProvider>(),
-                      connections: context.read<ConnectionRegistry>(),
-                      profileConnections: context.read<ProfileConnectionRegistry>(),
-                    ),
-                  );
-                  unawaited(
-                    provider.onActiveProfileChanged(activeId).catchError((Object e, StackTrace s) {
-                      appLogger.w('Seerr profile hydrate failed', error: e, stackTrace: s);
-                    }),
-                  );
-                  return provider;
-                },
-              ),
-              ChangeNotifierProxyProvider3<
-                TrackersProvider,
-                SeerrAccountProvider,
-                ActiveProfileProvider,
-                CatalogSourcesProvider
-              >(
+              ChangeNotifierProxyProvider2<TrackersProvider, ActiveProfileProvider, CatalogSourcesProvider>(
                 create: (context) {
                   final provider = _createCatalogSourcesProvider(context)
                     ..attachHolyArrs(Provider.of<HolyArrsAccountProvider?>(context, listen: false));
@@ -280,9 +256,9 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                   );
                   return provider;
                 },
-                update: (context, trackers, seerr, activeProfile, previous) {
+                update: (context, trackers, activeProfile, previous) {
                   final provider = previous ?? _createCatalogSourcesProvider(context);
-                  provider.update(trackers, seerr);
+                  provider.update(trackers);
                   unawaited(provider.onProfileBindingStateChanged(activeProfile.isBinding));
                   return provider;
                 },

@@ -26,7 +26,6 @@ import '../../services/file_picker_service.dart';
 import '../../services/saf_storage_service.dart';
 import '../../services/settings_export_service.dart';
 import '../../providers/theme_provider.dart';
-import '../../providers/seerr_account_provider.dart';
 import '../../services/account_preferences_accounts.dart';
 import '../../services/keyboard_shortcuts_service.dart';
 import '../../services/background_work_diagnostics_service.dart';
@@ -332,12 +331,11 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
 
   Widget _buildServicesTile() {
     // The tracker account providers are watched through [TrackerServiceInfo].
-    return Consumer<SeerrAccountProvider>(
-      builder: (context, seerr, _) {
+    return Builder(
+      builder: (context) {
         final connectedNames = <String>[
           for (final info in TrackerServiceInfo.all)
             if (info.isConnected(context)) info.displayName,
-          if (seerr.isConnected) t.services.names.seerr,
         ];
         final holyArrs = context.watch<HolyArrsAccountProvider?>();
         final holyArrsName = holyArrs?.status == HolyArrsAccountStatus.signedIn ? holyArrs?.displayName : null;

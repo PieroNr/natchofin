@@ -90,7 +90,6 @@ class TranslationsNl extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$nl matchScreen = _Translations$matchScreen$nl._(_root);
 	@override late final _Translations$serverTasks$nl serverTasks = _Translations$serverTasks$nl._(_root);
 	@override late final _Translations$trakt$nl trakt = _Translations$trakt$nl._(_root);
-	@override late final _Translations$seerr$nl seerr = _Translations$seerr$nl._(_root);
 	@override late final _Translations$services$nl services = _Translations$services$nl._(_root);
 	@override late final _Translations$addServer$nl addServer = _Translations$addServer$nl._(_root);
 }
@@ -2321,65 +2320,6 @@ class _Translations$trakt$nl extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Wanneer je items in Natchofin als bekeken markeert, worden ze op Trakt ook als bekeken gemarkeerd.';
 }
 
-// Path: seerr
-class _Translations$seerr$nl extends Translations$seerr$en {
-	_Translations$seerr$nl._(TranslationsNl root) : this._root = root, super.internal(root);
-
-	final TranslationsNl _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Seerr';
-	@override String get connectTitle => 'Verbinden met Seerr';
-	@override String get serverUrl => 'Server-URL';
-	@override String get serverUrlHelper => 'Het adres van je Seerr-instantie';
-	@override String get checkServer => 'Doorgaan';
-	@override String get signInWithJellyfin => 'Inloggen met Jellyfin';
-	@override String get signInWithEmby => 'Inloggen met Emby';
-	@override String get signInWithLocal => 'Een lokaal account gebruiken';
-	@override String get email => 'E-mail';
-	@override String get noSignInMethods => 'Deze Seerr-instantie biedt geen inlogmethode die Natchofin ondersteunt.';
-	@override String get instance => 'Instantie';
-	@override String get disconnectConfirm => 'Seerr loskoppelen?';
-	@override String get disconnectConfirmBody => 'Natchofin vergeet deze Seerr-instantie. Je kunt altijd opnieuw verbinden.';
-	@override String get request => 'Aanvragen';
-	@override String get request4k => 'Aanvragen in 4K';
-	@override String get seasons => 'Seizoenen';
-	@override String get allSeasons => 'Alle seizoenen';
-	@override String get advancedOptions => 'Geavanceerd';
-	@override String get destinationServer => 'Doelserver';
-	@override String get qualityProfile => 'Kwaliteitsprofiel';
-	@override String get rootFolder => 'Hoofdmap';
-	@override String get languageProfile => 'Taalprofiel';
-	@override String get tags => 'Tags';
-	@override String get noTags => 'Geen tags';
-	@override String defaultOption({required Object name}) => '${name} (standaard)';
-	@override String get animeNote => 'Deze serie is een anime.';
-	@override String get requestSubmitted => 'Aanvraag verzonden';
-	@override String requestFailed({required Object error}) => 'Aanvraag mislukt: ${error}';
-	@override String get requestsLoadFailed => 'Aanvraagopties konden niet worden geladen';
-	@override String get nothingToRequest => 'Alles is al beschikbaar of aangevraagd.';
-	@override String get statusAvailable => 'Beschikbaar';
-	@override String get statusPartiallyAvailable => 'Gedeeltelijk beschikbaar';
-	@override String get statusRequested => 'Aangevraagd';
-	@override String get statusProcessing => 'Verwerken';
-	@override String get statusBlocklisted => 'Op de blokkeerlijst';
-	@override String couldNotReach({required Object url, required Object error}) => 'Kon ${url} niet bereiken: ${error}';
-	@override String noInstanceAtUrl({required Object url, required Object status}) => 'Geen Seerr-instantie op ${url} (HTTP ${status})';
-	@override String get behindAuthProxy => 'Een authenticerende reverse proxy (SSO of HTTP-auth) heeft geantwoord in plaats van Seerr. Natchofin kan hierdoor niet inloggen: laat het /api/v1-pad van Seerr de proxy omzeilen voor deze app, of gebruik een adres dat Seerr direct bereikt.';
-	@override String get invalidUrl => 'Voer een serveradres in, zoals https://seerr.example.com';
-	@override String get quickConnectUnsupported => 'Deze Seerr-instantie ondersteunt Quick Connect niet. Hiervoor is Seerr 3.4 of nieuwer nodig.';
-	@override String get notInitialized => 'De eerste configuratie van deze Seerr-instantie is niet voltooid';
-	@override String get noPlexTokenForReauth => 'Er is geen Plex-token beschikbaar om opnieuw in te loggen';
-	@override String get noStoredCredentials => 'Er zijn geen opgeslagen inloggegevens beschikbaar om opnieuw in te loggen';
-	@override String get signInRejected => 'Inloggen is geweigerd';
-	@override String get noSessionCookie => 'Seerr heeft geen sessiecookie verstrekt';
-	@override String get freshCookieRejected => 'Seerr heeft de nieuwe sessiecookie geweigerd';
-	@override String get noUserInformation => 'Seerr heeft geen gebruikersgegevens geretourneerd';
-	@override String get sessionRejectedAfterReauth => 'De sessie is na het opnieuw inloggen geweigerd';
-	@override String get permissionDenied => 'Seerr heeft deze actie geweigerd: je account heeft niet langer de vereiste machtiging';
-	@override String get permissionRevoked => 'Je hebt geen toestemming meer om dit aan te vragen';
-}
-
 // Path: services
 class _Translations$services$nl extends Translations$services$en {
 	_Translations$services$nl._(TranslationsNl root) : this._root = root, super.internal(root);
@@ -3318,7 +3258,6 @@ class _Translations$services$names$nl extends Translations$services$names$en {
 	@override String get mal => 'MyAnimeList';
 	@override String get anilist => 'AniList';
 	@override String get simkl => 'Simkl';
-	@override String get seerr => 'Seerr';
 	@override String get mdblist => 'MDBList';
 }
 
@@ -5576,56 +5515,6 @@ extension on TranslationsNl {
 			'trakt.scrobbleDescription' => 'Stuur tijdens het afspelen gebeurtenissen voor afspelen, pauzeren en stoppen naar Trakt.',
 			'trakt.watchedSync' => 'Kijkstatus synchroniseren',
 			'trakt.watchedSyncDescription' => 'Wanneer je items in Natchofin als bekeken markeert, worden ze op Trakt ook als bekeken gemarkeerd.',
-			'seerr.title' => 'Seerr',
-			'seerr.connectTitle' => 'Verbinden met Seerr',
-			'seerr.serverUrl' => 'Server-URL',
-			'seerr.serverUrlHelper' => 'Het adres van je Seerr-instantie',
-			'seerr.checkServer' => 'Doorgaan',
-			'seerr.signInWithJellyfin' => 'Inloggen met Jellyfin',
-			'seerr.signInWithEmby' => 'Inloggen met Emby',
-			'seerr.signInWithLocal' => 'Een lokaal account gebruiken',
-			'seerr.email' => 'E-mail',
-			'seerr.noSignInMethods' => 'Deze Seerr-instantie biedt geen inlogmethode die Natchofin ondersteunt.',
-			'seerr.instance' => 'Instantie',
-			'seerr.disconnectConfirm' => 'Seerr loskoppelen?',
-			'seerr.disconnectConfirmBody' => 'Natchofin vergeet deze Seerr-instantie. Je kunt altijd opnieuw verbinden.',
-			'seerr.request' => 'Aanvragen',
-			'seerr.request4k' => 'Aanvragen in 4K',
-			'seerr.seasons' => 'Seizoenen',
-			'seerr.allSeasons' => 'Alle seizoenen',
-			'seerr.advancedOptions' => 'Geavanceerd',
-			'seerr.destinationServer' => 'Doelserver',
-			'seerr.qualityProfile' => 'Kwaliteitsprofiel',
-			'seerr.rootFolder' => 'Hoofdmap',
-			'seerr.languageProfile' => 'Taalprofiel',
-			'seerr.tags' => 'Tags',
-			'seerr.noTags' => 'Geen tags',
-			'seerr.defaultOption' => ({required Object name}) => '${name} (standaard)',
-			'seerr.animeNote' => 'Deze serie is een anime.',
-			'seerr.requestSubmitted' => 'Aanvraag verzonden',
-			'seerr.requestFailed' => ({required Object error}) => 'Aanvraag mislukt: ${error}',
-			'seerr.requestsLoadFailed' => 'Aanvraagopties konden niet worden geladen',
-			'seerr.nothingToRequest' => 'Alles is al beschikbaar of aangevraagd.',
-			'seerr.statusAvailable' => 'Beschikbaar',
-			'seerr.statusPartiallyAvailable' => 'Gedeeltelijk beschikbaar',
-			'seerr.statusRequested' => 'Aangevraagd',
-			'seerr.statusProcessing' => 'Verwerken',
-			'seerr.statusBlocklisted' => 'Op de blokkeerlijst',
-			'seerr.couldNotReach' => ({required Object url, required Object error}) => 'Kon ${url} niet bereiken: ${error}',
-			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => 'Geen Seerr-instantie op ${url} (HTTP ${status})',
-			'seerr.behindAuthProxy' => 'Een authenticerende reverse proxy (SSO of HTTP-auth) heeft geantwoord in plaats van Seerr. Natchofin kan hierdoor niet inloggen: laat het /api/v1-pad van Seerr de proxy omzeilen voor deze app, of gebruik een adres dat Seerr direct bereikt.',
-			'seerr.invalidUrl' => 'Voer een serveradres in, zoals https://seerr.example.com',
-			'seerr.quickConnectUnsupported' => 'Deze Seerr-instantie ondersteunt Quick Connect niet. Hiervoor is Seerr 3.4 of nieuwer nodig.',
-			'seerr.notInitialized' => 'De eerste configuratie van deze Seerr-instantie is niet voltooid',
-			'seerr.noPlexTokenForReauth' => 'Er is geen Plex-token beschikbaar om opnieuw in te loggen',
-			'seerr.noStoredCredentials' => 'Er zijn geen opgeslagen inloggegevens beschikbaar om opnieuw in te loggen',
-			'seerr.signInRejected' => 'Inloggen is geweigerd',
-			'seerr.noSessionCookie' => 'Seerr heeft geen sessiecookie verstrekt',
-			'seerr.freshCookieRejected' => 'Seerr heeft de nieuwe sessiecookie geweigerd',
-			'seerr.noUserInformation' => 'Seerr heeft geen gebruikersgegevens geretourneerd',
-			'seerr.sessionRejectedAfterReauth' => 'De sessie is na het opnieuw inloggen geweigerd',
-			'seerr.permissionDenied' => 'Seerr heeft deze actie geweigerd: je account heeft niet langer de vereiste machtiging',
-			'seerr.permissionRevoked' => 'Je hebt geen toestemming meer om dit aan te vragen',
 			'services.title' => 'Diensten',
 			'services.hubSubtitle' => 'Synchroniseer kijkvoortgang en vraag nieuwe titels aan.',
 			'services.integrations' => 'Integraties',
@@ -5639,7 +5528,6 @@ extension on TranslationsNl {
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
 			'services.names.simkl' => 'Simkl',
-			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => 'Simkl opnieuw verbinden',
 			'services.simklReconnect.subtitle' => 'Simkl stopt met de aanmeldmethode die deze verbinding gebruikt. Bij opnieuw verbinden wordt simkl.com geopend om Natchofin goed te keuren — Natchofin ziet je wachtwoord nooit. Je kijkgeschiedenis blijft op Simkl.',

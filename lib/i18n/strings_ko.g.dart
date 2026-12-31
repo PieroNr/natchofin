@@ -90,7 +90,6 @@ class TranslationsKo extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$ko matchScreen = _Translations$matchScreen$ko._(_root);
 	@override late final _Translations$serverTasks$ko serverTasks = _Translations$serverTasks$ko._(_root);
 	@override late final _Translations$trakt$ko trakt = _Translations$trakt$ko._(_root);
-	@override late final _Translations$seerr$ko seerr = _Translations$seerr$ko._(_root);
 	@override late final _Translations$services$ko services = _Translations$services$ko._(_root);
 	@override late final _Translations$addServer$ko addServer = _Translations$addServer$ko._(_root);
 }
@@ -2311,65 +2310,6 @@ class _Translations$trakt$ko extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Natchofin에서 시청 완료로 표시한 항목이 Trakt에도 시청 완료로 표시됩니다.';
 }
 
-// Path: seerr
-class _Translations$seerr$ko extends Translations$seerr$en {
-	_Translations$seerr$ko._(TranslationsKo root) : this._root = root, super.internal(root);
-
-	final TranslationsKo _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Seerr';
-	@override String get connectTitle => 'Seerr에 연결';
-	@override String get serverUrl => '서버 URL';
-	@override String get serverUrlHelper => 'Seerr 인스턴스의 주소';
-	@override String get checkServer => '계속';
-	@override String get signInWithJellyfin => 'Jellyfin으로 로그인';
-	@override String get signInWithEmby => 'Emby로 로그인';
-	@override String get signInWithLocal => '로컬 계정 사용';
-	@override String get email => '이메일';
-	@override String get noSignInMethods => '이 Seerr 인스턴스에는 Natchofin가 지원하는 로그인 방법이 없습니다.';
-	@override String get instance => '인스턴스';
-	@override String get disconnectConfirm => 'Seerr 연결을 해제하시겠습니까?';
-	@override String get disconnectConfirmBody => 'Natchofin가 이 Seerr 인스턴스를 삭제합니다. 언제든 다시 연결할 수 있습니다.';
-	@override String get request => '요청';
-	@override String get request4k => '4K로 요청';
-	@override String get seasons => '시즌';
-	@override String get allSeasons => '모든 시즌';
-	@override String get advancedOptions => '고급';
-	@override String get destinationServer => '대상 서버';
-	@override String get qualityProfile => '화질 프로파일';
-	@override String get rootFolder => '루트 폴더';
-	@override String get languageProfile => '언어 프로파일';
-	@override String get tags => '태그';
-	@override String get noTags => '태그 없음';
-	@override String defaultOption({required Object name}) => '${name} (기본값)';
-	@override String get animeNote => '이 시리즈는 애니메이션입니다.';
-	@override String get requestSubmitted => '요청을 제출했습니다';
-	@override String requestFailed({required Object error}) => '요청 실패: ${error}';
-	@override String get requestsLoadFailed => '요청 옵션을 불러올 수 없습니다';
-	@override String get nothingToRequest => '모두 이미 사용 가능하거나 요청되었습니다.';
-	@override String get statusAvailable => '사용 가능';
-	@override String get statusPartiallyAvailable => '일부 사용 가능';
-	@override String get statusRequested => '요청됨';
-	@override String get statusProcessing => '처리 중';
-	@override String get statusBlocklisted => '차단 목록에 있음';
-	@override String couldNotReach({required Object url, required Object error}) => '${url}에 연결할 수 없습니다: ${error}';
-	@override String noInstanceAtUrl({required Object url, required Object status}) => '${url}에 Seerr 인스턴스가 없습니다(HTTP ${status})';
-	@override String get behindAuthProxy => 'Seerr 대신 인증이 필요한 리버스 프록시(SSO 또는 HTTP 인증)가 응답했습니다. Natchofin는 이를 통해 로그인할 수 없습니다. 이 앱에서 Seerr의 /api/v1 경로가 프록시를 우회하도록 하거나, Seerr에 직접 연결되는 주소를 사용하세요.';
-	@override String get invalidUrl => 'https://seerr.example.com과 같은 서버 주소를 입력하세요';
-	@override String get quickConnectUnsupported => '이 Seerr 인스턴스는 Quick Connect를 지원하지 않습니다. Seerr 3.4 이상이 필요합니다.';
-	@override String get notInitialized => '이 Seerr 인스턴스는 최초 실행 설정을 완료하지 않았습니다';
-	@override String get noPlexTokenForReauth => '다시 로그인하는 데 사용할 수 있는 Plex 토큰이 없습니다';
-	@override String get noStoredCredentials => '다시 로그인하는 데 사용할 수 있는 저장된 인증 정보가 없습니다';
-	@override String get signInRejected => '로그인이 거부되었습니다';
-	@override String get noSessionCookie => 'Seerr에서 세션 쿠키를 발급하지 않았습니다';
-	@override String get freshCookieRejected => 'Seerr에서 새 세션 쿠키를 거부했습니다';
-	@override String get noUserInformation => 'Seerr에서 사용자 정보를 반환하지 않았습니다';
-	@override String get sessionRejectedAfterReauth => '다시 로그인한 후 세션이 거부되었습니다';
-	@override String get permissionDenied => 'Seerr가 이 작업을 거부했습니다: 계정에 필요한 권한이 더 이상 없습니다';
-	@override String get permissionRevoked => '이 항목을 요청할 권한이 더 이상 없습니다';
-}
-
 // Path: services
 class _Translations$services$ko extends Translations$services$en {
 	_Translations$services$ko._(TranslationsKo root) : this._root = root, super.internal(root);
@@ -3306,7 +3246,6 @@ class _Translations$services$names$ko extends Translations$services$names$en {
 	@override String get mal => 'MyAnimeList';
 	@override String get anilist => 'AniList';
 	@override String get simkl => 'Simkl';
-	@override String get seerr => 'Seerr';
 	@override String get mdblist => 'MDBList';
 }
 
@@ -5564,56 +5503,6 @@ extension on TranslationsKo {
 			'trakt.scrobbleDescription' => '재생 중 재생, 일시정지, 정지 이벤트를 Trakt로 전송합니다.',
 			'trakt.watchedSync' => '시청 상태 동기화',
 			'trakt.watchedSyncDescription' => 'Natchofin에서 시청 완료로 표시한 항목이 Trakt에도 시청 완료로 표시됩니다.',
-			'seerr.title' => 'Seerr',
-			'seerr.connectTitle' => 'Seerr에 연결',
-			'seerr.serverUrl' => '서버 URL',
-			'seerr.serverUrlHelper' => 'Seerr 인스턴스의 주소',
-			'seerr.checkServer' => '계속',
-			'seerr.signInWithJellyfin' => 'Jellyfin으로 로그인',
-			'seerr.signInWithEmby' => 'Emby로 로그인',
-			'seerr.signInWithLocal' => '로컬 계정 사용',
-			'seerr.email' => '이메일',
-			'seerr.noSignInMethods' => '이 Seerr 인스턴스에는 Natchofin가 지원하는 로그인 방법이 없습니다.',
-			'seerr.instance' => '인스턴스',
-			'seerr.disconnectConfirm' => 'Seerr 연결을 해제하시겠습니까?',
-			'seerr.disconnectConfirmBody' => 'Natchofin가 이 Seerr 인스턴스를 삭제합니다. 언제든 다시 연결할 수 있습니다.',
-			'seerr.request' => '요청',
-			'seerr.request4k' => '4K로 요청',
-			'seerr.seasons' => '시즌',
-			'seerr.allSeasons' => '모든 시즌',
-			'seerr.advancedOptions' => '고급',
-			'seerr.destinationServer' => '대상 서버',
-			'seerr.qualityProfile' => '화질 프로파일',
-			'seerr.rootFolder' => '루트 폴더',
-			'seerr.languageProfile' => '언어 프로파일',
-			'seerr.tags' => '태그',
-			'seerr.noTags' => '태그 없음',
-			'seerr.defaultOption' => ({required Object name}) => '${name} (기본값)',
-			'seerr.animeNote' => '이 시리즈는 애니메이션입니다.',
-			'seerr.requestSubmitted' => '요청을 제출했습니다',
-			'seerr.requestFailed' => ({required Object error}) => '요청 실패: ${error}',
-			'seerr.requestsLoadFailed' => '요청 옵션을 불러올 수 없습니다',
-			'seerr.nothingToRequest' => '모두 이미 사용 가능하거나 요청되었습니다.',
-			'seerr.statusAvailable' => '사용 가능',
-			'seerr.statusPartiallyAvailable' => '일부 사용 가능',
-			'seerr.statusRequested' => '요청됨',
-			'seerr.statusProcessing' => '처리 중',
-			'seerr.statusBlocklisted' => '차단 목록에 있음',
-			'seerr.couldNotReach' => ({required Object url, required Object error}) => '${url}에 연결할 수 없습니다: ${error}',
-			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => '${url}에 Seerr 인스턴스가 없습니다(HTTP ${status})',
-			'seerr.behindAuthProxy' => 'Seerr 대신 인증이 필요한 리버스 프록시(SSO 또는 HTTP 인증)가 응답했습니다. Natchofin는 이를 통해 로그인할 수 없습니다. 이 앱에서 Seerr의 /api/v1 경로가 프록시를 우회하도록 하거나, Seerr에 직접 연결되는 주소를 사용하세요.',
-			'seerr.invalidUrl' => 'https://seerr.example.com과 같은 서버 주소를 입력하세요',
-			'seerr.quickConnectUnsupported' => '이 Seerr 인스턴스는 Quick Connect를 지원하지 않습니다. Seerr 3.4 이상이 필요합니다.',
-			'seerr.notInitialized' => '이 Seerr 인스턴스는 최초 실행 설정을 완료하지 않았습니다',
-			'seerr.noPlexTokenForReauth' => '다시 로그인하는 데 사용할 수 있는 Plex 토큰이 없습니다',
-			'seerr.noStoredCredentials' => '다시 로그인하는 데 사용할 수 있는 저장된 인증 정보가 없습니다',
-			'seerr.signInRejected' => '로그인이 거부되었습니다',
-			'seerr.noSessionCookie' => 'Seerr에서 세션 쿠키를 발급하지 않았습니다',
-			'seerr.freshCookieRejected' => 'Seerr에서 새 세션 쿠키를 거부했습니다',
-			'seerr.noUserInformation' => 'Seerr에서 사용자 정보를 반환하지 않았습니다',
-			'seerr.sessionRejectedAfterReauth' => '다시 로그인한 후 세션이 거부되었습니다',
-			'seerr.permissionDenied' => 'Seerr가 이 작업을 거부했습니다: 계정에 필요한 권한이 더 이상 없습니다',
-			'seerr.permissionRevoked' => '이 항목을 요청할 권한이 더 이상 없습니다',
 			'services.title' => '서비스',
 			'services.hubSubtitle' => '시청 진행률을 동기화하고 새 작품을 요청하세요.',
 			'services.integrations' => '연동',
@@ -5627,7 +5516,6 @@ extension on TranslationsKo {
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
 			'services.names.simkl' => 'Simkl',
-			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => 'Simkl 다시 연결',
 			'services.simklReconnect.subtitle' => 'Simkl이 이 연결에 사용되는 로그인 방식을 종료합니다. 다시 연결하면 simkl.com이 열리고 그곳에서 Natchofin를 승인합니다 — Natchofin는 비밀번호를 볼 수 없습니다. 시청 기록은 Simkl에 그대로 유지됩니다.',

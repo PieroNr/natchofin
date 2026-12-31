@@ -6,7 +6,6 @@ import 'package:plezy/media/media_rating.dart';
 import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/models/catalog/catalog_item.dart';
 import 'package:plezy/providers/catalog_sources_provider.dart';
-import 'package:plezy/providers/seerr_account_provider.dart';
 import 'package:plezy/providers/trackers_provider.dart';
 import 'package:plezy/services/catalog/catalog_source.dart';
 import 'package:plezy/services/base_shared_preferences_service.dart';
@@ -110,18 +109,16 @@ void main() {
     BaseSharedPreferencesService.resetForTesting();
 
     final trackers = TrackersProvider();
-    final seerr = SeerrAccountProvider();
     final sources = CatalogSourcesProvider(plexSessionSupplier: () async => null);
     addTearDown(() {
       sources.dispose();
       trackers.dispose();
-      seerr.dispose();
       MdblistTracker.instance.rebindSession(null, onSessionInvalidated: () {});
     });
 
     await trackers.onActiveProfileChanged(userUuid);
     await TrackerCoordinator.instance.flushWriteQueue();
-    sources.update(trackers, seerr);
+    sources.update(trackers);
 
     expect(sources.connectedSources.map((source) => source.id), [CatalogSourceId.mdblist]);
     expect(sources.activeSource?.displayName, 'MDBList');
@@ -129,7 +126,7 @@ void main() {
 
     await trackers.onActiveProfileChanged('empty-profile');
     await TrackerCoordinator.instance.flushWriteQueue();
-    sources.update(trackers, seerr);
+    sources.update(trackers);
 
     expect(sources.connectedSources, isEmpty);
     expect(sources.hasAnySource, isFalse);

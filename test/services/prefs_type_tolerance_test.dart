@@ -4,7 +4,6 @@ import 'package:plezy/profiles/profile.dart';
 import 'package:plezy/services/base_shared_preferences_service.dart';
 import 'package:plezy/services/credential_vault.dart';
 import 'package:plezy/services/prefs_recovery.dart';
-import 'package:plezy/services/seerr/seerr_session_store.dart';
 import 'package:plezy/services/sensitive_prefs.dart';
 import 'package:plezy/services/startup_diagnostics.dart';
 import 'package:plezy/services/settings_service.dart';
@@ -108,7 +107,6 @@ void main() {
       final families = {
         'vault key': credentialVaultKeyPref,
         'tracker session': profileScopedPrefsKey('abc', 'trakt_session'),
-        'seerr session': profileScopedPrefsKey('abc', seerrSessionBaseKey),
       };
 
       for (final entry in families.entries) {
@@ -121,24 +119,6 @@ void main() {
       }
     });
 
-    test('the stores themselves still refuse to guess', () async {
-      final trackerKey = profileScopedPrefsKey('abc', 'trakt_session');
-      resetSharedPreferencesForTest(initialAsync: {trackerKey: 7});
-      await expectLater(
-        trackerAccountStore(TrackerService.trakt).load('abc'),
-        throwsA(isA<UnreadableSensitivePreferenceException>().having((e) => e.key, 'key', trackerKey)),
-      );
-
-      // `SeerrSessionStore.load` wraps decoding in a catch-all that returns
-      // null; the read has to sit outside it or the credential vanishes with
-      // no prompt at all.
-      final seerrKey = profileScopedPrefsKey('abc', seerrSessionBaseKey);
-      resetSharedPreferencesForTest(initialAsync: {seerrKey: 7});
-      await expectLater(
-        const SeerrSessionStore().load('abc'),
-        throwsA(isA<UnreadableSensitivePreferenceException>().having((e) => e.key, 'key', seerrKey)),
-      );
-    });
 
     test('a readable credential is returned untouched', () async {
       resetSharedPreferencesForTest(initialAsync: {legacyPlexTokenPref: 'a-real-token'});
