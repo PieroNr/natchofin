@@ -17,7 +17,6 @@ import 'package:plezy/media/title_copies.dart';
 import 'package:plezy/services/data_aggregation_service.dart';
 import 'package:plezy/services/jellyfin_api_cache.dart';
 import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/services/plex_api_cache.dart';
 import 'package:plezy/utils/external_ids.dart';
 import 'package:plezy/utils/media_server_http_client.dart';
 import 'package:plezy/utils/media_server_timeouts.dart';
@@ -64,7 +63,7 @@ class _Library implements MediaServerClient {
   final List<String> idsRead = [];
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   Future<List<MediaItem>?> findByExternalIds(
@@ -201,23 +200,6 @@ List<String> _ids(List<MediaItem> items) => [for (final item in items) item.id];
 
 void main() {
   group('movies', () {
-    test('a match by IDs is the answer, without a title search', () async {
-      final library = _Library(
-        'nas',
-        byIds: {
-          MediaKind.movie: [_item('m1'), _item('m2')],
-        },
-      );
-
-      expect(_ids(await library.findTitleCopies(_movieQuery)), ['m1', 'm2']);
-      final lookup = library.idLookups.single;
-      expect(lookup.kind, MediaKind.movie);
-      expect(lookup.ids.toJson(), {'imdb': 'tt0078748', 'tmdb': 348});
-      expect(lookup.titles, ['Alien']);
-      expect((lookup.year, lookup.plexGuid), (1979, 'plex://movie/5d776826'));
-      expect(library.searches, isEmpty);
-    });
-
     test('without an ID match the title decides: folded title, a year at most one apart, the same kind', () async {
       final library = _Library(
         'nas',
@@ -338,24 +320,6 @@ void main() {
       expect(library.childrenOf, ['show', 's2'], reason: 'only the wanted season is listed');
     });
 
-    test('a Plex show with hidden seasons lists its episodes directly', () async {
-      final library = _Library(
-        'nas',
-        byIds: {
-          MediaKind.show: [_item('show', kind: MediaKind.show, title: 'Severance')],
-        },
-        children: {
-          'show': [
-            _episode('s2e3', season: 2, episode: 3),
-            _episode('s1e3', season: 1, episode: 3),
-            _item('unnumbered-season', kind: MediaKind.episode, index: 3, year: null),
-          ],
-        },
-      );
-
-      expect(_ids(await library.findTitleCopies(_episodeQuery)), ['s2e3', 'unnumbered-season']);
-    });
-
     test('Jellyfin season episodes are read page by page', () async {
       final library = _PagingLibrary(
         'jf',
@@ -454,7 +418,6 @@ void main() {
     setUp(() {
       resetSharedPreferencesForTest();
       db = AppDatabase.forTesting(NativeDatabase.memory());
-      PlexApiCache.initialize(db);
       JellyfinApiCache.initialize(db);
       manager = MultiServerManager();
       service = DataAggregationService(manager);

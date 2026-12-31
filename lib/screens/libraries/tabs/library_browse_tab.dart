@@ -4,14 +4,12 @@ import '../../../media/ids.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:provider/provider.dart';
 import '../../../media/library_first_character.dart';
 import '../../../media/library_genre.dart';
 import '../../../media/library_query.dart';
 import '../../../media/media_item.dart';
 import '../../../media/media_kind.dart';
 import '../../../media/media_library.dart';
-import '../../../providers/multi_server_provider.dart';
 import '../../../utils/media_server_http_client.dart';
 import '../../../focus/dpad_navigator.dart';
 import '../../../focus/input_mode_tracker.dart';
@@ -19,7 +17,6 @@ import '../../../media/media_filter.dart';
 import '../../../media/media_sort.dart';
 import '../../../widgets/settings_builder.dart';
 import '../../../services/library_query_translator.dart';
-import '../../../services/plex_constants.dart';
 import '../../../utils/error_message_utils.dart';
 import '../../../utils/app_logger.dart';
 import '../../../utils/grid_size_calculator.dart';
@@ -379,14 +376,6 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     final library = widget.library;
     return LibraryAlphaBarStrategy.forBackend(
       library.backend,
-      // Resolved on demand and only invoked by [PlexAlphaBarStrategy], which is
-      // only constructed when the library's backend is Plex — the bang is safe.
-      plexClientProvider: () {
-        final manager = context.read<MultiServerProvider>().serverManager;
-        final serverId = serverIdOrNull(library.serverId);
-        if (serverId == null) throw StateError('Plex library ${library.id} is missing a serverId');
-        return manager.getPlexClient(serverId)!;
-      },
       libraryKey: library.id,
       isShared: library.isShared,
     );
@@ -843,16 +832,12 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     _notifyFiltersActive();
   }
 
-  /// Plex metadata type the active grouping browses, or null when the
+  /// Metadata type the active grouping browses, or null when the
   /// grouping does not pin one.
   String? _browseTypeParam() {
     if (_selectedGrouping != 'all' && _selectedGrouping != 'folders') {
       final typeId = _getGroupingTypeId();
       return typeId.isEmpty ? null : typeId;
-    }
-    if (_selectedGrouping == 'all' && widget.library.isShared) {
-      // Shared libraries: video content only (exclude library section entries).
-      return PlexMetadataType.videoCsv;
     }
     return null;
   }
@@ -1255,12 +1240,8 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
   Future<List<MediaFilterValue>> _loadFilterValues(MediaFilter filter) async {
     if (!mounted) return const [];
 
-    final client = context.tryGetPlexClientForServer(serverIdOrNull(widget.library.serverId));
-    if (client != null) return client.getFilterValues(filter.key);
-
-    // MediaBrowser canonical filter values come from the cached filter
-    // discovery payload. If that payload missed a category, there is no
-    // neutral endpoint to query, so don't route to a Plex-only API.
+    // Canonical filter values come from the cached filter discovery payload.
+    // If that payload missed a category, there is no endpoint to query.
     return const [];
   }
 
@@ -1502,7 +1483,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
 
     try {
       final result = await _alphaStrategy.loadCharacters(
-        filters: plexFilterQueryParameters(_selectedFilters),
+        filters: const {},
         typeId: typeId.isNotEmpty ? int.tryParse(typeId) : null,
         descending: _isTitleSortDescending,
       );
@@ -1621,7 +1602,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
   }
 
   /// Scroll the current layout so the item at [targetIndex] becomes the first visible
-  /// row. Used by [PlexAlphaBarStrategy] via [_jumpToIndex].
+  /// row.
   void _scrollGridToIndex(int targetIndex) {
     _jumpScrollGeneration++;
     _isJumpScrolling = true;

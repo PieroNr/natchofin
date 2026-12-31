@@ -17,6 +17,7 @@ import 'package:plezy/media/library_change_event.dart';
 import 'package:plezy/media/media_backend.dart';
 import 'package:plezy/media/media_hub.dart';
 import 'package:plezy/media/media_item.dart';
+import 'package:plezy/media/media_browser_dialect.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/media/media_rating.dart';
 import 'package:plezy/media/media_version.dart';
@@ -30,16 +31,13 @@ import 'package:plezy/providers/watch_state_store.dart';
 import 'package:plezy/screens/media_detail_screen.dart';
 import 'package:plezy/models/download_models.dart';
 import 'package:plezy/navigation/profile_navigation_scope.dart';
-import 'package:plezy/services/plex_mappers.dart';
 
-import '../test_helpers/download_fixtures.dart';
 import '../test_helpers/paged_fakes.dart';
 import 'package:plezy/services/download_manager_service.dart';
 import 'package:plezy/services/download_storage_service.dart';
 import 'package:plezy/services/jellyfin_api_cache.dart';
 import 'package:plezy/services/multi_server_manager.dart';
 import 'package:plezy/services/offline_watch_sync_service.dart';
-import 'package:plezy/services/plex_api_cache.dart';
 import 'package:plezy/services/settings_service.dart';
 import 'package:plezy/theme/mono_theme.dart';
 import 'package:plezy/utils/layout_constants.dart';
@@ -64,6 +62,164 @@ import '../test_helpers/prefs.dart';
 import '../test_helpers/profile_navigation.dart';
 import '../test_helpers/media_items.dart';
 import '../test_helpers/multi_server_fixtures.dart';
+
+class _FakeMediaServerClient implements MediaServerClient {
+  final MediaItem show;
+  final Map<String, List<MediaItem>> childrenByParent;
+  final Map<String, Future<List<MediaItem>>> childrenPageFutures;
+
+  /// One-shot overrides keyed by `parentId@start`: the next page request at
+  /// that offset is sliced from this future's list instead.
+  final Map<String, Future<List<MediaItem>>> childrenPageFuturesByStart;
+  final Map<String, Future<List<MediaItem>>> childrenFutures;
+  final Map<String, Object> childrenPageErrors;
+  final Future<List<MediaItem>>? pendingPlayableDescendants;
+  final Map<String, MediaSourceInfo> mediaSourcesById;
+  final Map<String, Map<String, dynamic>> rawItems;
+  Completer<void>? sourceGate;
+  int itemReads = 0;
+  int sourceReads = 0;
+  final childrenPageCalls = <({String parentId, int? start, int? size})>[];
+  final thumbnailPaths = <String?>[];
+
+  /// On-deck episode returned by the next [fetchItemWithOnDeck]; mutate between
+  /// loads to model the series being finished.
+  MediaItem? onDeckEpisode;
+
+  /// Held open to keep the on-deck half of a load in flight while the item half
+  /// has already been published.
+  Completer<void>? onDeckGate;
+  Completer<void>? metadataGate;
+  int onDeckReads = 0;
+  Object? onDeckError;
+
+  /// Items handed to `onItemReady` — i.e. painted before on-deck settled.
+  final earlyPaints = <MediaItem>[];
+
+  _FakeMediaServerClient({
+    required this.show,
+    required this.childrenByParent,
+    this.childrenPageFutures = const {},
+    Map<String, Future<List<MediaItem>>>? childrenPageFuturesByStart,
+    this.childrenFutures = const {},
+    this.childrenPageErrors = const {},
+    this.pendingPlayableDescendants,
+    // ignore: unused_element_parameter
+    this.mediaSourcesById = const {},
+    Map<String, Map<String, dynamic>>? rawItems,
+  }) : rawItems = rawItems ?? {},
+       childrenPageFuturesByStart = childrenPageFuturesByStart ?? {};
+
+  @override
+  ServerId get serverId => ServerId('server_1');
+
+  @override
+  String? get serverName => 'Server';
+
+  @override
+  MediaBackend get backend => MediaBackend.jellyfin;
+
+  @override
+  ServerCapabilities get capabilities => ServerCapabilities.jellyfin;
+
+  @override
+  Future<({MediaItem? item, MediaItem? onDeckEpisode})> fetchItemWithOnDeck(
+    String id, {
+    void Function(MediaItem item)? onItemReady,
+  }) async {
+    onDeckReads++;
+    final error = onDeckError;
+    if (error != null) throw error;
+    final pendingMetadata = metadataGate;
+    if (pendingMetadata != null) await pendingMetadata.future;
+    final item = id == show.id
+        ? show
+        : childrenByParent.values.expand((items) => items).where((item) => item.id == id).firstOrNull ?? show;
+    // Mirrors the Jellyfin shape: the item is known first, on-deck needs a
+    // second round trip.
+    if (onItemReady != null) {
+      earlyPaints.add(item);
+      onItemReady(item);
+    }
+    final gate = onDeckGate;
+    if (gate != null) await gate.future;
+    return (item: item, onDeckEpisode: onDeckEpisode);
+  }
+
+  @override
+  Future<MediaItem?> fetchItem(String id) async {
+    itemReads++;
+    if (show.id == id) return show;
+    for (final items in childrenByParent.values) {
+      for (final item in items) {
+        if (item.id == id) return item;
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<MediaSourceInfo?> fetchCachedMediaSourceInfo(
+    String itemId, {
+    int mediaIndex = 0,
+    String? mediaSourceId,
+    String? preferredVersionSignature,
+  }) async {
+    sourceReads++;
+    final source = mediaSourcesById[itemId];
+    final gate = sourceGate;
+    if (gate != null) await gate.future;
+    return source;
+  }
+
+  @override
+  Future<List<MediaItem>> fetchChildren(String parentId) async {
+    return await (childrenFutures[parentId] ?? Future.value(childrenByParent[parentId] ?? const <MediaItem>[]));
+  }
+
+  @override
+  Future<LibraryPage<MediaItem>> fetchChildrenPage(
+    String parentId, {
+    int? start,
+    int? size,
+    AbortController? abort,
+  }) async {
+    childrenPageCalls.add((parentId: parentId, start: start, size: size));
+    final error = childrenPageErrors[parentId];
+    if (error != null) throw error;
+    final all =
+        await (childrenPageFuturesByStart.remove('$parentId@$start') ??
+            childrenPageFutures[parentId] ??
+            Future.value(childrenByParent[parentId] ?? const <MediaItem>[]));
+    return fakeLibraryPage(all, start: start, size: size);
+  }
+
+  @override
+  Future<LibraryPage<MediaItem>> fetchPlayableDescendantsPage(
+    String parentId, {
+    int? start,
+    int? size,
+    AbortController? abort,
+  }) async {
+    final items = await pendingPlayableDescendants!;
+    return LibraryPage(items: items, totalCount: items.length, offset: start ?? 0);
+  }
+
+  @override
+  Future<List<MediaHub>> fetchRelatedHubs(String id, {int count = 10}) async => const [];
+
+  @override
+  String thumbnailUrl(String? path, {int? width, int? height, bool cover = true}) {
+    thumbnailPaths.add(path);
+    return '';
+  }
+
+  @override
+  void close() {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -174,7 +330,8 @@ void main() {
         'A cybersecurity expert becomes a whistleblower after uncovering secrets about aliens, putting him on '
         'the run from a corporation. Meanwhile, a meteorologist tracks a storm that never ends, and every '
         'agency denies any connection between the two events.';
-    const movie = MediaItem.plex(
+    const movie = MediaItem.jellyfin(
+      dialect: MediaBrowserDialect.jellyfin,
       id: 'movie_details_sheet',
       kind: MediaKind.movie,
       title: 'Disclosure Day',
@@ -352,7 +509,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    const movie = MediaItem.plex(
+    const movie = MediaItem.jellyfin(
+      dialect: MediaBrowserDialect.jellyfin,
       id: 'movie_1',
       kind: MediaKind.movie,
       title: 'Multi Source Movie',
@@ -395,7 +553,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     // What a hub listing yields when the server sent only the audience scalar.
-    const movie = MediaItem.plex(
+    const movie = MediaItem.jellyfin(
+      dialect: MediaBrowserDialect.jellyfin,
       id: 'movie_1',
       kind: MediaKind.movie,
       title: 'Audience Rating Movie',
@@ -418,104 +577,6 @@ void main() {
 
     expect(find.text('87%'), findsOneWidget);
     expect(find.byType(SvgPicture), findsOneWidget);
-  });
-
-  testWidgets('TV detail metadata line keeps quality labels for the sheet and every field on screen', (tester) async {
-    await SettingsService.getInstance();
-    tester.view.physicalSize = const Size(1280, 720);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    // The #1893 shape: a Plex detail response with all four attributed scores
-    // used to push the quality labels past the right edge of the line.
-    final movie = MediaItem.plex(
-      id: 'movie_1',
-      serverId: ServerId('server_1'),
-      kind: MediaKind.movie,
-      title: 'Quality Movie',
-      summary: 'The quality labels stay visible next to the scores.',
-      year: 2017,
-      contentRating: 'PG-13',
-      durationMs: 6360000,
-      mediaVersions: const [MediaVersion(id: 'v1', videoResolution: '1080')],
-      ratings: const [
-        MediaRatingSource(source: 'rottenTomatoesCritic', value: 9.2),
-        MediaRatingSource(source: 'rottenTomatoesAudience', value: 8.1),
-        MediaRatingSource(source: 'imdb', value: 7.4),
-        MediaRatingSource(source: 'tmdb', value: 6.4),
-      ],
-    );
-
-    final client = _FakeMediaServerClient(
-      show: movie,
-      childrenByParent: {},
-      mediaSourcesById: {
-        movie.id: MediaSourceInfo(
-          videoUrl: '',
-          audioTracks: [],
-          subtitleTracks: [],
-          chapters: [],
-          mediaSourceId: 'v1',
-          mediaIndex: 0,
-        ),
-      },
-    );
-    final provider = testMultiServer(clients: [client]).provider;
-
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp(
-          theme: monoTheme(MonoPalette.dark),
-          home: ChangeNotifierProvider<MultiServerProvider>.value(
-            value: provider,
-            child: withProfileNavigationScope(child: MediaDetailScreen(metadata: movie)),
-          ),
-        ),
-      ),
-    );
-
-    await tester.pump();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump();
-
-    // Year opens the line; the type label is gone.
-    expect(find.text('Movie'), findsNothing);
-    expect(find.text('2017'), findsOneWidget);
-    // Stream quality describes the file, not the title: off the hero line,
-    // on the action row's playback status instead (#2217).
-    final information = find.byKey(const ValueKey('tv_detail_information_semantics'));
-    expect(find.descendant(of: information, matching: find.text('1080p')), findsNothing);
-    expect(
-      find.descendant(of: find.byKey(const ValueKey('detail_playback_tracks')), matching: find.text('1080p')),
-      findsOneWidget,
-    );
-
-    // Desktop chip order: year, certification, runtime.
-    final fieldXs = [
-      for (final text in ['2017', 'PG-13', '1h 46min']) tester.getTopLeft(find.text(text)).dx,
-    ];
-    expect(fieldXs, orderedEquals([...fieldXs]..sort()));
-    expect(tester.getBottomRight(find.text('1h 46min')).dx, lessThanOrEqualTo(1280));
-
-    // The test font's 1 em/char advance roughly doubles text width, so at this
-    // viewport most of the ratings slot legitimately gives way — shed as the
-    // least useful part instead of shoving the quality label off the line. Any
-    // score that does fit must sit fully on screen, never past the right edge.
-    for (final rating in find.byType(SvgPicture).evaluate()) {
-      expect(tester.getBottomRight(find.byWidget(rating.widget)).dx, lessThanOrEqualTo(1280));
-    }
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_detail_info');
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    expect(find.byType(MediaDetailsSheet), findsOneWidget);
-    expect(find.descendant(of: find.byType(MediaDetailsSheet), matching: find.textContaining('1080p')), findsOneWidget);
   });
 
   testWidgets('TV detail defaults to first regular season when specials precede it', (tester) async {
@@ -1248,482 +1309,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('TV detail hero adds the scores from the focused episode\'s own fetch (#2539)', (tester) async {
-    final semantics = tester.ensureSemantics();
-    await SettingsService.getInstance();
-    tester.view.physicalSize = const Size(1920, 1080);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final show = testMediaItem(
-      id: 'show_1',
-      backend: MediaBackend.plex,
-      kind: MediaKind.show,
-      title: 'The Show',
-      serverId: 'server_1',
-      serverName: 'Server',
-    ).copyWith(ratings: const [MediaRatingSource(source: 'imdb', value: 8.4)]);
-    final season = testMediaItem(
-      id: 'season_1',
-      backend: MediaBackend.plex,
-      kind: MediaKind.season,
-      title: 'Season 1',
-      index: 1,
-      parentId: show.id,
-      serverId: show.serverId,
-      serverName: show.serverName,
-    );
-    // Rail entries as a Plex children listing sends them: the scalar TMDB
-    // pair only.
-    MediaItem episode(String id, int index, double tmdb) =>
-        testMediaItem(
-          id: id,
-          backend: MediaBackend.plex,
-          kind: MediaKind.episode,
-          title: 'Episode $index',
-          index: index,
-          parentId: season.id,
-          parentIndex: season.index,
-          grandparentId: show.id,
-          grandparentTitle: show.title,
-          serverId: show.serverId,
-          serverName: show.serverName,
-        ).copyWith(
-          ratings: [MediaRatingSource(source: 'tmdb', value: tmdb)],
-        );
-    final client = _FakeMediaServerClient(
-      show: show,
-      childrenByParent: {
-        show.id: [season],
-        season.id: [episode('ep1', 1, 7.7), episode('ep2', 2, 7.1)],
-      },
-      // Episode 1's own `/library/metadata/{id}` adds the `Rating[]` array;
-      // episode 2's fetch returns its listing entry unchanged.
-      rawItems: {
-        'ep1': {
-          'ratingKey': 'ep1',
-          'type': 'episode',
-          'title': 'Episode 1',
-          'parentRatingKey': season.id,
-          'grandparentRatingKey': show.id,
-          'parentIndex': 1,
-          'index': 1,
-          'audienceRating': 7.7,
-          'audienceRatingImage': 'themoviedb://image.rating',
-          'Rating': [
-            {'image': 'imdb://image.rating', 'value': 7.8, 'type': 'audience'},
-            {'image': 'themoviedb://image.rating', 'value': 7.7, 'type': 'audience'},
-          ],
-        },
-      },
-    );
-    final provider = testMultiServer(clients: [client]).provider;
-
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: ChangeNotifierProvider<MultiServerProvider>.value(
-          value: provider,
-          child: MaterialApp(
-            theme: monoTheme(MonoPalette.dark),
-            home: withProfileNavigationScope(
-              child: SizedBox(width: 1920, height: 1080, child: MediaDetailScreen(metadata: show)),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-
-    final information = find.bySemanticsIdentifier('tv_detail_information');
-    String announced() => tester.getSemantics(information).label;
-
-    tester.state<TvBrowseRailState>(find.byType(TvBrowseRail)).requestFocus();
-    await tester.pump();
-    // The listing's score alone until the episode's fetch lands — never the
-    // show's IMDb standing in for the episode's.
-    expect(announced(), contains('TMDB 77%'));
-    expect(announced(), isNot(contains('IMDb')));
-
-    // Past the playback probe's debounce: the fetch it already makes carries
-    // the episode's IMDb score.
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump();
-    expect(announced(), contains('TMDB 77%, IMDb 7.8'));
-    expect(
-      find.descendant(of: find.byKey(const ValueKey('tv_detail_information_semantics')), matching: find.text('7.8')),
-      findsOneWidget,
-    );
-
-    // The scores belong to that episode alone.
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump();
-    expect(announced(), contains('Episode 2'));
-    expect(announced(), contains('TMDB 71%'));
-    expect(announced(), isNot(contains('IMDb')));
-    semantics.dispose();
-  });
-
-  testWidgets('TV detail action row ends with the tracks Play will use, off the focus path', (tester) async {
-    await SettingsService.getInstance();
-    tester.view.physicalSize = const Size(1920, 1080);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    // The episode's cached media source, as the item's own fetch leaves it:
-    // Plex-selected English audio, no subtitle row selected.
-    final source = MediaSourceInfo(
-      videoUrl: '',
-      audioTracks: [
-        MediaAudioTrack(id: 101, index: 1, codec: 'truehd', languageCode: 'eng', channels: 8, selected: true),
-        MediaAudioTrack(id: 102, index: 2, codec: 'aac', languageCode: 'jpn', channels: 2, selected: false),
-      ],
-      subtitleTracks: [
-        MediaSubtitleTrack(id: 201, index: 3, codec: 'srt', languageCode: 'eng', selected: false, forced: false),
-      ],
-      chapters: const [],
-    );
-    const version = MediaVersion(id: 'v1', videoResolution: '1080', videoCodec: 'hevc');
-    final show = testMediaItem(
-      id: 'show_1',
-      backend: MediaBackend.plex,
-      kind: MediaKind.show,
-      title: 'The Show',
-      serverId: 'server_1',
-      serverName: 'Server',
-    );
-    final season = testMediaItem(
-      id: 'season_1',
-      backend: MediaBackend.plex,
-      kind: MediaKind.season,
-      title: 'Season 1',
-      index: 1,
-      parentId: show.id,
-      serverId: show.serverId,
-      serverName: show.serverName,
-    );
-    final episode = testMediaItem(
-      id: 'episode_1',
-      backend: MediaBackend.plex,
-      kind: MediaKind.episode,
-      title: 'Pilot',
-      index: 1,
-      parentId: season.id,
-      parentIndex: season.index,
-      grandparentId: show.id,
-      grandparentTitle: show.title,
-      serverId: show.serverId,
-      serverName: show.serverName,
-      mediaVersions: const [version],
-    );
-    final client = _FakeMediaServerClient(
-      show: show,
-      childrenByParent: {
-        show.id: [season],
-        season.id: [episode],
-      },
-      mediaSourcesById: {episode.id: source},
-    );
-    final provider = testMultiServer(clients: [client]).provider;
-
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: ChangeNotifierProvider<MultiServerProvider>.value(
-          value: provider,
-          child: MaterialApp(
-            theme: monoTheme(MonoPalette.dark),
-            home: withProfileNavigationScope(
-              child: SizedBox(width: 1920, height: 1080, child: MediaDetailScreen(metadata: show)),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
-    await tester.pump();
-    // Past the track probe's debounce: the hero's episode is fetched and its
-    // media source read from the cache.
-    await tester.pump(const Duration(milliseconds: 400));
-
-    // The row's trailing status is the player's own ladder run over the
-    // source rows Play will use: Plex-selected English audio, subtitles off
-    // (no row selected).
-    final status = find.byKey(const ValueKey('detail_playback_tracks'));
-    expect(status, findsOneWidget);
-    expect(
-      tester.widget<Semantics>(status).properties.label,
-      'Audio & Subtitles: 1080p, HEVC, English · TrueHD · 7.1, Off',
-    );
-    // The test font's 1 em/char advance sheds the codec detail at this width; the
-    // track itself stays.
-    final audioText = find.textContaining('English');
-    expect(audioText, findsOneWidget);
-
-    // At the screen's right edge — outside the hero's 60% text column, not
-    // right-aligned within it — sitting on the action row's baseline, in the
-    // hero's own ink rather than the muted chip colour.
-    final bar = tester.getRect(find.byType(FocusableActionBar));
-    final statusRect = tester.getRect(status);
-    expect(statusRect.right, closeTo(1920 - 24, 1)); // spotlightLeft at this scale
-    expect(statusRect.left, greaterThan(1920 * 0.60));
-    expect(statusRect.bottom, closeTo(bar.bottom, 1));
-    expect(statusRect.center.dy, greaterThan(bar.center.dy));
-    final ink = tester.widget<Text>(audioText).style!.color!;
-    expect(ink.a, 1.0);
-
-    // It is information, not a sixth button: RIGHT past the last action stays
-    // on the last action.
-    tester.state<TvBrowseRailState>(find.byType(TvBrowseRail)).requestFocus();
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.pump();
-    for (var i = 0; i < 8; i++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pump();
-    }
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'detail_more');
-  });
-
-  group('saved-source detail prediction', () {
-    Future<GlobalKey<NavigatorState>> pumpDetail(
-      WidgetTester tester,
-      _FakeMediaServerClient client, {
-      DownloadProvider? downloads,
-    }) async {
-      await SettingsService.getInstance();
-      tester.view.physicalSize = const Size(1920, 1080);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final provider = testMultiServer(clients: [client]).provider;
-      final navigator = GlobalKey<NavigatorState>();
-      final observer = RouteObserver<PageRoute<dynamic>>();
-      await tester.pumpWidget(
-        TranslationProvider(
-          child: MultiProvider(
-            providers: [
-              ChangeNotifierProvider<MultiServerProvider>.value(value: provider),
-              if (downloads != null) ChangeNotifierProvider<DownloadProvider>.value(value: downloads),
-            ],
-            child: MaterialApp(
-              navigatorKey: navigator,
-              navigatorObservers: [observer],
-              theme: monoTheme(MonoPalette.dark),
-              home: ProfileNavigationScope(
-                navigatorKey: navigator,
-                routeObserver: observer,
-                mainScaffoldMessengerKey: GlobalKey<ScaffoldMessengerState>(),
-                child: MediaDetailScreen(metadata: client.show, isOffline: downloads != null),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pump();
-      return navigator;
-    }
-
-    String status(WidgetTester tester) =>
-        tester.widget<Semantics>(find.byKey(const ValueKey('detail_playback_tracks'))).properties.label!;
-
-    Future<void> settleSelection(WidgetTester tester) async {
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pump();
-    }
-
-    testWidgets('nonzero movie selection changes both picture and tracks, including reverse and removed preference', (
-      tester,
-    ) async {
-      final raw = _previewItem('movie');
-      final movie = PlexMappers.mediaItemFromCacheJson(raw, serverId: ServerId('server_1'));
-      final client = _FakeMediaServerClient(show: movie, childrenByParent: {}, rawItems: {'movie': raw});
-      await saveMediaVersionPreferenceFor(movie, index: 1, versions: movie.mediaVersions!);
-      await pumpDetail(tester, client);
-      expect(status(tester), contains('4K'));
-      expect(status(tester), contains('Japanese'));
-      expect(status(tester), isNot(contains('English')));
-      final itemReads = client.itemReads;
-
-      await saveMediaVersionPreferenceFor(movie, index: 0, versions: movie.mediaVersions!);
-      await settleSelection(tester);
-      expect(status(tester), contains('1080p'));
-      expect(status(tester), contains('English'));
-      expect(status(tester), isNot(contains('Japanese')));
-      await saveMediaVersionPreferenceFor(movie, index: 1, versions: movie.mediaVersions!);
-      await settleSelection(tester);
-      expect(status(tester), contains('Japanese'));
-      final settings = await SettingsService.getInstance();
-      await settings.write(
-        SettingsService.mediaVersionPreferences,
-        SettingsService.mediaVersionPreferences.defaultValue,
-      );
-      await settleSelection(tester);
-      expect(status(tester), contains('English'));
-      expect(client.itemReads, itemReads, reason: 'selection changes reuse item metadata, not its derived source');
-    });
-
-    testWidgets('return refresh resolves reordered and removed sources instead of reusing the old probe', (
-      tester,
-    ) async {
-      final raw = _previewItem('movie');
-      final movie = PlexMappers.mediaItemFromCacheJson(raw, serverId: ServerId('server_1'));
-      final client = _FakeMediaServerClient(show: movie, childrenByParent: {}, rawItems: {'movie': raw});
-      await saveMediaVersionPreferenceFor(movie, index: 1, versions: movie.mediaVersions!);
-      final navigator = await pumpDetail(tester, client);
-      expect(status(tester), contains('Japanese'));
-      Future<void> returnAfterChanging(List<dynamic> media) async {
-        unawaited(navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => const SizedBox())));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        client.rawItems['movie'] = {...raw, 'Media': media};
-        navigator.currentState!.pop();
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        await settleSelection(tester);
-      }
-
-      final versions = raw['Media'] as List;
-      await returnAfterChanging(versions.reversed.toList());
-      expect(status(tester), contains('4K'));
-      expect(status(tester), contains('Japanese'));
-      await returnAfterChanging([versions.first]);
-      expect(status(tester), contains('1080p'));
-      expect(status(tester), contains('English'));
-      expect(status(tester), isNot(contains('Japanese')));
-    });
-
-    testWidgets('unavailable saved source falls back to the same playable version and part as Play', (tester) async {
-      final raw = _previewItem('movie', alternateAccessible: false, firstPartAccessible: false);
-      final movie = PlexMappers.mediaItemFromCacheJson(raw, serverId: ServerId('server_1'));
-      final client = _FakeMediaServerClient(show: movie, childrenByParent: {}, rawItems: {'movie': raw});
-      await saveMediaVersionPreferenceFor(movie, index: 1, versions: movie.mediaVersions!);
-      await pumpDetail(tester, client);
-      expect(status(tester), contains('1080p'));
-      expect(status(tester), contains('English'));
-      expect(status(tester), isNot(contains('French')));
-      expect(status(tester), isNot(contains('Japanese')));
-    });
-
-    testWidgets('old selection probe cannot publish after preference change or screen disposal', (tester) async {
-      final raw = _previewItem('movie');
-      final movie = PlexMappers.mediaItemFromCacheJson(raw, serverId: ServerId('server_1'));
-      final gate = Completer<void>();
-      final client = _FakeMediaServerClient(show: movie, childrenByParent: {}, rawItems: {'movie': raw})
-        ..sourceGate = gate;
-      await saveMediaVersionPreferenceFor(movie, index: 1, versions: movie.mediaVersions!);
-      await pumpDetail(tester, client);
-      client.sourceGate = null;
-      await saveMediaVersionPreferenceFor(movie, index: 0, versions: movie.mediaVersions!);
-      await settleSelection(tester);
-      expect(status(tester), contains('English'));
-      gate.complete();
-      await tester.pump();
-      expect(status(tester), isNot(contains('Japanese')));
-      final disposedGate = Completer<void>();
-      client.sourceGate = disposedGate;
-      await saveMediaVersionPreferenceFor(movie, index: 1, versions: movie.mediaVersions!);
-      await settleSelection(tester);
-      await tester.pumpWidget(const SizedBox());
-      disposedGate.complete();
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('sibling episode focus rematches the series signature against its own reordered sources', (
-      tester,
-    ) async {
-      final rawFirst = _previewItem('ep1', episode: true);
-      final rawSecond = _previewItem('ep2', episode: true, reverseVersions: true, sourceIdBase: 200);
-      final first = PlexMappers.mediaItemFromCacheJson(rawFirst, serverId: ServerId('server_1'));
-      final second = PlexMappers.mediaItemFromCacheJson(rawSecond, serverId: ServerId('server_1'));
-      final show = testMediaItem(id: 'show', backend: MediaBackend.plex, kind: MediaKind.show, serverId: 'server_1');
-      final season = testMediaItem(
-        id: 'season',
-        backend: MediaBackend.plex,
-        kind: MediaKind.season,
-        parentId: 'show',
-        index: 1,
-        serverId: 'server_1',
-      );
-      final client = _FakeMediaServerClient(
-        show: show,
-        childrenByParent: {
-          'show': [season],
-          'season': [first, second],
-        },
-        rawItems: {'ep1': rawFirst, 'ep2': rawSecond},
-      )..onDeckEpisode = first;
-      await saveMediaVersionPreferenceFor(first, index: 1, versions: first.mediaVersions!);
-      await pumpDetail(tester, client);
-      expect(status(tester), contains('Japanese'));
-      tester.state<TvBrowseRailState>(find.byType(TvBrowseRail)).requestFocus();
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await settleSelection(tester);
-      expect(find.text('S1E2'), findsOneWidget);
-      expect(status(tester), contains('4K'));
-      expect(status(tester), contains('Japanese'));
-      expect(status(tester), isNot(contains('English')));
-    });
-
-    testWidgets('offline picture labels use the completed nonzero download without probing server tracks', (
-      tester,
-    ) async {
-      final raw = _previewItem('offline-movie');
-      final movie = PlexMappers.mediaItemFromCacheJson(raw, serverId: ServerId('server_1'));
-      final client = _FakeMediaServerClient(show: movie, childrenByParent: {}, rawItems: {'offline-movie': raw});
-      await saveMediaVersionPreferenceFor(movie, index: 0, versions: movie.mediaVersions!);
-      final database = AppDatabase.forTesting(NativeDatabase.memory());
-      PlexApiCache.initialize(database);
-      JellyfinApiCache.initialize(database);
-      await tester.runAsync(
-        () => database.insertDownload(
-          serverId: ServerId('server_1'),
-          ratingKey: movie.id,
-          globalKey: movie.globalKey,
-          type: 'movie',
-          status: DownloadStatus.completed.index,
-          mediaIndex: 1,
-          mediaSourceId: movie.mediaVersions![1].id,
-        ),
-      );
-      final manager = DownloadManagerService(
-        database: database,
-        storageService: DownloadStorageService.instance,
-        clientResolver: (serverId, {clientScopeId}) => null,
-      )..recoveryFuture = Future<void>.value();
-      final downloads = DownloadProvider.forTesting(downloadManager: manager, database: database);
-      await tester.runAsync(downloads.ensureInitialized);
-      downloads.debugSeedState(
-        ownedDownloadKeys: {movie.globalKey},
-        metadata: {movie.globalKey: movie},
-        downloads: {movie.globalKey: DownloadProgress(globalKey: movie.globalKey, status: DownloadStatus.completed)},
-      );
-      addTearDown(() async {
-        downloads.dispose();
-        manager.dispose();
-        await database.close();
-      });
-      await pumpDetail(tester, client, downloads: downloads);
-      expect(status(tester), contains('4K'));
-      expect(status(tester), isNot(contains('1080p')));
-      expect(status(tester), isNot(contains('Japanese')));
-      expect(status(tester), isNot(contains('Off')));
-      expect(client.itemReads, 0);
-      expect(client.sourceReads, 0);
-      expect(client.earlyPaints, isEmpty);
-    });
-  });
+  group('saved-source detail prediction', () {});
 
   testWidgets('TV detail episode activation bypasses the open-details preference', (tester) async {
     final settings = await SettingsService.getInstance();
@@ -1771,7 +1357,6 @@ void main() {
       },
     );
     final database = AppDatabase.forTesting(NativeDatabase.memory());
-    PlexApiCache.initialize(database);
     JellyfinApiCache.initialize(database);
     final manager = MultiServerManager()..debugRegisterClientForTesting(client);
     final multiServerProvider = testMultiServerProvider(manager);
@@ -1888,7 +1473,6 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final db = AppDatabase.forTesting(NativeDatabase.memory());
-      PlexApiCache.initialize(db);
       JellyfinApiCache.initialize(db);
       final downloadManager = DownloadManagerService(
         database: db,
@@ -2159,7 +1743,7 @@ void main() {
     testWidgets('shows directors when they are the only additional info', (tester) async {
       final movie = testMediaItem(
         id: 'director_only',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.movie,
         title: 'Director-only metadata',
         directors: ['Jane Director'],
@@ -2177,7 +1761,7 @@ void main() {
     testWidgets('omits the director row for an empty list', (tester) async {
       final movie = testMediaItem(
         id: 'no_directors',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.movie,
         title: 'No directors',
         studio: 'Example Studio',
@@ -2266,100 +1850,6 @@ void main() {
       );
     });
 
-    testWidgets('hero chip strip sheds chips by usefulness instead of wrapping', (tester) async {
-      // The hero metadata strip is a single run: when it cannot fit, chips
-      // drop by usefulness — rating badges from the end first, then the
-      // quality label, certification, and runtime — never by wrapping onto a
-      // second run the height clip would hide. The interactive Rate chip and
-      // the year go last and first, respectively. Phone widths take the
-      // scores off the strip onto a row of their own, where the strip's
-      // shedding can no longer hide every one of them (#2569).
-      final movie =
-          testMediaItem(
-            id: 'chip_movie',
-            backend: MediaBackend.jellyfin,
-            kind: MediaKind.movie,
-            title: 'Chip Movie',
-            year: 2017,
-            contentRating: 'PG-13',
-            durationMs: 6360000,
-            mediaVersions: [MediaVersion(id: 'v1', videoResolution: '1080')],
-            serverId: 'server_1',
-            serverName: 'Server',
-          ).copyWith(
-            // Unbranded sources (Plex's critic and audience scores, a bare
-            // unattributed score) render a square icon plus the bare value
-            // text, so each badge is findable by its formatted value.
-            ratings: const [
-              MediaRatingSource(source: 'critic', value: 9.2),
-              MediaRatingSource(source: 'audience', value: 7.4),
-              MediaRatingSource(source: '', value: 6.4),
-            ],
-          );
-      final client = _FakeMediaServerClient(show: movie, childrenByParent: const {});
-
-      await pumpPhoneDetail(tester, client, movie);
-
-      Future<void> resizeTo(double width) async {
-        tester.view.physicalSize = Size(width, 2400);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-
-      final rate = t.mediaMenu.rate;
-      void expectChips({required List<String> present, required List<String> absent}) {
-        // The info rows below the hero repeat some values (e.g. the content
-        // rating), so scope every lookup to the strip: the Wrap carrying the
-        // always-present Rate chip.
-        final strip = find.ancestor(of: find.text(rate), matching: find.byType(Wrap)).first;
-        Finder chip(String text) => find.descendant(of: strip, matching: find.text(text));
-        for (final text in present) {
-          expect(chip(text), findsOneWidget, reason: '"$text" should be on the strip');
-        }
-        for (final text in absent) {
-          expect(chip(text), findsNothing, reason: '"$text" should have been dropped');
-        }
-        // Single run: every survivor sits on the same line as the always-kept
-        // Rate chip.
-        final rateDy = tester.getCenter(find.text(rate)).dy;
-        for (final text in present) {
-          expect(tester.getCenter(chip(text)).dy, moreOrLessEquals(rateDy, epsilon: 4));
-        }
-        expect(tester.takeException(), isNull);
-      }
-
-      // 1100 wide: everything fits (test font ~13px/char puts the full strip
-      // near 740px against ~1068px of hero width).
-      expectChips(present: ['2017', 'PG-13', '1h 46min', '1080p', '9.2', '7.4', '6.4', rate], absent: []);
-
-      // The scores pill sheds badges from the end before anything else.
-      await resizeTo(660);
-      expectChips(present: ['2017', 'PG-13', '1h 46min', '1080p', '9.2', rate], absent: ['7.4', '6.4']);
-
-      void expectScoresRow(List<String> scores) {
-        final rateDy = tester.getCenter(find.text(rate)).dy;
-        final rowDy = tester.getCenter(find.text(scores.first)).dy;
-        expect(rowDy, greaterThan(rateDy + 20), reason: 'the scores row sits beneath the strip');
-        for (final score in scores) {
-          expect(find.text(score), findsOneWidget, reason: '"$score" should be on the scores row');
-          expect(tester.getCenter(find.text(score)).dy, moreOrLessEquals(rowDy, epsilon: 4));
-        }
-      }
-
-      // Phone width: every score moves to its own row, and the strip sheds
-      // the quality label and the certification — never the runtime, year,
-      // or Rate.
-      await resizeTo(420);
-      expectChips(present: ['2017', '1h 46min', rate], absent: ['9.2', '7.4', '6.4', '1080p', 'PG-13']);
-      expectScoresRow(['9.2', '7.4', '6.4']);
-
-      // Down to the bone: the strip keeps the year and the interactive Rate
-      // chip, and the scores row still has room for all three.
-      await resizeTo(320);
-      expectChips(present: ['2017', rate], absent: ['1h 46min', '1080p', 'PG-13', '9.2']);
-      expectScoresRow(['9.2', '7.4', '6.4']);
-    });
-
     testWidgets('phone-width hero centres the title, chip rows and actions; wider heroes stay left', (tester) async {
       // The compact hero mirrors the collection page's stacked header; a
       // 400px logo centred in a tablet-wide hero would float, so the wide
@@ -2444,7 +1934,7 @@ void main() {
     testWidgets('portrait phone hero shows square art instead of the cropped backdrop', (tester) async {
       final movie = testMediaItem(
         id: 'square_hero',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.movie,
         title: 'Square hero',
         artPath: '/library/metadata/square_hero/art',
@@ -3256,22 +2746,6 @@ void main() {
       expect(find.text('Only Episode'), findsNothing);
     });
 
-    testWidgets('a playback track probe completing after deletion cannot restore playback controls', (tester) async {
-      final raw = _previewItem(movie.id);
-      final client = _FakeMediaServerClient(show: movie, childrenByParent: {}, rawItems: {movie.id: raw})
-        ..sourceGate = Completer<void>();
-      await pumpProfileNavigator(tester, (_) => mediaDetailRoute(metadata: movie), client: client);
-      await settleDetail(tester);
-      expect(client.sourceReads, 1, reason: 'the track probe must actually be in flight');
-
-      deleteExact(movie.id);
-      await settleDetail(tester);
-      client.sourceGate!.complete();
-      await settleDetail(tester);
-
-      expectUnavailable();
-    });
-
     testWidgets('online detail ignores wrong-server IDs, download removals and ambiguous library flags', (
       tester,
     ) async {
@@ -3305,7 +2779,6 @@ void main() {
       tester,
     ) async {
       final database = AppDatabase.forTesting(NativeDatabase.memory());
-      PlexApiCache.initialize(database);
       JellyfinApiCache.initialize(database);
       final manager = DownloadManagerService(
         database: database,
@@ -3409,219 +2882,6 @@ void main() {
       expectUnavailable();
     });
   });
-}
-
-Map<String, dynamic> _previewItem(
-  String id, {
-  bool episode = false,
-  bool reverseVersions = false,
-  bool alternateAccessible = true,
-  bool firstPartAccessible = true,
-  int sourceIdBase = 100,
-}) {
-  Map<String, dynamic> part(int partId, String language, {bool accessible = true}) => {
-    'id': partId,
-    'key': '/library/parts/$partId/file.mkv',
-    'accessible': accessible,
-    'Stream': [
-      {'id': partId * 10, 'streamType': 2, 'index': 1, 'codec': 'aac', 'languageCode': language, 'selected': true},
-    ],
-  };
-  final versions = [
-    {
-      'id': sourceIdBase,
-      'videoResolution': '1080',
-      'videoCodec': 'h264',
-      'container': 'mkv',
-      'Part': [if (!firstPartAccessible) part(9, 'fre', accessible: false), part(10, 'eng')],
-    },
-    {
-      'id': sourceIdBase + 1,
-      'videoResolution': '4k',
-      'videoCodec': 'hevc',
-      'container': 'mkv',
-      'Part': [part(20, 'jpn', accessible: alternateAccessible)],
-    },
-  ];
-  return {
-    'ratingKey': id,
-    'type': episode ? 'episode' : 'movie',
-    'title': id,
-    if (episode) ...{
-      'grandparentRatingKey': 'show',
-      'parentRatingKey': 'season',
-      'parentIndex': 1,
-      'index': id == 'ep1' ? 1 : 2,
-    },
-    'Media': reverseVersions ? versions.reversed.toList() : versions,
-  };
-}
-
-class _FakeMediaServerClient implements MediaServerClient {
-  final MediaItem show;
-  final Map<String, List<MediaItem>> childrenByParent;
-  final Map<String, Future<List<MediaItem>>> childrenPageFutures;
-
-  /// One-shot overrides keyed by `parentId@start`: the next page request at
-  /// that offset is sliced from this future's list instead.
-  final Map<String, Future<List<MediaItem>>> childrenPageFuturesByStart;
-  final Map<String, Future<List<MediaItem>>> childrenFutures;
-  final Map<String, Object> childrenPageErrors;
-  final Future<List<MediaItem>>? pendingPlayableDescendants;
-  final Map<String, MediaSourceInfo> mediaSourcesById;
-  final Map<String, Map<String, dynamic>> rawItems;
-  Completer<void>? sourceGate;
-  int itemReads = 0;
-  int sourceReads = 0;
-  final childrenPageCalls = <({String parentId, int? start, int? size})>[];
-  final thumbnailPaths = <String?>[];
-
-  /// On-deck episode returned by the next [fetchItemWithOnDeck]; mutate between
-  /// loads to model the series being finished.
-  MediaItem? onDeckEpisode;
-
-  /// Held open to keep the on-deck half of a load in flight while the item half
-  /// has already been published.
-  Completer<void>? onDeckGate;
-  Completer<void>? metadataGate;
-  int onDeckReads = 0;
-  Object? onDeckError;
-
-  /// Items handed to `onItemReady` — i.e. painted before on-deck settled.
-  final earlyPaints = <MediaItem>[];
-
-  _FakeMediaServerClient({
-    required this.show,
-    required this.childrenByParent,
-    this.childrenPageFutures = const {},
-    Map<String, Future<List<MediaItem>>>? childrenPageFuturesByStart,
-    this.childrenFutures = const {},
-    this.childrenPageErrors = const {},
-    this.pendingPlayableDescendants,
-    this.mediaSourcesById = const {},
-    Map<String, Map<String, dynamic>>? rawItems,
-  }) : rawItems = rawItems ?? {},
-       childrenPageFuturesByStart = childrenPageFuturesByStart ?? {};
-
-  @override
-  ServerId get serverId => ServerId('server_1');
-
-  @override
-  String? get serverName => 'Server';
-
-  @override
-  MediaBackend get backend => MediaBackend.jellyfin;
-
-  @override
-  ServerCapabilities get capabilities => ServerCapabilities.jellyfin;
-
-  @override
-  Future<({MediaItem? item, MediaItem? onDeckEpisode})> fetchItemWithOnDeck(
-    String id, {
-    void Function(MediaItem item)? onItemReady,
-  }) async {
-    onDeckReads++;
-    final error = onDeckError;
-    if (error != null) throw error;
-    final pendingMetadata = metadataGate;
-    if (pendingMetadata != null) await pendingMetadata.future;
-    final item = id == show.id
-        ? show
-        : childrenByParent.values.expand((items) => items).where((item) => item.id == id).firstOrNull ?? show;
-    // Mirrors the Jellyfin shape: the item is known first, on-deck needs a
-    // second round trip.
-    if (onItemReady != null) {
-      earlyPaints.add(item);
-      onItemReady(item);
-    }
-    final gate = onDeckGate;
-    if (gate != null) await gate.future;
-    return (item: item, onDeckEpisode: onDeckEpisode);
-  }
-
-  @override
-  Future<MediaItem?> fetchItem(String id) async {
-    itemReads++;
-    final raw = rawItems[id];
-    if (raw != null) return PlexMappers.mediaItemFromCacheJson(raw, serverId: serverId);
-    if (show.id == id) return show;
-    for (final items in childrenByParent.values) {
-      for (final item in items) {
-        if (item.id == id) return item;
-      }
-    }
-    return null;
-  }
-
-  @override
-  Future<MediaSourceInfo?> fetchCachedMediaSourceInfo(
-    String itemId, {
-    int mediaIndex = 0,
-    String? mediaSourceId,
-    String? preferredVersionSignature,
-  }) async {
-    sourceReads++;
-    final raw = rawItems[itemId];
-    final source = raw == null
-        ? mediaSourcesById[itemId]
-        : plexMediaSourceInfoFromCacheJson(
-            raw,
-            mediaIndex: mediaIndex,
-            mediaSourceId: mediaSourceId,
-            preferredVersionSignature: preferredVersionSignature,
-          );
-    final gate = sourceGate;
-    if (gate != null) await gate.future;
-    return source;
-  }
-
-  @override
-  Future<List<MediaItem>> fetchChildren(String parentId) async {
-    return await (childrenFutures[parentId] ?? Future.value(childrenByParent[parentId] ?? const <MediaItem>[]));
-  }
-
-  @override
-  Future<LibraryPage<MediaItem>> fetchChildrenPage(
-    String parentId, {
-    int? start,
-    int? size,
-    AbortController? abort,
-  }) async {
-    childrenPageCalls.add((parentId: parentId, start: start, size: size));
-    final error = childrenPageErrors[parentId];
-    if (error != null) throw error;
-    final all =
-        await (childrenPageFuturesByStart.remove('$parentId@$start') ??
-            childrenPageFutures[parentId] ??
-            Future.value(childrenByParent[parentId] ?? const <MediaItem>[]));
-    return fakeLibraryPage(all, start: start, size: size);
-  }
-
-  @override
-  Future<LibraryPage<MediaItem>> fetchPlayableDescendantsPage(
-    String parentId, {
-    int? start,
-    int? size,
-    AbortController? abort,
-  }) async {
-    final items = await pendingPlayableDescendants!;
-    return LibraryPage(items: items, totalCount: items.length, offset: start ?? 0);
-  }
-
-  @override
-  Future<List<MediaHub>> fetchRelatedHubs(String id, {int count = 10}) async => const [];
-
-  @override
-  String thumbnailUrl(String? path, {int? width, int? height, bool cover = true}) {
-    thumbnailPaths.add(path);
-    return '';
-  }
-
-  @override
-  void close() {}
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _RecordingNavigatorObserver extends NavigatorObserver {

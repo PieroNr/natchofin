@@ -37,7 +37,6 @@ import '../navigation/settings_shortcut.dart';
 import '../profiles/active_profile_binder.dart';
 import '../connection/connection_registry.dart';
 import '../profiles/active_profile_provider.dart';
-import '../profiles/plex_home_service.dart';
 import '../profiles/profile_selection_policy.dart';
 import '../providers/catalog_sources_provider.dart';
 import '../providers/account_preferences_controller.dart';
@@ -368,7 +367,7 @@ Future<void> runInitialProfilePrompt({
     // a dead end. Mirror the boot guard — prune orphans and route to auth
     // when nothing selectable remains.
     if (activeProfile.active == null && activeProfile.profiles.isEmpty) {
-      // Offline, "unresolvable" may just be an unreachable plex.tv — don't
+      // Offline, "unresolvable" may just be an unreachable server — don't
       // kick the user to auth over it.
       if (!isOfflineMode && await hasConnections() && isMounted()) {
         appLogger.w('MainScreen: connections exist but no profiles resolved — settling session');
@@ -498,7 +497,6 @@ class _MainScreenState extends State<MainScreen>
   /// the splash can await its first settle before navigating here. We just
   /// observe its [ActiveProfileProvider.isBinding] state for the once-only
   /// priming below.
-  PlexHomeService? _plexHomeService;
   ActiveProfileProvider? _activeProfileForListener;
   String? _lastSeenProfileId;
   // Tracks ActiveProfileProvider.isBinding from the previous notification
@@ -616,13 +614,6 @@ class _MainScreenState extends State<MainScreen>
       // first notification of a session that started with profiles.
       _hadProfiles = activeProfile.profiles.isNotEmpty;
       activeProfile.addListener(_onActiveProfileChanged);
-      _plexHomeService = context.read<PlexHomeService>();
-      // `start()` is the live/network entry point: it installs the connection
-      // watch, the refresh timer and an initial `_refreshAll()`. The root app
-      // state already hydrated it when it created the service, so an offline launch
-      // keeps its cached Plex Home users without reaching the network.
-      // `_handleOfflineStatusChanged` starts it if we come online later.
-      if (!_isOffline) unawaited(_plexHomeService!.start());
       final manager = context.read<MultiServerProvider>().serverManager;
       // Read the binder so the Provider's `lazy: false` create has fired for
       // sure. `start()` is idempotent; SetupScreen normally started it already,
@@ -1456,11 +1447,6 @@ class _MainScreenState extends State<MainScreen>
 
     // Ensure profile settings are warmed when coming back online
     if (!_isOffline) {
-      // A launch that started offline skipped PlexHomeService's live/network
-      // side, so pick it up now that we have a network. `start()` is idempotent,
-      // so repeated offline/online transitions are free.
-      final plexHome = _plexHomeService ??= context.read<PlexHomeService>();
-      unawaited(plexHome.start());
       unawaited(() async {
         final mp = context.read<MultiServerProvider>();
         final binder = context.read<ActiveProfileBinder>();

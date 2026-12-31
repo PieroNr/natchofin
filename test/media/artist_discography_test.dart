@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/media/artist_discography.dart';
 import 'package:plezy/media/media_item.dart';
+import 'package:plezy/media/media_browser_dialect.dart';
 import 'package:plezy/media/media_kind.dart';
 
 void main() {
-  MediaItem album(String id) => MediaItem.plex(id: id, kind: MediaKind.album, title: id);
+  MediaItem album(String id) =>
+      MediaItem.jellyfin(dialect: MediaBrowserDialect.jellyfin, id: id, kind: MediaKind.album, title: id);
 
   final kinds = <String, DiscographyGroupKind>{
     'ep-1': DiscographyGroupKind.singlesAndEps,

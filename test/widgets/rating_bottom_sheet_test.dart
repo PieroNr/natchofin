@@ -216,7 +216,7 @@ class _StubServerClient implements MediaServerClient {
   String? get serverName => 'Living Room';
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

@@ -2,15 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
 import '../../connection/connection_registry.dart';
-import '../../profiles/active_plex_identity.dart';
 import '../../profiles/active_profile_provider.dart';
-import '../../profiles/plex_home_service.dart';
 import '../../profiles/profile_connection_registry.dart';
 import '../../providers/companion_remote_provider.dart';
 import '../../utils/app_logger.dart';
 
-/// Resolves the active profile's Plex identity and primes companion-remote
-/// crypto with it, returning whether crypto ended up ready.
+/// Primes companion-remote crypto with the active profile's identities, returning whether crypto ended up ready.
 ///
 /// Optional lifetime checks let an explicit settings mutation stop before a
 /// stale async resolution commits crypto or starts a replacement session.
@@ -20,22 +17,10 @@ Future<bool> ensureCompanionRemoteCryptoFromContext(BuildContext context, {void 
   final connections = context.read<ConnectionRegistry>();
   final activeProfile = context.read<ActiveProfileProvider>();
   final profileConnections = context.read<ProfileConnectionRegistry>();
-  final plexHome = context.read<PlexHomeService>();
-  final identity = await resolveActivePlexIdentity(
-    activeProfile: activeProfile,
-    connections: connections,
-    profileConnections: profileConnections,
-  );
-  checkCurrent?.call();
-  final home = identity == null ? null : await plexHome.materializePlexHomeForConnection(identity.account.id);
-  checkCurrent?.call();
   return companionRemote.ensureCryptoReady(
-    home,
     connections: connections,
     activeProfile: activeProfile,
     profileConnections: profileConnections,
-    identity: identity,
-    plexHomeForConnection: plexHome.materializePlexHomeForConnection,
     checkCurrent: checkCurrent,
   );
 }

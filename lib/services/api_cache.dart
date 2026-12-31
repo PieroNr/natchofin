@@ -81,10 +81,10 @@ abstract class ApiCache {
     }
   }
 
-  /// Pick the cache for [backend]. Plex is the legacy default — covers items
-  /// predating the Connections table where the backend can't be resolved.
+  /// Pick the cache for [backend]. Jellyfin is the default when the backend
+  /// can't be resolved.
   static ApiCache forBackend(MediaBackend? backend) {
-    final picked = _byBackend[backend ?? MediaBackend.plex] ?? _byBackend[MediaBackend.plex];
+    final picked = _byBackend[backend ?? MediaBackend.jellyfin] ?? _byBackend[MediaBackend.jellyfin];
     if (picked == null) {
       throw StateError('No ApiCache registered for backend $backend');
     }

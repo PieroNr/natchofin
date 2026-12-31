@@ -7,9 +7,6 @@ import 'package:plezy/services/prefs_recovery.dart';
 import 'package:plezy/services/sensitive_prefs.dart';
 import 'package:plezy/services/startup_diagnostics.dart';
 import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/services/storage_service.dart';
-import 'package:plezy/services/trackers/tracker_account_store.dart';
-import 'package:plezy/services/trackers/tracker_constants.dart';
 
 import '../test_helpers/prefs.dart';
 
@@ -49,21 +46,6 @@ void main() {
     // Silently discarding a credential would sign the user out with no
     // explanation, so every credential family has to reach the repair prompt
     // instead of being dropped or mistaken for "not set".
-
-    test('the legacy Plex slot fails the storage step so the gate offers a repair', () async {
-      // `StorageService.onInit` primes log redaction from this slot, so an
-      // unreadable value fails a fatal gate step rather than being dropped.
-      resetSharedPreferencesForTest(initialAsync: {legacyPlexTokenPref: 42});
-
-      await expectLater(
-        StorageService.getInstance(),
-        throwsA(isA<UnreadableSensitivePreferenceException>().having((e) => e.key, 'key', legacyPlexTokenPref)),
-      );
-
-      // Still present: only an explicit, consented repair may remove it.
-      final prefs = await BaseSharedPreferencesService.sharedCache();
-      expect(prefs.containsKey(legacyPlexTokenPref), isTrue);
-    });
 
     test('the gate classifies an unreadable credential as repairable', () async {
       final record = describeStartupFailure(
@@ -117,14 +99,6 @@ void main() {
           reason: entry.key,
         );
       }
-    });
-
-
-    test('a readable credential is returned untouched', () async {
-      resetSharedPreferencesForTest(initialAsync: {legacyPlexTokenPref: 'a-real-token'});
-      final storage = await StorageService.getInstance();
-
-      expect(storage.readNullableString(legacyPlexTokenPref), 'a-real-token');
     });
   });
 }

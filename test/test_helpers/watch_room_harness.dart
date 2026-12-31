@@ -72,7 +72,7 @@ final class _HostServer implements MediaServerClient {
   ServerId get serverId => ServerId(watchHostServerId);
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   Future<ExternalIds> fetchExternalIds(String itemId) async => const ExternalIds(imdb: 'tt0078748', tmdb: 348);

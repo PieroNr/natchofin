@@ -36,7 +36,7 @@ sealed class MediaItem with _$MediaItem {
   /// derived parents (show/season/album reconstructed from a child), and
   /// catalog entries that never came from a server payload. It declares only
   /// the fields those call sites populate; items mapped from real server
-  /// responses use [MediaItem.plex] / [MediaItem.jellyfin] directly.
+  /// responses use [MediaItem.jellyfin] directly.
   factory MediaItem({
     required String id,
     required MediaBackend backend,
@@ -62,29 +62,6 @@ sealed class MediaItem with _$MediaItem {
     Map<String, Object?>? raw,
   }) {
     return switch (backend) {
-      MediaBackend.plex => PlexMediaItem(
-        id: id,
-        kind: kind,
-        title: title,
-        summary: summary,
-        year: year,
-        contentRating: contentRating,
-        parentId: parentId,
-        parentTitle: parentTitle,
-        index: index,
-        thumbPath: thumbPath,
-        artPath: artPath,
-        durationMs: durationMs,
-        leafCount: leafCount,
-        rating: rating,
-        ratings: ratings,
-        genres: genres,
-        libraryId: libraryId,
-        libraryTitle: libraryTitle,
-        serverId: serverId,
-        serverName: serverName,
-        raw: raw,
-      ),
       MediaBackend.jellyfin || MediaBackend.emby => JellyfinMediaItem(
         dialect: backend.dialect!,
         id: id,
@@ -111,93 +88,6 @@ sealed class MediaItem with _$MediaItem {
       ),
     };
   }
-
-  /// Backend-tagged concrete subclass for items sourced from a Plex server.
-  @FreezedUnionValue('plex')
-  @JsonSerializable(includeIfNull: false, explicitToJson: true)
-  const factory MediaItem.plex({
-    @JsonKey(readValue: readStringField, defaultValue: '') required String id,
-    @JsonKey(fromJson: _mediaKindFromJson, toJson: _mediaKindToJson) required MediaKind kind,
-    String? guid,
-    String? title,
-    String? titleSort,
-    String? summary,
-    String? tagline,
-    String? originalTitle,
-
-    /// Plex `editionTitle` distinguishes versions of the same movie.
-    String? editionTitle,
-    String? studio,
-    @JsonKey(fromJson: flexibleInt) int? year,
-    String? originallyAvailableAt,
-    String? contentRating,
-    String? parentId,
-    String? parentTitle,
-    String? parentThumbPath,
-    @JsonKey(fromJson: flexibleInt) int? parentIndex,
-    @JsonKey(fromJson: flexibleInt) int? index,
-    String? grandparentId,
-    String? grandparentTitle,
-    String? grandparentThumbPath,
-    String? grandparentArtPath,
-    List<String>? grandparentBackdropPaths,
-    String? thumbPath,
-    String? artPath,
-    List<String>? backdropPaths,
-    String? clearLogoPath,
-    String? backgroundSquarePath,
-    @JsonKey(fromJson: flexibleInt) int? durationMs,
-    @JsonKey(fromJson: flexibleInt) int? viewOffsetMs,
-    @JsonKey(fromJson: flexibleInt) int? viewCount,
-    @JsonKey(fromJson: flexibleInt) int? lastViewedAt,
-    @JsonKey(fromJson: flexibleInt) int? leafCount,
-    @JsonKey(fromJson: flexibleInt) int? viewedLeafCount,
-    @JsonKey(fromJson: flexibleInt) int? childCount,
-    @JsonKey(fromJson: flexibleInt) int? addedAt,
-    @JsonKey(fromJson: flexibleInt) int? updatedAt,
-    @JsonKey(fromJson: flexibleDouble) double? rating,
-    @JsonKey(fromJson: flexibleDouble) double? userRating,
-
-    /// Every attributed score the response carried, headline first. Plex
-    /// listings yield one or two (the `rating`/`audienceRating` pair with
-    /// their source images); `/library/metadata/{id}` adds the `Rating[]`
-    /// array, so IMDb and TMDB join Rotten Tomatoes on detail screens.
-    @JsonKey(fromJson: _mediaItemRatingsFromJson) List<MediaRatingSource>? ratings,
-    bool? isFavorite,
-    @JsonKey(fromJson: _mediaItemStringList) List<String>? genres,
-    @JsonKey(fromJson: _mediaItemStringList) List<String>? directors,
-    @JsonKey(fromJson: _mediaItemStringList) List<String>? writers,
-    @JsonKey(fromJson: _mediaItemStringList) List<String>? producers,
-    @JsonKey(fromJson: _mediaItemStringList) List<String>? countries,
-    @JsonKey(fromJson: _mediaItemStringList) List<String>? collections,
-    @JsonKey(fromJson: _mediaItemStringList) List<String>? labels,
-    @JsonKey(fromJson: _mediaItemStringList) List<String>? styles,
-    @JsonKey(fromJson: _mediaItemStringList) List<String>? moods,
-    @JsonKey(fromJson: _mediaItemRolesFromJson) List<MediaRole>? roles,
-
-    /// The item's versions, one per Plex `Media`. Null means the response
-    /// carried none, so fetch the item; a non-empty list is complete.
-    /// Version pickers, saved-version resolution and delete impact trust it
-    /// without a detail fetch. Plex inlines every `Media` on list rows.
-    @JsonKey(fromJson: _mediaItemVersionsFromJson) List<MediaVersion>? mediaVersions,
-    String? libraryId,
-    String? libraryTitle,
-    String? trailerKey,
-    @JsonKey(fromJson: flexibleInt) int? playlistItemId,
-    @JsonKey(fromJson: flexibleInt) int? playQueueItemId,
-
-    /// Plex extra classification (`subtype="trailer"` etc.) — read by the
-    /// detail screen's trailer picker via pattern destructuring.
-    String? subtype,
-    String? serverId,
-    String? serverName,
-
-    /// Relative folder key (`/library/sections/{id}/folder?parent=…`) for
-    /// [MediaKind.folder] rows — what [MediaServerClient.fetchFolderChildren]
-    /// tunes into. Stamped by the folder fetchers, null elsewhere.
-    String? backendFolderKey,
-    @JsonKey(fromJson: _mediaItemRawFromJson) Map<String, Object?>? raw,
-  }) = PlexMediaItem;
 
   /// Backend-tagged concrete subclass for items sourced from a MediaBrowser
   /// server — Jellyfin or Emby, discriminated by [JellyfinMediaItem.dialect].
@@ -287,7 +177,6 @@ sealed class MediaItem with _$MediaItem {
   }) = JellyfinMediaItem;
 
   MediaBackend get backend => switch (this) {
-    PlexMediaItem() => MediaBackend.plex,
     JellyfinMediaItem(:final dialect) => dialect.backend,
   };
 
@@ -296,7 +185,6 @@ sealed class MediaItem with _$MediaItem {
   /// readable instead of throwing before union dispatch.
   factory MediaItem.fromJson(Map<String, dynamic> json) {
     return switch (MediaBackend.fromString(json['backend'] as String?)) {
-      MediaBackend.plex => _$PlexMediaItemFromJson(json),
       MediaBackend.jellyfin => _$JellyfinMediaItemFromJson(json),
       MediaBackend.emby => _$JellyfinMediaItemFromJson(json).copyWith(dialect: MediaBrowserDialect.emby),
     };
@@ -304,7 +192,6 @@ sealed class MediaItem with _$MediaItem {
 
   Map<String, dynamic> toJson() {
     return switch (this) {
-      final PlexMediaItem item => {'backend': MediaBackend.plex.id, ..._$PlexMediaItemToJson(item)},
       final JellyfinMediaItem item => {'backend': item.dialect.backend.id, ..._$JellyfinMediaItemToJson(item)},
     };
   }
@@ -505,19 +392,8 @@ sealed class MediaItem with _$MediaItem {
   /// mirrors that convention from `Artists`).
   String? get trackArtistTitle => kind == MediaKind.track ? (originalTitle ?? albumArtistTitle) : null;
 
-  /// Plex-only edition label. Jellyfin returns null.
+  /// Edition label. Jellyfin exposes none.
   String? get editionTitle => null;
-
-  /// Plex marks unmatched home-video items ("Other Videos" libraries, agent
-  /// `tv.plex.agents.none`) as `type="movie"` with `subtype="clip"`. They keep
-  /// [MediaKind.movie] so movie-only actions (downloads, add-to, delete from
-  /// server, detail navigation) stay available, but they render like clips:
-  /// 16:9 cards showing the generated video-frame thumb instead of a cropped
-  /// 2:3 poster (#2036).
-  bool get _isPlexHomeVideo {
-    if (this case PlexMediaItem(subtype: 'clip', kind: MediaKind.movie)) return true;
-    return false;
-  }
 
   /// Returns the appropriate poster path based on episode poster mode.
   String? posterThumb({EpisodePosterMode mode = EpisodePosterMode.seriesPoster, bool mixedHubContext = false}) {
@@ -541,7 +417,7 @@ sealed class MediaItem with _$MediaItem {
 
     // Home videos and true clips identify by their generated 16:9 video-frame
     // thumb; the movie branches below would prefer art that rarely exists.
-    if (kind == MediaKind.clip || _isPlexHomeVideo) return thumbPath ?? artPath;
+    if (kind == MediaKind.clip) return thumbPath ?? artPath;
 
     if (mixedHubContext &&
         mode == EpisodePosterMode.episodeThumbnail &&
@@ -568,7 +444,7 @@ sealed class MediaItem with _$MediaItem {
 
   /// True when the item should render in 16:9.
   bool usesWideAspectRatio(EpisodePosterMode mode, {bool mixedHubContext = false}) {
-    if (kind == MediaKind.clip || _isPlexHomeVideo) return true;
+    if (kind == MediaKind.clip) return true;
     if (kind == MediaKind.episode && mode == EpisodePosterMode.episodeThumbnail) {
       return true;
     }

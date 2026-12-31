@@ -9,14 +9,12 @@ import 'package:plezy/database/app_database.dart';
 import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/media/media_backend.dart';
 import 'package:plezy/media/media_kind.dart';
-import 'package:plezy/media/ids.dart';
 import 'package:plezy/media/media_library.dart';
 import 'package:plezy/providers/hidden_libraries_provider.dart';
 import 'package:plezy/providers/libraries_provider.dart';
 import 'package:plezy/providers/multi_server_provider.dart';
 import 'package:plezy/theme/mono_theme.dart';
 import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/services/plex_api_cache.dart';
 import 'package:plezy/utils/platform_detector.dart';
 import 'package:plezy/widgets/library_management_sheet.dart';
 import 'package:plezy/widgets/overlay_sheet.dart';
@@ -29,7 +27,7 @@ import '../test_helpers/prefs.dart';
 
 const _qualifiedLibrary = MediaLibrary(
   id: 'shared-section',
-  backend: MediaBackend.plex,
+  backend: MediaBackend.jellyfin,
   title: 'Movies',
   kind: MediaKind.movie,
   serverId: 'server-a',
@@ -179,7 +177,6 @@ void main() {
     TvDetectionService.setForceTVSync(false);
     PlatformDetector.debugSetIsDesktopOSOverride(false);
     database = AppDatabase.forTesting(NativeDatabase.memory());
-    PlexApiCache.initialize(database);
   });
 
   tearDown(() {
@@ -228,7 +225,7 @@ void main() {
         for (var i = 0; i < 60; i++)
           MediaLibrary(
             id: 'section-$i',
-            backend: MediaBackend.plex,
+            backend: MediaBackend.jellyfin,
             title: 'Library $i',
             kind: MediaKind.movie,
             serverId: 'server-a',
@@ -263,7 +260,7 @@ void main() {
 
   test('reconcileLibraryOrder keeps the sheet order over the current libraries', () {
     MediaLibrary library(String id, {String title = ''}) =>
-        MediaLibrary(id: id, backend: MediaBackend.plex, title: title, kind: MediaKind.movie, serverId: 'server-a');
+        MediaLibrary(id: id, backend: MediaBackend.jellyfin, title: title, kind: MediaKind.movie, serverId: 'server-a');
 
     final reconciled = reconcileLibraryOrder(
       [library('b'), library('gone'), library('a')],
@@ -277,7 +274,7 @@ void main() {
   testWidgets('a reorder after libraries load mid-sheet keeps the new libraries', (tester) async {
     MediaLibrary library(String id) => MediaLibrary(
       id: id,
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       title: 'Library $id',
       kind: MediaKind.movie,
       serverId: 'server-a',
@@ -342,40 +339,6 @@ void main() {
     expect(optionsIn('User Movies'), findsNothing);
   });
 
-  for (final action in ['scan', 'empty_trash']) {
-    testWidgets('$action refuses an absent library owner while another Plex server is online', (tester) async {
-      final harness = _LibraryActionHarness(includeOwner: false);
-      addTearDown(harness.dispose);
-      await _pumpLibraryManagementLauncher(tester, multiServerProvider: harness.provider);
-
-      final label = action == 'scan' ? t.libraries.scanLibraryFiles : t.libraries.emptyTrash;
-      await _confirmLibraryAction(tester, label);
-
-      expect(harness.replacementRequests, isEmpty);
-      expect(find.textContaining(t.errors.noClientAvailable), findsOneWidget);
-    });
-
-    testWidgets('$action reaches only the exact library owner with the original section id', (tester) async {
-      final harness = _LibraryActionHarness(includeOwner: true);
-      addTearDown(harness.dispose);
-      await _pumpLibraryManagementLauncher(tester, multiServerProvider: harness.provider);
-
-      final label = action == 'scan' ? t.libraries.scanLibraryFiles : t.libraries.emptyTrash;
-      await _confirmLibraryAction(tester, label);
-
-      expect(harness.replacementRequests, isEmpty);
-      expect(harness.ownerRequests, hasLength(1));
-      final expectedPath = action == 'scan'
-          ? '/library/sections/shared-section/refresh'
-          : '/library/sections/shared-section/emptyTrash';
-      expect(harness.ownerRequests.single.url.path, expectedPath);
-      final successMessage = action == 'scan'
-          ? t.messages.libraryScanStarted(title: _qualifiedLibrary.title)
-          : t.libraries.trashEmptied(title: _qualifiedLibrary.title);
-      expect(find.text(successMessage), findsOneWidget);
-    });
-  }
-
   testWidgets('Jellyfin scan keeps metadata while refresh replaces it (issue #2702)', (tester) async {
     final requests = <http.Request>[];
     final client = testJellyfinClient(
@@ -409,38 +372,4 @@ void main() {
     expect(refreshes.first.url.queryParameters['Recursive'], 'true');
     expect(refreshes.first.url.queryParameters['replaceAllMetadata'], 'false');
   });
-}
-
-class _LibraryActionHarness {
-  final ownerRequests = <http.Request>[];
-  final replacementRequests = <http.Request>[];
-  late final MultiServerManager manager;
-  late final MultiServerProvider provider;
-
-  _LibraryActionHarness({required bool includeOwner}) {
-    final replacement = testPlexClient(
-      serverId: ServerId('server-b'),
-      handler: (request) async {
-        replacementRequests.add(request);
-        return http.Response('{}', 200, headers: const {'content-type': 'application/json'});
-      },
-    );
-    manager = MultiServerManager()..debugRegisterClientForTesting(replacement);
-    if (includeOwner) {
-      final owner = testPlexClient(
-        serverId: ServerId('server-a'),
-        handler: (request) async {
-          ownerRequests.add(request);
-          return http.Response('{}', 200, headers: const {'content-type': 'application/json'});
-        },
-      );
-      manager.debugRegisterClientForTesting(owner);
-    }
-    provider = testMultiServerProvider(manager);
-  }
-
-  void dispose() {
-    provider.dispose();
-    manager.dispose();
-  }
 }

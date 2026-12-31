@@ -19,7 +19,6 @@ import '../mpv/player/platform/player_android.dart';
 import '../mpv/player/player_native.dart';
 
 import '../services/scrub_preview_source.dart';
-import '../media/media_backend.dart';
 import '../media/media_display_criteria.dart';
 import '../media/media_server_user_profile.dart';
 import '../media/media_item.dart';
@@ -30,7 +29,6 @@ import '../media/live_tv_support.dart';
 import '../models/livetv_capture_buffer.dart';
 import '../models/livetv_channel.dart';
 import '../services/live_seek_accumulator.dart';
-import '../services/plex_client.dart';
 import '../services/jellyfin_client.dart';
 import '../services/remote_play/remote_play.dart';
 import '../services/remote_play/remote_screens.dart';
@@ -446,21 +444,6 @@ _PlaybackOpenTiming _playbackOpenTiming({
     mediaStart: resumePosition,
     timelineDuration: isTranscoding && durationMs != null ? Duration(milliseconds: durationMs) : null,
   );
-}
-
-/// Builds a [TrackPreferencePersister] that writes the per-episode stream
-/// selection out to [client], so the [TrackManager] doesn't have to import
-/// [PlexClient] itself. Reports the server's verdict: the PUT throws on a
-/// refusal and returns false when the server answered without storing.
-///
-/// Only the current episode's part is touched — we deliberately do NOT write
-/// the show-wide audio/subtitle language default (#1393): an in-player track
-/// change should not silently rewrite the whole series' Plex prefs. The
-/// explicit path for that lives in the metadata-edit UI.
-TrackPreferencePersister _plexTrackPersister(PlexClient client) {
-  return ({required int partId, required String trackType, required int streamID}) => trackType == 'audio'
-      ? client.selectStreams(partId, audioStreamID: streamID)
-      : client.selectStreams(partId, subtitleStreamID: streamID);
 }
 
 /// Builds a [TrackSelectionMemoryEnabler] for the MediaBrowser account
@@ -2313,16 +2296,9 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (!_ownsPlayerInitializationAttempt(generation, currentPlayer)) return;
       // Player streams are wired before open so broadcast first-frame events
       // cannot be dropped. Service init follows immediately after open.
-      // `_loadAdjacentEpisodes` depends on the play queue being in state
-      // (EpisodeNavigationService bails when !isQueueActive), so chain it
-      // after `_ensurePlayQueue`. Both stay fire-and-forget so HTTP latency
-      // is off the critical path; the user can't hit next/previous buttons
-      // until after first frame anyway.
-      unawaited(
-        _ensurePlayQueue().whenComplete(() {
-          if (_ownsPlayerInitializationAttempt(generation, currentPlayer)) _loadAdjacentEpisodes();
-        }),
-      );
+      // Fire-and-forget so HTTP latency is off the critical path; the user
+      // can't hit next/previous buttons until after first frame anyway.
+      unawaited(_loadAdjacentEpisodes());
       initPhase = 'initializing playback services';
       await _initializeServices();
       if (!_ownsPlayerInitializationAttempt(generation, currentPlayer)) return;

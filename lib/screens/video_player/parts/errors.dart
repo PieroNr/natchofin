@@ -285,24 +285,11 @@ extension _VideoPlayerErrorMethods on VideoPlayerScreenState {
     if (mounted) unawaited(_handleBackButton());
   }
 
-  /// The HTTP 500 modal. Where [offersServerLimitTranscode] allows, it also
-  /// offers to have the server transcode the item; picking that reopens the
-  /// item as a transcode instead of leaving the route.
+  /// The HTTP 500 modal: the server refused the file, so leave the route.
   Future<void> _showServerLimitDialog() async {
     if (!mounted) return;
-    final offerTranscode = offersServerLimitTranscode(
-      isLive: widget.isLive,
-      isPlexBacked: _currentMetadata.backend == MediaBackend.plex,
-      serverSupportsTranscoding: _serverSupportsTranscoding,
-      requestedPreset: _currentOpenRequest?.qualityPreset ?? _selectedQualityPreset,
-      fallbackAlreadyUsed: _serverLimitFallbackUsed,
-    );
-    final transcode = await showServerLimitDialog(context, offerTranscode: offerTranscode);
+    await showServerLimitDialog(context, offerTranscode: false);
     if (!mounted) return;
-    if (transcode && offerTranscode) {
-      await _reopenAsServerLimitTranscode();
-      return;
-    }
     unawaited(_handleBackButton());
   }
 

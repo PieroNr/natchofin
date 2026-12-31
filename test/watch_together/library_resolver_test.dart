@@ -45,7 +45,7 @@ class _Server implements MediaServerClient {
   final List<String> fetched = [];
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   Future<MediaItem?> fetchItem(String id) async {

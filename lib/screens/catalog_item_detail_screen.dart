@@ -1560,7 +1560,6 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     final item = _item;
     final theme = Theme.of(context);
     final onWatchlist = _isOnWatchlist;
-    final tmdbId = item.ids.tmdb;
     context.select<CatalogSourcesProvider, HolyArrsCatalogSource?>(
       (sources) => sources.connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull,
     );

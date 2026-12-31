@@ -5,11 +5,12 @@ import 'package:plezy/media/account_preferences.dart';
 import 'package:plezy/media/account_preferences_source.dart';
 import 'package:plezy/media/account_ref.dart';
 import 'package:plezy/media/media_backend.dart';
+import 'package:plezy/media/media_server_user_profile.dart';
 import 'package:plezy/models/jellyfin/jellyfin_account_preferences.dart';
 import 'package:plezy/services/account_preferences_repository.dart';
 
 void main() {
-  const ref = AccountRef.plex(accountConnectionId: 'parent', homeUserUuid: 'home');
+  const ref = AccountRef.mediaBrowser(backend: MediaBackend.jellyfin, connectionId: 'machine/parent');
   const oldPreferences = AccountPreferences(preferredAudioLanguage: 'jpn');
   const currentPreferences = AccountPreferences(preferredAudioLanguage: 'fra');
 
@@ -340,7 +341,15 @@ class _PendingSource extends AccountPreferencesSource {
   AccountPreferencesPatch? written;
 
   @override
-  AccountPreferencesCapabilities get capabilities => AccountPreferencesCapabilities.plex;
+  AccountPreferencesCapabilities get capabilities => const AccountPreferencesCapabilities(
+    supportedKeys: {
+      AccountPreferenceKey.preferredAudioLanguage,
+      AccountPreferenceKey.autoSelectAudio,
+      AccountPreferenceKey.preferredSubtitleLanguage,
+      AccountPreferenceKey.subtitleMode,
+    },
+    subtitleModes: {SubtitlePlaybackMode.defaultMode, SubtitlePlaybackMode.always, SubtitlePlaybackMode.none},
+  );
 
   @override
   Future<AccountPreferences> read() {

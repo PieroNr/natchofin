@@ -18,8 +18,6 @@ import '../services/account_preferences_repository.dart';
 import '../services/jellyfin_client.dart';
 import '../services/media_browser_account_preferences_source.dart';
 import '../services/multi_server_manager.dart';
-import '../services/plex_account_preferences_source.dart';
-import '../services/plex_auth_service.dart';
 import '../utils/app_logger.dart';
 
 /// Owns the Account preferences feature's app-lifetime state: which accounts
@@ -31,17 +29,8 @@ import '../utils/app_logger.dart';
 /// must not be torn out from under an in-flight request by a profile switch —
 /// instead the switch clears the cache here, so one user's preferences can
 /// never answer for another.
-///
-/// Plex preferences are read with the *active Home user's token* (minted via
-/// `/home/users/{uuid}/switch` and stored on the profile's
-/// [ProfileConnection] row). Falling back to the account-owner's token would
-/// silently return the *owner's* settings — wrong defaults for kid profiles,
-/// parental restrictions, etc. — so an unminted token yields no preferences
-/// until the binder writes it.
 class AccountPreferencesController extends ChangeNotifier with DisposableChangeNotifierMixin {
-  /// [_plexServiceFactory] is a test seam for the plex.tv transport;
-  /// production uses [PlexAuthService.create].
-  AccountPreferencesController({this._plexServiceFactory}) {
+  AccountPreferencesController() {
     repository = AccountPreferencesRepository(sourceFor: _sourceFor);
     // A write in the Account preferences screen must reach playback without
     // an app restart: the repository is the one cache, so a change to the
@@ -52,7 +41,6 @@ class AccountPreferencesController extends ChangeNotifier with DisposableChangeN
   }
 
   late final AccountPreferencesRepository repository;
-  final Future<PlexAuthService> Function()? _plexServiceFactory;
   late final StreamSubscription<AccountRef> _repositoryChanges;
 
   ConnectionRegistry? _connections;
@@ -209,9 +197,7 @@ class AccountPreferencesController extends ChangeNotifier with DisposableChangeN
     final id = active.activeId;
     if (id == _lastSeenActiveProfileId) {
       final profile = active.active;
-      if (_watchedProfile?.kind != profile?.kind ||
-          _watchedProfile?.parentConnectionId != profile?.parentConnectionId ||
-          _watchedProfile?.plexHomeUserUuid != profile?.plexHomeUserUuid) {
+      if (_watchedProfile?.kind != profile?.kind) {
         _resetScope();
       }
       _watchedProfile = profile;
@@ -339,7 +325,6 @@ class AccountPreferencesController extends ChangeNotifier with DisposableChangeN
   }
 
   static bool _sameCredentials(AccountPreferenceAccount a, AccountPreferenceAccount b) {
-    if (a.plexToken != b.plexToken) return false;
     final left = a.connection;
     final right = b.connection;
     if (left is JellyfinConnection && right is JellyfinConnection) {
@@ -405,8 +390,8 @@ class AccountPreferencesController extends ChangeNotifier with DisposableChangeN
   }
 
   /// Build a transport for [ref], or null when the account is currently
-  /// unreachable. Resolved per call: a Plex Home token is minted lazily by the
-  /// binder and a MediaBrowser client only exists once its server is online.
+  /// unreachable. Resolved per call: a MediaBrowser client only exists once its
+  /// server is online.
   Future<AccountPreferencesSource?> _sourceFor(AccountRef ref) async {
     final generation = _generation;
     AccountPreferenceAccount? selected;
@@ -433,10 +418,6 @@ class AccountPreferencesController extends ChangeNotifier with DisposableChangeN
           return null;
         }
         return MediaBrowserAccountPreferencesSource(client);
-      case MediaBackend.plex:
-        final token = selected.plexToken;
-        if (token == null || token.isEmpty) return null;
-        return PlexAccountPreferencesSource(authToken: token, serviceFactory: _plexServiceFactory);
     }
   }
 

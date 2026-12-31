@@ -9,8 +9,6 @@ import '../../connection/connection_registry.dart';
 import '../../focus/focusable_wrapper.dart';
 import '../../i18n/strings.g.dart';
 import '../../profiles/active_profile_binder.dart';
-import '../../profiles/plex_home_service.dart';
-import '../../profiles/plex_home_switch.dart';
 import '../../profiles/profile.dart';
 import '../../profiles/profile_activation.dart';
 import '../../profiles/profile_connection.dart';
@@ -34,11 +32,7 @@ import 'pin_entry_dialog.dart';
 /// For each candidate (sourceProfile, profileConnection):
 /// 1. If the source profile is PIN-protected (local kind), prompt for its
 ///    PIN and verify locally before revealing the borrow action.
-/// 2. For Plex sources: call `/home/users/{uuid}/switch` from the parent
-///    account token with the source's `userIdentifier` and (if the target
-///    Home user is `protected`) the Home PIN. The borrower gets its own
-///    fresh user-token.
-/// 3. For Jellyfin sources: copy the existing `userToken` (one user per
+/// 2. Copy the existing `userToken` (one user per
 ///    Jellyfin connection).
 class BorrowConnectionScreen extends StatefulWidget {
   final Profile targetProfile;
@@ -79,12 +73,6 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
     final pcRegistry = context.read<ProfileConnectionRegistry>();
     final connRegistry = context.read<ConnectionRegistry>();
     final profileRegistry = context.read<ProfileRegistry>();
-    final plexHome = context.read<PlexHomeService>();
-
-    // Cache-only: this picker reads `plexHome.current` immediately and must
-    // not start live refresh, which would reach the network from a screen the
-    // user can open while offline.
-    await plexHome.hydrate();
     final results = await Future.wait([
       pcRegistry.listAll(),
       connRegistry.list(),
@@ -96,22 +84,13 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
     final localProfiles = results[2] as List<Profile>;
     final storage = results[3] as StorageService;
     final connById = {for (final c in allConns) c.id: c};
-    final allProfiles = mergeLocalWithPlexHome(
-      locals: localProfiles,
-      plexHomeByConnectionId: plexHome.current,
-      connectionsById: connById,
-      storage: storage,
-    );
+    final allProfiles = mergeLocalProfiles(locals: localProfiles, storage: storage);
 
     // What does the target already have? Skip duplicates by connection id.
     final targetConnIds = allPcs
         .where((pc) => pc.profileId == widget.targetProfile.id)
         .map((pc) => pc.connectionId)
         .toSet();
-    // Plex Home profiles also implicitly own their parent Plex connection.
-    if (widget.targetProfile.parentConnectionId != null) {
-      targetConnIds.add(widget.targetProfile.parentConnectionId!);
-    }
 
     final out = <_BorrowCandidate>[];
     final seen = <String>{};
@@ -122,39 +101,7 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
     // points at; showing both is just clutter.
     String key(String connId, String userId) => '$connId/$userId';
 
-    // Pass 1: virtual Plex Home profiles (auto-surfaced from PlexHomeService)
-    // come first so they win as the canonical source for a given Home user.
-    // Their parent Plex connection isn't represented as a join row, so
-    // synthesize a ProfileConnection on the fly with userToken=null — the
-    // borrow flow re-mints the token via `/home/users/{uuid}/switch` from
-    // the parent account anyway, so the placeholder never gets persisted.
-    for (final source in allProfiles) {
-      if (source.id == widget.targetProfile.id) continue;
-      if (!source.isPlexHome) continue;
-      final parentId = source.parentConnectionId;
-      final homeUuid = source.plexHomeUserUuid;
-      if (parentId == null || homeUuid == null) continue;
-      if (targetConnIds.contains(parentId)) continue;
-      final conn = connById[parentId];
-      if (conn == null) continue;
-      if (!seen.add(key(conn.id, homeUuid))) continue;
-      out.add(
-        _BorrowCandidate(
-          source: source,
-          pc: ProfileConnection(
-            profileId: source.id,
-            connectionId: parentId,
-            userToken: null,
-            userIdentifier: homeUuid,
-          ),
-          connection: conn,
-        ),
-      );
-    }
-
-    // Pass 2: persisted ProfileConnection rows from any other profile
-    // (local profiles' own connections + already-borrowed rows on plex_home
-    // profiles). Skipped when (conn, user) already surfaced via pass 1.
+    // Persisted ProfileConnection rows from any other profile.
     for (final pc in allPcs) {
       if (pc.profileId == widget.targetProfile.id) continue;
       if (targetConnIds.contains(pc.connectionId)) continue;
@@ -250,8 +197,6 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
     try {
       if (!await _verifySourcePin(cand)) return;
       switch (cand.connection) {
-        case PlexAccountConnection():
-          await _borrowPlex(cand);
         case JellyfinConnection():
           await _borrowJellyfin(cand);
       }
@@ -272,16 +217,7 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
     }
   }
 
-  /// Verify the source profile's PIN if it has one. Locals check the local
-  /// hash; Plex Home sources doing a non-Plex borrow do a
-  /// `/home/users/{uuid}/switch` round-trip against the parent account so
-  /// Plex validates the PIN server-side (the minted token is discarded —
-  /// we only need the validation side effect).
-  ///
-  /// Plex-source borrows of a Plex Home profile pass through
-  /// `switchPlexHomeUserWithPin` in [_borrowPlex] anyway (it mints the
-  /// target's user-token), so re-validating here would prompt twice for
-  /// the same PIN. Skip in that case and let the inner call handle it.
+  /// Verify the source profile's PIN against its local hash if it has one.
   Future<bool> _verifySourcePin(_BorrowCandidate cand) async {
     if (!cand.source.isPinProtected) return true;
     if (cand.source.isLocal) {
@@ -294,54 +230,7 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
       }
       return true;
     }
-    // Plex Home source: defer to _borrowPlex's PIN prompt for Plex borrows.
-    if (cand.connection is PlexAccountConnection) return true;
-    // Other backends (Jellyfin) — validate via /switch and discard the token.
-    final parentId = cand.source.parentConnectionId;
-    final homeUuid = cand.source.plexHomeUserUuid;
-    if (parentId == null || homeUuid == null) return false;
-    // Built before the await: capturing the prompt needs a live element.
-    final promptForPin = dialogPinPrompt(context, cand.source.displayName);
-    final parent = await context.read<ConnectionRegistry>().getPlexAccount(parentId);
-    if (parent == null) {
-      if (mounted) showErrorSnackBar(context, t.profiles.sourceProfileMissingParentAccount);
-      return false;
-    }
-    final result = await mintPlexHomeUserToken(
-      account: parent,
-      homeUserUuid: homeUuid,
-      requiresPin: true,
-      promptForPin: promptForPin,
-      logLabel: cand.source.displayName,
-    );
-    if (!result.succeeded) {
-      if (result.status != PlexHomeSwitchStatus.cancelled && mounted) {
-        showErrorSnackBar(context, t.profiles.failedToVerifyPin);
-      }
-      return false;
-    }
     return true;
-  }
-
-  Future<void> _borrowPlex(_BorrowCandidate cand) async {
-    final pcRegistry = context.read<ProfileConnectionRegistry>();
-    final account = cand.connection as PlexAccountConnection;
-    final result = await mintPlexHomeUserToken(
-      account: account,
-      homeUserUuid: cand.pc.userIdentifier,
-      requiresPin: cand.source.plexProtected,
-      promptForPin: dialogPinPrompt(context, cand.source.displayName),
-      persistTo: pcRegistry,
-      persistProfileId: widget.targetProfile.id,
-      logLabel: cand.source.displayName,
-    );
-    if (!result.succeeded) {
-      if (result.status != PlexHomeSwitchStatus.cancelled && mounted) {
-        showErrorSnackBar(context, t.profiles.borrowFailed);
-      }
-      return;
-    }
-    _finishBorrow();
   }
 
   Future<void> _borrowJellyfin(_BorrowCandidate cand) async {
@@ -422,14 +311,6 @@ class _BorrowTile extends StatelessWidget {
                       ],
                     ],
                   ),
-                  if (candidate.connection is PlexAccountConnection)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        t.profiles.connectionAs(displayName: candidate.source.displayName),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ),
                 ],
               ),
             ),

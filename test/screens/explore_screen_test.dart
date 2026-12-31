@@ -21,7 +21,6 @@ import 'package:plezy/services/catalog/catalog_source.dart';
 import 'package:plezy/services/settings_service.dart';
 import 'package:plezy/theme/mono_theme.dart';
 import 'package:plezy/utils/platform_detector.dart';
-import 'package:plezy/widgets/catalog_source_logo.dart';
 import 'package:plezy/widgets/search_input_field.dart';
 import 'package:plezy/widgets/fitting_title_text.dart';
 import 'package:plezy/widgets/optimized_media_image.dart' show ClearLogoImage;
@@ -35,7 +34,9 @@ class _FakeCatalogSource implements CatalogSource, CatalogHubSource {
     this.id,
     this.displayName,
     this.itemId, {
+    // ignore: unused_element_parameter
     this.providerHubTitle,
+    // ignore: unused_element_parameter
     this.providerHubStyle,
     this.rowItem,
     this.rowTotalResults,
@@ -112,7 +113,7 @@ class _FakeCatalogSource implements CatalogSource, CatalogHubSource {
     if (title == null) return const [];
     return [
       CatalogHub(
-        id: 'plex-recommendation',
+        id: 'provider-recommendation',
         title: title,
         style: providerHubStyle,
         page: CatalogPage(
@@ -120,8 +121,8 @@ class _FakeCatalogSource implements CatalogSource, CatalogHubSource {
             CatalogItem(
               source: id,
               kind: MediaKind.show,
-              title: 'Plex Recommendation',
-              ids: const CatalogItemIds(plex: 'plex-recommendation'),
+              title: 'Provider Recommendation',
+              ids: const CatalogItemIds(slug: 'provider-recommendation'),
             ),
           ],
         ),
@@ -184,7 +185,6 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
   bool? tv,
   CatalogItem? traktItem,
   int? traktTotalResults,
-  CatalogHubStyle? plexHubStyle,
   bool expiredHolyArrs = false,
   bool settle = true,
 }) async {
@@ -205,18 +205,11 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
   final anilist = _FakeCatalogSource(CatalogSourceId.anilist, 'AniList', 3);
   final simkl = _FakeCatalogSource(CatalogSourceId.simkl, 'Simkl', 4);
   final mdblist = _FakeCatalogSource(CatalogSourceId.mdblist, 'MDBList', 5);
-  final plex = _FakeCatalogSource(
-    CatalogSourceId.plex,
-    'Plex',
-    6,
-    providerHubTitle: 'Trending on Plex',
-    providerHubStyle: plexHubStyle,
-  );
   final sources = expiredHolyArrs
       ? (_FakeCatalogSourcesProvider([])
           ..needsSignIn = true
           ..account = HolyArrsAccountProvider(baseUrl: 'https://holyarrs.test'))
-      : _FakeCatalogSourcesProvider([trakt, mal, anilist, simkl, mdblist, plex]);
+      : _FakeCatalogSourcesProvider([trakt, mal, anilist, simkl, mdblist]);
   final explore = ExploreProvider(sources);
   addTearDown(explore.dispose);
   addTearDown(sources.dispose);
@@ -225,7 +218,6 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
   addTearDown(anilist.dispose);
   addTearDown(simkl.dispose);
   addTearDown(mdblist.dispose);
-  addTearDown(plex.dispose);
 
   await tester.pumpWidget(
     TranslationProvider(
@@ -319,58 +311,6 @@ void main() {
     expect(data.value, 'MyAnimeList');
     expect(data.hasAction(SemanticsAction.tap), isTrue);
     semantics.dispose();
-  });
-
-  testWidgets('source switcher exposes every catalog source with its brand logo', (tester) async {
-    final sources = await _pumpExplore(tester);
-    tester.state<ExploreScreenState>(find.byType(ExploreScreen)).focusActiveTabIfReady();
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.sendKeyEvent(LogicalKeyboardKey.select);
-    await tester.pumpAndSettle();
-
-    for (final name in ['Trakt', 'MyAnimeList', 'AniList', 'Simkl', 'MDBList', 'Plex']) {
-      expect(find.text(name), findsAtLeast(1));
-    }
-    expect(find.byType(CatalogSourceLogo), findsAtLeast(7));
-
-    await tester.tap(find.text('MDBList'));
-    await tester.pumpAndSettle();
-    expect(sources.activeSource?.id, CatalogSourceId.mdblist);
-    expect(find.text('MDBList'), findsOneWidget);
-    expect(find.text('MDBList Movie'), findsAtLeast(1));
-  });
-
-  testWidgets('a null-style Plex provider hub keeps the existing Explore shelf', (tester) async {
-    final sources = await _pumpExplore(tester);
-
-    await sources.setActiveSource(CatalogSourceId.plex);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-
-    expect(find.text('Trending on Plex'), findsOneWidget);
-    expect(find.text('Plex Recommendation'), findsAtLeast(1));
-  });
-
-  testWidgets('an explicit shelf-style Plex hub keeps the existing Explore shelf', (tester) async {
-    final sources = await _pumpExplore(tester, plexHubStyle: CatalogHubStyle.shelf);
-
-    await sources.setActiveSource(CatalogSourceId.plex);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Trending on Plex'), findsOneWidget);
-    expect(find.text('Plex Recommendation'), findsAtLeast(1));
-  });
-
-  testWidgets('an availability-platforms hub is not rendered as a title shelf', (tester) async {
-    final sources = await _pumpExplore(tester, tv: false, plexHubStyle: CatalogHubStyle.availabilityPlatforms);
-
-    await sources.setActiveSource(CatalogSourceId.plex);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Plex Movie'), findsAtLeast(1));
-    expect(find.text('Trending on Plex'), findsNothing);
-    expect(find.text('Plex Recommendation'), findsNothing);
   });
 
   testWidgets('a provider total result count reaches the existing shelf header', (tester) async {

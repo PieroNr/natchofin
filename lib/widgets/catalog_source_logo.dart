@@ -8,7 +8,6 @@ import '../models/catalog/catalog_item.dart';
 /// services that do not participate in the Explore catalog and the trackers'
 /// scores on the ratings rows. The marks draw in `currentColor`.
 String catalogSourceLogoAsset(CatalogSourceId id) => switch (id) {
-  CatalogSourceId.plex => 'assets/plex_chevron.svg',
   CatalogSourceId.trakt => 'assets/trakt_circlemark.svg',
   CatalogSourceId.mal => 'assets/mal_mark.svg',
   CatalogSourceId.anilist => 'assets/anilist_mark.svg',

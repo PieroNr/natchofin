@@ -8,10 +8,8 @@ import '../../connection/connection.dart';
 import '../../connection/connection_registry.dart';
 import '../../i18n/strings.g.dart';
 import '../../mixins/controller_disposer_mixin.dart';
-import '../../models/plex/plex_home_user.dart';
 import '../../profiles/active_profile_binder.dart';
 import '../../profiles/active_profile_provider.dart';
-import '../../profiles/plex_home_service.dart';
 import '../../profiles/profile.dart';
 import '../../profiles/profile_avatar.dart';
 import '../../profiles/profile_connection.dart';
@@ -36,10 +34,6 @@ import 'profile_name_field.dart';
 
 /// Manage one [Profile] — rename, change PIN, list/add/remove
 /// connections, set the default connection.
-///
-/// Plex Home profiles can't be renamed (Plex owns the display name); their
-/// PIN lives on Plex too — both fields are read-only here. They can still
-/// pick up additional connections via the borrow flow.
 class ProfileDetailScreen extends StatefulWidget {
   final Profile profile;
 
@@ -165,8 +159,8 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
 
     await withEndedProfileSession(scope, endedOwner, () async {
       // Release downloads only for servers the profile actually loses — the
-      // same server can stay reachable through another connection (a second
-      // Plex account sharing the server, another Jellyfin user).
+      // same server can stay reachable through another connection (another
+      // Jellyfin user).
       final retainedServerIds = await _retainedServerIds(
         excludingConnectionId: conn.id,
         profileConnections: scope.profileConnections,
@@ -190,11 +184,8 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
   }
 
   /// Server ids the profile keeps after removing [excludingConnectionId]:
-  /// its other join rows plus, for Plex Home profiles, the implicit parent
-  /// account. Raw ids, matching the download keys this is differenced
-  /// against; `_serverIdsForProfile` in profile_connection_cleanup.dart is
-  /// ServerId-typed and ignores the parent, so the two are not the same
-  /// projection.
+  /// its other join rows. Raw ids, matching the download keys this is
+  /// differenced against.
   Future<Set<String>> _retainedServerIds({
     required String excludingConnectionId,
     required ProfileConnectionRegistry profileConnections,
@@ -207,11 +198,6 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
       if (row.connectionId == excludingConnectionId) continue;
       final other = byId[row.connectionId];
       if (other != null) retained.addAll(_serverIdsForConnection(other));
-    }
-    final parentId = _profile.isPlexHome ? _profile.parentConnectionId : null;
-    if (parentId != null && parentId != excludingConnectionId) {
-      final parent = byId[parentId];
-      if (parent != null) retained.addAll(_serverIdsForConnection(parent));
     }
     return retained;
   }
@@ -231,18 +217,8 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
   // ids and matched to download global keys, which carry the unparsed id.
   Set<String> _serverIdsForConnection(Connection conn) {
     return switch (conn) {
-      PlexAccountConnection(:final servers) => servers.map((s) => s.clientIdentifier).toSet(),
       JellyfinConnection(:final serverMachineId) => {serverMachineId},
     };
-  }
-
-  /// Sign out of this virtual profile's parent Plex account. The profile
-  /// ceases to exist with the account, so pop the detail screen — unless
-  /// the teardown already reset the stack to AuthScreen (unmounted here).
-  Future<void> _signOutParentAccount(Connection parentConn) async {
-    final signedOut = await confirmAndSignOutPlexAccount(context, accountConnectionId: parentConn.id);
-    if (!signedOut || !mounted) return;
-    Navigator.of(context).pop(true);
   }
 
   Future<void> _deleteProfile() async {
@@ -307,12 +283,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
               const SizedBox(height: 24),
               Text(t.profiles.pinProtectionLabel, style: theme.textTheme.labelLarge),
               const SizedBox(height: 8),
-              if (!isLocal)
-                Text(
-                  _profile.plexProtected ? t.profiles.pinManagedByPlex : t.profiles.noPinSetEditOnPlex,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                )
-              else if (_profile.pinHash == null)
+              if (_profile.pinHash == null)
                 FocusableButton(
                   focusNode: _setPinFocusNode,
                   useBackgroundFocus: true,
@@ -346,7 +317,6 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
                 profile: _profile,
                 onRemove: _removeConnection,
                 onEdit: _editConnection,
-                onSignOutParent: _signOutParentAccount,
               ),
               const SizedBox(height: 24),
               if (isLocal)
@@ -372,14 +342,8 @@ class _ConnectionsList extends StatefulWidget {
   final Profile profile;
   final Future<void> Function(ProfileConnection pc, Connection conn) onRemove;
   final Future<void> Function(Connection conn) onEdit;
-  final Future<void> Function(Connection conn) onSignOutParent;
 
-  const _ConnectionsList({
-    required this.profile,
-    required this.onRemove,
-    required this.onEdit,
-    required this.onSignOutParent,
-  });
+  const _ConnectionsList({required this.profile, required this.onRemove, required this.onEdit});
 
   @override
   State<_ConnectionsList> createState() => _ConnectionsListState();
@@ -390,17 +354,12 @@ class _ConnectionsListState extends State<_ConnectionsList> {
   // refetches on every parent rebuild (each keystroke in the name field),
   // flashing the spinner and hammering the DB.
   Stream<List<ProfileConnection>>? _pcsStream;
-  Stream<Map<String, List<PlexHomeUser>>>? _homeStream;
-  Map<String, List<PlexHomeUser>>? _homeInitial;
   Stream<List<Connection>>? _connectionsStream;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _pcsStream ??= context.read<ProfileConnectionRegistry>().watchForProfile(widget.profile.id);
-    final plexHome = context.read<PlexHomeService>();
-    _homeStream ??= plexHome.stream;
-    _homeInitial ??= plexHome.current;
     _connectionsStream ??= context.read<ConnectionRegistry>().watchConnections();
   }
 
@@ -420,24 +379,13 @@ class _ConnectionsListState extends State<_ConnectionsList> {
             child: Center(child: CircularProgressIndicator()),
           );
         }
-        return StreamBuilder<Map<String, List<PlexHomeUser>>>(
-          stream: _homeStream,
-          initialData: _homeInitial,
-          builder: (context, homeSnap) {
-            final homeCache = homeSnap.data ?? const <String, List<PlexHomeUser>>{};
-            return StreamBuilder<List<Connection>>(
+                    return StreamBuilder<List<Connection>>(
               stream: _connectionsStream,
               builder: (context, snap) {
                 final all = snap.data ?? const <Connection>[];
                 final byId = {for (final c in all) c.id: c};
-                // Plex Home profiles have an implicit parent connection that
-                // isn't in the join table — list it first so the user sees the
-                // full picture. The profile *is* a home user of that account,
-                // so the only removal is signing out of the whole account;
-                // it isn't shown for locals.
-                final parentConn = profile.isPlexHome ? byId[profile.parentConnectionId] : null;
                 final visiblePcs = visibleProfileConnections(profile, pcs);
-                if (visiblePcs.isEmpty && parentConn == null) {
+                if (visiblePcs.isEmpty) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
@@ -451,28 +399,12 @@ class _ConnectionsListState extends State<_ConnectionsList> {
                 return SettingsGroup(
                   margin: EdgeInsets.zero,
                   children: [
-                    if (parentConn != null)
-                      ListTile(
-                        leading: BackendBadge(backend: parentConn.backend, size: 24),
-                        title: Text(parentConn.displayLabel),
-                        subtitle: Text(t.profiles.plexHomeAccount),
-                        trailing: FocusablePopupMenuButton<String>(
-                          icon: const AppIcon(Symbols.more_vert_rounded),
-                          tooltip: t.profiles.manage,
-                          onSelected: (value) {
-                            if (value == 'sign_out') {
-                              unawaited(widget.onSignOutParent(parentConn));
-                            }
-                          },
-                          itemBuilder: (_) => [AppMenuItem(value: 'sign_out', label: t.profiles.signOut)],
-                        ),
-                      ),
                     for (final pc in visiblePcs)
                       if (byId[pc.connectionId] case final conn?)
                         ListTile(
                           leading: BackendBadge(backend: conn.backend, size: 24),
                           title: Text(conn.displayLabel),
-                          subtitle: _ConnectionSubtitle.build(conn: conn, pc: pc, homeCache: homeCache, theme: theme),
+                          subtitle: pc.isDefault ? Text(t.profiles.connectionDefault) : null,
                           trailing: FocusablePopupMenuButton<String>(
                             icon: const AppIcon(Symbols.more_vert_rounded),
                             tooltip: t.profiles.manage,
@@ -496,34 +428,7 @@ class _ConnectionsListState extends State<_ConnectionsList> {
                 );
               },
             );
-          },
-        );
       },
     );
-  }
-}
-
-/// Renders the "as {homeUser} · Default" sub-line under each connection
-/// row. The home-user lookup turns the bare account label (e.g. the
-/// owner's email) into something the user can match to the picker —
-/// otherwise borrowed-from-different-home connections look identical.
-class _ConnectionSubtitle {
-  static Widget? build({
-    required Connection conn,
-    required ProfileConnection pc,
-    required Map<String, List<PlexHomeUser>> homeCache,
-    required ThemeData theme,
-  }) {
-    final parts = <String>[];
-    if (conn is PlexAccountConnection) {
-      final users = homeCache[conn.id];
-      if (users != null) {
-        final user = users.where((u) => u.uuid == pc.userIdentifier).firstOrNull;
-        if (user != null) parts.add(t.profiles.connectionAs(displayName: user.displayName));
-      }
-    }
-    if (pc.isDefault) parts.add(t.profiles.connectionDefault);
-    if (parts.isEmpty) return null;
-    return Text(parts.join(' · '));
   }
 }

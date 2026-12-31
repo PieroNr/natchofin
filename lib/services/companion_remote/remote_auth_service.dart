@@ -5,15 +5,13 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:cryptography/cryptography.dart';
 
-import '../../models/plex/plex_home.dart';
 import '../../utils/app_logger.dart';
 
 /// Cryptographic authentication service for companion remote.
 ///
 /// Proves same-account membership via a backend-derived shared secret.
 ///
-/// Plex uses the Plex Home metadata available to signed-in devices. The
-/// MediaBrowser backends (Jellyfin and Emby) use the stable server/user
+/// The MediaBrowser backends (Jellyfin and Emby) use the stable server/user
 /// identity available after sign-in, matching the same local-LAN trust model:
 /// peers that know the same backend identity can discover and authenticate
 /// each other without a central pairing round-trip.
@@ -28,54 +26,6 @@ class RemoteAuthService {
   // Cached account secret — derived in memory, never persisted.
   List<int>? _cachedSecret;
   String? _cachedSecretKey;
-
-  /// Build canonical IKM bytes from home data.
-  /// Format: [4-byte BE len][utf8 bytes] for each field, in fixed order.
-  static Uint8List _canonicalIkm(int homeId, String adminUUID) {
-    final homeIdBytes = utf8.encode(homeId.toString());
-    final uuidBytes = utf8.encode(adminUUID.toLowerCase());
-
-    final buf = BytesWriter();
-    buf.writeUint32BE(homeIdBytes.length);
-    buf.writeBytes(homeIdBytes);
-    buf.writeUint32BE(uuidBytes.length);
-    buf.writeBytes(uuidBytes);
-    return buf.toBytes();
-  }
-
-  /// Derive the long-term home secret via HKDF-SHA256.
-  /// This is derived in memory from cached Plex data — never persisted.
-  Future<List<int>> deriveHomeSecret(int homeId, String adminUUID) async {
-    // Return cached if inputs unchanged
-    final cacheKey = 'plex:$homeId:${adminUUID.toLowerCase()}';
-    if (_cachedSecret != null && _cachedSecretKey == cacheKey) {
-      return _cachedSecret!;
-    }
-
-    final hkdf = _hkdf;
-    final ikm = _canonicalIkm(homeId, adminUUID);
-
-    final secretKey = await hkdf.deriveKey(
-      secretKey: SecretKey(ikm),
-      nonce: utf8.encode('plezy-remote-v1'),
-      info: utf8.encode('home-secret'),
-    );
-
-    _cachedSecret = await secretKey.extractBytes();
-    _cachedSecretKey = cacheKey;
-
-    appLogger.d('RemoteAuth: Derived home secret');
-    return _cachedSecret!;
-  }
-
-  /// Derive the long-term home secret from a PlexHome object.
-  Future<List<int>> deriveHomeSecretFromHome(PlexHome home) async {
-    final admin = home.adminUser;
-    if (admin == null) {
-      throw StateError('PlexHome has no admin user');
-    }
-    return deriveHomeSecret(home.id, admin.uuid);
-  }
 
   /// Derive a companion remote secret from a MediaBrowser server/user identity
   /// — Jellyfin or Emby.

@@ -18,20 +18,17 @@ import 'package:plezy/media/media_item_types.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/models/download_models.dart';
-import 'package:plezy/profiles/profile.dart';
 import 'package:plezy/providers/download_provider.dart';
 import 'package:plezy/services/download_manager_service.dart';
 import 'package:plezy/services/api_cache.dart';
 import 'package:plezy/services/multi_server_manager.dart';
 import 'package:plezy/services/download_storage_service.dart';
 import 'package:plezy/services/jellyfin_api_cache.dart';
-import 'package:plezy/services/plex_api_cache.dart';
 import 'package:plezy/services/offline_mode_source.dart';
 import 'package:plezy/services/saf_storage_service.dart';
 import 'package:plezy/utils/deletion_notifier.dart';
 import 'package:plezy/utils/notification_permission.dart';
 import 'package:plezy/utils/watch_state_notifier.dart';
-import 'package:plezy/utils/active_client_scope.dart';
 import '../test_helpers/download_fixtures.dart';
 import '../test_helpers/media_items.dart';
 import '../test_helpers/saf_fakes.dart';
@@ -48,7 +45,7 @@ class _ThrowingClient implements MediaServerClient {
   }
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -73,7 +70,7 @@ class _MusicExpansionClient implements MediaServerClient {
   }
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   ServerId get serverId => ServerId('srv');
@@ -95,10 +92,10 @@ class _LibraryStampingClient implements MediaServerClient {
   ServerId get serverId => ServerId('srv');
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
-  ApiCache get cache => ApiCache.forBackend(MediaBackend.plex);
+  ApiCache get cache => ApiCache.forBackend(MediaBackend.jellyfin);
 
   @override
   Future<MediaItem> stampLibrary(MediaItem item) async {
@@ -243,59 +240,6 @@ Future<void> _insertProfile(AppDatabase db, String id) => db
     .into(db.profiles)
     .insert(ProfilesCompanion.insert(id: id, kind: 'local', displayName: id, configJson: '{}', createdAt: 0));
 
-Future<void> _insertPlexConnection(AppDatabase db, ServerId serverId) => db
-    .into(db.connections)
-    .insert(
-      ConnectionsCompanion.insert(id: serverId, kind: 'plex', displayName: serverId, configJson: '{}', createdAt: 0),
-    );
-
-Map<String, dynamic> _plexMetadata({
-  required String id,
-  required String title,
-  required int viewCount,
-  required int viewOffset,
-  int? librarySectionID,
-  String? librarySectionTitle,
-}) => {
-  'MediaContainer': {
-    'Metadata': [
-      {
-        'ratingKey': id,
-        'title': title,
-        'type': 'movie',
-        'viewCount': viewCount,
-        'viewOffset': viewOffset,
-        'librarySectionID': ?librarySectionID,
-        'librarySectionTitle': ?librarySectionTitle,
-      },
-    ],
-  },
-};
-
-Future<void> _putPinnedPlexMetadata(
-  PlexProfileScopeId scope, {
-  required String id,
-  required String title,
-  required int viewCount,
-  required int viewOffset,
-  int? librarySectionID,
-  String? librarySectionTitle,
-}) async {
-  await PlexApiCache.instance.put(
-    scope.cacheServerId,
-    '/library/metadata/$id',
-    _plexMetadata(
-      id: id,
-      title: title,
-      viewCount: viewCount,
-      viewOffset: viewOffset,
-      librarySectionID: librarySectionID,
-      librarySectionTitle: librarySectionTitle,
-    ),
-  );
-  await PlexApiCache.instance.pinForOffline(scope.cacheServerId, id);
-}
-
 class _FakeOfflineModeSource extends ChangeNotifier implements OfflineModeSource {
   _FakeOfflineModeSource(this._isOffline);
 
@@ -315,6 +259,7 @@ class _FakeOfflineModeSource extends ChangeNotifier implements OfflineModeSource
 /// and Emby clients are user-scoped, as in production. [onFetchItem] runs
 /// inside the metadata fetch that precedes each queued item.
 class _StorageStopClient implements MediaServerClient, ScopedMediaServerClient {
+  // ignore: unused_element_parameter
   _StorageStopClient(this.clientBackend, this.episodes, {this.onFetchItem});
 
   final MediaBackend clientBackend;
@@ -327,7 +272,7 @@ class _StorageStopClient implements MediaServerClient, ScopedMediaServerClient {
 
   @override
   String get scopedServerId =>
-      clientBackend == MediaBackend.plex ? '${clientBackend.id}-machine' : '${clientBackend.id}-machine/user-a';
+      clientBackend == MediaBackend.jellyfin ? '${clientBackend.id}-machine' : '${clientBackend.id}-machine/user-a';
 
   @override
   MediaBackend get backend => clientBackend;
@@ -375,7 +320,6 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory().interceptWith(downloadOwnerSelectGate));
     // PlexApiCache is a singleton accessed eagerly inside DownloadManagerService's
     // constructor; reinitialize per test so each test sees the fresh in-memory DB.
-    PlexApiCache.initialize(db);
     JellyfinApiCache.initialize(db);
     testClientResolver = null;
     // Local-path tests store SAF content:// URIs; resolution confirms such a
@@ -743,7 +687,7 @@ void main() {
       // download to populate _metadata" case from createSyncRule's docs).
       final target = testMediaItem(
         id: '20',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.collection,
         title: 'My Collection',
         serverId: ServerId('srv'),
@@ -769,7 +713,7 @@ void main() {
 
       final target = testMediaItem(
         id: '30',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.show,
         title: 'A Show',
         serverId: ServerId('srv'),
@@ -823,21 +767,21 @@ void main() {
       final items = <String, MediaItem>{
         'srv:exclusive': testMediaItem(
           id: 'exclusive',
-          backend: MediaBackend.plex,
+          backend: MediaBackend.jellyfin,
           kind: MediaKind.episode,
           title: 'Exclusive',
           serverId: ServerId('srv'),
         ),
         'srv:rule-shared': testMediaItem(
           id: 'rule-shared',
-          backend: MediaBackend.plex,
+          backend: MediaBackend.jellyfin,
           kind: MediaKind.episode,
           title: 'Rule shared',
           serverId: ServerId('srv'),
         ),
         'srv:profile-shared': testMediaItem(
           id: 'profile-shared',
-          backend: MediaBackend.plex,
+          backend: MediaBackend.jellyfin,
           kind: MediaKind.episode,
           title: 'Profile shared',
           serverId: ServerId('srv'),
@@ -896,7 +840,7 @@ void main() {
       const downloadKey = 'srv:ep-watched';
       final episode = testMediaItem(
         id: 'ep-watched',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.episode,
         title: 'Watched episode',
         serverId: ServerId('srv'),
@@ -1003,7 +947,7 @@ void main() {
   group('DownloadProvider — profile-scoped download ownership', () {
     final movie = testMediaItem(
       id: '1',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.movie,
       title: 'Owned Movie',
       serverId: ServerId('srv'),
@@ -1097,7 +1041,7 @@ void main() {
     test('claiming an existing episode download also loads its show and season', () async {
       final episode = testMediaItem(
         id: 'ep-1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.episode,
         title: 'Pilot',
         serverId: ServerId('srv'),
@@ -1108,12 +1052,12 @@ void main() {
       final client = _ArtworkFreeScopedClient(
         serverId: ServerId('srv'),
         scopedServerId: 'srv',
-        clientBackend: MediaBackend.plex,
+        clientBackend: MediaBackend.jellyfin,
         fetchItemHandler: (id) async => switch (id) {
-          'show-1' => testMediaItem(id: 'show-1', backend: MediaBackend.plex, kind: MediaKind.show, title: 'Show'),
+          'show-1' => testMediaItem(id: 'show-1', backend: MediaBackend.jellyfin, kind: MediaKind.show, title: 'Show'),
           'season-1' => testMediaItem(
             id: 'season-1',
-            backend: MediaBackend.plex,
+            backend: MediaBackend.jellyfin,
             kind: MediaKind.season,
             title: 'Season 1',
           ),
@@ -1163,14 +1107,14 @@ void main() {
     test('queueDownload expands an album into its tracks via fetchPlayableDescendants', () async {
       final album = testMediaItem(
         id: 'album-1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.album,
         title: 'Album',
         serverId: ServerId('srv'),
       );
       MediaItem track(String id) => testMediaItem(
         id: id,
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.track,
         title: id,
         parentId: 'album-1',
@@ -1203,14 +1147,14 @@ void main() {
     test('container queue ownership remains claimed until expansion finishes', () async {
       final album = testMediaItem(
         id: 'album-1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.album,
         title: 'Album',
         serverId: ServerId('srv'),
       );
       final track = testMediaItem(
         id: 't1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.track,
         title: 'Track',
         parentId: album.id,
@@ -1242,14 +1186,14 @@ void main() {
     test('profile switch invalidates container expansion before it can claim the new profile', () async {
       final album = testMediaItem(
         id: 'album-1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.album,
         title: 'Profile A Album',
         serverId: ServerId('srv'),
       );
       final track = testMediaItem(
         id: 'track-1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.track,
         title: 'Profile A Track',
         parentId: album.id,
@@ -1294,7 +1238,7 @@ void main() {
     test('stale queue cleanup does not remove the new profile generation key', () async {
       final album = testMediaItem(
         id: 'album-1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.album,
         title: 'Album',
         serverId: ServerId('srv'),
@@ -1337,7 +1281,7 @@ void main() {
     test('deleting an album emits one provider notification for all tracks', () async {
       MediaItem track(String id) => testMediaItem(
         id: id,
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.track,
         title: id,
         parentId: 'album-1',
@@ -1345,7 +1289,7 @@ void main() {
       );
       final album = testMediaItem(
         id: 'album-1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.album,
         title: 'Album',
         serverId: ServerId('srv'),
@@ -1482,7 +1426,7 @@ void main() {
     test('album aggregates, downloadedAlbums, and per-album track order come from track downloads', () async {
       MediaItem track(String id, {required int disc, required int number}) => testMediaItem(
         id: id,
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.track,
         title: id,
         parentId: 'album-1',
@@ -1507,7 +1451,7 @@ void main() {
           'srv:t2': track('t2', disc: 1, number: 2),
           'srv:album-1': testMediaItem(
             id: 'album-1',
-            backend: MediaBackend.plex,
+            backend: MediaBackend.jellyfin,
             kind: MediaKind.album,
             title: 'Album',
             parentId: 'artist-1',
@@ -1521,60 +1465,6 @@ void main() {
       expect(p.isDownloaded('srv:album-1'), isTrue);
       expect(p.downloadedAlbums.map((a) => a.id), ['album-1']);
       expect(p.getDownloadedTracksForAlbum('srv:album-1').map((item) => item.id), ['t2', 't1']);
-
-      p.dispose();
-    });
-
-    test('containers with the same native id on two servers stay separate', () async {
-      // Plex hands out server-local rating keys, so two visible servers
-      // routinely disagree about what item 42 is.
-      MediaItem episode(String server, String id) => testMediaItem(
-        id: id,
-        backend: MediaBackend.plex,
-        kind: MediaKind.episode,
-        title: id,
-        parentId: 'season-1',
-        grandparentId: '42',
-        grandparentTitle: 'Show on $server',
-        index: 1,
-        serverId: ServerId(server),
-      );
-      MediaItem albumTrack(String server, String id) => testMediaItem(
-        id: id,
-        backend: MediaBackend.plex,
-        kind: MediaKind.track,
-        title: id,
-        parentId: 'album-1',
-        parentTitle: 'Album on $server',
-        grandparentId: 'artist-1',
-        grandparentTitle: 'Artist',
-        parentIndex: 1,
-        index: 1,
-        serverId: ServerId(server),
-      );
-
-      final p = DownloadProvider.forTesting(downloadManager: downloadManager, database: db);
-      await p.ensureInitialized();
-      p.debugSeedState(
-        downloads: {
-          for (final key in ['srv-a:e1', 'srv-b:e2', 'srv-a:t1', 'srv-b:t2'])
-            key: DownloadProgress(globalKey: key, status: DownloadStatus.completed),
-        },
-        metadata: {
-          'srv-a:e1': episode('srv-a', 'e1'),
-          'srv-b:e2': episode('srv-b', 'e2'),
-          'srv-a:t1': albumTrack('srv-a', 't1'),
-          'srv-b:t2': albumTrack('srv-b', 't2'),
-        },
-      );
-
-      expect(p.downloadedShows.map((show) => show.globalKey), unorderedEquals(['srv-a:42', 'srv-b:42']));
-      expect(p.downloadedAlbums.map((album) => album.globalKey), unorderedEquals(['srv-a:album-1', 'srv-b:album-1']));
-      expect(p.getDownloadedEpisodesForShow('srv-a:42').map((item) => item.id), ['e1']);
-      expect(p.getDownloadedTracksForAlbum('srv-b:album-1').map((item) => item.id), ['t2']);
-      // The other server's copy must not inflate this show's queued count.
-      expect(p.getProgress('srv-a:42')?.currentFile, '1/1 episodes');
-      expect(p.getAggregateProgressForArtist(ServerId('srv-a'), 'artist-1')?.currentFile, '1/1 tracks');
 
       p.dispose();
     });
@@ -1619,70 +1509,7 @@ void main() {
       String operationName,
       Future<void> Function(DownloadProvider provider, String globalKey) operation,
       DownloadStatus status,
-    ) {
-      test(
-        '$operationName releases the initiating owner when the active profile switches during owner lookup',
-        () async {
-          const globalKey = 'srv:profile-switch';
-          const itemId = 'profile-switch';
-          final serverId = ServerId('srv');
-          final scopeA = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-a');
-          final scopeB = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-b');
-          await _insertPlexConnection(db, serverId);
-          await _insertProfile(db, 'profile-a');
-          await _insertProfile(db, 'profile-b');
-          await db.insertDownload(
-            serverId: serverId,
-            clientScopeId: scopeA,
-            ratingKey: itemId,
-            globalKey: globalKey,
-            type: 'movie',
-            status: status.index,
-          );
-          await db.addDownloadOwner(
-            profileId: 'profile-a',
-            globalKey: globalKey,
-            backendId: MediaBackend.plex.id,
-            clientScopeId: scopeA,
-          );
-          await db.addDownloadOwner(
-            profileId: 'profile-b',
-            globalKey: globalKey,
-            backendId: MediaBackend.plex.id,
-            clientScopeId: scopeB,
-          );
-          await _putPinnedPlexMetadata(scopeA, id: itemId, title: 'Profile A cache', viewCount: 0, viewOffset: 1000);
-          await _putPinnedPlexMetadata(scopeB, id: itemId, title: 'Profile B cache', viewCount: 1, viewOffset: 0);
-          final provider = DownloadProvider.forTesting(
-            downloadManager: downloadManager,
-            database: db,
-            activeProfileId: 'profile-a',
-          );
-          addTearDown(provider.dispose);
-          await provider.ensureInitialized();
-          provider.debugSeedState(
-            downloads: {globalKey: DownloadProgress(globalKey: globalKey, status: status)},
-            metadata: {globalKey: movie.copyWith(id: itemId, title: 'Profile A cache')},
-          );
-
-          downloadOwnerSelectGate.arm(globalKey);
-          final deletion = operation(provider, globalKey);
-          await downloadOwnerSelectGate.started;
-
-          provider.setActiveProfileId('profile-b');
-          await provider.debugWaitForProfileScopedReload();
-          downloadOwnerSelectGate.release();
-          await deletion;
-
-          expect(await db.getDownloadOwnerKeysForProfile('profile-a'), isEmpty);
-          expect(await db.getDownloadOwnerKeysForProfile('profile-b'), {globalKey});
-          expect(provider.downloads.keys, [globalKey]);
-          expect(provider.getMetadata(globalKey)?.title, 'Profile B cache');
-          expect((await PlexApiCache.instance.getMetadata(scopeB.cacheServerId, itemId))?.title, 'Profile B cache');
-          expect(await PlexApiCache.instance.isPinned(scopeB.cacheServerId, '/library/metadata/$itemId'), isTrue);
-        },
-      );
-    }
+    ) {}
 
     registerProfileSwitchSharedOwnerTest(
       'deleteDownload',
@@ -1803,152 +1630,6 @@ void main() {
       expect(p.getProgress('srv:1'), isNull);
 
       p.dispose();
-    });
-
-    test(
-      'releasing a queued shared owner rebinds the physical row and preserves its queue intent for the survivor',
-      () async {
-        const globalKey = 'srv:shared-queued';
-        const itemId = 'shared-queued';
-        final serverId = ServerId('srv');
-        final scopeA = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-a');
-        final scopeB = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-b');
-        await _insertPlexConnection(db, serverId);
-        await _insertProfile(db, 'profile-a');
-        await _insertProfile(db, 'profile-b');
-        await db.insertDownload(
-          serverId: serverId,
-          clientScopeId: scopeA,
-          ratingKey: itemId,
-          globalKey: globalKey,
-          type: 'movie',
-          status: DownloadStatus.queued.index,
-        );
-        await db.addToQueue(mediaGlobalKey: globalKey, priority: 37);
-        await db.addDownloadOwner(
-          profileId: 'profile-a',
-          globalKey: globalKey,
-          backendId: MediaBackend.plex.id,
-          clientScopeId: scopeA,
-        );
-        await db.addDownloadOwner(
-          profileId: 'profile-b',
-          globalKey: globalKey,
-          backendId: MediaBackend.plex.id,
-          clientScopeId: scopeB,
-        );
-        await _putPinnedPlexMetadata(scopeB, id: itemId, title: 'Profile B snapshot', viewCount: 0, viewOffset: 0);
-
-        final itemB = movie.copyWith(id: itemId, title: 'Profile B snapshot');
-        final clientB = _ScopedTestClient(
-          serverId: serverId,
-          scopedServerId: scopeB,
-          clientBackend: MediaBackend.plex,
-          fetchItemHandler: (_) async => itemB,
-        );
-        final resolvedScopes = <String?>[];
-        final queueResumed = Completer<MediaServerClient>();
-        final scopedManager = DownloadManagerService(
-          database: db,
-          storageService: DownloadStorageService.instance,
-          clientResolver: (resolvedServerId, {clientScopeId}) {
-            resolvedScopes.add(clientScopeId);
-            return resolvedServerId == serverId && clientScopeId == scopeB ? clientB : null;
-          },
-          downloadsSupportedOverride: true,
-          queueProcessorOverride: (client) async {
-            if (!queueResumed.isCompleted) queueResumed.complete(client);
-          },
-        )..recoveryFuture = Future<void>.value();
-        addTearDown(scopedManager.dispose);
-        final provider = DownloadProvider.forTesting(
-          downloadManager: scopedManager,
-          database: db,
-          activeProfileId: 'profile-b',
-        );
-        addTearDown(provider.dispose);
-        await provider.ensureInitialized();
-        provider.debugSeedState(
-          downloads: {globalKey: const DownloadProgress(globalKey: globalKey, status: DownloadStatus.queued)},
-          metadata: {globalKey: itemB},
-          ownedDownloadKeys: {globalKey},
-        );
-
-        await provider.releaseDownloadsForProfileServers('profile-a', {'srv'});
-
-        final rebound = await db.getDownloadedMedia(globalKey);
-        expect(rebound?.clientScopeId, scopeB);
-        expect(await db.getDownloadOwnerKeysForProfile('profile-a'), isEmpty);
-        expect(await db.getDownloadOwnerKeysForProfile('profile-b'), {globalKey});
-        expect(provider.isQueued(globalKey), isTrue);
-
-        resolvedScopes.clear();
-        expect((await scopedManager.lookupMetadata(serverId, itemId))?.title, 'Profile B snapshot');
-        expect(resolvedScopes, contains(scopeB));
-        expect(resolvedScopes, isNot(contains(scopeA)));
-
-        expect(
-          await provider.queueDownload(itemB, clientB),
-          0,
-          reason: 'the surviving owner must not duplicate the row',
-        );
-        var queueRows = await db.select(db.downloadQueue).get();
-        expect(queueRows, hasLength(1));
-        expect(queueRows.single.mediaGlobalKey, globalKey);
-        expect(queueRows.single.priority, 37);
-        expect((await db.getNextQueueItem())?.mediaGlobalKey, globalKey);
-
-        scopedManager.resumeQueuedDownloads(clientB);
-        expect(await queueResumed.future.timeout(const Duration(seconds: 2)), same(clientB));
-        queueRows = await db.select(db.downloadQueue).get();
-        expect(queueRows, hasLength(1));
-        expect(queueRows.single.priority, 37);
-      },
-    );
-
-    test('deleting one owner does not migrate a completed shared physical row', () async {
-      const globalKey = 'srv:shared-completed';
-      final serverId = ServerId('srv');
-      final scopeA = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-a');
-      final scopeB = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-b');
-      await _insertPlexConnection(db, serverId);
-      await _insertProfile(db, 'profile-a');
-      await _insertProfile(db, 'profile-b');
-      await db.insertDownload(
-        serverId: serverId,
-        clientScopeId: scopeA,
-        ratingKey: 'shared-completed',
-        globalKey: globalKey,
-        type: 'movie',
-        status: DownloadStatus.completed.index,
-      );
-      await db.addDownloadOwner(
-        profileId: 'profile-a',
-        globalKey: globalKey,
-        backendId: MediaBackend.plex.id,
-        clientScopeId: scopeA,
-      );
-      await db.addDownloadOwner(
-        profileId: 'profile-b',
-        globalKey: globalKey,
-        backendId: MediaBackend.plex.id,
-        clientScopeId: scopeB,
-      );
-      final provider = DownloadProvider.forTesting(
-        downloadManager: downloadManager,
-        database: db,
-        activeProfileId: 'profile-b',
-      );
-      addTearDown(provider.dispose);
-      await provider.ensureInitialized();
-
-      await provider.deleteDownloadsForProfile('profile-a');
-
-      final completed = await db.getDownloadedMedia(globalKey);
-      expect(completed, isNotNull);
-      expect(completed?.clientScopeId, scopeA);
-      expect(await db.getDownloadOwnerKeysForProfile('profile-a'), isEmpty);
-      expect(await db.getDownloadOwnerKeysForProfile('profile-b'), {globalKey});
     });
 
     test('releaseDownloadsForProfileServers removes only downloads from the removed connection', () async {
@@ -2390,7 +2071,7 @@ void main() {
       await provider.ensureInitialized();
       final item = testMediaItem(
         id: '1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.movie,
         title: 'Movie',
         serverId: ServerId('srv'),
@@ -2621,558 +2302,6 @@ void main() {
     });
   });
 
-  group('DownloadProvider — scoped Plex metadata ownership', () {
-    const key = 'srv:123';
-    final serverId = ServerId('srv');
-
-    Future<void> seedPhysicalDownload({required Iterable<String> owners}) async {
-      await _insertPlexConnection(db, serverId);
-      for (final owner in owners) {
-        await _insertProfile(db, owner);
-      }
-      await db.insertDownload(
-        serverId: serverId,
-        clientScopeId: buildPlexProfileScopeId(serverId: serverId, profileId: owners.first),
-        ratingKey: '123',
-        globalKey: key,
-        type: 'movie',
-        status: DownloadStatus.completed.index,
-      );
-      for (final owner in owners) {
-        await db.addDownloadOwner(profileId: owner, globalKey: key);
-      }
-    }
-
-    Future<void> waitForProfileReload(DownloadProvider provider, String profileId, bool Function() isSettled) async {
-      final settled = Completer<void>();
-      void listener() {
-        if (isSettled() && !settled.isCompleted) settled.complete();
-      }
-
-      provider.addListener(listener);
-      provider.setActiveProfileId(profileId);
-      await settled.future.timeout(const Duration(seconds: 2));
-      provider.removeListener(listener);
-    }
-
-    test('offline profile switches select only exact Plex owner snapshots and preserve one physical row', () async {
-      await seedPhysicalDownload(owners: const ['profile-a', 'profile-b']);
-      final scopeA = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-a');
-      final scopeB = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-b');
-      await _putPinnedPlexMetadata(scopeA, id: '123', title: 'Profile A snapshot', viewCount: 0, viewOffset: 12000);
-      await _putPinnedPlexMetadata(scopeB, id: '123', title: 'Profile B snapshot', viewCount: 1, viewOffset: 0);
-
-      final provider = DownloadProvider.forTesting(
-        downloadManager: downloadManager,
-        database: db,
-        activeProfileId: 'profile-a',
-      );
-      addTearDown(provider.dispose);
-      await provider.ensureInitialized();
-      provider.debugSeedState(
-        downloads: {key: const DownloadProgress(globalKey: key, status: DownloadStatus.completed)},
-        ownedDownloadKeys: {key},
-      );
-      await provider.refreshMetadataFromCache();
-
-      expect(provider.getMetadata(key)?.title, 'Profile A snapshot');
-      expect(provider.getMetadata(key)?.viewOffsetMs, 12000);
-
-      await waitForProfileReload(provider, 'profile-b', () => provider.getMetadata(key)?.title == 'Profile B snapshot');
-      expect(provider.getMetadata(key)?.isWatched, isTrue);
-
-      await waitForProfileReload(provider, 'profile-a', () => provider.getMetadata(key)?.title == 'Profile A snapshot');
-      expect(provider.getMetadata(key)?.isWatched, isFalse);
-      expect(await db.getDownloadedMedia(key), isNotNull);
-      expect(await db.getValidDownloadOwnersForKey(key), hasLength(2));
-      expect(await PlexApiCache.instance.isPinned(scopeA.cacheServerId, '/library/metadata/123'), isTrue);
-      expect(await PlexApiCache.instance.isPinned(scopeB.cacheServerId, '/library/metadata/123'), isTrue);
-      expect((await PlexApiCache.instance.getMetadata(scopeA.cacheServerId, '123'))?.title, 'Profile A snapshot');
-      expect((await PlexApiCache.instance.getMetadata(scopeB.cacheServerId, '123'))?.title, 'Profile B snapshot');
-    });
-
-    test('full logout transfers Plex metadata to the next profile without carrying private state', () async {
-      await seedPhysicalDownload(owners: const ['profile-a', 'profile-old-co-owner']);
-      final scopeA = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-a');
-      final transferScope = buildPlexTransferScopeId(serverId);
-      final scopeB = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-b');
-      final oldCoOwnerScope = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-old-co-owner');
-      await _putPinnedPlexMetadata(
-        oldCoOwnerScope,
-        id: '123',
-        title: 'Preserved download',
-        viewCount: 1,
-        viewOffset: 12000,
-      );
-
-      final provider = DownloadProvider.forTesting(
-        downloadManager: downloadManager,
-        database: db,
-        activeProfileId: 'profile-a',
-      );
-      addTearDown(provider.dispose);
-      await provider.ensureInitialized();
-
-      await provider.detachDownloadsForLogout();
-
-      expect((await db.getDownloadedMedia(key))?.clientScopeId, transferScope);
-      expect(await db.hasDownloadOwner(key), isFalse);
-      expect(await PlexApiCache.instance.getMetadata(scopeA.cacheServerId, '123'), isNull);
-      expect(await PlexApiCache.instance.getMetadata(oldCoOwnerScope.cacheServerId, '123'), isNull);
-      final transferred = await PlexApiCache.instance.getMetadata(transferScope.cacheServerId, '123');
-      expect(transferred?.title, 'Preserved download');
-      expect(transferred?.viewCount, isNull);
-      expect(transferred?.viewOffsetMs, isNull);
-
-      await db.delete(db.profiles).go();
-      await db.delete(db.connections).go();
-      await _insertProfile(db, 'profile-b');
-      await _insertPlexConnection(db, serverId);
-
-      final adoptedProvider = DownloadProvider.forTesting(
-        downloadManager: downloadManager,
-        database: db,
-        activeProfileId: 'profile-b',
-      );
-      addTearDown(adoptedProvider.dispose);
-      await adoptedProvider.ensureInitialized();
-
-      final adoptedRow = await db.getDownloadedMedia(key);
-      final adoptedOwner = await db.getDownloadOwner(profileId: 'profile-b', globalKey: key);
-      expect(adoptedRow?.clientScopeId, scopeB);
-      expect(adoptedOwner?.clientScopeId, scopeB);
-      expect(adoptedOwner?.backend, MediaBackend.plex.id);
-      expect(await PlexApiCache.instance.getMetadata(transferScope.cacheServerId, '123'), isNull);
-      expect((await PlexApiCache.instance.getMetadata(scopeB.cacheServerId, '123'))?.title, 'Preserved download');
-      expect(adoptedProvider.getMetadata(key)?.viewCount, isNull);
-      expect(adoptedProvider.getMetadata(key)?.viewOffsetMs, isNull);
-    });
-
-    test('logout recovers legacy Plex ownership when row and owner scopes are absent', () async {
-      await seedPhysicalDownload(owners: const ['profile-a', 'profile-b']);
-      await db.updateDownloadedMediaClientScope(key, null);
-      final scopeB = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-b');
-      final transferScope = buildPlexTransferScopeId(serverId);
-      await _putPinnedPlexMetadata(scopeB, id: '123', title: 'Legacy owner snapshot', viewCount: 1, viewOffset: 4000);
-
-      await downloadManager.preparePlexMetadataForLogoutTransfer();
-      expect(await db.hasDownloadOwner(key), isTrue);
-      expect((await db.getDownloadedMedia(key))?.clientScopeId, transferScope);
-      final transferred = await PlexApiCache.instance.getMetadata(transferScope.cacheServerId, '123');
-      expect(transferred?.title, 'Legacy owner snapshot');
-      expect(transferred?.viewCount, isNull);
-      expect(transferred?.viewOffsetMs, isNull);
-    });
-
-    test('missing active Plex owner scope clears the prior profile snapshot without bare fallback', () async {
-      await seedPhysicalDownload(owners: const ['profile-a', 'profile-b']);
-      final scopeA = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-a');
-      await _putPinnedPlexMetadata(scopeA, id: '123', title: 'Profile A snapshot', viewCount: 0, viewOffset: 12000);
-      await PlexApiCache.instance.put(
-        serverId,
-        '/library/metadata/123',
-        _plexMetadata(id: '123', title: 'Legacy bare snapshot', viewCount: 1, viewOffset: 0),
-      );
-      await PlexApiCache.instance.pinForOffline(serverId, '123');
-
-      final provider = DownloadProvider.forTesting(
-        downloadManager: downloadManager,
-        database: db,
-        activeProfileId: 'profile-a',
-      );
-      addTearDown(provider.dispose);
-      await provider.ensureInitialized();
-      provider.debugSeedState(
-        downloads: {key: const DownloadProgress(globalKey: key, status: DownloadStatus.completed)},
-        ownedDownloadKeys: {key},
-      );
-      await provider.refreshMetadataFromCache();
-      expect(provider.getMetadata(key)?.title, 'Profile A snapshot');
-
-      await waitForProfileReload(provider, 'profile-b', () => provider.getMetadata(key) == null);
-      await provider.refreshMetadataFromCache();
-
-      expect(provider.getMetadata(key), isNull);
-      expect(await db.getDownloadedMedia(key), isNotNull);
-    });
-
-    test('a download kept through Plex sign-out stays with its Plex Home user until the account returns', () async {
-      const accountId = 'plex-account';
-      final homeProfileId = plexHomeProfileId(accountConnectionId: accountId, homeUserUuid: 'aaaaaaaaaaaaaaaa');
-      final homeScope = buildPlexProfileScopeId(serverId: serverId, profileId: homeProfileId);
-      Future<void> addAccount() => db
-          .into(db.connections)
-          .insert(
-            ConnectionsCompanion.insert(
-              id: accountId,
-              kind: 'plex',
-              displayName: 'Plex',
-              configJson: jsonEncode({
-                'servers': [
-                  {'clientIdentifier': serverId.value},
-                ],
-              }),
-              createdAt: 0,
-            ),
-          );
-      await addAccount();
-      await _insertProfile(db, 'profile-b');
-      await db.insertDownload(
-        serverId: serverId,
-        clientScopeId: homeScope,
-        ratingKey: '123',
-        globalKey: key,
-        type: 'movie',
-        status: DownloadStatus.completed.index,
-      );
-      await db.addDownloadOwner(
-        profileId: homeProfileId,
-        globalKey: key,
-        backendId: MediaBackend.plex.id,
-        clientScopeId: homeScope,
-      );
-      await _putPinnedPlexMetadata(homeScope, id: '123', title: 'Kept download', viewCount: 1, viewOffset: 0);
-
-      // Signing out while keeping downloads removes the account, not the
-      // download's owner row or pinned snapshot.
-      await (db.delete(db.connections)..where((t) => t.id.equals(accountId))).go();
-
-      final provider = DownloadProvider.forTesting(
-        downloadManager: downloadManager,
-        database: db,
-        activeProfileId: 'profile-b',
-      );
-      addTearDown(provider.dispose);
-      await provider.ensureInitialized();
-      provider.debugSeedState(
-        downloads: {key: const DownloadProgress(globalKey: key, status: DownloadStatus.completed)},
-        ownedDownloadKeys: const {},
-      );
-      await provider.refreshMetadataFromCache();
-      expect(provider.downloads, isEmpty);
-      expect(await db.getDownloadOwnerKeysForProfile('profile-b'), isEmpty);
-
-      await addAccount();
-      await waitForProfileReload(provider, homeProfileId, () => provider.getMetadata(key)?.title == 'Kept download');
-      expect(provider.downloads.keys, [key]);
-      expect(provider.getMetadata(key)?.isWatched, isTrue);
-    });
-
-    test('a missing episode leaf does not evict parents loaded for a downloaded sibling', () async {
-      await _insertPlexConnection(db, serverId);
-      await _insertProfile(db, 'profile-a');
-      final scope = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-a');
-      for (final id in ['ep-1', 'ep-2']) {
-        await db.insertDownload(
-          serverId: serverId,
-          clientScopeId: scope,
-          ratingKey: id,
-          globalKey: 'srv:$id',
-          type: 'episode',
-          parentRatingKey: 'season-1',
-          grandparentRatingKey: 'show-1',
-          status: DownloadStatus.completed.index,
-        );
-        await db.addDownloadOwner(profileId: 'profile-a', globalKey: 'srv:$id');
-      }
-
-      Future<void> putPinned(String id, Map<String, Object?> metadata) async {
-        await PlexApiCache.instance.put(scope.cacheServerId, '/library/metadata/$id', {
-          'MediaContainer': {
-            'Metadata': [metadata],
-          },
-        });
-        await PlexApiCache.instance.pinForOffline(scope.cacheServerId, id);
-      }
-
-      await putPinned('show-1', {'ratingKey': 'show-1', 'type': 'show', 'title': 'Shared Show'});
-      await putPinned('season-1', {
-        'ratingKey': 'season-1',
-        'type': 'season',
-        'title': 'Season 1',
-        'parentRatingKey': 'show-1',
-      });
-      await putPinned('ep-1', {
-        'ratingKey': 'ep-1',
-        'type': 'episode',
-        'title': 'Available Episode',
-        'parentRatingKey': 'season-1',
-        'grandparentRatingKey': 'show-1',
-      });
-      final missingEpisode = testMediaItem(
-        id: 'ep-2',
-        backend: MediaBackend.plex,
-        kind: MediaKind.episode,
-        title: 'Missing Episode',
-        serverId: serverId,
-        parentId: 'season-1',
-        grandparentId: 'show-1',
-      );
-      final provider = DownloadProvider.forTesting(
-        downloadManager: downloadManager,
-        database: db,
-        activeProfileId: 'profile-a',
-      );
-      addTearDown(provider.dispose);
-      await provider.ensureInitialized();
-      provider.debugSeedState(
-        downloads: {
-          'srv:ep-1': const DownloadProgress(globalKey: 'srv:ep-1', status: DownloadStatus.completed),
-          'srv:ep-2': const DownloadProgress(globalKey: 'srv:ep-2', status: DownloadStatus.completed),
-        },
-        metadata: {'srv:ep-2': missingEpisode},
-        ownedDownloadKeys: {'srv:ep-1', 'srv:ep-2'},
-      );
-
-      await provider.refreshMetadataFromCache();
-
-      expect(provider.getMetadata('srv:ep-1')?.title, 'Available Episode');
-      expect(provider.getMetadata('srv:ep-2'), isNull);
-      expect(provider.getMetadata('srv:show-1')?.title, 'Shared Show');
-      expect(provider.getMetadata('srv:season-1')?.title, 'Season 1');
-    });
-    test('scoped watch writeback mutates only the active Plex owner row despite co-ownership', () async {
-      await seedPhysicalDownload(owners: const ['profile-a', 'profile-b']);
-      final scopeA = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-a');
-      final scopeB = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-b');
-      await _putPinnedPlexMetadata(scopeA, id: '123', title: 'Profile A snapshot', viewCount: 0, viewOffset: 12000);
-      await _putPinnedPlexMetadata(scopeB, id: '123', title: 'Profile B snapshot', viewCount: 0, viewOffset: 34000);
-      final activeClient = _ScopedTestClient(
-        serverId: serverId,
-        scopedServerId: scopeA,
-        clientBackend: MediaBackend.plex,
-      );
-      testClientResolver = (resolvedServerId, {clientScopeId}) => resolvedServerId == serverId ? activeClient : null;
-
-      final provider = DownloadProvider.forTesting(
-        downloadManager: downloadManager,
-        database: db,
-        activeProfileId: 'profile-a',
-      );
-      addTearDown(provider.dispose);
-      await provider.ensureInitialized();
-      provider.debugSeedState(
-        downloads: {key: const DownloadProgress(globalKey: key, status: DownloadStatus.completed)},
-        ownedDownloadKeys: {key},
-      );
-      await provider.refreshMetadataFromCache();
-      final item = provider.getMetadata(key)!;
-
-      WatchStateNotifier().notifyWatched(item: item, cacheServerId: scopeA);
-      await provider.debugWaitForWatchStateWrites();
-
-      expect((await PlexApiCache.instance.getMetadata(scopeA.cacheServerId, '123'))?.isWatched, isTrue);
-      expect((await PlexApiCache.instance.getMetadata(scopeB.cacheServerId, '123'))?.isWatched, isFalse);
-
-      WatchStateNotifier().notifyWatched(item: item, cacheServerId: scopeB);
-      await provider.debugWaitForWatchStateWrites();
-
-      expect((await PlexApiCache.instance.getMetadata(scopeA.cacheServerId, '123'))?.isWatched, isTrue);
-      expect((await PlexApiCache.instance.getMetadata(scopeB.cacheServerId, '123'))?.isWatched, isFalse);
-    });
-
-    test('claim and owner release pin and delete metadata per Plex owner reference', () async {
-      await seedPhysicalDownload(owners: const ['profile-a', 'profile-b']);
-      await db.removeDownloadOwner(profileId: 'profile-b', globalKey: key);
-      final scopeA = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-a');
-      final scopeB = buildPlexProfileScopeId(serverId: serverId, profileId: 'profile-b');
-      await _putPinnedPlexMetadata(scopeA, id: '123', title: 'Profile A snapshot', viewCount: 0, viewOffset: 12000);
-      final profileBItem = testMediaItem(
-        id: '123',
-        backend: MediaBackend.plex,
-        kind: MediaKind.movie,
-        title: 'Profile B snapshot',
-        serverId: serverId,
-        viewCount: 1,
-      );
-      final clientB = _ScopedTestClient(
-        serverId: serverId,
-        scopedServerId: scopeB,
-        clientBackend: MediaBackend.plex,
-        fetchItemHandler: (id) async {
-          await PlexApiCache.instance.put(
-            scopeB.cacheServerId,
-            '/library/metadata/$id',
-            _plexMetadata(id: id, title: 'Profile B snapshot', viewCount: 1, viewOffset: 0),
-          );
-          return profileBItem;
-        },
-      );
-      testClientResolver = (resolvedServerId, {clientScopeId}) =>
-          resolvedServerId == serverId && (clientScopeId == null || clientScopeId == scopeB) ? clientB : null;
-
-      final provider = DownloadProvider.forTesting(
-        downloadManager: downloadManager,
-        database: db,
-        activeProfileId: 'profile-b',
-      );
-      addTearDown(provider.dispose);
-      await provider.ensureInitialized();
-      provider.debugSeedState(
-        downloads: {key: const DownloadProgress(globalKey: key, status: DownloadStatus.completed)},
-        ownedDownloadKeys: const {},
-      );
-
-      expect(await provider.queueDownload(profileBItem, clientB), 1);
-      expect(await db.getValidDownloadOwnersForKey(key), hasLength(2));
-      expect(await db.getAllDownloadedMetadata(), hasLength(1));
-      expect(await PlexApiCache.instance.isPinned(scopeA.cacheServerId, '/library/metadata/123'), isTrue);
-      expect(await PlexApiCache.instance.isPinned(scopeB.cacheServerId, '/library/metadata/123'), isTrue);
-
-      await provider.deleteDownloadsForProfile('profile-a');
-      expect(await db.getValidDownloadOwnersForKey(key), hasLength(1));
-      expect(await db.getDownloadedMedia(key), isNotNull);
-      expect(await PlexApiCache.instance.getMetadata(scopeA.cacheServerId, '123'), isNull);
-      expect((await PlexApiCache.instance.getMetadata(scopeB.cacheServerId, '123'))?.title, 'Profile B snapshot');
-
-      await provider.deleteDownload(key);
-      expect(await db.getValidDownloadOwnersForKey(key), isEmpty);
-      expect(await db.getDownloadedMedia(key), isNull);
-      expect(await PlexApiCache.instance.getMetadata(scopeB.cacheServerId, '123'), isNull);
-    });
-
-    test('auto-delete protects only the exact active global key', () async {
-      await _insertProfile(db, 'profile-a');
-      for (final server in ['A', 'B']) {
-        await db.insertDownload(
-          serverId: ServerId(server),
-          ratingKey: '123',
-          globalKey: '$server:123',
-          type: 'movie',
-          status: DownloadStatus.completed.index,
-        );
-        await db.addDownloadOwner(profileId: 'profile-a', globalKey: '$server:123');
-      }
-      final itemA = testMediaItem(
-        id: '123',
-        backend: MediaBackend.plex,
-        kind: MediaKind.movie,
-        title: 'A watched',
-        serverId: 'A',
-        viewCount: 1,
-      );
-      final itemB = itemA.copyWith(serverId: 'B', title: 'B watched');
-      final provider = DownloadProvider.forTesting(
-        downloadManager: downloadManager,
-        database: db,
-        activeProfileId: 'profile-a',
-      );
-      addTearDown(provider.dispose);
-      await provider.ensureInitialized();
-      provider.debugSeedState(
-        downloads: {
-          itemA.globalKey: DownloadProgress(globalKey: itemA.globalKey, status: DownloadStatus.completed),
-          itemB.globalKey: DownloadProgress(globalKey: itemB.globalKey, status: DownloadStatus.completed),
-        },
-        metadata: {itemA.globalKey: itemA, itemB.globalKey: itemB},
-        ownedDownloadKeys: {itemA.globalKey, itemB.globalKey},
-      );
-
-      expect(await provider.autoDeleteWatchedDownloads(activeGlobalKey: itemA.globalKey), ['B watched']);
-      expect(provider.downloads.keys, [itemA.globalKey]);
-      expect(await db.getDownloadedMedia(itemA.globalKey), isNotNull);
-      expect(await db.getDownloadedMedia(itemB.globalKey), isNull);
-    });
-
-    test('auto-delete removes both same-id downloads when there is no active key', () async {
-      await _insertProfile(db, 'profile-a');
-      for (final server in ['A', 'B']) {
-        await db.insertDownload(
-          serverId: ServerId(server),
-          ratingKey: '123',
-          globalKey: '$server:123',
-          type: 'movie',
-          status: DownloadStatus.completed.index,
-        );
-        await db.addDownloadOwner(profileId: 'profile-a', globalKey: '$server:123');
-      }
-      final itemA = testMediaItem(
-        id: '123',
-        backend: MediaBackend.plex,
-        kind: MediaKind.movie,
-        title: 'A watched',
-        serverId: 'A',
-        viewCount: 1,
-      );
-      final itemB = itemA.copyWith(serverId: 'B', title: 'B watched');
-      final provider = DownloadProvider.forTesting(
-        downloadManager: downloadManager,
-        database: db,
-        activeProfileId: 'profile-a',
-      );
-      addTearDown(provider.dispose);
-      await provider.ensureInitialized();
-      provider.debugSeedState(
-        downloads: {
-          itemA.globalKey: DownloadProgress(globalKey: itemA.globalKey, status: DownloadStatus.completed),
-          itemB.globalKey: DownloadProgress(globalKey: itemB.globalKey, status: DownloadStatus.completed),
-        },
-        metadata: {itemA.globalKey: itemA, itemB.globalKey: itemB},
-        ownedDownloadKeys: {itemA.globalKey, itemB.globalKey},
-      );
-
-      expect((await provider.autoDeleteWatchedDownloads()).toSet(), {'A watched', 'B watched'});
-      expect(provider.downloads, isEmpty);
-      expect(await db.getDownloadedMedia(itemA.globalKey), isNull);
-      expect(await db.getDownloadedMedia(itemB.globalKey), isNull);
-    });
-
-    test('auto-delete keeps watched downloads that still have a resume point', () async {
-      // Sync rules and "unwatched only" downloads select watched-but-resumable
-      // items, so deleting one here re-queues it on the next rule pass (#2585).
-      await _insertProfile(db, 'profile-a');
-      final finished = testMediaItem(
-        id: 'finished',
-        backend: MediaBackend.plex,
-        kind: MediaKind.episode,
-        title: 'Finished',
-        serverId: 'srv',
-        viewCount: 1,
-        durationMs: 2700000,
-      );
-      final resumable = testMediaItem(
-        id: 'resumable',
-        backend: MediaBackend.plex,
-        kind: MediaKind.episode,
-        title: 'Resumable',
-        serverId: 'srv',
-        viewCount: 1,
-        viewOffsetMs: 2100000,
-        durationMs: 2700000,
-      );
-      for (final item in [finished, resumable]) {
-        await db.insertDownload(
-          serverId: ServerId('srv'),
-          ratingKey: item.id,
-          globalKey: item.globalKey,
-          type: 'episode',
-          status: DownloadStatus.completed.index,
-        );
-        await db.addDownloadOwner(profileId: 'profile-a', globalKey: item.globalKey);
-      }
-      final provider = DownloadProvider.forTesting(
-        downloadManager: downloadManager,
-        database: db,
-        activeProfileId: 'profile-a',
-      );
-      addTearDown(provider.dispose);
-      await provider.ensureInitialized();
-      provider.debugSeedState(
-        downloads: {
-          for (final item in [finished, resumable])
-            item.globalKey: DownloadProgress(globalKey: item.globalKey, status: DownloadStatus.completed),
-        },
-        metadata: {finished.globalKey: finished, resumable.globalKey: resumable},
-        ownedDownloadKeys: {finished.globalKey, resumable.globalKey},
-      );
-
-      expect(await provider.autoDeleteWatchedDownloads(), ['Finished']);
-      expect(provider.downloads.keys, [resumable.globalKey]);
-      expect(await db.getDownloadedMedia(resumable.globalKey), isNotNull);
-      expect(await db.getDownloadedMedia(finished.globalKey), isNull);
-    });
-  });
-
   group('DownloadProvider — getMetadata', () {
     test('getMetadata returns null for keys never observed', () async {
       final p = DownloadProvider.forTesting(downloadManager: downloadManager, database: db);
@@ -3187,7 +2316,7 @@ void main() {
 
       final item = testMediaItem(
         id: '42',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.movie,
         title: 'Movie',
         serverId: ServerId('srv'),
@@ -3213,7 +2342,7 @@ void main() {
 
       final item = testMediaItem(
         id: '42',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.movie,
         title: 'Movie',
         serverId: ServerId('srv'),
@@ -3239,7 +2368,7 @@ void main() {
 
       final show = testMediaItem(
         id: 'show-1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.show,
         serverId: ServerId('srv'),
         leafCount: 3,
@@ -3247,7 +2376,7 @@ void main() {
       );
       final season1 = testMediaItem(
         id: 'season-1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.season,
         parentId: 'show-1',
         serverId: ServerId('srv'),
@@ -3256,7 +2385,7 @@ void main() {
       );
       final episode1 = testMediaItem(
         id: 'episode-1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.episode,
         parentId: 'season-1',
         grandparentId: 'show-1',
@@ -3319,7 +2448,7 @@ void main() {
 
       final episode1 = testMediaItem(
         id: 'episode-1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.episode,
         parentId: 'season-1',
         grandparentId: 'show-1',
@@ -3369,7 +2498,7 @@ void main() {
       );
       final episode = testMediaItem(
         id: 'episode-1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.episode,
         parentId: 'season-1',
         grandparentId: 'show-1',
@@ -3451,7 +2580,7 @@ void main() {
       String? serverName,
     }) => testMediaItem(
       id: id,
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.episode,
       title: 'Episode $id',
       parentId: seasonId,
@@ -3482,7 +2611,7 @@ void main() {
           'srv:e2': episode('e2'),
           'srv:m1': testMediaItem(
             id: 'm1',
-            backend: MediaBackend.plex,
+            backend: MediaBackend.jellyfin,
             kind: MediaKind.movie,
             serverId: ServerId('srv'),
           ),
@@ -3505,7 +2634,7 @@ void main() {
           'srv:e1': episode('e1'),
           'srv:show-1': testMediaItem(
             id: 'show-1',
-            backend: MediaBackend.plex,
+            backend: MediaBackend.jellyfin,
             kind: MediaKind.show,
             title: 'Show 1',
             libraryId: 'lib-9',
@@ -3677,7 +2806,7 @@ void main() {
           'srv:e3': episode('e3', seasonId: 'season-2', seasonIndex: 2, index: 1),
           'srv:m1': testMediaItem(
             id: 'm1',
-            backend: MediaBackend.plex,
+            backend: MediaBackend.jellyfin,
             kind: MediaKind.movie,
             serverId: ServerId('srv'),
           ),
@@ -3715,7 +2844,7 @@ void main() {
           'srv:other': episode('other', showId: 'show-2'),
           'srv:season-1': testMediaItem(
             id: 'season-1',
-            backend: MediaBackend.plex,
+            backend: MediaBackend.jellyfin,
             kind: MediaKind.season,
             title: 'Stored Season Title',
             index: 1,
@@ -3750,7 +2879,7 @@ void main() {
           'srv:e2': episode('e2', index: 2, libraryId: 'lib-9', libraryTitle: 'Shows'),
           'srv:show-1': testMediaItem(
             id: 'show-1',
-            backend: MediaBackend.plex,
+            backend: MediaBackend.jellyfin,
             kind: MediaKind.show,
             title: 'Show 1',
             leafCount: 24,
@@ -3768,124 +2897,6 @@ void main() {
       p.dispose();
     });
 
-    test('downloadedLibraries lists distinct libraries with server-name fallback', () async {
-      final p = DownloadProvider.forTesting(downloadManager: downloadManager, database: db);
-      await p.ensureInitialized();
-      p.debugSeedState(
-        downloads: {
-          for (final key in ['srv:e1', 'srv:e2', 'srv:m1', 'srv:e3'])
-            key: DownloadProgress(globalKey: key, status: DownloadStatus.completed),
-        },
-        metadata: {
-          'srv:e1': episode('e1', libraryId: 'lib-9', libraryTitle: 'Shows'),
-          'srv:e2': episode('e2', index: 2, libraryId: 'lib-9', libraryTitle: 'Shows'),
-          'srv:m1': testMediaItem(
-            id: 'm1',
-            backend: MediaBackend.plex,
-            kind: MediaKind.movie,
-            libraryId: 'lib-3',
-            libraryTitle: 'Movies',
-            serverId: ServerId('srv'),
-          ),
-          // Pre-v23 row: no library stamped — falls back to the server name.
-          'srv:e3': episode('e3', showId: 'show-2', serverName: 'My Plex'),
-        },
-      );
-
-      final libraries = p.downloadedLibraries;
-      expect(libraries, hasLength(3));
-      expect(
-        libraries.map((l) => (l.serverId, l.libraryId, l.title)),
-        unorderedEquals([('srv', 'lib-3', 'Movies'), ('srv', 'lib-9', 'Shows'), ('srv', null, 'My Plex')]),
-      );
-      p.dispose();
-    });
-
-    test('hydration merges stamped library identity into metadata that lacks it', () async {
-      const globalKey = 'srv:movie-1';
-      final serverId = ServerId('srv');
-      await _insertPlexConnection(db, serverId);
-      await db.insertDownload(
-        serverId: serverId,
-        ratingKey: 'movie-1',
-        globalKey: globalKey,
-        type: 'movie',
-        status: DownloadStatus.completed.index,
-        libraryId: 'lib-7',
-        libraryTitle: 'Movies',
-      );
-      await db.addDownloadOwner(profileId: 'test-profile', globalKey: globalKey);
-      final scope = buildPlexProfileScopeId(serverId: serverId, profileId: 'test-profile');
-      await _putPinnedPlexMetadata(scope, id: 'movie-1', title: 'Hydrated Movie', viewCount: 0, viewOffset: 0);
-      // A live client resolves the backend so hydration can find the pinned row.
-      testClientResolver = (id, {clientScopeId}) => id == serverId
-          ? _ScopedTestClient(serverId: serverId, scopedServerId: 'srv', clientBackend: MediaBackend.plex)
-          : null;
-
-      final p = DownloadProvider.forTesting(downloadManager: downloadManager, database: db);
-      await p.ensureInitialized();
-      // forTesting skips the persisted-downloads load; seed the row state and
-      // drive the same hydration path refreshMetadataFromCache uses.
-      p.debugSeedState(
-        downloads: {globalKey: const DownloadProgress(globalKey: globalKey, status: DownloadStatus.completed)},
-        ownedDownloadKeys: {globalKey},
-        // The row's stamped columns, as _loadPersistedDownloads would map them.
-        downloadLibraries: {globalKey: (libraryId: 'lib-7', libraryTitle: 'Movies')},
-      );
-      await p.refreshMetadataFromCache();
-
-      final meta = p.getMetadata(globalKey);
-      expect(meta?.title, 'Hydrated Movie');
-      expect(meta?.libraryId, 'lib-7');
-      expect(meta?.libraryTitle, 'Movies');
-      expect(p.downloadedLibraries.single.libraryId, 'lib-7');
-      p.dispose();
-    });
-
-    test('hydration does not override library identity the metadata already has', () async {
-      const globalKey = 'srv:movie-1';
-      final serverId = ServerId('srv');
-      await _insertPlexConnection(db, serverId);
-      await db.insertDownload(
-        serverId: serverId,
-        ratingKey: 'movie-1',
-        globalKey: globalKey,
-        type: 'movie',
-        status: DownloadStatus.completed.index,
-        libraryId: 'lib-stale',
-        libraryTitle: 'Stale Library',
-      );
-      await db.addDownloadOwner(profileId: 'test-profile', globalKey: globalKey);
-      final scope = buildPlexProfileScopeId(serverId: serverId, profileId: 'test-profile');
-      // The pinned item carries fresher library identity than the row's stamp.
-      await _putPinnedPlexMetadata(
-        scope,
-        id: 'movie-1',
-        title: 'Hydrated Movie',
-        viewCount: 0,
-        viewOffset: 0,
-        librarySectionID: 42,
-        librarySectionTitle: 'Fresh Library',
-      );
-      testClientResolver = (id, {clientScopeId}) => id == serverId
-          ? _ScopedTestClient(serverId: serverId, scopedServerId: 'srv', clientBackend: MediaBackend.plex)
-          : null;
-
-      final p = DownloadProvider.forTesting(downloadManager: downloadManager, database: db);
-      await p.ensureInitialized();
-      p.debugSeedState(
-        downloads: {globalKey: const DownloadProgress(globalKey: globalKey, status: DownloadStatus.completed)},
-        ownedDownloadKeys: {globalKey},
-        downloadLibraries: {globalKey: (libraryId: 'lib-stale', libraryTitle: 'Stale Library')},
-      );
-      await p.refreshMetadataFromCache();
-
-      final meta = p.getMetadata(globalKey);
-      expect(meta?.libraryId, '42');
-      expect(meta?.libraryTitle, 'Fresh Library');
-      p.dispose();
-    });
-
     test('queueDownload stamps library columns through the client and tolerates failures', () async {
       final manager = DownloadManagerService(
         database: db,
@@ -3900,7 +2911,7 @@ void main() {
       final stamped = await p.queueDownload(
         testMediaItem(
           id: '1',
-          backend: MediaBackend.plex,
+          backend: MediaBackend.jellyfin,
           kind: MediaKind.movie,
           title: 'Stamped',
           serverId: ServerId('srv'),
@@ -3917,7 +2928,7 @@ void main() {
       final unstamped = await p.queueDownload(
         testMediaItem(
           id: '2',
-          backend: MediaBackend.plex,
+          backend: MediaBackend.jellyfin,
           kind: MediaKind.movie,
           title: 'Unstamped',
           serverId: ServerId('srv'),
@@ -3949,7 +2960,7 @@ void main() {
       final queued = await p.queueDownload(
         testMediaItem(
           id: '1',
-          backend: MediaBackend.plex,
+          backend: MediaBackend.jellyfin,
           kind: MediaKind.movie,
           title: 'Offline',
           serverId: ServerId('srv'),
@@ -4041,7 +3052,7 @@ void main() {
         metadata: {
           key: testMediaItem(
             id: '42',
-            backend: MediaBackend.plex,
+            backend: MediaBackend.jellyfin,
             kind: MediaKind.episode,
             title: 'Ep 42',
             serverId: ServerId('srv'),
@@ -4187,7 +3198,7 @@ void main() {
 
       final season = testMediaItem(
         id: '7',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.season,
         title: 'Season 7',
         serverId: ServerId('srv'),
@@ -4210,7 +3221,7 @@ void main() {
       // targetMetadata). The rollback must not delete it on queue failure.
       final preexisting = testMediaItem(
         id: '7',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.season,
         title: 'Original Title',
         serverId: ServerId('srv'),
@@ -4219,7 +3230,7 @@ void main() {
 
       final season = testMediaItem(
         id: '7',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.season,
         title: 'New Title',
         serverId: ServerId('srv'),
@@ -4240,7 +3251,7 @@ void main() {
   group('DownloadProvider — background download prerequisites', () {
     final movie = testMediaItem(
       id: '1',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.movie,
       title: 'Queued Movie',
       serverId: ServerId('srv'),
@@ -4543,75 +3554,6 @@ void main() {
         expect((await db.getDownloadedMedia(second.globalKey))?.status, DownloadStatus.queued.index);
       });
     }
-
-    test('a storage stop during a sync pass holds the rest of the pass', () async {
-      final episodes = [for (var index = 1; index <= 3; index++) episode(MediaBackend.plex, index)];
-      final movie = testMediaItem(
-        id: 'movie-1',
-        backend: MediaBackend.plex,
-        kind: MediaKind.movie,
-        title: 'Movie',
-        serverId: ServerId('plex-machine'),
-      );
-      final client = _StorageStopClient(
-        MediaBackend.plex,
-        episodes,
-        onFetchItem: (id) async {
-          if (id == 'ep-2') await refuseForStorage(movie);
-        },
-      );
-      final (:provider, :servers) = await setUpRule(client);
-      await seedDownloading(provider, movie, client);
-
-      await provider.executeSyncRules(servers, force: true);
-
-      expect(manager.queueBlockedByStorageFailure, isTrue);
-      expect(queueRuns, 1, reason: 'only the episode queued before the stop ran the queue');
-      expect((await db.getDownloadedMedia(episodes[0].globalKey))?.errorMessage, t.downloads.storageFull);
-      expect(await db.getDownloadedMedia(episodes[1].globalKey), isNull);
-      expect(await db.getDownloadedMedia(episodes[2].globalKey), isNull);
-      expect(client.fetchItemCalls, isNot(contains('ep-3')));
-    });
-
-    test('a storage stop during a season download holds its other episodes until the next request', () async {
-      final episodes = [for (var index = 1; index <= 3; index++) episode(MediaBackend.plex, index)];
-      final movie = testMediaItem(
-        id: 'movie-1',
-        backend: MediaBackend.plex,
-        kind: MediaKind.movie,
-        title: 'Movie',
-        serverId: ServerId('plex-machine'),
-      );
-      final client = _StorageStopClient(
-        MediaBackend.plex,
-        episodes,
-        onFetchItem: (id) async {
-          if (id == 'ep-2') await refuseForStorage(movie);
-        },
-      );
-      final (:provider, servers: _) = await setUpRule(client);
-      await seedDownloading(provider, movie, client);
-      final season = testMediaItem(
-        id: 'season-1',
-        backend: MediaBackend.plex,
-        kind: MediaKind.season,
-        title: 'Season 1',
-        serverId: ServerId('plex-machine'),
-        index: 1,
-      );
-
-      await provider.queueDownload(season, client);
-
-      expect(manager.queueBlockedByStorageFailure, isTrue);
-      expect(queueRuns, 1);
-      for (final held in episodes.skip(1)) {
-        expect((await db.getDownloadedMedia(held.globalKey))?.status, DownloadStatus.queued.index);
-      }
-
-      await provider.queueDownload(movie.copyWith(id: 'movie-2'), client);
-      expect(manager.queueBlockedByStorageFailure, isFalse);
-      expect(queueRuns, 2);
-    });
   });
 
   group('DownloadProvider — dispose hygiene', () {

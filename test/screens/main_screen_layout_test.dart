@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/connection/connection_registry.dart';
 import 'package:plezy/database/app_database.dart';
 import 'package:plezy/profiles/active_profile_provider.dart';
-import 'package:plezy/profiles/plex_home_service.dart';
 import 'package:plezy/profiles/profile.dart';
 import 'package:plezy/profiles/profile_connection_registry.dart';
 import 'package:plezy/profiles/profile_registry.dart';
@@ -369,15 +368,8 @@ void main() {
       final profileConnections = ProfileConnectionRegistry(db);
       final profiles = ProfileRegistry(db);
       final storage = await StorageService.getInstance();
-      final plexHome = PlexHomeService(
-        connections: connections,
-        profileConnections: profileConnections,
-        storage: storage,
-        plexHomeUserFetcher: (_) async => const [],
-      );
       final active = _GatedInitializeActiveProfileProvider(
         registry: profiles,
-        plexHome: plexHome,
         connections: connections,
         profileConnections: profileConnections,
         storage: storage,
@@ -385,7 +377,6 @@ void main() {
       addTearDown(() async {
         await active.resetForTesting();
         active.dispose();
-        await plexHome.dispose();
         await db.close();
       });
       return _PromptFixture(profiles: profiles, storage: storage, active: active);
@@ -499,7 +490,6 @@ class _PromptFixture {
 class _GatedInitializeActiveProfileProvider extends ActiveProfileProvider {
   _GatedInitializeActiveProfileProvider({
     required super.registry,
-    required super.plexHome,
     required super.connections,
     required super.profileConnections,
     required super.storage,

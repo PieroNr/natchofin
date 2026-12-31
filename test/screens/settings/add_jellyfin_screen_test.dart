@@ -21,7 +21,6 @@ import 'package:plezy/media/ids.dart';
 import 'package:plezy/media/media_browser_dialect.dart';
 import 'package:plezy/profiles/active_profile_binder.dart';
 import 'package:plezy/profiles/active_profile_provider.dart';
-import 'package:plezy/profiles/plex_home_service.dart';
 import 'package:plezy/profiles/profile.dart';
 import 'package:plezy/profiles/profile_connection.dart';
 import 'package:plezy/profiles/profile_connection_registry.dart';
@@ -147,16 +146,6 @@ JellyfinConnectionAuthService _successfulAuthService({required bool quickConnect
   );
 }
 
-class _NoTimerPlexHomeService extends PlexHomeService {
-  _NoTimerPlexHomeService({required super.connections, required super.profileConnections, required super.storage});
-
-  @override
-  Future<void> start() async {}
-
-  @override
-  Future<void> reloadFromStorage() async {}
-}
-
 class _CountingJellyfinManager extends MultiServerManager {
   int calls = 0;
 
@@ -175,7 +164,6 @@ class _RouteJoinFailure implements Exception {
 class _NoWatchActiveProfileProvider extends ActiveProfileProvider {
   _NoWatchActiveProfileProvider({
     required super.registry,
-    required super.plexHome,
     required super.connections,
     required super.profileConnections,
     required super.storage,
@@ -192,7 +180,6 @@ class _CountingActiveProfileBinder extends ActiveProfileBinder {
     required super.profileConnections,
     required super.serverManager,
     required super.multiServerProvider,
-    required super.pinPrompt,
   });
 
   int calls = 0;
@@ -220,7 +207,6 @@ class _RouteHarness {
     required this.profiles,
     required this.connections,
     required this.profileConnections,
-    required this.plexHome,
     required this.activeProfiles,
     required this.manager,
     required this.multiServerProvider,
@@ -232,7 +218,6 @@ class _RouteHarness {
   final ProfileRegistry profiles;
   final ConnectionRegistry connections;
   final ProfileConnectionRegistry profileConnections;
-  final PlexHomeService plexHome;
   final ActiveProfileProvider activeProfiles;
   final _CountingJellyfinManager manager;
   final MultiServerProvider multiServerProvider;
@@ -243,14 +228,8 @@ class _RouteHarness {
     final profiles = ProfileRegistry(db);
     final connections = ConnectionRegistry(db);
     final profileConnections = failJoin ? _FailingRouteJoinRegistry(db) : ProfileConnectionRegistry(db);
-    final plexHome = _NoTimerPlexHomeService(
-      connections: connections,
-      profileConnections: profileConnections,
-      storage: storage,
-    );
     final activeProfiles = _NoWatchActiveProfileProvider(
       registry: profiles,
-      plexHome: plexHome,
       connections: connections,
       profileConnections: profileConnections,
       storage: storage,
@@ -263,7 +242,6 @@ class _RouteHarness {
       profileConnections: profileConnections,
       serverManager: manager,
       multiServerProvider: multiServerProvider,
-      pinPrompt: (_, {String? errorMessage}) async => null,
     );
     return _RouteHarness._(
       db: db,
@@ -271,7 +249,6 @@ class _RouteHarness {
       profiles: profiles,
       connections: connections,
       profileConnections: profileConnections,
-      plexHome: plexHome,
       activeProfiles: activeProfiles,
       manager: manager,
       multiServerProvider: multiServerProvider,
@@ -329,7 +306,6 @@ class _RouteHarness {
     multiServerProvider.dispose();
     await activeProfiles.resetForTesting();
     activeProfiles.dispose();
-    await plexHome.dispose();
     await db.close();
   }
 }

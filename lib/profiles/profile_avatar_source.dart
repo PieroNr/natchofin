@@ -1,14 +1,9 @@
 import '../connection/connection.dart';
-import '../models/plex/plex_home_user.dart';
 import '../services/jellyfin_mappers.dart';
 import 'profile.dart';
 import 'profile_connection.dart';
 
 /// Picture URL per profile id, `null` meaning "render initials".
-///
-/// A [PlexHomeProfile] owns its picture: Plex serves a per-home-user avatar
-/// and [Profile.virtualPlexHome] already carries it, so those pass through
-/// untouched.
 ///
 /// A [LocalProfile] has no picture of its own. It shows the user picture of
 /// the connection it was linked to **first** — the oldest by
@@ -19,13 +14,11 @@ import 'profile_connection.dart';
 /// backend happens to have an image today.
 ///
 /// The join row is not a usable ordering key: `profile_connections` has no
-/// creation timestamp, and `tokenAcquiredAt` is rewritten every time the
-/// binder re-mints a Plex Home token.
+/// creation timestamp.
 Map<String, String?> resolveProfileAvatarUrls({
   required List<Profile> profiles,
   required Map<String, List<ProfileConnection>> connectionsByProfile,
   required Map<String, Connection> connectionsById,
-  required Map<String, List<PlexHomeUser>> plexHomeByConnectionId,
 }) {
   return {
     for (final profile in profiles)
@@ -33,7 +26,6 @@ Map<String, String?> resolveProfileAvatarUrls({
         profile: profile,
         links: connectionsByProfile[profile.id] ?? const [],
         connectionsById: connectionsById,
-        plexHomeByConnectionId: plexHomeByConnectionId,
       ),
   };
 }
@@ -42,14 +34,9 @@ String? _avatarForProfile({
   required Profile profile,
   required List<ProfileConnection> links,
   required Map<String, Connection> connectionsById,
-  required Map<String, List<PlexHomeUser>> plexHomeByConnectionId,
 }) {
   final own = profile.avatarThumbUrl;
   if (own != null && own.isNotEmpty) return own;
-  // A Plex Home user with no avatar set keeps its initials. Plex owns that
-  // profile's identity end to end, so it must never borrow the picture of a
-  // connection it happens to have been lent.
-  if (profile.isPlexHome) return null;
 
   ProfileConnection? firstLink;
   Connection? first;
@@ -65,7 +52,7 @@ String? _avatarForProfile({
   }
   if (first == null || firstLink == null) return null;
 
-  return connectionAvatarUrl(connection: first, link: firstLink, plexHomeByConnectionId: plexHomeByConnectionId);
+  return connectionAvatarUrl(connection: first, link: firstLink);
 }
 
 bool _isEarlier(Connection candidate, Connection incumbent) {
@@ -76,17 +63,11 @@ bool _isEarlier(Connection candidate, Connection incumbent) {
 
 /// Picture a single connection contributes to [link]'s profile, or `null`.
 ///
-/// Plex resolves through the join row rather than the account owner: a profile
-/// borrows a *specific* Home user (`userIdentifier`), and that user's live
-/// [PlexHomeUser.thumb] is the picture Plex shows for it. Reading the live
-/// cache also means the avatar tracks Plex's hourly refresh for free.
-///
 /// Jellyfin and Emby use the same `/Users/{uid}/Images/Primary` route, so the
 /// shared [JellyfinConnection] arm is dialect-agnostic.
 String? connectionAvatarUrl({
   required Connection connection,
   required ProfileConnection link,
-  required Map<String, List<PlexHomeUser>> plexHomeByConnectionId,
 }) {
   return switch (connection) {
     JellyfinConnection(:final baseUrl, :final userId, :final primaryImageTag) => jellyfinUserImageUrl(
@@ -94,15 +75,5 @@ String? connectionAvatarUrl({
       userId: userId,
       tag: primaryImageTag,
     ),
-    PlexAccountConnection() => _plexHomeUserThumb(plexHomeByConnectionId[connection.id], link.userIdentifier),
   };
-}
-
-String? _plexHomeUserThumb(List<PlexHomeUser>? homeUsers, String homeUserUuid) {
-  if (homeUsers == null || homeUserUuid.isEmpty) return null;
-  for (final user in homeUsers) {
-    if (user.uuid != homeUserUuid) continue;
-    return user.thumb.isEmpty ? null : user.thumb;
-  }
-  return null;
 }

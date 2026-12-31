@@ -6,6 +6,7 @@ import 'package:plezy/media/artist_discography.dart';
 import 'package:plezy/media/ids.dart';
 import 'package:plezy/media/media_backend.dart';
 import 'package:plezy/media/media_item.dart';
+import 'package:plezy/media/media_browser_dialect.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/media/server_capabilities.dart';
@@ -31,7 +32,8 @@ void main() {
     LocaleSettings.setLocaleSync(AppLocale.en);
   });
 
-  const artist = MediaItem.plex(
+  const artist = MediaItem.jellyfin(
+    dialect: MediaBrowserDialect.jellyfin,
     id: 'artist_1',
     kind: MediaKind.artist,
     title: 'Test Artist',
@@ -39,7 +41,8 @@ void main() {
     serverName: 'Server',
   );
 
-  MediaItem album(String id) => MediaItem.plex(
+  MediaItem album(String id) => MediaItem.jellyfin(
+    dialect: MediaBrowserDialect.jellyfin,
     id: id,
     kind: MediaKind.album,
     title: id,
@@ -163,7 +166,7 @@ class _FakeDiscographyClient implements MediaServerClient {
   String? get serverName => 'Server';
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   ServerCapabilities get capabilities => ServerCapabilities.plex;

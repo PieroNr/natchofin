@@ -155,7 +155,7 @@ class _FakeMediaServerClient implements MediaServerClient {
   String? get serverName => 'Test server';
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   ServerCapabilities get capabilities => ServerCapabilities(liveTv: true, liveTvDvr: supportsDvr);

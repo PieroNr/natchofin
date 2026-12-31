@@ -6,11 +6,9 @@ import 'package:provider/provider.dart';
 import '../../connection/connection_registry.dart';
 import '../../database/app_database.dart';
 import '../../database/download_collection_operations.dart';
-import '../../database/download_operations.dart';
 import '../../i18n/strings.g.dart';
 import '../../profiles/active_profile_binder.dart';
 import '../../profiles/active_profile_provider.dart';
-import '../../profiles/plex_home_service.dart';
 import '../../profiles/profile.dart';
 import '../../profiles/profile_connection_cleanup.dart';
 import '../../profiles/profile_connection_registry.dart';
@@ -29,7 +27,6 @@ import '../../services/storage_service.dart';
 import '../../services/system_shelf_service.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/dialogs.dart';
-import '../../utils/global_key_utils.dart';
 import '../../utils/snackbar_helper.dart';
 import '../auth_screen.dart';
 
@@ -38,7 +35,6 @@ import '../auth_screen.dart';
 class SessionTeardownScope {
   final ActiveProfileProvider active;
   final ActiveProfileBinder binder;
-  final PlexHomeService plexHome;
   final ProfileRegistry profileRegistry;
   final ProfileConnectionRegistry profileConnections;
   final ConnectionRegistry connections;
@@ -63,7 +59,6 @@ class SessionTeardownScope {
   SessionTeardownScope.of(BuildContext context)
     : active = context.read<ActiveProfileProvider>(),
       binder = context.read<ActiveProfileBinder>(),
-      plexHome = context.read<PlexHomeService>(),
       profileRegistry = context.read<ProfileRegistry>(),
       profileConnections = context.read<ProfileConnectionRegistry>(),
       connections = context.read<ConnectionRegistry>(),
@@ -93,7 +88,6 @@ Future<bool> settleSessionAfterRemoval(
 }) async {
   final result = await scope.cleanup.resolvePostRemovalState(
     profileRegistry: scope.profileRegistry,
-    plexHomeUsers: scope.plexHome.current,
   );
 
   if (result.route == PostRemovalRoute.signedOut) {
@@ -118,9 +112,8 @@ Future<bool> settleSessionAfterRemoval(
       }
     }
   } else {
-    // Auto-activation must not bypass PIN gates ([activate] rejects local
-    // PIN profiles without a pin; protected Plex Home profiles would PIN
-    // prompt at bind time) — skip protected profiles instead.
+    // Auto-activation must not bypass PIN gates ([activate] rejects PIN
+    // profiles without a pin): skip protected profiles instead.
     Profile? next;
     for (final profile in result.profiles) {
       if (!profile.isPinProtected) {
@@ -158,16 +151,6 @@ Future<void> resumeFreshSystemShelf(SessionTeardownScope scope, String profileId
   } catch (error, stackTrace) {
     appLogger.w('Failed to restore system shelf after profile teardown', error: error, stackTrace: stackTrace);
   }
-}
-
-Future<String?> _activeProfileUsingConnection(SessionTeardownScope scope, String connectionId) async {
-  final active = scope.active.active;
-  if (active == null) return null;
-  final usesConnection =
-      active.parentConnectionId == connectionId ||
-      (await scope.profileConnections.listForProfile(active.id)).any((row) => row.connectionId == connectionId);
-  if (!usesConnection || scope.active.activeId != active.id) return null;
-  return active.id;
 }
 
 Future<bool> confirmAndDeleteProfile(
@@ -239,125 +222,6 @@ Future<T> withEndedProfileSession<T>(SessionTeardownScope scope, String? endedOw
   }
 }
 
-/// Sign out of a Plex account after confirmation: the account connection,
-/// its virtual Plex Home profiles, and their borrowed connections are all
-/// removed (#1423). Plex exposes no reliable single-session revoke
-/// endpoint, so the server side is untouched — the user can revoke the
-/// device via plex.tv.
-///
-/// Downloads the account's profiles own are kept unless the user opts in to
-/// deleting them. Kept downloads retain their ownership rows: Plex Home
-/// profile ids derive from the account and home-user identities, so those
-/// owners become valid again when the same account signs back in, and the
-/// rows' profile-scoped Plex namespace keeps other profiles from adopting
-/// them meanwhile.
-///
-/// Returns true when the sign-out ran, false when cancelled or the account
-/// no longer exists.
-Future<bool> confirmAndSignOutPlexAccount(BuildContext context, {required String accountConnectionId}) async {
-  final account = await context.read<ConnectionRegistry>().getPlexAccount(accountConnectionId);
-  if (account == null || !context.mounted) return false;
-  final accountServerIds = {for (final server in account.servers) server.clientIdentifier};
-
-  final database = context.read<AppDatabase>();
-  final plannedForPrompt = await planPlexAccountConnectionRemoval(
-    account: account,
-    profileConnections: context.read<ProfileConnectionRegistry>(),
-  );
-  final hasDownloads = await _plexAccountRemovalOwnsDownloads(database, plannedForPrompt, accountServerIds);
-  if (!context.mounted) return false;
-
-  final title = t.profiles.signOutPlexTitle;
-  final message = t.profiles.signOutPlexMessage(displayName: account.displayLabel);
-  final bool deleteDownloads;
-  if (hasDownloads) {
-    final choice = await showConfirmWithSwitchDialog(
-      context,
-      title: title,
-      message: message,
-      confirmText: t.profiles.signOut,
-      switchTitle: t.profiles.signOutPlexDeleteDownloads,
-      switchSubtitle: t.profiles.signOutPlexDeleteDownloadsDescription,
-      isDestructive: true,
-    );
-    if (choice == null) return false;
-    deleteDownloads = choice;
-  } else {
-    final confirmed = await showDeleteConfirmation(
-      context,
-      title: title,
-      message: message,
-      confirmText: t.profiles.signOut,
-    );
-    if (!confirmed) return false;
-    deleteDownloads = false;
-  }
-  if (!context.mounted) return false;
-
-  final scope = SessionTeardownScope.of(context);
-  try {
-    // Re-plan: Plex Home refreshes can add join rows while the dialog is open.
-    final removal = await planPlexAccountConnectionRemoval(
-      account: account,
-      profileConnections: scope.profileConnections,
-    );
-    final endedOwner = await _activeProfileUsingConnection(scope, accountConnectionId);
-    final navigatedAway = await withEndedProfileSession(scope, endedOwner, () async {
-      if (deleteDownloads) {
-        // Physical download cleanup can fail. Finish it while the account and
-        // every ownership join still exist so a retry can resolve the same
-        // plan instead of stranding files without an owner.
-        for (final profileId in removal.removedVirtualProfileIds) {
-          await scope.downloads.deleteDownloadsForProfile(profileId);
-        }
-        for (final profileId in removal.borrowerProfileIds) {
-          await scope.downloads.releaseDownloadsForProfileServers(profileId, accountServerIds);
-        }
-      }
-
-      await scope.cleanup.removePlexAccountConnection(account, plannedRemoval: removal);
-      for (final profileId in removal.removedVirtualProfileIds) {
-        await scope.database.deleteSyncRulesForProfile(profileId);
-        await scope.database.deleteDownloadCollectionsForProfile(profileId);
-        await scope.database.deleteWatchActionsForProfile(profileId);
-        await scope.database.deleteMusicSessionForProfile(profileId);
-      }
-
-      return settleSessionAfterRemoval(scope, rebindIfActiveKept: true, endedShelfOwner: endedOwner);
-    });
-    if (!navigatedAway && context.mounted) {
-      showSuccessSnackBar(context, t.profiles.signedOutPlex);
-    }
-    return true;
-  } catch (e, st) {
-    appLogger.w('Plex sign-out failed for $accountConnectionId', error: e, stackTrace: st);
-    if (context.mounted) {
-      showErrorSnackBar(context, t.profiles.signOutFailed);
-    }
-    return false;
-  }
-}
-
-/// Whether a sign-out following [removal] could release any download:
-/// everything the account's Plex Home profiles own, plus borrowers'
-/// downloads from the account's servers.
-Future<bool> _plexAccountRemovalOwnsDownloads(
-  AppDatabase database,
-  PlexAccountRemoval removal,
-  Set<String> accountServerIds,
-) async {
-  for (final profileId in removal.removedVirtualProfileIds) {
-    if ((await database.getDownloadOwnerKeysForProfile(profileId)).isNotEmpty) return true;
-  }
-  for (final profileId in removal.borrowerProfileIds) {
-    for (final globalKey in await database.getDownloadOwnerKeysForProfile(profileId)) {
-      final parsed = parseGlobalKey(globalKey);
-      if (parsed != null && accountServerIds.contains(parsed.serverId)) return true;
-    }
-  }
-  return false;
-}
-
 /// Full logout: clear every profile, connection, credential, cached API
 /// row, and user-scoped pref, then reset to [AuthScreen]. The caller
 /// confirms first.
@@ -395,7 +259,6 @@ Future<void> logoutAllProfiles(BuildContext context) async {
   await scope.profileConnections.clear();
   await scope.profileRegistry.clear();
   await scope.connections.clear();
-  await scope.plexHome.clearAll();
   await scope.storage.clearActiveProfileId();
   await scope.storage.clearAllProfileLastUsed();
   await scope.storage.clearAllUserScopedPreferences();

@@ -108,14 +108,14 @@ void main() {
   group('video player launch identity', () {
     final plexA = testMediaItem(
       id: '123',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.episode,
       title: 'Plex A',
       serverId: 'plex-a',
     );
     final plexB = testMediaItem(
       id: '123',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.episode,
       title: 'Plex B',
       serverId: 'plex-b',
@@ -201,7 +201,7 @@ void main() {
 
     final episode = testMediaItem(
       id: 'ep-1',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.episode,
       title: 'Episode 1',
       serverId: 'srv-1',
@@ -297,7 +297,7 @@ void main() {
   group('launching a downloaded item while its server is reachable (issue #2466)', () {
     const urlLauncherChannel = MethodChannel('plugins.flutter.io/url_launcher');
     const localCopy = 'content://sdcard/Movie.mkv';
-    final movie = testMediaItem(id: 'movie-1', backend: MediaBackend.plex, kind: MediaKind.movie, serverId: 'srv');
+    final movie = testMediaItem(id: 'movie-1', backend: MediaBackend.jellyfin, kind: MediaKind.movie, serverId: 'srv');
     // Only the second version is on disk, so a launch that ignored the
     // download would request version 0 and stream it.
     final downloadedRow = DownloadedMediaItem(
@@ -393,7 +393,7 @@ void main() {
     ];
     final movie = testMediaItem(
       id: 'movie-1',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.movie,
       serverId: 'srv',
       mediaVersions: versions,
@@ -411,7 +411,7 @@ void main() {
     });
 
     test('passes the source through when the item lists no versions', () {
-      final bare = testMediaItem(id: 'movie-1', backend: MediaBackend.plex, kind: MediaKind.movie, serverId: 'srv');
+      final bare = testMediaItem(id: 'movie-1', backend: MediaBackend.jellyfin, kind: MediaKind.movie, serverId: 'srv');
       expect(watchTogetherVersionOf(bare, copyOf('v1')), (index: 0, sourceId: 'v1'));
     });
 
@@ -530,7 +530,7 @@ class _ExternalUrlClient implements MediaServerClient {
   ServerId get serverId => ServerId('srv');
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   Future<ExternalPlaybackTarget?> resolveExternalPlayback(

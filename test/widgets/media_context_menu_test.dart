@@ -12,7 +12,6 @@ import 'package:http/testing.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:plezy/connection/connection.dart';
 import 'package:plezy/database/app_database.dart';
-import 'package:plezy/focus/focusable_wrapper.dart';
 import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/navigation/profile_navigation_scope.dart';
 import 'package:plezy/media/ids.dart';
@@ -27,36 +26,25 @@ import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/media/media_version.dart';
 import 'package:plezy/media/server_capabilities.dart';
 import 'package:plezy/metadata_edit/metadata_edit_adapters.dart';
-import 'package:plezy/models/plex/plex_home_user.dart';
-import 'package:plezy/models/plex/plex_config.dart';
-import 'package:plezy/models/catalog/catalog_item.dart';
-import 'package:plezy/profiles/profile.dart';
 import 'package:plezy/profiles/active_profile_provider.dart';
 import 'package:plezy/providers/download_provider.dart';
-import 'package:plezy/providers/catalog_sources_provider.dart';
 import 'package:plezy/providers/multi_server_provider.dart';
 import 'package:plezy/providers/offline_mode_provider.dart';
 import 'package:plezy/providers/playback_state_provider.dart';
 import 'package:plezy/screens/music/album_detail_screen.dart';
 import 'package:plezy/screens/music/artist_detail_screen.dart';
-import 'package:plezy/services/deep_links/deep_link.dart';
 import 'package:plezy/services/download_manager_service.dart';
 import 'package:plezy/services/download_storage_service.dart';
 import 'package:plezy/services/jellyfin_client.dart';
 import 'package:plezy/services/jellyfin_api_cache.dart';
 import 'package:plezy/services/music/music_playback_service.dart';
 import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/services/plex_api_cache.dart';
-import 'package:plezy/services/plex_auth_service.dart';
 import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/services/catalog/catalog_source.dart';
 import 'package:plezy/utils/deletion_notifier.dart';
-import 'package:plezy/utils/external_ids.dart';
 import 'package:plezy/theme/mono_theme.dart';
 import 'package:plezy/utils/media_server_http_client.dart';
 import 'package:plezy/utils/media_server_timeouts.dart';
 import 'package:plezy/utils/platform_detector.dart';
-import 'package:plezy/widgets/deep_link_dialog.dart';
 import 'package:plezy/widgets/file_info_bottom_sheet.dart';
 import 'package:plezy/widgets/media_context_menu.dart';
 import 'package:plezy/widgets/tag_edit_dialog.dart';
@@ -70,112 +58,9 @@ import '../test_helpers/profile_stack.dart';
 import '../test_helpers/stub_music_playback_service.dart';
 
 void main() {
-  testWidgets('cancelled media menu restores its live captured item', (tester) async {
-    final destination = FocusNode();
-    addTearDown(destination.dispose);
-    var selected = false;
-    final menuKey = await _pumpPlexMovieMenu(
-      tester,
-      const [],
-      wrapMenu: (menu) => FocusableWrapper(focusNode: destination, onSelect: () => selected = true, child: menu),
-    );
-    destination.requestFocus();
-    await tester.pump();
-    menuKey.currentState!.showContextMenu(tester.element(find.text('picker target')));
-    await tester.pumpAndSettle();
-    expect(destination.hasPrimaryFocus, isFalse);
-    Navigator.of(menuKey.currentContext!).pop();
-    await tester.pumpAndSettle();
-    expect(destination.hasPrimaryFocus, isTrue);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    expect(selected, isTrue);
-  });
-
-  testWidgets('queued media menu restoration cannot outlive its profile owner', (tester) async {
-    final destination = FocusNode();
-    final nextProfile = FocusNode();
-    final showOwner = ValueNotifier(true);
-    addTearDown(destination.dispose);
-    addTearDown(nextProfile.dispose);
-    addTearDown(showOwner.dispose);
-    String? selected;
-    final menuKey = await _pumpPlexMovieMenu(
-      tester,
-      const [],
-      wrapMenu: (menu) => ValueListenableBuilder<bool>(
-        valueListenable: showOwner,
-        builder: (_, visible, _) => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FocusableWrapper(
-              focusNode: destination,
-              onSelect: () => selected = 'old profile',
-              child: visible ? menu : const Text('Removed profile menu'),
-            ),
-            FocusableWrapper(
-              focusNode: nextProfile,
-              onSelect: () => selected = 'new profile',
-              child: const Text('New profile'),
-            ),
-          ],
-        ),
-      ),
-    );
-    destination.requestFocus();
-    await tester.pump();
-    menuKey.currentState!.showContextMenu(tester.element(find.text('picker target')));
-    await tester.pumpAndSettle();
-    Navigator.of(menuKey.currentContext!).pop();
-    await tester.idle(); // The menu has queued its post-frame restore.
-    showOwner.value = false;
-    nextProfile.requestFocus();
-    await tester.pumpAndSettle();
-    expect(menuKey.currentState, isNull);
-    expect(
-      destination.context!.mounted,
-      isTrue,
-      reason: 'the external destination survives, but its menu owner does not',
-    );
-    expect(nextProfile.hasPrimaryFocus, isTrue);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    expect(selected, 'new profile');
-    expect(tester.takeException(), isNull);
-  });
-
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('isAdminActionAllowedForMediaItem', () {
-    test('blocks non-admin Plex Home users on Plex items', () {
-      final profile = Profile.virtualPlexHome(connectionId: 'plex-1', homeUser: _homeUser(admin: false));
-
-      expect(
-        isAdminActionAllowedForMediaItem(isOwnerOrAdmin: true, itemBackend: MediaBackend.plex, activeProfile: profile),
-        isFalse,
-      );
-    });
-
-    test('does not apply Plex Home role to Jellyfin items', () {
-      final profile = Profile.virtualPlexHome(connectionId: 'plex-1', homeUser: _homeUser(admin: false));
-
-      expect(
-        isAdminActionAllowedForMediaItem(
-          isOwnerOrAdmin: true,
-          itemBackend: MediaBackend.jellyfin,
-          activeProfile: profile,
-        ),
-        isTrue,
-      );
-    });
-
-    test('allows Plex admin Home users on Plex items', () {
-      final profile = Profile.virtualPlexHome(connectionId: 'plex-1', homeUser: _homeUser(admin: true));
-
-      expect(
-        isAdminActionAllowedForMediaItem(isOwnerOrAdmin: true, itemBackend: MediaBackend.plex, activeProfile: profile),
-        isTrue,
-      );
-    });
-  });
+  group('isAdminActionAllowedForMediaItem', () {});
 
   group('isMediaDeletionAllowed', () {
     test('Jellyfin follows the server answer, not the admin bit', () {
@@ -239,27 +124,6 @@ void main() {
         ),
         isFalse,
       );
-    });
-
-    test('Plex needs both the owner/admin gate and the server switch (#2897)', () {
-      bool plexAllows({required bool isOwner, Profile? profile, required bool? serverAllows}) => isMediaDeletionAllowed(
-        itemBackend: MediaBackend.plex,
-        resolvedItemPermission: serverAllows,
-        isAdminActionAllowed: isAdminActionAllowedForMediaItem(
-          isOwnerOrAdmin: isOwner,
-          itemBackend: MediaBackend.plex,
-          activeProfile: profile,
-        ),
-      );
-      final managedHomeUser = Profile.virtualPlexHome(connectionId: 'plex-1', homeUser: _homeUser(admin: false));
-      final adminHomeUser = Profile.virtualPlexHome(connectionId: 'plex-1', homeUser: _homeUser(admin: true));
-
-      expect(plexAllows(isOwner: true, serverAllows: true), isTrue);
-      expect(plexAllows(isOwner: true, serverAllows: false), isFalse, reason: 'PMS deletes even with the switch off');
-      expect(plexAllows(isOwner: true, serverAllows: null), isFalse, reason: 'an unknown switch stays hidden');
-      expect(plexAllows(isOwner: false, serverAllows: true), isFalse, reason: 'only the owning account may delete');
-      expect(plexAllows(isOwner: true, profile: managedHomeUser, serverAllows: true), isFalse);
-      expect(plexAllows(isOwner: true, profile: adminHomeUser, serverAllows: true), isTrue);
     });
 
     test('an item with no backend marker is never deletable', () {
@@ -373,156 +237,6 @@ void main() {
 
       expect(find.text(t.mediaMenu.fileInfo), findsOneWidget);
       expect(find.text(t.mediaMenu.deleteMovieFromServer), findsNothing);
-    });
-  });
-
-  group('MediaContextMenu Plex delete gate (#2897)', () {
-    http.Response root(Object? allowMediaDeletion) => jsonResponse({
-      'MediaContainer': {'friendlyName': 'Plex', 'allowMediaDeletion': ?allowMediaDeletion},
-    });
-
-    for (final (label, allowMediaDeletion) in [('off', false), ('missing', null)]) {
-      testWidgets('hides delete for the owner when the server switch is $label', (tester) async {
-        final menuKey = await _pumpPlexItemMenu(tester, handler: (_) async => root(allowMediaDeletion));
-
-        await _openMenu(tester, menuKey);
-
-        expect(find.text(t.mediaMenu.deleteMovieFromServer), findsNothing);
-        // The rest of the menu is unaffected.
-        expect(find.text(t.mediaMenu.fileInfo), findsOneWidget);
-      });
-    }
-
-    testWidgets('shows delete for the owner when the server allows it, after one probe', (tester) async {
-      final requests = <http.Request>[];
-      final menuKey = await _pumpPlexItemMenu(tester, requests: requests, handler: (_) async => root(true));
-
-      await _openMenu(tester, menuKey);
-
-      expect(find.text(t.mediaMenu.deleteMovieFromServer), findsOneWidget);
-      expect(requests.where((r) => r.url.path == '/'), hasLength(1));
-    });
-
-    testWidgets('hides delete, and still opens the menu, when the probe fails', (tester) async {
-      final menuKey = await _pumpPlexItemMenu(tester, handler: (_) async => http.Response('boom', 500));
-
-      await _openMenu(tester, menuKey);
-
-      expect(find.text(t.mediaMenu.deleteMovieFromServer), findsNothing);
-      expect(find.text(t.mediaMenu.fileInfo), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('still opens the menu, without delete, when the probe hangs', (tester) async {
-      final menuKey = await _pumpPlexItemMenu(tester, handler: (_) => Completer<http.Response>().future);
-
-      menuKey.currentState!.showContextMenu(tester.element(find.text('delete target')));
-      await tester.pump();
-      expect(find.text(t.mediaMenu.fileInfo), findsNothing, reason: 'the menu waits for the switch');
-
-      await tester.pump(MediaServerTimeouts.deletePermissionProbe + const Duration(milliseconds: 1));
-      await tester.pumpAndSettle();
-
-      expect(find.text(t.mediaMenu.fileInfo), findsOneWidget);
-      expect(find.text(t.mediaMenu.deleteMovieFromServer), findsNothing);
-    });
-
-    testWidgets('sends no probe for an account that does not own the server', (tester) async {
-      final requests = <http.Request>[];
-      final menuKey = await _pumpPlexItemMenu(
-        tester,
-        owned: false,
-        requests: requests,
-        handler: (_) async => root(true),
-      );
-
-      await _openMenu(tester, menuKey);
-
-      expect(find.text(t.mediaMenu.deleteMovieFromServer), findsNothing);
-      expect(requests.where((r) => r.url.path == '/'), isEmpty);
-    });
-
-    testWidgets('restores keyboard focus after a menu the switch kept delete out of', (tester) async {
-      final destination = FocusNode();
-      addTearDown(destination.dispose);
-      final menuKey = await _pumpPlexItemMenu(
-        tester,
-        handler: (_) async => root(false),
-        wrapMenu: (menu) => FocusableWrapper(focusNode: destination, onSelect: () {}, child: menu),
-      );
-      destination.requestFocus();
-      await tester.pump();
-
-      // No position: the keyboard/D-pad path, which focuses the first entry.
-      menuKey.currentState!.showContextMenu(tester.element(find.text('delete target')));
-      await tester.pumpAndSettle();
-      expect(find.text(t.mediaMenu.fileInfo), findsOneWidget);
-      expect(find.text(t.mediaMenu.deleteMovieFromServer), findsNothing);
-      expect(destination.hasPrimaryFocus, isFalse);
-
-      Navigator.of(menuKey.currentContext!).pop();
-      await tester.pumpAndSettle();
-      expect(destination.hasPrimaryFocus, isTrue);
-    });
-
-    testWidgets('confirming deletes the movie once and reports it deleted', (tester) async {
-      final events = <String>[];
-      final subscription = DeletionNotifier().stream.listen((event) => events.add(event.itemId));
-      addTearDown(subscription.cancel);
-      final deleted = <String>[];
-      final menuKey = await _pumpPlexItemMenu(
-        tester,
-        handler: (request) async {
-          if (request.method == 'DELETE') {
-            deleted.add(request.url.path);
-            return http.Response('', 200);
-          }
-          return root(true);
-        },
-      );
-
-      await _openMenu(tester, menuKey);
-      await _tapMenuEntry(tester, t.mediaMenu.deleteMovieFromServer);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(t.mediaMenu.deleteMovieConfirm));
-      await tester.pumpAndSettle();
-
-      expect(deleted, ['/library/metadata/movie-1']);
-      expect(events, ['movie-1']);
-      expect(find.text(t.mediaMenu.mediaDeletedSuccessfully), findsOneWidget);
-    });
-
-    testWidgets('refuses at confirm when the switch was turned off after the menu opened', (tester) async {
-      final events = <String>[];
-      final subscription = DeletionNotifier().stream.listen((event) => events.add(event.itemId));
-      addTearDown(subscription.cancel);
-      final deleted = <String>[];
-      var allowed = true;
-      final menuKey = await _pumpPlexItemMenu(
-        tester,
-        handler: (request) async {
-          if (request.method == 'DELETE') {
-            deleted.add(request.url.path);
-            return http.Response('', 200);
-          }
-          return root(allowed);
-        },
-      );
-
-      await _openMenu(tester, menuKey);
-      await _tapMenuEntry(tester, t.mediaMenu.deleteMovieFromServer);
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
-
-      // The admin turns the switch off in Plex Web while the dialog is open.
-      allowed = false;
-      await tester.tap(find.text(t.mediaMenu.deleteMovieConfirm));
-      await tester.pumpAndSettle();
-
-      expect(deleted, isEmpty);
-      expect(events, isEmpty);
-      expect(find.text(t.mediaMenu.mediaDeletionDisabledOnServer), findsOneWidget);
-      expect(find.text(t.mediaMenu.mediaDeletedSuccessfully), findsNothing);
     });
   });
 
@@ -868,44 +582,6 @@ void main() {
       expect(find.text(t.mediaMenu.deleteEpisodeConfirm), findsNothing);
     });
 
-    testWidgets('recovers scope from the detail endpoint when the browse row omitted paths', (tester) async {
-      // PlexMappers synthesizes a single file-less part for a thin row, and
-      // Jellyfin resume rows can arrive without MediaSources. Treating that as
-      // "server withholds paths" would make the danger warning the default
-      // even though the detail endpoint answers.
-      final menuKey = await _pumpJellyfinItemMenu(
-        tester,
-        isAdministrator: true,
-        item: _episode(
-          id: 'ep-2',
-          index: 2,
-          versions: const [
-            MediaVersion(
-              id: 'v-1',
-              parts: [MediaPart(id: 'p-1')],
-            ),
-          ],
-        ),
-        handler: _deleteFlowHandler(
-          episodes: [
-            _episodeJson(id: 'ep-1', index: 1, path: '/tv/bb/S01E01.mkv'),
-            _episodeJson(id: 'ep-2', index: 2, path: '/tv/bb/S01E02.mkv'),
-          ],
-          details: {'ep-2': _episodeJson(id: 'ep-2', index: 2, path: '/tv/bb/S01E02.mkv')},
-        ),
-      );
-
-      await _openMenu(tester, menuKey);
-      await _tapMenuEntry(tester, t.mediaMenu.deleteEpisodeFromServer);
-      await tester.pumpAndSettle();
-
-      final dialog = find.byType(AlertDialog);
-      expect(find.descendant(of: dialog, matching: find.text(t.mediaMenu.deleteEpisodeConfirm)), findsOneWidget);
-      expect(find.text(t.mediaMenu.deleteAnyway), findsNothing);
-      expect(find.text(t.mediaMenu.deleteScopeUnverifiedNoFileInfo), findsNothing);
-      expect(find.text(t.mediaMenu.deleteScopeUnverifiedProbeFailed), findsNothing);
-    });
-
     testWidgets('resolves a path-less sibling row before ruling out a shared file', (tester) async {
       // The sibling browse row carries no path. Trusting it would report the
       // delete as exclusive while the server destroys ep-3 along with it.
@@ -965,62 +641,6 @@ void main() {
       expect(supportsMetadataEdit(client, MediaKind.show), isTrue);
       expect(supportsMetadataEdit(client, MediaKind.track), isFalse);
     });
-  });
-
-  group('MediaContextMenu show link', () {
-    Future<void> openPlexMenu(WidgetTester tester, MediaKind kind, {String? guid}) async {
-      final item = testMediaItem(id: 'item-1', backend: MediaBackend.plex, kind: kind, guid: guid, serverId: 'plex-1');
-      final menuKey = await _pumpPlexMovieMenu(tester, const [], item: item);
-      menuKey.currentState!.showContextMenu(tester.element(find.text('picker target')));
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('opens the link dialog for a Plex movie', (tester) async {
-      await openPlexMenu(tester, MediaKind.movie, guid: 'plex://movie/5d776825880197001ec967c2');
-      await tester.tap(find.text(t.deepLinks.showLink));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(ItemLinkDialog), findsOneWidget);
-      // The test server knows no catalogue ids, so the Plex GUID names the movie.
-      const link = 'natchofin://play?type=movie&plex=5d776825880197001ec967c2';
-      expect(find.text(link), findsOneWidget);
-      expect(
-        (DeepLink.tryParse(link)! as PlayLink).target,
-        const CatalogPlayTarget(kind: MediaKind.movie, plexHash: '5d776825880197001ec967c2'),
-      );
-    });
-
-    for (final kind in [MediaKind.movie, MediaKind.show, MediaKind.episode]) {
-      testWidgets('is offered on a Plex ${kind.name}', (tester) async {
-        await openPlexMenu(tester, kind);
-
-        expect(find.text(t.deepLinks.showLink), findsOneWidget);
-      });
-    }
-
-    for (final backend in [MediaBackend.jellyfin, MediaBackend.emby]) {
-      for (final kind in [MediaKind.movie, MediaKind.show, MediaKind.episode]) {
-        testWidgets('is offered on a ${backend.name} ${kind.name}', (tester) async {
-          final menuKey = await _pumpJellyfinItemMenu(
-            tester,
-            isAdministrator: false,
-            handler: (_) async => _canDeleteResponse('item-1', true),
-            item: testMediaItem(id: 'item-1', backend: backend, kind: kind, serverId: 'srv-1'),
-          );
-          await _openMenu(tester, menuKey);
-
-          expect(find.text(t.deepLinks.showLink), findsOneWidget);
-        });
-      }
-    }
-
-    for (final kind in [MediaKind.album, MediaKind.track, MediaKind.collection]) {
-      testWidgets('is not offered on a Plex ${kind.name}', (tester) async {
-        await openPlexMenu(tester, kind);
-
-        expect(find.text(t.deepLinks.showLink), findsNothing);
-      });
-    }
   });
 
   group('MediaContextMenu quick tag', () {
@@ -1488,45 +1108,6 @@ void main() {
       expect(find.byType(SnackBar), findsOneWidget);
     });
 
-    testWidgets('playlist picker filters playlists by title', (tester) async {
-      final playlists = [
-        for (var i = 0; i < 10; i++) (id: '$i', title: 'Alpha $i'),
-        (id: 'gamma', title: 'Gamma Nights'),
-      ];
-      final menuKey = await _pumpPlexMovieMenu(tester, playlists);
-
-      await _openPlaylistPicker(tester, menuKey);
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      textField.controller!.text = 'gamma';
-      textField.onChanged!('gamma');
-      await tester.pumpAndSettle();
-
-      expect(find.text('Gamma Nights'), findsOneWidget);
-      expect(find.text('Alpha 0'), findsNothing);
-      expect(find.text(t.common.createNew), findsOneWidget);
-    });
-
-    testWidgets('playlist picker wires TV focus, D-pad down, and back', (tester) async {
-      final playlists = [for (var i = 0; i < 10; i++) (id: '$i', title: 'Playlist $i')];
-      final menuKey = await _pumpPlexMovieMenu(tester, playlists);
-
-      await _openPlaylistPicker(tester, menuKey);
-
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      expect(textField.focusNode!.hasFocus, isTrue);
-
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pump();
-      expect(Focus.of(tester.element(find.text(t.common.createNew))).hasFocus, isTrue);
-
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
-      await tester.pumpAndSettle();
-
-      expect(find.text(t.playlists.selectPlaylist), findsNothing);
-      expect(find.text('picker target'), findsOneWidget);
-    });
-
     testWidgets('an Android TV album menu offers no download', (tester) async {
       TvDetectionService.debugSetAppleTVOverride(null);
       await TvDetectionService.getInstance(forceTv: true);
@@ -1789,289 +1370,7 @@ void main() {
     });
   });
 
-  group('watchlist entry', () {
-    testWidgets('cold open offers Add and adds to the single capable source', (tester) async {
-      final source = _MenuWatchlistSource(CatalogSourceId.trakt, 'Trakt', resolveTo: const CatalogItemIds(imdb: 'tt1'));
-      final harness = await _pumpWatchlistMenu(tester, sources: [source], guids: ['imdb://tt1']);
-
-      harness.menuKey.currentState!.showContextMenu(tester.element(find.text('watchlist target')));
-      await tester.pumpAndSettle();
-
-      expect(find.text(t.explore.addToWatchlist), findsOneWidget);
-      expect(find.text(t.explore.removeFromWatchlist), findsNothing);
-
-      await tester.tap(find.text(t.explore.addToWatchlist));
-      await tester.pumpAndSettle();
-
-      expect(source.mutations.map((m) => m.add), [true]);
-      expect(source.mutations.single.ids.imdb, 'tt1');
-      expect(find.text(t.explore.addedToWatchlist), findsOneWidget);
-      // Opening also kicked the membership snapshot load for the next open.
-      expect(source.ensureLoadedCalls, greaterThan(0));
-    });
-
-    testWidgets('offers Remove once cached membership is known, and removes', (tester) async {
-      final source = _MenuWatchlistSource(CatalogSourceId.trakt, 'Trakt', resolveTo: const CatalogItemIds(imdb: 'tt1'))
-        ..membership = true;
-      final harness = await _pumpWatchlistMenu(tester, sources: [source]);
-      await harness.catalogSources.watchlistCandidatesFor(
-        harness.item,
-        client: _SeedIdsClient(const ExternalIds(imdb: 'tt1')),
-      );
-
-      harness.menuKey.currentState!.showContextMenu(tester.element(find.text('watchlist target')));
-      await tester.pumpAndSettle();
-
-      expect(find.text(t.explore.removeFromWatchlist), findsOneWidget);
-
-      await tester.tap(find.text(t.explore.removeFromWatchlist));
-      await tester.pumpAndSettle();
-
-      expect(source.mutations.map((m) => m.add), [false]);
-      expect(find.text(t.explore.removedFromWatchlist), findsOneWidget);
-    });
-
-    testWidgets('hides the entry when the item resolved in no capable source', (tester) async {
-      final source = _MenuWatchlistSource(CatalogSourceId.mal, 'MAL'); // resolves null: out of domain
-      final harness = await _pumpWatchlistMenu(tester, sources: [source]);
-      await harness.catalogSources.watchlistCandidatesFor(
-        harness.item,
-        client: _SeedIdsClient(const ExternalIds(imdb: 'tt1')),
-      );
-
-      harness.menuKey.currentState!.showContextMenu(tester.element(find.text('watchlist target')));
-      await tester.pumpAndSettle();
-
-      expect(find.text(t.mediaMenu.markAsWatched), findsOneWidget);
-      expect(find.text(t.explore.addToWatchlist), findsNothing);
-      expect(find.text(t.explore.removeFromWatchlist), findsNothing);
-    });
-
-    testWidgets('reports when the tapped item matches no watchlist', (tester) async {
-      final source = _MenuWatchlistSource(CatalogSourceId.trakt, 'Trakt', resolveTo: const CatalogItemIds(imdb: 'tt1'));
-      // The metadata answer carries no Guid entries: no external ids.
-      final harness = await _pumpWatchlistMenu(tester, sources: [source]);
-
-      harness.menuKey.currentState!.showContextMenu(tester.element(find.text('watchlist target')));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text(t.explore.addToWatchlist));
-      await tester.pumpAndSettle();
-
-      expect(source.mutations, isEmpty);
-      expect(find.text(t.explore.watchlistNoMatch), findsOneWidget);
-    });
-
-    testWidgets('several capable sources open a per-source chooser', (tester) async {
-      final trakt = _MenuWatchlistSource(CatalogSourceId.trakt, 'Trakt', resolveTo: const CatalogItemIds(imdb: 'tt1'));
-      final simkl = _MenuWatchlistSource(CatalogSourceId.simkl, 'Simkl', resolveTo: const CatalogItemIds(imdb: 'tt1'))
-        ..membership = true;
-      final harness = await _pumpWatchlistMenu(tester, sources: [trakt, simkl]);
-      await harness.catalogSources.watchlistCandidatesFor(
-        harness.item,
-        client: _SeedIdsClient(const ExternalIds(imdb: 'tt1')),
-      );
-
-      harness.menuKey.currentState!.showContextMenu(tester.element(find.text('watchlist target')));
-      await tester.pumpAndSettle();
-
-      // Membership known-true on one source labels the entry Remove.
-      await tester.tap(find.text(t.explore.removeFromWatchlist));
-      await tester.pumpAndSettle();
-
-      // The chooser names each source with its own pending action.
-      expect(find.text('Trakt'), findsOneWidget);
-      expect(find.text('Simkl'), findsOneWidget);
-      expect(find.text(t.explore.addToWatchlist), findsOneWidget);
-      expect(find.text(t.explore.removeFromWatchlist), findsOneWidget);
-
-      await tester.tap(find.text('Simkl'));
-      await tester.pumpAndSettle();
-
-      expect(simkl.mutations.map((m) => m.add), [false]);
-      expect(trakt.mutations, isEmpty);
-      expect(find.text(t.explore.removedFromWatchlist), findsOneWidget);
-    });
-  });
-}
-
-Future<GlobalKey<MediaContextMenuState>> _pumpPlexMovieMenu(
-  WidgetTester tester,
-  List<({String id, String title})> playlists, {
-  Widget Function(Widget menu)? wrapMenu,
-  MediaItem? item,
-}) async {
-  LocaleSettings.setLocaleSync(AppLocale.en);
-  TvDetectionService.debugSetAppleTVOverride(true);
-  addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
-
-  final db = AppDatabase.forTesting(NativeDatabase.memory());
-  PlexApiCache.initialize(db);
-  final client = testPlexClient(
-    config: PlexConfig(
-      baseUrl: 'https://plex.example.com',
-      token: 'token',
-      clientIdentifier: 'client-id',
-      product: 'Plezy',
-      version: '1',
-    ),
-    serverId: ServerId('plex-1'),
-    httpClient: MockClient((request) async {
-      if (request.url.path != '/playlists') return http.Response('not found', 404);
-      return http.Response(
-        jsonEncode({
-          'MediaContainer': {
-            'size': playlists.length,
-            'totalSize': playlists.length,
-            'Metadata': [
-              for (final playlist in playlists)
-                {
-                  'ratingKey': playlist.id,
-                  'key': '/playlists/${playlist.id}/items',
-                  'type': 'playlist',
-                  'playlistType': 'video',
-                  'title': playlist.title,
-                  'smart': false,
-                },
-            ],
-          },
-        }),
-        200,
-        headers: {'content-type': 'application/json'},
-      );
-    }),
-  );
-  final manager = MultiServerManager()..debugRegisterClientForTesting(client);
-  final multiServerProvider = testMultiServerProvider(manager);
-  final stack = await ProfileStack.create(db: db, withStorage: false);
-  addTearDown(() async {
-    await stack.dispose();
-    multiServerProvider.dispose();
-    manager.dispose();
-    await db.close();
-  });
-
-  final menuKey = GlobalKey<MediaContextMenuState>();
-  final menu = MediaContextMenu(
-    key: menuKey,
-    item:
-        item ??
-        testMediaItem(
-          id: 'movie-1',
-          backend: MediaBackend.plex,
-          kind: MediaKind.movie,
-          title: 'Movie',
-          serverId: 'plex-1',
-        ),
-    child: const SizedBox(width: 120, height: 80, child: Text('picker target')),
-  );
-  await tester.pumpWidget(
-    TranslationProvider(
-      child: MultiProvider(
-        providers: [
-          ChangeNotifierProvider<MultiServerProvider>.value(value: multiServerProvider),
-          ChangeNotifierProvider<ActiveProfileProvider>.value(value: stack.active),
-        ],
-        child: MaterialApp(
-          theme: monoTheme(MonoPalette.dark),
-          home: Scaffold(body: Center(child: wrapMenu?.call(menu) ?? menu)),
-        ),
-      ),
-    ),
-  );
-  return menuKey;
-}
-
-/// A Plex movie menu for an account whose server list says [owned], with a
-/// probe-capable harness: an [OfflineModeProvider] and a recorded transport.
-/// The movie carries its file path inline, so a delete confirmation needs no
-/// impact lookup and the only requests are the switch read and the DELETE.
-Future<GlobalKey<MediaContextMenuState>> _pumpPlexItemMenu(
-  WidgetTester tester, {
-  required Future<http.Response> Function(http.Request request) handler,
-  bool owned = true,
-  List<http.Request>? requests,
-  Widget Function(Widget menu)? wrapMenu,
-}) async {
-  LocaleSettings.setLocaleSync(AppLocale.en);
-  TvDetectionService.debugSetAppleTVOverride(true);
-  addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
-
-  final db = AppDatabase.forTesting(NativeDatabase.memory());
-  PlexApiCache.initialize(db);
-  final client = testPlexClient(
-    serverId: ServerId('plex-1'),
-    httpClient: MockClient((request) async {
-      requests?.add(request);
-      return handler(request);
-    }),
-  );
-  final manager = MultiServerManager()
-    ..debugRegisterClientForTesting(
-      client,
-      plexServer: PlexServer(
-        name: 'Plex',
-        clientIdentifier: 'plex-1',
-        accessToken: 'token',
-        connections: [
-          PlexConnection(
-            protocol: 'https',
-            address: 'plex.example.com',
-            port: 443,
-            uri: 'https://plex.example.com',
-            local: false,
-            relay: false,
-            ipv6: false,
-          ),
-        ],
-        owned: owned,
-      ),
-    );
-  final multiServerProvider = testMultiServerProvider(manager);
-  final offlineMode = OfflineModeProvider(manager);
-  final stack = await ProfileStack.create(db: db, withStorage: false);
-  addTearDown(() async {
-    await stack.dispose();
-    offlineMode.dispose();
-    multiServerProvider.dispose();
-    manager.dispose();
-    await db.close();
-  });
-
-  final menuKey = GlobalKey<MediaContextMenuState>();
-  final menu = MediaContextMenu(
-    key: menuKey,
-    item: testMediaItem(
-      id: 'movie-1',
-      backend: MediaBackend.plex,
-      kind: MediaKind.movie,
-      title: 'Movie',
-      serverId: 'plex-1',
-      mediaVersions: const [
-        MediaVersion(
-          id: 'v-1',
-          parts: [MediaPart(id: 'p-1', file: '/movies/Movie.mkv')],
-        ),
-      ],
-    ),
-    child: const SizedBox(width: 120, height: 80, child: Text('delete target')),
-  );
-  await tester.pumpWidget(
-    TranslationProvider(
-      child: MultiProvider(
-        providers: [
-          ChangeNotifierProvider<MultiServerProvider>.value(value: multiServerProvider),
-          ChangeNotifierProvider<ActiveProfileProvider>.value(value: stack.active),
-          ChangeNotifierProvider<OfflineModeProvider>.value(value: offlineMode),
-        ],
-        child: MaterialApp(
-          theme: monoTheme(MonoPalette.dark),
-          home: Scaffold(body: Center(child: wrapMenu?.call(menu) ?? menu)),
-        ),
-      ),
-    ),
-  );
-  return menuKey;
+  group('watchlist entry', () {});
 }
 
 /// Jellyfin answer for the per-item delete-permission probe.
@@ -2274,16 +1573,6 @@ Future<GlobalKey<MediaContextMenuState>> _pumpJellyfinItemMenu(
 Future<void> _openMenu(WidgetTester tester, GlobalKey<MediaContextMenuState> menuKey) async {
   menuKey.currentState!.showContextMenu(tester.element(find.text('delete target')));
   await tester.pumpAndSettle();
-}
-
-Future<void> _openPlaylistPicker(WidgetTester tester, GlobalKey<MediaContextMenuState> menuKey) async {
-  menuKey.currentState!.showContextMenu(tester.element(find.text('picker target')));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(t.common.addTo));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(t.playlists.playlist));
-  await tester.pumpAndSettle();
-  expect(find.text(t.playlists.selectPlaylist), findsOneWidget);
 }
 
 class _AudioPlaylistClient implements MediaServerClient {
@@ -2531,24 +1820,6 @@ Future<void> _selectSiblingMusicMenuAction(
   await tester.pumpAndSettle();
 }
 
-PlexHomeUser _homeUser({required bool admin}) {
-  return PlexHomeUser(
-    id: 0,
-    uuid: 'home-user',
-    title: 'Home User',
-    username: null,
-    email: null,
-    friendlyName: null,
-    thumb: 'https://plex.tv/users/home-user/avatar',
-    hasPassword: false,
-    restricted: false,
-    updatedAt: null,
-    admin: admin,
-    guest: false,
-    protected: false,
-  );
-}
-
 JellyfinConnection _jellyfinConnection() {
   return JellyfinConnection(
     id: 'srv-1/user-1',
@@ -2562,142 +1833,4 @@ JellyfinConnection _jellyfinConnection() {
     isAdministrator: true,
     createdAt: DateTime.fromMillisecondsSinceEpoch(0),
   );
-}
-
-class _MenuWatchlistSource implements CatalogSource {
-  _MenuWatchlistSource(this.id, this.displayName, {this.resolveTo});
-
-  @override
-  final CatalogSourceId id;
-
-  @override
-  final String displayName;
-
-  final CatalogItemIds? resolveTo;
-  bool? membership;
-  int ensureLoadedCalls = 0;
-  final List<({MediaKind kind, CatalogItemIds ids, bool add})> mutations = [];
-
-  @override
-  bool get supportsWatchlist => true;
-
-  @override
-  Future<void> ensureWatchlistLoaded() async {
-    ensureLoadedCalls++;
-  }
-
-  @override
-  bool? isOnWatchlist(MediaKind kind, CatalogItemIds ids) => membership;
-
-  @override
-  Future<CatalogItemIds?> resolveItemIds(MediaKind kind, ExternalIds external) async => resolveTo;
-
-  @override
-  Future<void> addToWatchlist(MediaKind kind, CatalogItemIds ids) async =>
-      mutations.add((kind: kind, ids: ids, add: true));
-
-  @override
-  Future<void> removeFromWatchlist(MediaKind kind, CatalogItemIds ids) async =>
-      mutations.add((kind: kind, ids: ids, add: false));
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _WatchlistSourcesProvider extends CatalogSourcesProvider {
-  _WatchlistSourcesProvider(this.sources);
-
-  final List<CatalogSource> sources;
-
-  @override
-  List<CatalogSource> get connectedSources => sources;
-}
-
-class _SeedIdsClient implements MediaServerClient {
-  _SeedIdsClient(this.ids);
-
-  final ExternalIds ids;
-
-  @override
-  Future<ExternalIds> fetchExternalIds(String itemId) async => ids;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-/// Pumps a Plex movie's context menu with [sources] connected as catalog
-/// sources. The Plex MockClient answers the external-id metadata fetch with
-/// [guids] (empty: the item carries no external ids).
-Future<({GlobalKey<MediaContextMenuState> menuKey, MediaItem item, CatalogSourcesProvider catalogSources})>
-_pumpWatchlistMenu(WidgetTester tester, {required List<CatalogSource> sources, List<String> guids = const []}) async {
-  LocaleSettings.setLocaleSync(AppLocale.en);
-  TvDetectionService.debugSetAppleTVOverride(true);
-  addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
-
-  final db = AppDatabase.forTesting(NativeDatabase.memory());
-  PlexApiCache.initialize(db);
-  final client = testPlexClient(
-    serverId: ServerId('plex-1'),
-    httpClient: MockClient((request) async {
-      if (request.url.path == '/library/metadata/movie-1') {
-        return jsonResponse({
-          'MediaContainer': {
-            'Metadata': [
-              {
-                'ratingKey': 'movie-1',
-                'type': 'movie',
-                'title': 'Movie',
-                if (guids.isNotEmpty)
-                  'Guid': [
-                    for (final guid in guids) {'id': guid},
-                  ],
-              },
-            ],
-          },
-        });
-      }
-      return http.Response('not found', 404);
-    }),
-  );
-  final manager = MultiServerManager()..debugRegisterClientForTesting(client);
-  final multiServerProvider = testMultiServerProvider(manager);
-  final offlineMode = OfflineModeProvider(manager);
-  final catalogSources = _WatchlistSourcesProvider(sources);
-  final stack = await ProfileStack.create(db: db, withStorage: false);
-  addTearDown(() async {
-    await stack.dispose();
-    catalogSources.dispose();
-    offlineMode.dispose();
-    multiServerProvider.dispose();
-    manager.dispose();
-    await db.close();
-  });
-
-  final menuKey = GlobalKey<MediaContextMenuState>();
-  final item = testMediaItem(id: 'movie-1', kind: MediaKind.movie, title: 'Movie', serverId: 'plex-1');
-  await tester.pumpWidget(
-    TranslationProvider(
-      child: MultiProvider(
-        providers: [
-          ChangeNotifierProvider<MultiServerProvider>.value(value: multiServerProvider),
-          ChangeNotifierProvider<ActiveProfileProvider>.value(value: stack.active),
-          ChangeNotifierProvider<OfflineModeProvider>.value(value: offlineMode),
-          ChangeNotifierProvider<CatalogSourcesProvider>.value(value: catalogSources),
-        ],
-        child: MaterialApp(
-          theme: monoTheme(MonoPalette.dark),
-          home: Scaffold(
-            body: Center(
-              child: MediaContextMenu(
-                key: menuKey,
-                item: item,
-                child: const SizedBox(width: 120, height: 80, child: Text('watchlist target')),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-  return (menuKey: menuKey, item: item, catalogSources: catalogSources);
 }

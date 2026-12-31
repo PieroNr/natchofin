@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../media/ids.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../media/media_backend.dart';
 import '../../media/media_item.dart';
 import '../../media/media_kind.dart';
 import '../../media/media_server_client.dart';
 import '../../services/jellyfin_sequential_launcher.dart';
 import '../../services/media_list_playback_launcher.dart';
-import '../../services/play_queue_launcher.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/error_message_utils.dart';
 import '../../utils/media_navigation_helper.dart';
@@ -263,18 +261,9 @@ class FolderTreeViewState extends State<FolderTreeView> {
     }
   }
 
-  /// Play (or shuffle) a folder row through the backend's launcher. Built
-  /// here rather than via [MediaListPlaybackLauncher.forItem] because this
-  /// tree is pinned to one server: the Plex client must be the one backing
-  /// [widget.serverId], not `forItem`'s fall-back-to-any-online resolution.
+  /// Play (or shuffle) a folder row through the server's launcher.
   Future<void> _launchFolder(MediaItem folder, {required bool shuffle}) async {
-    final MediaListPlaybackLauncher launcher;
-    if (folder.backend.usesMediaBrowserApi) {
-      launcher = JellyfinSequentialLauncher(context: context);
-    } else {
-      final client = context.getPlexClientForServer(ServerId(widget.serverId!));
-      launcher = PlexPlayQueueLauncher(context: context, client: client, serverId: widget.serverId);
-    }
+    final MediaListPlaybackLauncher launcher = JellyfinSequentialLauncher(context: context);
     await launcher.launchFromFolder(folder: folder, shuffle: shuffle);
   }
 
@@ -292,7 +281,6 @@ class FolderTreeViewState extends State<FolderTreeView> {
   }
 
   bool _canPlayFolder(MediaItem item) {
-    if (item.backend == MediaBackend.plex) return true;
     if (item.backend.usesMediaBrowserApi) return widget.libraryKind?.isMusic != true;
     return false;
   }

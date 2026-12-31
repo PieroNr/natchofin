@@ -9,7 +9,6 @@ import '../focus/focus_theme.dart';
 import '../focus/input_mode_tracker.dart';
 import '../i18n/strings.g.dart';
 import '../media/ids.dart';
-import '../media/media_backend.dart';
 import '../media/media_library.dart';
 import '../media/media_server_client.dart';
 import '../providers/hidden_libraries_provider.dart';
@@ -154,31 +153,7 @@ List<ContextMenuItem> _getLibraryMenuItems(MediaLibrary library) {
     confirmationMessage: t.libraries.refreshMetadataConfirm(title: library.title),
     isDestructive: true,
   );
-  // Analyze / empty trash hit Plex-only endpoints, so backend capability
-  // gating keeps them out of MediaBrowser menus. The library-qualified
-  // resolver independently requires the exact owning Plex server.
-  if (library.backend != MediaBackend.plex) return [scan, refresh];
-  return [
-    scan,
-    ContextMenuItem(
-      value: 'analyze',
-      icon: Symbols.analytics_rounded,
-      label: t.libraries.analyze,
-      requiresConfirmation: true,
-      confirmationTitle: t.libraries.analyzeLibrary,
-      confirmationMessage: t.libraries.analyzeLibraryConfirm(title: library.title),
-    ),
-    refresh,
-    ContextMenuItem(
-      value: 'empty_trash',
-      icon: Symbols.delete_outline_rounded,
-      label: t.libraries.emptyTrash,
-      requiresConfirmation: true,
-      confirmationTitle: t.libraries.emptyTrash,
-      confirmationMessage: t.libraries.emptyTrashConfirm(title: library.title),
-      isDestructive: true,
-    ),
-  ];
+  return [scan, refresh];
 }
 
 Future<void> _handleLibraryMenuAction(BuildContext context, String action, MediaLibrary library) async {
@@ -202,14 +177,8 @@ Future<void> _handleLibraryMenuAction(BuildContext context, String action, Media
     case 'scan':
       unawaited(_scanLibrary(context, library));
       break;
-    case 'analyze':
-      unawaited(_analyzeLibrary(context, library));
-      break;
     case 'refresh':
       unawaited(_refreshLibraryMetadata(context, library));
-      break;
-    case 'empty_trash':
-      unawaited(_emptyLibraryTrash(context, library));
       break;
   }
 }
@@ -217,11 +186,8 @@ Future<void> _handleLibraryMenuAction(BuildContext context, String action, Media
 /// Runs a library admin action, wrapping it in progress/success/failure
 /// snackbars.
 ///
-/// [resolveClient] picks the client flavour: `getPlexClientForLibrary` for the
-/// Plex-only endpoints (analyze / empty trash), `getMediaClientForLibrary`
-/// for ops on the backend-neutral [MediaServerClient] interface (scan and
-/// refresh metadata). Both resolvers require the library's exact owning
-/// server and throw the same error when it isn't available.
+/// [resolveClient] requires the library's exact owning server and throws
+/// when it isn't available.
 Future<void> _performLibraryAction<T extends MediaServerClient>(
   BuildContext context, {
   required T Function(BuildContext context) resolveClient,
@@ -269,28 +235,6 @@ Future<void> _refreshLibraryMetadata(BuildContext context, MediaLibrary library)
     progressMessage: t.messages.metadataRefreshing(title: library.title),
     successMessage: t.messages.metadataRefreshStarted(title: library.title),
     failureMessage: (error) => t.messages.metadataRefreshFailed(error: error.toString()),
-  );
-}
-
-Future<void> _emptyLibraryTrash(BuildContext context, MediaLibrary library) {
-  return _performLibraryAction(
-    context,
-    resolveClient: (ctx) => ctx.getPlexClientForLibrary(library),
-    action: (client) => client.emptyLibraryTrash(library.id),
-    progressMessage: t.libraries.emptyingTrash(title: library.title),
-    successMessage: t.libraries.trashEmptied(title: library.title),
-    failureMessage: (error) => t.libraries.failedToEmptyTrash(error: error),
-  );
-}
-
-Future<void> _analyzeLibrary(BuildContext context, MediaLibrary library) {
-  return _performLibraryAction(
-    context,
-    resolveClient: (ctx) => ctx.getPlexClientForLibrary(library),
-    action: (client) => client.analyzeLibrary(library.id),
-    progressMessage: t.libraries.analyzing(title: library.title),
-    successMessage: t.libraries.analysisStarted(title: library.title),
-    failureMessage: (error) => t.libraries.failedToAnalyze(error: error),
   );
 }
 

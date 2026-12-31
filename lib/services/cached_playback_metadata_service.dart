@@ -6,12 +6,10 @@ import '../media/chapter_marker_classifier.dart';
 import '../media/media_backend.dart';
 import '../media/media_source_info.dart';
 import '../utils/app_logger.dart';
-import '../utils/plex_cache_parser.dart';
 import 'api_cache.dart';
 import 'jellyfin_api_cache.dart';
 import 'jellyfin_cache_resolver.dart';
 import 'jellyfin_media_info_mapper.dart';
-import 'plex_mappers.dart';
 
 class CachedPlaybackMetadataService {
   const CachedPlaybackMetadataService._();
@@ -27,12 +25,6 @@ class CachedPlaybackMetadataService {
   }) async {
     try {
       return await switch (backend) {
-        MediaBackend.plex => _fetchPlexMediaSourceInfo(
-          ServerId(cacheServerId),
-          itemId,
-          mediaIndex: mediaIndex,
-          position: position,
-        ),
         MediaBackend.jellyfin || MediaBackend.emby => _fetchJellyfinMediaSourceInfo(
           cacheServerId,
           itemId,
@@ -56,13 +48,6 @@ class CachedPlaybackMetadataService {
   }) async {
     try {
       return await switch (backend) {
-        MediaBackend.plex => _fetchPlexPlaybackExtras(
-          ServerId(cacheServerId),
-          itemId,
-          introPattern: introPattern,
-          creditsPattern: creditsPattern,
-          forceChapterFallback: forceChapterFallback,
-        ),
         MediaBackend.jellyfin || MediaBackend.emby => _fetchJellyfinPlaybackExtras(
           cacheServerId,
           itemId,
@@ -76,55 +61,6 @@ class CachedPlaybackMetadataService {
       appLogger.d('Cached playback extras unavailable for $cacheServerId:$itemId', error: e);
       return null;
     }
-  }
-
-  static Future<MediaSourceInfo?> _fetchPlexMediaSourceInfo(
-    ServerId serverId,
-    String itemId, {
-    required int mediaIndex,
-    Duration? position,
-  }) async {
-    final metadata = await _plexMetadata(ServerId(serverId), itemId);
-    if (metadata == null) return null;
-    // The file is already on disk: stale server accessibility must not
-    // substitute another version's tracks for the downloaded file.
-    final selection = resolvePlexPlaybackSelection(
-      metadata,
-      mediaIndex: mediaIndex,
-      preferPlayable: false,
-      position: position,
-    );
-    return selection == null ? null : plexMediaSourceInfoForSelection(metadata, selection);
-  }
-
-  static Future<PlaybackExtras?> _fetchPlexPlaybackExtras(
-    ServerId serverId,
-    String itemId, {
-    String? introPattern,
-    String? creditsPattern,
-    bool forceChapterFallback = false,
-  }) async {
-    final metadata = await _plexMetadata(ServerId(serverId), itemId);
-    if (metadata == null) return null;
-    final extras = plexPlaybackExtrasFromCacheJson(
-      metadata,
-      classifier: await ChapterMarkerClassifier.bundled,
-      introPattern: introPattern,
-      creditsPattern: creditsPattern,
-      forceChapterFallback: forceChapterFallback,
-    );
-    // Offline twin of the suppression in `PlexClient.getPlaybackExtras`;
-    // cache-only, so an uncached show row fails open and keeps the markers.
-    return plexApplyCreditsDetectionPreference(
-      extras,
-      metadata,
-      loadMetadataJson: (ratingKey) => _plexMetadata(serverId, ratingKey),
-    );
-  }
-
-  static Future<Map<String, dynamic>?> _plexMetadata(ServerId serverId, String itemId) async {
-    final cached = await ApiCache.forBackend(MediaBackend.plex).get(serverId, '/library/metadata/$itemId');
-    return PlexCacheParser.extractFirstMetadata(cached);
   }
 
   static Future<MediaSourceInfo?> _fetchJellyfinMediaSourceInfo(

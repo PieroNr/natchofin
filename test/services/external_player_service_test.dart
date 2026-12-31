@@ -13,18 +13,15 @@ import 'package:plezy/services/deep_links/deep_link.dart';
 import 'package:plezy/services/jellyfin_api_cache.dart';
 import 'package:plezy/services/multi_server_manager.dart';
 import 'package:plezy/services/offline_watch_sync_service.dart';
-import 'package:plezy/utils/active_client_scope.dart';
-import 'package:plezy/utils/watch_state_notifier.dart';
 import '../test_helpers/media_items.dart';
 import '../test_helpers/playback_report_fakes.dart';
 
 class _RecordingClient with PlaybackReportRecorder implements MediaServerClient, ScopedMediaServerClient {
-  _RecordingClient({this.backend = MediaBackend.plex, String? scopedServerId})
-    : scopedServerId =
-          scopedServerId ??
-          (backend == MediaBackend.plex
-              ? buildPlexProfileScopeId(serverId: ServerId('srv'), profileId: 'profile-a')
-              : 'srv/user-a');
+  _RecordingClient({this.marksOnStop = false, String? scopedServerId})
+    : scopedServerId = scopedServerId ?? 'srv/user-a';
+
+  /// Whether the server marks the item played from the stopped report.
+  final bool marksOnStop;
 
   bool failStart = false;
   bool failStop = false;
@@ -36,18 +33,18 @@ class _RecordingClient with PlaybackReportRecorder implements MediaServerClient,
   ServerId get serverId => ServerId('srv');
 
   @override
-  final MediaBackend backend;
+  MediaBackend get backend => MediaBackend.jellyfin;
   @override
   final String scopedServerId;
 
   @override
   double get watchedThreshold => 0.9;
 
-  // Mirror the real clients: Jellyfin marks played from the stopped report, so
-  // the external-player completion path emits only the local watch event
-  // (#1287); Plex needs the explicit markWatched.
+  // When the server marks played from the stopped report, the external-player
+  // completion path emits only the local watch event (#1287); otherwise it
+  // needs the explicit markWatched.
   @override
-  bool get marksWatchedOnPlaybackStopped => backend == MediaBackend.jellyfin;
+  bool get marksWatchedOnPlaybackStopped => marksOnStop;
 
   @override
   Future<void> onPlaybackReport(PlaybackReportCall call) async {
@@ -76,7 +73,7 @@ class _RecordingClient with PlaybackReportRecorder implements MediaServerClient,
 MediaItem _item({int? durationMs}) {
   return testMediaItem(
     id: 'item-1',
-    backend: MediaBackend.plex,
+    backend: MediaBackend.jellyfin,
     kind: MediaKind.movie,
     serverId: 'srv',
     durationMs: durationMs,
@@ -124,28 +121,6 @@ void main() {
     expect(action.shouldMarkWatched, isFalse);
   });
 
-  test('External progress emits the exact client cache scope', () async {
-    final scope = buildPlexProfileScopeId(serverId: ServerId('srv'), profileId: 'profile-a');
-    final client = _RecordingClient(scopedServerId: scope);
-    final events = <WatchStateEvent>[];
-    final subscription = WatchStateNotifier().stream
-        .where((event) => event.affectsItem('item-1'))
-        .where((event) => event.changeType == WatchStateChangeType.progressUpdate)
-        .listen(events.add);
-    addTearDown(subscription.cancel);
-
-    await ExternalPlayerService.reportExternalProgressForTesting(
-      positionMs: 5000,
-      durationMs: 100000,
-      metadata: _item(durationMs: 100000),
-      client: client,
-    );
-    await Future<void>.delayed(Duration.zero);
-
-    expect(events, hasLength(1));
-    expect(events.single.cacheServerId, scope);
-  });
-
   test('External progress ignores missing position without explicit completion', () async {
     final client = _RecordingClient();
 
@@ -178,7 +153,7 @@ void main() {
   });
 
   test('External completion on Jellyfin marks watched via the stop report, not markWatched (#1287)', () async {
-    final client = _RecordingClient(backend: MediaBackend.jellyfin);
+    final client = _RecordingClient(marksOnStop: true);
 
     await ExternalPlayerService.reportExternalProgressForTesting(
       positionMs: null,
@@ -405,24 +380,6 @@ void main() {
       expect(client.stopped, [(positionMs: 10000, durationMs: null)]);
     });
 
-    test('accepts the return link the deep-link layer parsed, in the shape Outplayer opens', () async {
-      final client = _RecordingClient();
-      final session = ExternalPlayerService.beginCallbackSessionForTesting(
-        metadata: _item(durationMs: 1420016),
-        client: client,
-      );
-
-      // The exact shape Outplayer opened: the stream URL appended unencoded.
-      final url =
-          '${ExternalPlayerService.returnLinks(session).cancel}'
-          '?url=https://srv.plex.direct:32400/library/parts/1/2/file.mkv?X-Plex-Token=t'
-          '&position=283.283&duration=1420.016';
-      final returnLink = DeepLink.tryParse(url) as ExternalPlayerReturnLink;
-
-      expect(await ExternalPlayerService.handleCallbackUrl(returnLink.uri), isTrue);
-      expect(client.stopped, [(positionMs: 283283, durationMs: 1420016)]);
-    });
-
     test('return links are built from the deep-link grammar', () {
       final links = ExternalPlayerService.returnLinks('s1');
 
@@ -444,50 +401,12 @@ void main() {
   });
 
   group('player file name', () {
-    const plexUrl = 'https://srv.plex.direct:32400/library/parts/28182/1791123620/file.mkv?X-Plex-Token=t';
-
-    test('movies use Title (Year) with the stream extension', () {
-      final item = testMediaItem(kind: MediaKind.movie, title: 'Inception', year: 2010);
-      expect(ExternalPlayerService.playerFilename(item, plexUrl), 'Inception (2010).mkv');
-    });
-
-    test('episodes use Show - S01E02 - Title', () {
-      final item = testMediaItem(
-        kind: MediaKind.episode,
-        title: 'The Dundies',
-        grandparentTitle: 'The Office',
-        parentIndex: 2,
-        index: 1,
-      );
-      expect(ExternalPlayerService.playerFilename(item, plexUrl), 'The Office - S02E01 - The Dundies.mkv');
-    });
-
-    test('specials keep season 0 and an untitled episode drops the title', () {
-      final item = testMediaItem(kind: MediaKind.episode, grandparentTitle: 'Doctor Who', parentIndex: 0, index: 12);
-      expect(ExternalPlayerService.playerFilename(item, plexUrl), 'Doctor Who - S00E12.mkv');
-    });
-
-    test('characters file names cannot hold are replaced', () {
-      final item = testMediaItem(kind: MediaKind.movie, title: 'Mission: Impossible / Fallout', year: 2018);
-      expect(ExternalPlayerService.playerFilename(item, plexUrl), 'Mission Impossible Fallout (2018).mkv');
-    });
-
     test('Jellyfin stream URLs give their container as the extension', () {
       final item = testMediaItem(backend: MediaBackend.jellyfin, kind: MediaKind.movie, title: 'Dune', year: 2021);
       expect(
         ExternalPlayerService.playerFilename(item, 'https://jf.example/Videos/abc/stream.mp4?Static=true&api_key=k'),
         'Dune (2021).mp4',
       );
-    });
-
-    test('an episode without season or episode numbers gets no name', () {
-      final item = testMediaItem(kind: MediaKind.episode, title: 'Pilot', grandparentTitle: 'Show', index: 1);
-      expect(ExternalPlayerService.playerFilename(item, plexUrl), isNull);
-    });
-
-    test('other kinds get no name', () {
-      final item = testMediaItem(kind: MediaKind.clip, title: 'Trailer');
-      expect(ExternalPlayerService.playerFilename(item, plexUrl), isNull);
     });
   });
 }

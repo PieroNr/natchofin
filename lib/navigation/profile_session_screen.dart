@@ -15,7 +15,6 @@ import '../media/ids.dart';
 import '../media/media_backend.dart';
 import '../media/media_server_client.dart';
 import '../profiles/active_profile_provider.dart';
-import '../profiles/plex_home_service.dart';
 import '../profiles/profile_connection_registry.dart';
 import '../profiles/profile_selection_policy.dart';
 import '../services/catalog/holyarrs_catalog_source.dart';
@@ -79,11 +78,6 @@ CatalogTitleLocalizer _createTitleLocalizer(MultiServerManager servers) => Catal
 CatalogSourcesProvider _createCatalogSourcesProvider(BuildContext context) {
   return CatalogSourcesProvider(
     titleLocalizer: _createTitleLocalizer(context.read<MultiServerProvider>().serverManager),
-    plexSessionSupplier: () => resolvePlexDiscoverSession(
-      activeProfile: context.read<ActiveProfileProvider>(),
-      connections: context.read<ConnectionRegistry>(),
-      profileConnections: context.read<ProfileConnectionRegistry>(),
-    ),
   );
 }
 
@@ -259,7 +253,6 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                 update: (context, trackers, activeProfile, previous) {
                   final provider = previous ?? _createCatalogSourcesProvider(context);
                   provider.update(trackers);
-                  unawaited(provider.onProfileBindingStateChanged(activeProfile.isBinding));
                   return provider;
                 },
               ),
@@ -375,14 +368,12 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
               ChangeNotifierProvider(
                 create: (context) {
                   final provider = CompanionRemoteProvider();
-                  // Keep a running host's crypto identity live: a home user
-                  // removed or a borrowed connection revoked mid-session must
+                  // Keep a running host's crypto identity live: a borrowed connection revoked mid-session must
                   // stop controlling the broadcast.
                   provider.bindProfileServices(
                     connections: context.read<ConnectionRegistry>(),
                     activeProfile: context.read<ActiveProfileProvider>(),
                     profileConnections: context.read<ProfileConnectionRegistry>(),
-                    plexHome: context.read<PlexHomeService>(),
                   );
                   return provider;
                 },

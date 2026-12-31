@@ -2,7 +2,6 @@ import 'dart:async';
 
 import '../mpv/mpv.dart';
 
-import '../media/media_backend.dart';
 import '../media/media_item.dart';
 import '../media/media_server_user_profile.dart';
 import '../media/media_source_info.dart';
@@ -794,11 +793,6 @@ class TrackSelectionService {
     List<SubtitleTrack> availableTracks,
     AudioTrack? selectedAudioTrack,
   ) {
-    // PMS already applies the account's `autoSelectSubtitle` when it stamps
-    // `selected` on the item's streams (Plex Web reads nothing else), so
-    // re-applying the mode here would second-guess a decision the server has
-    // made — and Plex's 0 means "manually selected", not "off".
-    if (metadata.backend == MediaBackend.plex) return null;
     final profile = profileSettings;
     final mode = profile?.subtitleMode;
     if (profile == null || mode == null || mode == SubtitlePlaybackMode.defaultMode) return null;
@@ -1141,10 +1135,6 @@ class TrackSelectionService {
             return TrackSelectionResult(matchedMpvTrack, TrackSelectionPriority.serverSelected);
           }
         }
-      } else if (metadata.backend == MediaBackend.plex && info.subtitleTracks.isNotEmpty) {
-        if (availableTracks.isEmpty && waitForPendingSource) return null;
-        // Native tracks exist and none maps to a server-selected stream.
-        return TrackSelectionResult(SubtitleTrack.off, TrackSelectionPriority.serverSelected);
       }
       if (waitForPendingSource && availableTracks.isEmpty && info.subtitleTracks.isNotEmpty) return null;
     }

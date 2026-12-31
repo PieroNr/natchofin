@@ -16,7 +16,6 @@ import 'package:plezy/media/media_backend.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/media/media_library.dart';
 import 'package:plezy/profiles/active_profile_provider.dart';
-import 'package:plezy/profiles/plex_home_service.dart';
 import 'package:plezy/profiles/profile_connection_registry.dart';
 import 'package:plezy/profiles/profile_registry.dart';
 import 'package:plezy/providers/account_preferences_controller.dart';
@@ -638,7 +637,6 @@ class _MigratedRow {
 class _SettingsHarness {
   _SettingsHarness({
     required this.database,
-    required this.plexHome,
     required this.activeProfile,
     required this.libraries,
     required this.hiddenLibraries,
@@ -652,7 +650,6 @@ class _SettingsHarness {
   });
 
   final AppDatabase database;
-  final PlexHomeService plexHome;
   final ActiveProfileProvider activeProfile;
   final LibrariesProvider libraries;
   final HiddenLibrariesProvider hiddenLibraries;
@@ -675,7 +672,6 @@ class _SettingsHarness {
     trackers.dispose();
     activeProfile.dispose();
     accountPreferences.dispose();
-    await plexHome.dispose();
     await database.close();
     expect(trackerHttpClients, hasLength(6));
     expect(trackerHttpClients.toSet(), hasLength(6));
@@ -704,14 +700,8 @@ Future<_SettingsHarness> _pumpSettingsScreen(
   final connections = ConnectionRegistry(database);
   final profileConnections = ProfileConnectionRegistry(database);
   final profiles = ProfileRegistry(database);
-  final plexHome = PlexHomeService(
-    connections: connections,
-    profileConnections: profileConnections,
-    plexHomeUserFetcher: (_) async => const [],
-  );
   final activeProfile = ActiveProfileProvider(
     registry: profiles,
-    plexHome: plexHome,
     connections: connections,
     profileConnections: profileConnections,
   );
@@ -762,7 +752,6 @@ Future<_SettingsHarness> _pumpSettingsScreen(
   final downloadProvider = DownloadProvider.forTesting(downloadManager: downloadManager, database: database);
   final harness = _SettingsHarness(
     database: database,
-    plexHome: plexHome,
     activeProfile: activeProfile,
     libraries: libraries,
     hiddenLibraries: hiddenLibraries,

@@ -274,7 +274,7 @@ final class _DvrFakeClient implements MediaServerClient {
   String get serverName => serverId.value;
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   ServerCapabilities get capabilities => const ServerCapabilities(liveTv: true, liveTvDvr: true);

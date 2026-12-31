@@ -1,15 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../media/media_item.dart';
 import '../media/play_queue.dart';
-import '../models/plex/play_queue_response.dart';
 import '../mixins/disposable_change_notifier_mixin.dart';
-
-/// Fetches a window of items from a server-side play queue. Provider calls
-/// this when the currently loaded window doesn't contain the next item it
-/// needs to surface. Wired to a backend that maintains queues server-side
-/// (Plex's `/playQueues`); left null for client-side queues (Jellyfin's
-/// [LocalPlayQueue]) where the full list is already resident.
-typedef PlayQueueWindowFetcher = Future<PlayQueueResponse?> Function(int playQueueId, {String? center, int window});
 
 /// Outcome of resolving one direction in the active playback queue.
 enum QueueNavigationStatus {
@@ -45,13 +37,11 @@ class QueueNavigationResult {
 /// Result of trying to locate the current queue index.
 class _IndexLookupResult {
   final int? index;
-  final bool attemptedLoad;
-  final bool loadFailed;
 
-  const _IndexLookupResult({this.index, this.attemptedLoad = false, this.loadFailed = false});
+  const _IndexLookupResult({this.index});
 }
 
-/// Manages playback state using Plex's play queue API.
+/// Manages the client-side playback queue.
 /// This provider is session-only and does not persist across app restarts.
 class PlaybackStateProvider with ChangeNotifier, DisposableChangeNotifierMixin {
   // Play queue state
@@ -62,7 +52,6 @@ class PlaybackStateProvider with ChangeNotifier, DisposableChangeNotifierMixin {
 
   // Windowed items (loaded around current position)
   List<MediaItem> _loadedItems = [];
-  final int _windowSize = 50; // Number of items to keep in memory
 
   /// Synthetic per-item queue IDs for client-side queues (Jellyfin, etc.).
   /// Parallel to [_loadedItems] — `_syntheticIds[i]` is the queue ID for
@@ -74,22 +63,12 @@ class PlaybackStateProvider with ChangeNotifier, DisposableChangeNotifierMixin {
   bool _isQueueMode = false;
 
   // Client reference for loading more items
-  PlayQueueWindowFetcher? _windowFetcher;
 
-  /// Returns the queue id for [item] within the current queue. For Plex
-  /// items this is the server's `playQueueItemID`; for client-side queues
-  /// (Jellyfin) it's a synthetic index assigned in [setPlaybackFromLocalQueue].
+  /// Returns the queue id for [item] within the current queue: a synthetic
+  /// index assigned in [setPlaybackFromLocalQueue].
   /// Returns null when [item] isn't in the current loaded window.
   int? playQueueItemIdFor(MediaItem item) {
     if (!_isQueueMode) return null;
-    if (item is PlexMediaItem && item.playQueueItemId != null) {
-      final id = item.playQueueItemId!;
-      final loadedIndex = _findLoadedIndex(id);
-      if (loadedIndex == -1 || _loadedItems[loadedIndex].globalKey != item.globalKey) {
-        return null;
-      }
-      return id;
-    }
     final idx = _loadedItems.indexOf(item);
     if (idx < 0 || idx >= _syntheticIds.length) return null;
     return _syntheticIds[idx];
@@ -128,11 +107,6 @@ class PlaybackStateProvider with ChangeNotifier, DisposableChangeNotifierMixin {
   /// is active or the cursor is outside the loaded window.
   MediaItem? get currentQueueItem => _currentPlayQueueItemID == null ? null : _findLoadedItem(_currentPlayQueueItemID!);
 
-  /// Set the client reference for loading more items
-  void setPlayQueueWindowFetcher(PlayQueueWindowFetcher? fetcher) {
-    _windowFetcher = fetcher;
-  }
-
   /// Update the queue cursor after playback of [metadata] starts.
   ///
   /// Items outside the active loaded window are rejected. A server-stamped
@@ -145,36 +119,13 @@ class PlaybackStateProvider with ChangeNotifier, DisposableChangeNotifierMixin {
     safeNotifyListeners();
   }
 
-  /// Initialize playback from a play queue
-  /// Call this after creating a play queue via the API
-  Future<void> setPlaybackFromPlayQueue(PlayQueueResponse playQueue, String? contextKey) async {
-    _playQueueId = playQueue.playQueueID;
-    // Use size or items length as fallback if totalCount is null
-    _playQueueTotalCount = playQueue.playQueueTotalCount ?? playQueue.size ?? (playQueue.items?.length ?? 0);
-    _playQueueShuffled = playQueue.playQueueShuffled;
-    _currentPlayQueueItemID = playQueue.playQueueSelectedItemID;
-
-    // Items arrive pre-tagged with server info by the producing mapper.
-    _loadedItems = playQueue.items ?? [];
-    // Plex items carry their own playQueueItemId — no synthetic IDs needed.
-    _syntheticIds = const [];
-
-    _contextKey = contextKey;
-    _isQueueMode = true;
-    safeNotifyListeners();
-  }
-
-  /// Initialize playback from a [LocalPlayQueue] (Jellyfin / any backend
-  /// without a server-side queue). Synthetic per-item queue IDs are
-  /// recorded in [_syntheticIds] (parallel to [_loadedItems]) so the
-  /// existing Plex-shaped UI — Queue sheet, content strip, current item
-  /// highlight — keeps working without a parallel rendering path. Items
-  /// themselves are stored unmutated.
+  /// Initialize playback from a [LocalPlayQueue]. Synthetic per-item queue
+  /// IDs are recorded in [_syntheticIds] (parallel to [_loadedItems]) for the
+  /// Queue sheet, content strip and current item highlight. Items themselves
+  /// are stored unmutated.
   ///
   /// `playQueueId` is set to a sentinel so [isQueueActive] returns true.
-  /// Window-extension paths (`_ensureItemsLoaded`, `getNextEpisode`) consult
-  /// `_windowFetcher`, which stays null for client-side queues — JF callers
-  /// resolve adjacent items through [EpisodeNavigationService] instead.
+  /// Adjacent items resolve through [EpisodeNavigationService].
   void setPlaybackFromLocalQueue(LocalPlayQueue queue, {String? contextKey}) {
     _playQueueId = -1; // sentinel for "client-side queue"
     _playQueueTotalCount = queue.items.length;
@@ -184,44 +135,10 @@ class PlaybackStateProvider with ChangeNotifier, DisposableChangeNotifierMixin {
     _currentPlayQueueItemID = queue.currentIndex;
     _contextKey = contextKey;
     _isQueueMode = true;
-    _windowFetcher = null; // disable server-side window extension
     safeNotifyListeners();
   }
 
-  /// Load a server queue window centered on [centerPlayQueueItemID].
-  ///
-  /// Returns false for transport errors, malformed/empty responses, when
-  /// the requested center is absent from the returned window, or when the
-  /// queue was cleared or replaced while the fetch was in flight — a window
-  /// belongs to the queue id it was requested for and must never overwrite
-  /// a successor's items.
-  Future<bool> _loadServerWindow(int centerPlayQueueItemID) async {
-    final fetcher = _windowFetcher;
-    final queueId = _playQueueId;
-    if (fetcher == null || queueId == null) return false;
-    try {
-      final response = await fetcher(queueId, center: centerPlayQueueItemID.toString(), window: _windowSize);
-      if (isDisposed || _playQueueId != queueId) return false;
-      final items = response?.items;
-      if (response == null || items == null || items.isEmpty) return false;
-
-      _loadedItems = items;
-      _playQueueTotalCount = response.playQueueTotalCount ?? response.size ?? items.length;
-      _playQueueShuffled = response.playQueueShuffled;
-      safeNotifyListeners();
-      return _findLoadedIndex(centerPlayQueueItemID) != -1;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  /// Load a missing queue item without refetching an item already resident.
-  Future<bool> _ensureItemsLoaded(int targetPlayQueueItemID) async {
-    if (_findLoadedIndex(targetPlayQueueItemID) != -1) return true;
-    return _loadServerWindow(targetPlayQueueItemID);
-  }
-
-  Future<_IndexLookupResult> _getCurrentIndex(String currentItemKey, {bool loadIfMissing = false}) async {
+  Future<_IndexLookupResult> _getCurrentIndex(String currentItemKey) async {
     if (!_isQueueMode || _loadedItems.isEmpty || _currentPlayQueueItemID == null) {
       return const _IndexLookupResult();
     }
@@ -241,37 +158,19 @@ class PlaybackStateProvider with ChangeNotifier, DisposableChangeNotifierMixin {
       return matchedIndex;
     }
 
-    var currentIndex = findCurrent();
+    final currentIndex = findCurrent();
     if (currentIndex != -1) return _IndexLookupResult(index: currentIndex);
 
-    if (!loadIfMissing || _windowFetcher == null || _playQueueId == null) {
-      return const _IndexLookupResult();
-    }
-
-    final loaded = await _ensureItemsLoaded(_currentPlayQueueItemID!);
-    if (!loaded) {
-      return const _IndexLookupResult(attemptedLoad: true, loadFailed: true);
-    }
-
-    currentIndex = findCurrent();
-    if (currentIndex == -1) {
-      return const _IndexLookupResult(attemptedLoad: true, loadFailed: true);
-    }
-    return _IndexLookupResult(index: currentIndex, attemptedLoad: true);
+    return const _IndexLookupResult();
   }
 
   bool _matchesItemKey(MediaItem item, String currentItemKey) =>
       item.id == currentItemKey || item.globalKey == currentItemKey;
 
   /// Returns the index of the item with [playQueueItemId] in [_loadedItems],
-  /// or -1 if absent. Bridges Plex (real id on [PlexMediaItem]) and
-  /// client-side (synthetic id in [_syntheticIds]) queues.
+  /// or -1 if absent (synthetic ids live in [_syntheticIds]).
   int _findLoadedIndex(int playQueueItemId) {
     for (var i = 0; i < _loadedItems.length; i++) {
-      final item = _loadedItems[i];
-      if (item is PlexMediaItem && item.playQueueItemId == playQueueItemId) {
-        return i;
-      }
       if (i < _syntheticIds.length && _syntheticIds[i] == playQueueItemId) {
         return i;
       }
@@ -296,9 +195,9 @@ class PlaybackStateProvider with ChangeNotifier, DisposableChangeNotifierMixin {
   Future<QueueNavigationResult> getNextEpisode(String currentItemKey, {String? playedPartId}) async {
     if (!_isQueueMode) return const QueueNavigationResult.unavailable();
 
-    final indexResult = await _getCurrentIndex(currentItemKey, loadIfMissing: true);
+    final indexResult = await _getCurrentIndex(currentItemKey);
     if (indexResult.index == null) {
-      return indexResult.loadFailed ? const QueueNavigationResult.failed() : const QueueNavigationResult.unavailable();
+      return const QueueNavigationResult.unavailable();
     }
 
     final current = _loadedItems[indexResult.index!];
@@ -328,9 +227,9 @@ class PlaybackStateProvider with ChangeNotifier, DisposableChangeNotifierMixin {
   Future<QueueNavigationResult> getPreviousEpisode(String currentItemKey, {String? playedPartId}) async {
     if (!_isQueueMode) return const QueueNavigationResult.unavailable();
 
-    final indexResult = await _getCurrentIndex(currentItemKey, loadIfMissing: true);
+    final indexResult = await _getCurrentIndex(currentItemKey);
     if (indexResult.index == null) {
-      return indexResult.loadFailed ? const QueueNavigationResult.failed() : const QueueNavigationResult.unavailable();
+      return const QueueNavigationResult.unavailable();
     }
 
     final current = _loadedItems[indexResult.index!];
@@ -365,33 +264,16 @@ class PlaybackStateProvider with ChangeNotifier, DisposableChangeNotifierMixin {
   Future<QueueNavigationResult> _itemAtOffset(MediaItem anchor, int delta) async {
     final anchorId = playQueueItemIdFor(anchor);
     if (anchorId == null) return const QueueNavigationResult.unavailable();
-    var anchorIndex = _findLoadedIndex(anchorId);
+    final anchorIndex = _findLoadedIndex(anchorId);
     if (anchorIndex == -1) return const QueueNavigationResult.unavailable();
 
-    var target = anchorIndex + delta;
+    final target = anchorIndex + delta;
     if (target >= 0 && target < _loadedItems.length) {
       return QueueNavigationResult.found(_loadedItems[target]);
     }
 
     // Local queues are fully resident, so their window edge is the queue edge.
-    if (_windowFetcher == null || _playQueueId == null) {
-      return const QueueNavigationResult.boundary();
-    }
-    if (_playQueueTotalCount > 0 && _loadedItems.length >= _playQueueTotalCount) {
-      return const QueueNavigationResult.boundary();
-    }
-
-    // Refresh around the actual anchor. Queue ids are opaque and need not be
-    // consecutive, so never guess the neighbour's id.
-    if (!await _loadServerWindow(anchorId)) {
-      return const QueueNavigationResult.failed();
-    }
-    anchorIndex = _findLoadedIndex(anchorId);
-    if (anchorIndex == -1) return const QueueNavigationResult.failed();
-    target = anchorIndex + delta;
-    return target >= 0 && target < _loadedItems.length
-        ? QueueNavigationResult.found(_loadedItems[target])
-        : const QueueNavigationResult.boundary();
+    return const QueueNavigationResult.boundary();
   }
 
   /// Queue items backed by the same physical file as [current] — the other

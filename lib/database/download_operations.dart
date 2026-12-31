@@ -7,8 +7,6 @@ import '../media/media_backend.dart';
 
 import 'app_database.dart';
 import '../models/download_models.dart';
-import '../profiles/profile.dart';
-import '../utils/active_client_scope.dart';
 
 enum QueueDownloadOutcome {
   /// A missing or retryable row was durably admitted to the queue.
@@ -233,23 +231,6 @@ extension DownloadDatabaseOperations on AppDatabase {
       if (!ownedKeys.contains(row.globalKey)) {
         if (isStillActive != null && !isStillActive()) return;
         final scopeId = row.clientScopeId;
-        final plexScope = PlexProfileScopeId.tryParse(scopeId ?? '');
-        final transferScope = PlexTransferScopeId.tryParse(scopeId ?? '');
-        // A scoped Plex row already identifies the Plezy profile whose token
-        // and cache namespace produced it. Logout first moves preserved rows
-        // through a sanitized transfer namespace so a new profile can adopt
-        // the physical file without inheriting the old profile's watch state.
-        if (plexScope != null && plexScope.profileId != profileId) continue;
-        if (plexScope != null || transferScope != null) {
-          await addDownloadOwner(
-            profileId: profileId,
-            globalKey: row.globalKey,
-            backendId: MediaBackend.plex.id,
-            clientScopeId: scopeId,
-          );
-          continue;
-        }
-
         final mediaBrowserScopes =
             mediaBrowserScopesByProfileAndMachine[profileId]?[row.serverId] ??
             const <({String scopeId, String backendId})>{};
@@ -268,7 +249,7 @@ extension DownloadDatabaseOperations on AppDatabase {
           continue;
         }
 
-        // A compound non-Plex scope is a legacy MediaBrowser user namespace.
+        // A compound scope is a legacy MediaBrowser user namespace.
         // Never attach it to another profile unless that profile has exactly
         // one matching MediaBrowser binding. The same applies when persisted
         // MediaBrowser connections identify the machine but the profile has
@@ -824,8 +805,6 @@ bool _isValidDownloadOwner(
   required Set<String> connectionIds,
 }) {
   if (localProfileIds.contains(owner.profileId)) return true;
-  final plexHome = parsePlexHomeProfileId(owner.profileId);
-  if (plexHome != null) return connectionIds.contains(plexHome.accountConnectionId);
   return localProfileIds.isEmpty;
 }
 

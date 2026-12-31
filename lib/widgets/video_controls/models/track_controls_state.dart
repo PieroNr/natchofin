@@ -10,7 +10,6 @@ import '../../../services/playback_subtitle_resolver.dart';
 import '../../../services/shader_service.dart';
 import '../helpers/track_filter_helper.dart';
 
-enum SubtitleDownloadApplyOutcome { applied, timedOut, busy, superseded, unavailable, failed }
 
 /// Immutable configuration for track/chapter control widgets.
 class TrackControlsState {
@@ -75,14 +74,6 @@ class TrackControlsState {
   /// Item currently playing, used to key scope-persisted player settings
   /// ([ScopedPlayerPrefs]). Null only for embedders without item identity.
   final MediaItem? metadata;
-  final Future<SubtitleDownloadApplyOutcome> Function({required String serverId, required String ratingKey})?
-  onSubtitleDownloaded;
-
-  /// Whether OpenSubtitles search is reachable for this server. The Plex
-  /// server proxies the OpenSubtitles plugin; Jellyfin doesn't expose an
-  /// equivalent. The track sheet hides the "Search subtitles" tile when
-  /// this is false.
-  final bool subtitleSearchSupported;
 
   const TrackControlsState({
     this.availableVersions = const [],
@@ -136,8 +127,6 @@ class TrackControlsState {
     this.onQueueItemSelected,
     this.ratingKey = '',
     this.mediaTitle,
-    this.onSubtitleDownloaded,
-    this.subtitleSearchSupported = true,
   });
 
   /// Transcoded subtitle choices must be negotiated with the server and
@@ -174,18 +163,12 @@ class TrackControlsState {
             .toList(growable: false)
       : const <MediaSubtitleTrack>[];
 
-  /// External subtitle search needs both a searchable media item and a server
-  /// that can proxy the OpenSubtitles request.
-  bool get canSearchSubtitles =>
-      ratingKey.isNotEmpty && serverId != null && serverId!.isNotEmpty && subtitleSearchSupported;
-
   /// Whether the track sheet should expose subtitle controls at all. This is
   /// the single source of truth shared by the toolbar icon and the sheet layout.
   bool hasSubtitleControls(Tracks? tracks) {
     final playerSubtitles = tracks?.subtitle ?? const <SubtitleTrack>[];
     return canUseSourceSubtitles ||
         directPlaySourceSidecars.isNotEmpty ||
-        TrackFilterHelper.hasTracks<SubtitleTrack>(playerSubtitles) ||
-        canSearchSubtitles;
+        TrackFilterHelper.hasTracks<SubtitleTrack>(playerSubtitles);
   }
 }

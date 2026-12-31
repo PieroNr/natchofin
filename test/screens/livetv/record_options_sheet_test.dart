@@ -136,27 +136,6 @@ void main() {
     expect(request.prefs['PrePaddingSeconds'], 60);
   });
 
-  testWidgets('create still requires a target when eligible libraries exist and none resolves', (tester) async {
-    final client = _FakeClient()
-      ..backend = MediaBackend.plex
-      // An int-id show library makes the picker eligible, but nothing is
-      // selected and the template names no section — the Plex guard holds.
-      ..libraries = [
-        MediaLibrary(
-          id: '5',
-          title: 'TV',
-          kind: MediaKind.show,
-          backend: MediaBackend.plex,
-          serverId: ServerId('server-1'),
-        ),
-      ];
-
-    final outcome = await _pumpAndSave(tester, client, _mediaBrowserEntry());
-
-    expect(outcome, RecordOutcome.targetMissing);
-    expect(client.dvr.created, isEmpty);
-  });
-
   testWidgets('Emby numeric library ids are not treated as Plex recording targets', (tester) async {
     final client = _FakeClient()
       ..backend = MediaBackend.emby

@@ -196,7 +196,7 @@ Future<void> runServerLimitPlayer(
               id: 'server-limit',
               serverId: 'srv-1',
               title: 'Server limit',
-              backend: MediaBackend.plex,
+              backend: MediaBackend.jellyfin,
             ),
             selectedQualityPreset: preset,
           ),
@@ -240,7 +240,7 @@ class ServerLimitPlexClient with PlaybackReportRecorder implements MediaServerCl
   @override
   String get serverName => 'Server';
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
   @override
   ServerCapabilities get capabilities => ServerCapabilities.plex;
   @override

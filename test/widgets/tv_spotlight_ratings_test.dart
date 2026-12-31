@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/media/media_item.dart';
+import 'package:plezy/media/media_browser_dialect.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/media/media_rating.dart';
 import 'package:plezy/services/settings_service.dart';
@@ -61,7 +62,8 @@ void main() {
   testWidgets('dashboard spotlight badges every rating the listing carried', (tester) async {
     await _pumpSpotlight(
       tester,
-      const MediaItem.plex(
+      const MediaItem.jellyfin(
+        dialect: MediaBrowserDialect.jellyfin,
         id: 'movie_1',
         kind: MediaKind.movie,
         title: 'Spotlight Movie',
@@ -99,7 +101,13 @@ void main() {
   testWidgets('dashboard spotlight omits the rating slot when the item has no score', (tester) async {
     await _pumpSpotlight(
       tester,
-      const MediaItem.plex(id: 'movie_3', kind: MediaKind.movie, title: 'Unrated', year: 2024),
+      const MediaItem.jellyfin(
+        dialect: MediaBrowserDialect.jellyfin,
+        id: 'movie_3',
+        kind: MediaKind.movie,
+        title: 'Unrated',
+        year: 2024,
+      ),
     );
 
     expect(find.text('2024'), findsOneWidget);
@@ -111,7 +119,8 @@ void main() {
 
     await _pumpSpotlight(
       tester,
-      const MediaItem.plex(
+      const MediaItem.jellyfin(
+        dialect: MediaBrowserDialect.jellyfin,
         id: 'movie_4',
         kind: MediaKind.movie,
         title: 'Announced Movie',

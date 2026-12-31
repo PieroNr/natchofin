@@ -243,45 +243,6 @@ void main() {
     expect((await harness.matcher.match(item)).items, [bCopy]);
   });
 
-  test('a weaker cached hit cannot suppress failed richer-query retries or recovery', () async {
-    var now = DateTime.utc(2026, 7, 28);
-    final harness = _Harness(now: () => now);
-    addTearDown(harness.dispose);
-    final bareCopy = testMediaItem(id: 'bare-copy', serverId: 'a');
-    final nativeCopy = testMediaItem(id: 'native-copy', serverId: 'a');
-    harness.aggregation.responses.addAll([
-      libraryLookupResult([bareCopy], succeeded: {'a'}),
-      libraryLookupResult(const [], failed: {'a'}),
-      libraryLookupResult([bareCopy, nativeCopy], succeeded: {'a'}),
-    ]);
-    const bare = CatalogItem(
-      source: CatalogSourceId.plex,
-      kind: MediaKind.movie,
-      title: 'Night on the Galactic Railroad',
-      ids: CatalogItemIds(plex: '5d776b59ad5437001f79c6f8'),
-    );
-    const enriched = CatalogItem(
-      source: CatalogSourceId.plex,
-      kind: MediaKind.movie,
-      title: 'Night on the Galactic Railroad',
-      originalTitle: '銀河鉄道の夜',
-      ids: CatalogItemIds(plex: '5d776b59ad5437001f79c6f8', tmdb: 34523),
-    );
-
-    expect((await harness.matcher.match(bare)).items, [bareCopy]);
-    final failed = await harness.matcher.match(enriched);
-    expect(failed.failedServerIds, {'a'});
-    expect(failed.succeededServerIds, isEmpty);
-    expect((await harness.matcher.match(bare)).items, [bareCopy]);
-    now = now.add(CatalogLibraryMatcher.negativeTtl - const Duration(seconds: 1));
-    expect(await harness.matcher.match(enriched), same(failed));
-    now = now.add(const Duration(seconds: 1));
-    final recovered = await harness.matcher.match(enriched);
-    expect(recovered.items, [bareCopy, nativeCopy]);
-    expect(recovered.succeededServerIds, {'a'});
-    expect(recovered.failedServerIds, isEmpty);
-  });
-
   test('season entries sharing canonical ids keep independent cached matches', () async {
     final harness = _Harness();
     addTearDown(harness.dispose);
@@ -785,36 +746,6 @@ void main() {
     });
   });
 
-  test('a detail load that adds the native title is not served the bare form\'s cached negative', () async {
-    // A Plex Discover row carries no originalTitle; the detail body does,
-    // and only that title reaches a romaji-filed library.
-    final harness = _Harness();
-    addTearDown(harness.dispose);
-    final romajiCopy = testMediaItem(id: 'romaji-copy', kind: MediaKind.show);
-    harness.aggregation.responses.addAll([
-      libraryLookupResult(const []),
-      libraryLookupResult([romajiCopy]),
-    ]);
-    const bare = CatalogItem(
-      source: CatalogSourceId.plex,
-      kind: MediaKind.show,
-      title: "Frieren: Beyond Journey's End",
-      ids: CatalogItemIds(plex: '631cc', tvdb: 424536),
-    );
-    const enriched = CatalogItem(
-      source: CatalogSourceId.plex,
-      kind: MediaKind.show,
-      title: "Frieren: Beyond Journey's End",
-      originalTitle: '葬送のフリーレン',
-      ids: CatalogItemIds(plex: '631cc', tvdb: 424536),
-    );
-
-    expect((await harness.matcher.match(bare)).items, isEmpty);
-    expect((await harness.matcher.match(enriched)).items.single, same(romajiCopy));
-    expect(harness.aggregation.calls, hasLength(2));
-    expect(harness.aggregation.calls.last.titles.first, '葬送のフリーレン');
-  });
-
   test('drops the year from a sequel title even when Fribb mapped no season', () async {
     // RC3 entries carry no season, but a strippable suffix says sequel just as
     // reliably, and the year window around it would exclude the parent show.
@@ -832,86 +763,5 @@ void main() {
     await harness.matcher.match(item);
 
     expect(harness.aggregation.calls.single.year, isNull);
-  });
-
-  test('constructs a Plex guid for Discover items without external ids', () async {
-    final harness = _Harness();
-    addTearDown(harness.dispose);
-    harness.aggregation.responses.add(libraryLookupResult(const []));
-    const item = CatalogItem(
-      source: CatalogSourceId.plex,
-      kind: MediaKind.movie,
-      title: 'Plex-only Movie',
-      ids: CatalogItemIds(plex: '5d776828880197001ec90e13'),
-    );
-
-    await harness.matcher.match(item);
-
-    final call = harness.aggregation.calls.single;
-    expect(call.ids.hasAny, isFalse);
-    expect(call.plexGuid, 'plex://movie/5d776828880197001ec90e13');
-  });
-
-  test('an id-poor negative does not suppress the detail-enriched retry', () async {
-    // #1715: a Plex Discover row item carries only its rating key, and the
-    // exact-guid lookup can miss even for owned titles (Discover dupes).
-    // The detail body brings the external ids moments later; that richer
-    // lookup must reach the servers instead of the bare form's cached
-    // negative.
-    final harness = _Harness();
-    addTearDown(harness.dispose);
-    final hit = testMediaItem(id: 'server-movie', kind: MediaKind.movie);
-    harness.aggregation.responses.addAll([
-      libraryLookupResult(const []),
-      libraryLookupResult([hit]),
-    ]);
-    const bare = CatalogItem(
-      source: CatalogSourceId.plex,
-      kind: MediaKind.movie,
-      title: 'Night on the Galactic Railroad',
-      ids: CatalogItemIds(plex: '5d776b59ad5437001f79c6f8'),
-    );
-    const enriched = CatalogItem(
-      source: CatalogSourceId.plex,
-      kind: MediaKind.movie,
-      title: 'Night on the Galactic Railroad',
-      ids: CatalogItemIds(plex: '5d776b59ad5437001f79c6f8', imdb: 'tt0089445', tmdb: 34523),
-    );
-
-    expect(bare.entryIdentityKey, enriched.entryIdentityKey);
-    expect((await harness.matcher.match(bare)).items, isEmpty);
-    expect((await harness.matcher.match(enriched)).items.single, same(hit));
-    expect(harness.aggregation.calls, hasLength(2));
-    expect(harness.aggregation.calls.last.ids.imdb, 'tt0089445');
-
-    // Both forms stay memoized independently.
-    expect((await harness.matcher.match(enriched)).items.single, same(hit));
-    expect(harness.aggregation.calls, hasLength(2));
-  });
-
-  test('only a Plex Discover item contributes a guid, and it costs no request', () async {
-    final harness = _Harness();
-    addTearDown(harness.dispose);
-    harness.aggregation.responses.addAll([libraryLookupResult(const []), libraryLookupResult(const [])]);
-    // A MAL entry can carry a Plex rating key through cross-source membership,
-    // but that key is not a Discover guid and must never be synthesised into
-    // one — the fast path is only sound for items that came from Discover.
-    const foreign = CatalogItem(
-      source: CatalogSourceId.mal,
-      kind: MediaKind.show,
-      title: 'Not A Discover Item',
-      ids: CatalogItemIds(mal: 7, plex: '1234'),
-    );
-    const discover = CatalogItem(
-      source: CatalogSourceId.plex,
-      kind: MediaKind.show,
-      title: 'Discover Show',
-      ids: CatalogItemIds(plex: 'abc123'),
-    );
-
-    await harness.matcher.match(foreign);
-    await harness.matcher.match(discover);
-
-    expect(harness.aggregation.calls.map((call) => call.plexGuid), [null, 'plex://show/abc123']);
   });
 }

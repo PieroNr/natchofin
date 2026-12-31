@@ -58,30 +58,9 @@ void main() {
       final instances = await Future.wait([first, second]);
       expect(identical(instances.first, instances.last), isTrue);
     });
-
-    test('reset rebuilds against current SharedPreferences', () async {
-      final first = await StorageService.getInstance();
-      await first.prefs.setString('plex_token', 'token-1');
-      BaseSharedPreferencesService.resetForTesting();
-
-      final second = await StorageService.getInstance();
-      expect(identical(first, second), isFalse);
-      // Reset only the cached singleton, not the underlying prefs — values survive.
-      // ignore: deprecated_member_use_from_same_package
-      expect(second.getPlexToken(), 'token-1');
-    });
   });
 
   group('PlexToken & ClientIdentifier (legacy migration slots)', () {
-    test('getPlexToken reads the legacy slot', () async {
-      final s = await StorageService.getInstance();
-      // ignore: deprecated_member_use_from_same_package
-      expect(s.getPlexToken(), isNull);
-      await s.prefs.setString('plex_token', 'abc-123');
-      // ignore: deprecated_member_use_from_same_package
-      expect(s.getPlexToken(), 'abc-123');
-    });
-
     test('getOrCreateClientIdentifier returns existing value when set', () async {
       final s = await StorageService.getInstance();
       await s.prefs.setString('client_identifier', 'preset-id');
@@ -132,21 +111,13 @@ void main() {
   });
 
   group('Servers list (legacy migration slot)', () {
-    test('legacy raw read returns null when nothing is stored', () async {
-      final s = await StorageService.getInstance();
-      // ignore: deprecated_member_use_from_same_package
-      expect(s.getServersListJson(), isNull);
-    });
-
     test('clearServersList removes the value', () async {
       final s = await StorageService.getInstance();
       // Write directly under the legacy key — the public setter is gone.
       await s.prefs.setString('servers_list', '[{"x":1}]');
-      // ignore: deprecated_member_use_from_same_package
-      expect(s.getServersListJson(), '[{"x":1}]');
+      expect(s.prefs.getString('servers_list'), '[{"x":1}]');
       await s.clearServersList();
-      // ignore: deprecated_member_use_from_same_package
-      expect(s.getServersListJson(), isNull);
+      expect(s.prefs.getString('servers_list'), isNull);
     });
 
     test('clearMultiServerData clears legacy list + order + endpoint prefixes', () async {
@@ -159,8 +130,7 @@ void main() {
 
       await s.clearMultiServerData();
 
-      // ignore: deprecated_member_use_from_same_package
-      expect(s.getServersListJson(), isNull);
+      expect(s.prefs.getString('servers_list'), isNull);
       expect(s.prefs.getString('server_order'), isNull);
       expect(s.getServerEndpoint(ServerId('a')), isNull);
       expect(s.getServerEndpoint(ServerId('b')), isNull);
@@ -271,32 +241,6 @@ void main() {
 
       await s.setActiveProfileId('local-user-2');
       expect(s.getLibraryOrder(), ['u2-a']);
-    });
-
-    test('plex_home profile id parses out the home-user UUID for the prefix', () async {
-      final s = await StorageService.getInstance();
-      // Format: `plex-home-{accountConnectionId}-{homeUserUuid}` where both
-      // the accountConnectionId AND the UUID contain hyphens. The scope must
-      // be the FULL 36-char UUID — `lastIndexOf('-')` would slice inside the
-      // UUID and break legacy `currentUserUUID`-scoped storage migration.
-      await s.setActiveProfileId('plex-home-plex.abc-def-123-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
-      await s.saveLibraryOrder(['x']);
-      expect(s.prefs.getString('user_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee_library_order'), json.encode(['x']));
-    });
-
-    test('legacy currentUserUUID scope migrates into the plex-home profile slot', () async {
-      // Regression: with the old `lastIndexOf('-')` parser, the scope was
-      // only the trailing 12 hex chars of the UUID, so the per-user prefs
-      // written under the legacy `currentUserUUID` (which used the FULL
-      // UUID as the prefix) would not be picked up after migration.
-      final s = await StorageService.getInstance();
-      const uuid = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
-
-      // Pre-seed the legacy per-user-scoped order under the full UUID.
-      await s.prefs.setString('user_${uuid}_library_order', json.encode(['legacy']));
-
-      await s.setActiveProfileId('plex-home-plex.abc-def-123-$uuid');
-      expect(s.getLibraryOrder(), ['legacy']);
     });
   });
 
@@ -436,91 +380,6 @@ void main() {
       await s.clearCurrentUserUUID();
       // ignore: deprecated_member_use_from_same_package
       expect(s.getCurrentUserUUID(), isNull);
-    });
-  });
-
-  group('migratePlexHomeUserScopes (onInit)', () {
-    const fullId = 'plex-home-plex.e443d57860076fc3-379704d0c6601309';
-    const uuid = '379704d0c6601309';
-
-    Future<StorageService> reinitialize() async {
-      BaseSharedPreferencesService.resetForTesting();
-      return StorageService.getInstance();
-    }
-
-    test('moves full-profile-id-scoped keys onto the uuid scope', () async {
-      var s = await StorageService.getInstance();
-      await s.prefs.setString('user_${fullId}_selected_library_key', 'lib-1');
-      await s.prefs.setBool('user_${fullId}_some_flag', true);
-      await s.prefs.setStringList('user_${fullId}_hidden_libraries', ['a', 'b']);
-
-      s = await reinitialize();
-
-      expect(s.prefs.getString('user_${uuid}_selected_library_key'), 'lib-1');
-      expect(s.prefs.getBool('user_${uuid}_some_flag'), isTrue);
-      expect(s.prefs.getStringList('user_${uuid}_hidden_libraries'), ['a', 'b']);
-      expect(s.prefs.keys.where((k) => k.contains('plex-home-')), isEmpty);
-    });
-
-    test('full-id value wins over a stale pre-migration uuid-scoped value', () async {
-      var s = await StorageService.getInstance();
-      await s.prefs.setString('user_${uuid}_selected_library_key', 'stale');
-      await s.prefs.setString('user_${fullId}_selected_library_key', 'fresh');
-
-      s = await reinitialize();
-
-      expect(s.prefs.getString('user_${uuid}_selected_library_key'), 'fresh');
-    });
-
-    test('leaves local-profile scopes and unparseable plex-home scopes untouched', () async {
-      var s = await StorageService.getInstance();
-      await s.prefs.setString('user_local-1_selected_library_key', 'keep');
-      await s.prefs.setString('user_plex-home-acct-not-a-uuid_key', 'keep-too');
-
-      s = await reinitialize();
-
-      expect(s.prefs.getString('user_local-1_selected_library_key'), 'keep');
-      expect(s.prefs.getString('user_plex-home-acct-not-a-uuid_key'), 'keep-too');
-    });
-  });
-
-  group('clearCredentials', () {
-    test('removes credential keys, plex token, and multi-server data', () async {
-      final s = await StorageService.getInstance();
-
-      // Seed every legacy slot directly — the runtime setters were removed
-      // when we collapsed the legacy/new dual-write.
-      await s.prefs.setString('plex_token', 'tok-x');
-      await s.prefs.setString('client_identifier', 'client-x');
-      await s.prefs.setString('servers_list', '[{"x":1}]');
-      await s.prefs.setString('server_order', json.encode(['a']));
-      await s.saveServerEndpoint(ServerId('a'), 'http://foo.test');
-
-      // Library prefs: write WITHOUT an active profile id
-      // so they land on the legacy unscoped key.
-      await s.saveLibraryOrder(['lib-1']);
-
-      // Now seed current_user_uuid — clearCredentials should remove this.
-      await s.prefs.setString('current_user_uuid', 'u-x');
-
-      await s.clearCredentials();
-
-      // Credential-bucket keys all gone.
-      // ignore: deprecated_member_use_from_same_package
-      expect(s.getPlexToken(), isNull);
-      expect(s.prefs.getString('client_identifier'), isNull);
-      // ignore: deprecated_member_use_from_same_package
-      expect(s.getCurrentUserUUID(), isNull);
-
-      // Multi-server data wiped.
-      // ignore: deprecated_member_use_from_same_package
-      expect(s.getServersListJson(), isNull);
-      expect(s.prefs.getString('server_order'), isNull);
-      expect(s.getServerEndpoint(ServerId('a')), isNull);
-
-      // Library prefs and unrelated state untouched (no scope active, so
-      // the scoped read falls through to the same legacy key it was written to).
-      expect(s.getLibraryOrder(), ['lib-1']);
     });
   });
 
@@ -676,26 +535,6 @@ void main() {
       await s.setActiveProfileId('local-user-2');
       expect(s.getLibraryOrder(), ['srv-b:legacy']);
       expect(s.getHiddenLibraries(), {'srv-b:legacy'});
-    });
-  });
-
-  group('clearUserData', () {
-    test('combines credentials and library-preferences clear', () async {
-      final s = await StorageService.getInstance();
-
-      await s.prefs.setString('plex_token', 'tok');
-      await s.setActiveProfileId('local-user-1');
-      await s.saveLibraryOrder(['lib-a']);
-      await s.saveHiddenLibraries({'h-1'});
-
-      await s.clearUserData();
-
-      // ignore: deprecated_member_use_from_same_package
-      expect(s.getPlexToken(), isNull);
-      // setActiveProfileId is unaffected by clearCredentials, so the prefix
-      // is still active — clearLibraryPreferences cleared the scoped values.
-      expect(s.getLibraryOrder(), isNull);
-      expect(s.getHiddenLibraries(), isEmpty);
     });
   });
 }

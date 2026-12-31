@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/connection/connection_registry.dart';
 import 'package:plezy/database/app_database.dart';
 import 'package:plezy/profiles/active_profile_provider.dart';
-import 'package:plezy/profiles/plex_home_service.dart';
 import 'package:plezy/profiles/profile.dart';
 import 'package:plezy/profiles/profile_connection_registry.dart';
 import 'package:plezy/profiles/profile_registry.dart';
@@ -189,14 +188,8 @@ class _Harness {
     final profiles = ProfileRegistry(database);
     final connections = ConnectionRegistry(database);
     final profileConnections = ProfileConnectionRegistry(database);
-    final plexHome = PlexHomeService(
-      connections: connections,
-      profileConnections: profileConnections,
-      storage: storage,
-    );
     final active = ActiveProfileProvider(
       registry: profiles,
-      plexHome: plexHome,
       connections: connections,
       profileConnections: profileConnections,
       storage: storage,
@@ -210,7 +203,6 @@ class _Harness {
       active.dispose();
       multi.dispose();
       manager.dispose();
-      await plexHome.dispose();
       await database.close();
     });
     final profile = Profile.local(id: 'agent-test', displayName: 'Agent', createdAt: DateTime(2026));

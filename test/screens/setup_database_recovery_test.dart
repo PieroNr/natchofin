@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/branding.dart';
 import 'package:plezy/database/tvos_database_recovery_store.dart';
 import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/main.dart';
-import 'package:plezy/screens/auth_screen.dart';
 import 'package:plezy/services/base_shared_preferences_service.dart';
 
 import '../test_helpers/prefs.dart';
@@ -47,35 +45,5 @@ void main() {
     expect(routedMessage, t.auth.localDataRecoveryRequired);
     expect(prefs.getString('plex_token'), 'LEGACY-TOKEN-MUST-REMAIN');
     expect(prefs.getString('current_user_uuid'), 'legacy-user');
-  });
-
-  testWidgets('AuthScreen visibly renders recovery notice with Plex and Jellyfin actions', (tester) async {
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp(
-          home: AuthScreen(
-            initialErrorMessage: t.auth.localDataRecoveryRequired,
-            initializeServices: false,
-            databaseRecoveryRequired: true,
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    expect(find.text(t.auth.localDataRecoveryRequired), findsOneWidget);
-    expect(find.text(t.auth.signInWithPlex), plexSignInEnabled ? findsOneWidget : findsNothing);
-    expect(find.text(t.auth.connectToMediaBrowser(product: 'Jellyfin')), findsOneWidget);
-    expect(find.text(t.auth.connectToMediaBrowser(product: 'Emby')), embySignInEnabled ? findsOneWidget : findsNothing);
-  });
-
-  testWidgets('fresh AuthScreen has normal actions without recovery notice', (tester) async {
-    await tester.pumpWidget(TranslationProvider(child: const MaterialApp(home: AuthScreen(initializeServices: false))));
-    await tester.pump();
-
-    expect(find.text(t.auth.localDataRecoveryRequired), findsNothing);
-    expect(find.text(t.auth.signInWithPlex), plexSignInEnabled ? findsOneWidget : findsNothing);
-    expect(find.text(t.auth.connectToMediaBrowser(product: 'Jellyfin')), findsOneWidget);
-    expect(find.text(t.auth.connectToMediaBrowser(product: 'Emby')), embySignInEnabled ? findsOneWidget : findsNothing);
   });
 }

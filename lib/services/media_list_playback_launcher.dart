@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../exceptions/media_server_exceptions.dart';
 import '../i18n/strings.g.dart';
-import '../media/ids.dart';
-import '../media/media_backend.dart';
 import '../media/media_item.dart';
 import '../media/media_kind.dart';
 import '../media/media_library.dart';
@@ -15,18 +13,14 @@ import '../providers/playback_state_provider.dart';
 import '../utils/app_logger.dart';
 import '../utils/dialogs.dart';
 import '../utils/media_server_http_client.dart';
-import '../utils/provider_extensions.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/video_player_navigation.dart';
 import 'jellyfin_sequential_launcher.dart';
-import 'play_queue_launcher.dart';
 import 'settings_service.dart';
 import '../widgets/dialog_action_button.dart';
 import '../utils/error_message_utils.dart';
 
-/// Result type for play queue launches. Same shape as the previous
-/// [PlexPlayQueueLauncher] result so existing call sites can keep their
-/// pattern matching unchanged.
+/// Result type for play queue launches.
 sealed class PlayQueueResult {
   const PlayQueueResult();
 }
@@ -96,7 +90,7 @@ abstract class MediaListPlaybackLauncher {
   Future<PlayQueueResult> launchShuffledLibrary({required MediaLibrary library, bool showLoadingIndicator = true});
 
   /// Whether [library] can be shuffled with [shuffleLibrary]: a real library
-  /// section (not Plex's shared-items view) whose content is video.
+  /// section (not a shared-items view) whose content is video.
   static bool canShuffleLibrary(MediaLibrary library) {
     if (library.isShared) return false;
     return switch (library.kind) {
@@ -106,42 +100,19 @@ abstract class MediaListPlaybackLauncher {
   }
 
   /// Shuffle every video in [library] through the launcher of the server that
-  /// owns it. Unlike [forItem] there is no fallback to another Plex server: a
-  /// section id only means something on its own server.
+  /// owns it.
   static Future<PlayQueueResult> shuffleLibrary(BuildContext context, MediaLibrary library) {
-    final MediaListPlaybackLauncher launcher;
-    if (library.backend.usesMediaBrowserApi) {
-      launcher = JellyfinSequentialLauncher(context: context);
-    } else {
-      final client = context.tryGetPlexClientForServer(serverIdOrNull(library.serverId));
-      if (client == null) {
-        showErrorSnackBar(context, t.errors.noClientAvailable);
-        return Future.value(PlayQueueError(Exception('No client for library ${library.globalKey}')));
-      }
-      launcher = PlexPlayQueueLauncher(
-        context: context,
-        client: client,
-        serverId: library.serverId,
-        serverName: library.serverName,
-      );
-    }
+    final MediaListPlaybackLauncher launcher = JellyfinSequentialLauncher(context: context);
     return launcher.launchShuffledLibrary(library: library);
   }
 
   /// Pick the right implementation for [item]. Reads
   /// [MediaItem.backend] / [MediaPlaylist.backend].
   static MediaListPlaybackLauncher forItem(BuildContext context, Object item) {
-    final backend = _backendOf(item);
-    if (backend.usesMediaBrowserApi) {
-      return JellyfinSequentialLauncher(context: context);
+    if (item is! MediaItem && item is! MediaPlaylist) {
+      throw ArgumentError('Unsupported item type for MediaListPlaybackLauncher: ${item.runtimeType}');
     }
-    return PlexPlayQueueLauncher.forContext(context, item);
-  }
-
-  static MediaBackend _backendOf(Object item) {
-    if (item is MediaItem) return item.backend;
-    if (item is MediaPlaylist) return item.backend;
-    throw ArgumentError('Unsupported item type for MediaListPlaybackLauncher: ${item.runtimeType}');
+    return JellyfinSequentialLauncher(context: context);
   }
 
   /// Pull (kind, id, serverId, serverName) from an [item] that's a

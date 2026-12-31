@@ -25,7 +25,7 @@ import '../test_helpers/prefs.dart';
 import '../test_helpers/saf_fakes.dart';
 
 class _PlaybackClient implements MediaServerClient {
-  _PlaybackClient({this.clientBackend = MediaBackend.plex, PlaybackInitializationResult? result})
+  _PlaybackClient({this.clientBackend = MediaBackend.jellyfin, PlaybackInitializationResult? result})
     : result =
           result ??
           PlaybackInitializationResult(availableVersions: const [], videoUrl: 'https://example.com/video.mp4');
@@ -71,7 +71,7 @@ void main() {
 
     final context = await PlaybackSourceResolver(serverManager: manager, database: db).resolve(
       PlaybackInitializationOptions(
-        metadata: testMediaItem(id: 'item-1', backend: MediaBackend.plex, kind: MediaKind.movie, serverId: 'srv'),
+        metadata: testMediaItem(id: 'item-1', backend: MediaBackend.jellyfin, kind: MediaKind.movie, serverId: 'srv'),
         selectedMediaIndex: 0,
         qualityPreset: TranscodeQualityPreset.original,
       ),
@@ -96,7 +96,7 @@ void main() {
         PlaybackInitializationOptions(
           metadata: testMediaItem(
             id: 'missing-download',
-            backend: MediaBackend.plex,
+            backend: MediaBackend.jellyfin,
             kind: MediaKind.movie,
             serverId: 'srv',
           ),
@@ -109,32 +109,6 @@ void main() {
         isA<PlaybackException>().having((error) => error.reason, 'reason', PlaybackFailureReason.noPlayableSource),
       ),
     );
-  });
-
-  test('plex direct playback adds playback session header to stream headers', () async {
-    final db = AppDatabase.forTesting(NativeDatabase.memory());
-    final manager = MultiServerManager();
-    addTearDown(() async {
-      manager.dispose();
-      await db.close();
-    });
-
-    final client = _PlaybackClient();
-    manager.debugRegisterClientForTesting(client, online: true);
-
-    final context = await PlaybackSourceResolver(serverManager: manager, database: db).resolve(
-      PlaybackInitializationOptions(
-        metadata: testMediaItem(id: 'item-1', backend: MediaBackend.plex, kind: MediaKind.movie, serverId: 'srv'),
-        selectedMediaIndex: 0,
-        qualityPreset: TranscodeQualityPreset.original,
-        sessionIdentifier: 'playback-session-id',
-      ),
-      offlineLibraryMode: false,
-    );
-
-    expect(context.sourceKind, PlaybackSourceKind.remoteDirect);
-    expect(context.streamHeaders, containsPair('X-Test', 'token'));
-    expect(context.streamHeaders, containsPair('X-Plex-Session-Identifier', 'playback-session-id'));
   });
 
   test('non-plex direct playback does not add plex session header', () async {
@@ -179,7 +153,12 @@ void main() {
 
       final context = await PlaybackSourceResolver(serverManager: manager, database: db).resolve(
         PlaybackInitializationOptions(
-          metadata: testMediaItem(id: 'track-1', backend: MediaBackend.plex, kind: MediaKind.track, serverId: 'srv'),
+          metadata: testMediaItem(
+            id: 'track-1',
+            backend: MediaBackend.jellyfin,
+            kind: MediaKind.track,
+            serverId: 'srv',
+          ),
           selectedMediaIndex: 0,
           qualityPreset: TranscodeQualityPreset.original,
           sessionIdentifier: 'playback-session-id',
@@ -199,12 +178,6 @@ void main() {
       );
 
       expect(headers, {'X-Test': 'token'});
-    });
-
-    test('a track whose stream URL does not name its session keeps the session header', () async {
-      final headers = await trackStreamHeaders('https://example.com/library/parts/1/file.flac');
-
-      expect(headers, containsPair('X-Plex-Session-Identifier', 'playback-session-id'));
     });
   });
 
@@ -252,7 +225,12 @@ void main() {
     Future<PlaybackContext> resolveAt720p({required bool downloadOutranksQuality}) {
       return PlaybackSourceResolver(serverManager: manager, database: db).resolve(
         PlaybackInitializationOptions(
-          metadata: testMediaItem(id: 'movie-1', backend: MediaBackend.plex, kind: MediaKind.movie, serverId: 'srv'),
+          metadata: testMediaItem(
+            id: 'movie-1',
+            backend: MediaBackend.jellyfin,
+            kind: MediaKind.movie,
+            serverId: 'srv',
+          ),
           selectedMediaIndex: 0,
           qualityPreset: TranscodeQualityPreset.p720_2mbps,
         ),
@@ -281,7 +259,12 @@ void main() {
       // the version on disk beats failing, as it does with no client at all.
       final context = await PlaybackSourceResolver(serverManager: manager, database: db).resolve(
         PlaybackInitializationOptions(
-          metadata: testMediaItem(id: 'movie-1', backend: MediaBackend.plex, kind: MediaKind.movie, serverId: 'srv'),
+          metadata: testMediaItem(
+            id: 'movie-1',
+            backend: MediaBackend.jellyfin,
+            kind: MediaKind.movie,
+            serverId: 'srv',
+          ),
           selectedMediaIndex: 1,
           qualityPreset: TranscodeQualityPreset.original,
         ),

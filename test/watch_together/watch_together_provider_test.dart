@@ -40,7 +40,7 @@ class _Server implements MediaServerClient {
   final Map<String, ExternalIds> ids;
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   Future<ExternalIds> fetchExternalIds(String itemId) async => ids[itemId] ?? const ExternalIds();

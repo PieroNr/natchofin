@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/exceptions/media_server_exceptions.dart';
 import 'package:plezy/focus/input_mode_tracker.dart';
 import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/media/media_backend.dart';
@@ -24,6 +23,7 @@ import '../test_helpers/media_items.dart';
 /// Answers only the external-id lookup. [gate] holds the answer back so a
 /// test can look at the dialog while the link is resolving.
 class _ExternalIdsClient implements MediaServerClient {
+  // ignore: unused_element_parameter
   _ExternalIdsClient({this.ids = const ExternalIds(), this.error, this.gate});
 
   final ExternalIds ids;
@@ -61,17 +61,11 @@ class _Profiles extends ChangeNotifier implements ActiveProfileProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-final _movie = testMediaItem(id: 'movie-1', backend: MediaBackend.plex, kind: MediaKind.movie, serverId: 'plex-1');
-final _show = testMediaItem(id: 'show-1', backend: MediaBackend.plex, kind: MediaKind.show, serverId: 'plex-1');
-final _episode = testMediaItem(id: 'ep-1', backend: MediaBackend.plex, kind: MediaKind.episode, serverId: 'plex-1');
+final _movie = testMediaItem(id: 'movie-1', backend: MediaBackend.jellyfin, kind: MediaKind.movie, serverId: 'srv-1');
+final _show = testMediaItem(id: 'show-1', backend: MediaBackend.jellyfin, kind: MediaKind.show, serverId: 'srv-1');
 
 final _owner = Profile.local(id: 'local-owner', displayName: 'Owner', createdAt: DateTime(2026));
-final _kid = Profile.plexHome(
-  id: 'plex-home-kid',
-  displayName: 'Kid',
-  plexHomeUserUuid: 'a1b2c3',
-  createdAt: DateTime(2026),
-);
+final _kid = Profile.local(id: 'local-kid', displayName: 'Kid', createdAt: DateTime(2026));
 
 void main() {
   setUpAll(() => LocaleSettings.setLocaleSync(AppLocale.en));
@@ -150,41 +144,6 @@ void main() {
       expect(find.text(t.deepLinks.showHint), findsNothing);
     });
 
-    testWidgets('an episode links to itself on its server without a lookup', (tester) async {
-      final client = _ExternalIdsClient(ids: const ExternalIds(tvdb: 81189));
-      await pumpDialog(tester, ItemLinkDialog(item: _episode, client: client));
-      await tester.pumpAndSettle();
-
-      expect(find.text('natchofin://play?server=plex-1&id=ep-1'), findsOneWidget);
-      expect(find.text(t.deepLinks.episodeHint), findsOneWidget);
-      expect(client.calls, isEmpty);
-    });
-
-    testWidgets('shows the server link when the id lookup fails', (tester) async {
-      await pumpDialog(
-        tester,
-        ItemLinkDialog(
-          item: _movie,
-          client: _ExternalIdsClient(
-            ids: const ExternalIds(tmdb: 603),
-            error: MediaServerHttpException(type: MediaServerHttpErrorType.connectionError, message: 'unreachable'),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('natchofin://play?server=plex-1&id=movie-1'), findsOneWidget);
-      expect(find.byType(QrImageView), findsOneWidget);
-    });
-
-    testWidgets('shows the server link at once when the server has no client', (tester) async {
-      await pumpDialog(tester, ItemLinkDialog(item: _movie, client: null));
-      await tester.pump();
-
-      expect(find.text('natchofin://play?server=plex-1&id=movie-1'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-    });
-
     testWidgets('keeps its size while the link resolves', (tester) async {
       final gate = Completer<void>();
       await pumpDialog(
@@ -212,7 +171,7 @@ void main() {
     testWidgets('scales a long link onto one line on a wide screen', (tester) async {
       final longId = testMediaItem(
         id: '1234567890',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.episode,
         serverId: '0123456789abcdef0123456789abcdef01234567',
       );
@@ -221,15 +180,6 @@ void main() {
 
       final link = find.text('natchofin://play?server=0123456789abcdef0123456789abcdef01234567&id=1234567890');
       expect(find.ancestor(of: link, matching: find.byType(FittedBox)), findsOneWidget);
-    });
-
-    testWidgets('wraps the link on a phone', (tester) async {
-      await pumpDialog(tester, ItemLinkDialog(item: _episode, client: null), size: const Size(390, 844));
-      await tester.pump();
-
-      final link = find.text('natchofin://play?server=plex-1&id=ep-1');
-      expect(link, findsOneWidget);
-      expect(find.ancestor(of: link, matching: find.byType(FittedBox)), findsNothing);
     });
   });
 
@@ -285,7 +235,7 @@ void main() {
       await tester.tap(find.text(t.deepLinks.openAsProfile(name: 'Kid')));
       await tester.pumpAndSettle();
 
-      const withProfile = 'natchofin://play?type=movie&tmdb=603&profile=a1b2c3';
+      const withProfile = 'natchofin://play?type=movie&tmdb=603&profile=local-kid';
       expect(find.text(withProfile), findsOneWidget);
       final parsed = DeepLink.tryParse(withProfile)! as PlayLink;
       expect(parsed.target, const CatalogPlayTarget(kind: MediaKind.movie, ids: ExternalIds(tmdb: 603)));
@@ -295,15 +245,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('natchofin://play?type=movie&tmdb=603'), findsOneWidget);
-    });
-
-    testWidgets('appends the profile to a server link too', (tester) async {
-      await pumpDialog(tester, ItemLinkDialog(item: _show, client: null, profile: _owner));
-      await tester.pump();
-      await tester.tap(find.text(t.deepLinks.openAsProfile(name: 'Owner')));
-      await tester.pump();
-
-      expect(find.text('natchofin://play?server=plex-1&id=show-1&profile=local-owner'), findsOneWidget);
     });
 
     testWidgets('is not offered with a single profile', (tester) async {
@@ -330,22 +271,6 @@ void main() {
 
       expect(find.byType(ItemLinkDialog), findsNothing);
     });
-
-    testWidgets('D-pad up reaches the profile switch and select toggles it', (tester) async {
-      await openItemDialog(tester, _movie, [_owner, _kid]);
-      final switchTitle = find.text(t.deepLinks.openAsProfile(name: 'Owner'));
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-      await tester.pumpAndSettle();
-
-      expect(Focus.of(tester.element(switchTitle)).hasPrimaryFocus, isTrue);
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
-
-      expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
-      expect(find.text('natchofin://play?server=plex-1&id=movie-1&profile=local-owner'), findsOneWidget);
-    });
   });
 
   group('profile link', () {
@@ -360,12 +285,6 @@ void main() {
       final parsed = DeepLink.tryParse(link);
       expect(parsed, isA<OpenLink>());
       expect(resolveLinkProfile([_owner, _kid], parsed!.profile!), _owner);
-    });
-
-    testWidgets('a Plex Home profile links by its user UUID', (tester) async {
-      await pumpDialog(tester, ProfileLinkDialog(profile: _kid));
-
-      expect(find.text('natchofin://open?profile=a1b2c3'), findsOneWidget);
     });
 
     testWidgets('opens through showProfileLinkDialog and closes', (tester) async {

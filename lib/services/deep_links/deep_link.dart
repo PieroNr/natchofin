@@ -307,7 +307,6 @@ Profile? resolveLinkProfile(List<Profile> profiles, String ref) {
   }
   final wanted = ref.trim().toLowerCase();
   final rules = <bool Function(Profile)>[
-    (p) => p.plexHomeUserUuid?.toLowerCase() == wanted,
     (p) => p.displayName.trim().toLowerCase() == wanted,
   ];
   for (final rule in rules) {
@@ -321,10 +320,8 @@ Profile? resolveLinkProfile(List<Profile> profiles, String ref) {
   return null;
 }
 
-/// The `profile` value a generated link uses for [profile]: the Plex Home
-/// user UUID, which survives signing the account in again, else the
-/// profile id.
-String linkProfileRef(Profile profile) => profile.plexHomeUserUuid ?? profile.id;
+/// The `profile` value a generated link uses for [profile]: its id.
+String linkProfileRef(Profile profile) => profile.id;
 
 final _number = RegExp(r'^\d+$');
 final _imdbId = RegExp(r'^tt\d+$', caseSensitive: false);

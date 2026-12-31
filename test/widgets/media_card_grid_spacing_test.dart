@@ -18,7 +18,12 @@ void main() {
     await SettingsService.getInstance();
   });
 
-  final movie = testMediaItem(id: 'movie_1', backend: MediaBackend.plex, kind: MediaKind.movie, title: 'Test movie');
+  final movie = testMediaItem(
+    id: 'movie_1',
+    backend: MediaBackend.jellyfin,
+    kind: MediaKind.movie,
+    title: 'Test movie',
+  );
 
   Widget app(Widget child) => MaterialApp(
     theme: monoTheme(MonoPalette.dark),

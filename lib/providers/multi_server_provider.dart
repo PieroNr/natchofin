@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import '../media/media_server_client.dart';
 import '../models/livetv_dvr.dart';
 import '../mixins/disposable_change_notifier_mixin.dart';
-import '../services/plex_client.dart';
 import '../services/data_aggregation_service.dart';
 import '../services/multi_server_manager.dart';
 import '../utils/app_logger.dart';
@@ -24,8 +23,8 @@ class LiveTvServerInfo {
   LiveTvServerInfo({required this.serverId, required this.dvrKey, this.lineup, this.dvrs = const []});
 }
 
-/// Provider for multi-server Plex connections
-/// Manages multiple PlexClient instances and provides data aggregation
+/// Provider for multi-server connections.
+/// Manages the server clients and provides data aggregation
 class MultiServerProvider extends ChangeNotifier with DisposableChangeNotifierMixin {
   final MultiServerManager _serverManager;
   final DataAggregationService _aggregationService;
@@ -45,8 +44,7 @@ class MultiServerProvider extends ChangeNotifier with DisposableChangeNotifierMi
   /// carry entries over only on this same client and session, and a status
   /// event that finds an online server on another client or session re-checks:
   /// Live TV access is per user, so a replaced client (reconnect) or an
-  /// in-place profile switch (`PlexClient.applyProfileUpdate` rotates the
-  /// session) must earn its entries again.
+  /// in-place profile switch (which rotates the session) must earn its entries again.
   Map<String, ({MediaServerClient client, Object authentication})> _liveTvProbes = {};
 
   /// Previously-seen set of online server IDs, used to detect new servers
@@ -206,13 +204,6 @@ class MultiServerProvider extends ChangeNotifier with DisposableChangeNotifierMi
     return _serverManager.getClient(serverId);
   }
 
-  /// Get the [PlexClient] for a server, or `null` if the server is Jellyfin
-  /// (or not registered). Use for Plex-only flows that don't yet have a
-  /// backend-neutral equivalent.
-  PlexClient? getPlexClientForServer(ServerId serverId) {
-    return _serverManager.getPlexClient(serverId);
-  }
-
   /// Get all online server IDs (visibility-filtered).
   List<String> get onlineServerIds => _visible(_serverManager.onlineServerIds);
 
@@ -220,7 +211,7 @@ class MultiServerProvider extends ChangeNotifier with DisposableChangeNotifierMi
   List<String> get serverIds => _visible(_serverManager.serverIds);
 
   /// Server ids the active profile is expected to have, including unreachable
-  /// Plex servers that have no live client yet.
+  /// servers that have no live client yet.
   List<String> get expectedServerIds {
     final expected = _expectedVisibleServerIds;
     if (expected != null) return expected.toList(growable: false);
@@ -237,11 +228,6 @@ class MultiServerProvider extends ChangeNotifier with DisposableChangeNotifierMi
 
   /// Check if any servers are connected
   bool get hasConnectedServers => onlineServerCount > 0;
-
-  /// Whether at least one online server is a Plex server. Used to gate
-  /// Plex-only chrome (server-activities popover, conflict-resolution
-  /// helpers) so it doesn't render against a MediaBrowser-only profile.
-  bool get hasOnlinePlexServers => onlineServerIds.any((id) => _serverManager.getPlexClient(ServerId(id)) != null);
 
   /// Visibility-filtered server ids whose latest probe rejected the token
   /// (HTTP 401 — expired or revoked). UI uses this to show a "Sign in again"

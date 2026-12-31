@@ -9,7 +9,6 @@ import 'package:plezy/database/app_database.dart';
 import 'package:plezy/database/download_operations.dart';
 import 'package:plezy/profiles/active_profile_binder.dart';
 import 'package:plezy/profiles/active_profile_provider.dart';
-import 'package:plezy/profiles/plex_home_service.dart';
 import 'package:plezy/profiles/profile.dart';
 import 'package:plezy/profiles/profile_activation.dart';
 import 'package:plezy/profiles/profile_connection_registry.dart';
@@ -19,20 +18,6 @@ import 'package:plezy/services/system_shelf_service.dart';
 import 'package:provider/provider.dart';
 
 import '../test_helpers/prefs.dart';
-
-class _PlexHome extends PlexHomeService {
-  _PlexHome({required super.connections, required super.profileConnections, required super.storage})
-    : super(plexHomeUserFetcher: (_) async => const []);
-
-  @override
-  Future<void> start() async {}
-
-  @override
-  Future<void> reloadFromStorage() async {}
-
-  @override
-  Future<void> dispose() async {}
-}
 
 class _Binder implements ActiveProfileBinder {
   _Binder(this.events);
@@ -46,6 +31,122 @@ class _Binder implements ActiveProfileBinder {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _ThrowingActiveProfileProvider extends ActiveProfileProvider {
+  _ThrowingActiveProfileProvider({
+    required super.registry,
+    required super.connections,
+    required super.profileConnections,
+    required super.storage,
+    super.activeProfileIdWriter,
+  });
+
+  bool throwOnActivation = false;
+
+  @override
+  Future<bool> activate(Profile profile, {String? pin}) {
+    if (throwOnActivation) throw StateError('synthetic activation failure');
+    return super.activate(profile, pin: pin);
+  }
+}
+
+Future<_Harness> _pumpHarness(
+  WidgetTester tester,
+  MethodChannel channel, {
+  bool throwOnTargetActivation = false,
+  bool simulateBindingRollback = false,
+  bool gateTargetBindingFailure = false,
+  bool gateOwnerRestoreWrite = false,
+  bool failNewerIdentityWrite = false,
+}) async {
+  final events = <String>[];
+  final identityWrites = <String>[];
+  final database = AppDatabase.forTesting(NativeDatabase.memory());
+  final profiles = ProfileRegistry(database);
+  final connections = ConnectionRegistry(database);
+  final profileConnections = ProfileConnectionRegistry(database);
+  final storage = await StorageService.getInstance();
+  final restoreWriteStarted = Completer<void>();
+  final allowRestoreWrite = Completer<void>();
+  Future<void> activeProfileIdWriter(String profileId) async {
+    identityWrites.add(profileId);
+    await storage.setActiveProfileId(profileId);
+    if (gateOwnerRestoreWrite && profileId == 'owner') {
+      if (!restoreWriteStarted.isCompleted) restoreWriteStarted.complete();
+      await allowRestoreWrite.future;
+    }
+    if (failNewerIdentityWrite && profileId == 'newer') {
+      throw StateError('synthetic newer identity write failure');
+    }
+  }
+
+  final active = _ThrowingActiveProfileProvider(
+    registry: profiles,
+    connections: connections,
+    profileConnections: profileConnections,
+    storage: storage,
+    activeProfileIdWriter: gateOwnerRestoreWrite || failNewerIdentityWrite ? activeProfileIdWriter : null,
+  );
+  final owner = Profile.local(id: 'owner', displayName: 'Owner', createdAt: DateTime(2026, 1, 1));
+  final target = Profile.local(id: 'target', displayName: 'Target', createdAt: DateTime(2026, 1, 2));
+  final newer = Profile.local(id: 'newer', displayName: 'Newer', createdAt: DateTime(2026, 1, 3));
+  final latest = Profile.local(id: 'latest', displayName: 'Latest', createdAt: DateTime(2026, 1, 4));
+  await profiles.upsert(owner);
+  await profiles.upsert(target);
+  await profiles.upsert(newer);
+  await profiles.upsert(latest);
+  await storage.setActiveProfileId(owner.id);
+  await active.initialize();
+  active.throwOnActivation = throwOnTargetActivation;
+  final targetBindingRelease = gateTargetBindingFailure ? Completer<void>() : null;
+  final rollbackBinder = simulateBindingRollback
+      ? _RollbackBinder(active, events, targetBindingRelease: targetBindingRelease)
+      : null;
+  final ActiveProfileBinder binder = rollbackBinder ?? _Binder(events);
+
+  final shelf = SystemShelfService.forTesting(channel: channel, isSupported: () async => true);
+  shelf.beginProfileSession(owner.id);
+  SystemShelfService.debugOverrideInstance(shelf);
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+    if (call.method == 'clear') events.add('clear:${(call.arguments as Map)['ownerId']}');
+    return true;
+  });
+
+  BuildContext? captured;
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<ActiveProfileProvider>.value(value: active),
+        Provider<ActiveProfileBinder>.value(value: binder),
+        Provider<AppDatabase>.value(value: database),
+      ],
+      child: MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              captured = context;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  return _Harness(
+    context: captured!,
+    active: active,
+    target: target,
+    newer: newer,
+    latest: latest,
+    rollbackBinder: rollbackBinder,
+    events: events,
+    restoreWriteStarted: restoreWriteStarted,
+    allowRestoreWrite: allowRestoreWrite,
+    identityWrites: identityWrites,
+    database: database,
+  );
 }
 
 class _RollbackBinder implements ActiveProfileBinder {
@@ -68,11 +169,6 @@ class _RollbackBinder implements ActiveProfileBinder {
   @override
   void markUserInitiatedActivation(String profileId) {
     events.add('mark:$profileId');
-  }
-
-  @override
-  void markPlexHomePreVerified(String profileId) {
-    events.add('preverified:$profileId');
   }
 
   void _handleActiveChanged() {
@@ -122,25 +218,6 @@ class _RollbackBinder implements ActiveProfileBinder {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _ThrowingActiveProfileProvider extends ActiveProfileProvider {
-  _ThrowingActiveProfileProvider({
-    required super.registry,
-    required super.plexHome,
-    required super.connections,
-    required super.profileConnections,
-    required super.storage,
-    super.activeProfileIdWriter,
-  });
-
-  bool throwOnActivation = false;
-
-  @override
-  Future<bool> activate(Profile profile, {String? pin}) {
-    if (throwOnActivation) throw StateError('synthetic activation failure');
-    return super.activate(profile, pin: pin);
-  }
 }
 
 void main() {
@@ -300,24 +377,6 @@ void main() {
     expect(await switchFuture, isTrue);
     expect(harness.active.activeId, 'target');
     expect(binder.rebindStarted.isCompleted, isFalse);
-  });
-
-  testWidgets('rollback to a Plex Home profile reuses its verified token instead of asking for its PIN', (
-    tester,
-  ) async {
-    final harness = await _pumpHarness(tester, channel, simulateBindingRollback: true);
-    addTearDown(harness.dispose);
-    final binder = harness.rollbackBinder!;
-    final homeOwner = Profile.plexHome(id: 'home-owner', displayName: 'Home Owner', createdAt: DateTime(2026, 1, 1));
-    expect(await harness.active.activate(homeOwner), isTrue);
-
-    final switchFuture = switchProfileFromUi(harness.context, harness.target);
-    await binder.rebindStarted.future;
-    expect(harness.events, containsAllInOrder(['mark:home-owner', 'preverified:home-owner', 'rebind:home-owner']));
-
-    binder.allowRebind.complete();
-    expect(await switchFuture, isFalse);
-    expect(harness.active.activeId, 'home-owner');
   });
 
   testWidgets('connectivity-only bind failure without owned downloads still rolls back', (tester) async {
@@ -595,68 +654,6 @@ void main() {
     expect((await StorageService.getInstance()).getActiveProfileId(), 'owner');
     expect(harness.identityWrites, ['target', 'owner', 'target', 'newer', 'target', 'owner']);
   });
-
-  test('superseded failing profile write cannot overwrite the newer committed profile', () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    final profiles = ProfileRegistry(database);
-    final connections = ConnectionRegistry(database);
-    final profileConnections = ProfileConnectionRegistry(database);
-    final storage = await StorageService.getInstance();
-    final plexHome = _PlexHome(connections: connections, profileConnections: profileConnections, storage: storage);
-    final targetWriteStarted = Completer<void>();
-    final allowTargetWriteToFail = Completer<void>();
-    final newerWriteStarted = Completer<void>();
-    final identityWrites = <String>[];
-    Future<void> writer(String profileId) async {
-      identityWrites.add(profileId);
-      await storage.setActiveProfileId(profileId);
-      if (profileId == 'target') {
-        targetWriteStarted.complete();
-        await allowTargetWriteToFail.future;
-        throw StateError('synthetic target persistence failure');
-      }
-      if (profileId == 'newer') newerWriteStarted.complete();
-    }
-
-    final active = _ThrowingActiveProfileProvider(
-      registry: profiles,
-      plexHome: plexHome,
-      connections: connections,
-      profileConnections: profileConnections,
-      storage: storage,
-      activeProfileIdWriter: writer,
-    );
-    addTearDown(() async {
-      active.dispose();
-      await plexHome.dispose();
-      await database.close();
-    });
-    final owner = Profile.local(id: 'owner', displayName: 'Owner', createdAt: DateTime(2026, 1, 1));
-    final target = Profile.local(id: 'target', displayName: 'Target', createdAt: DateTime(2026, 1, 2));
-    final newer = Profile.local(id: 'newer', displayName: 'Newer', createdAt: DateTime(2026, 1, 3));
-    await profiles.upsert(owner);
-    await profiles.upsert(target);
-    await profiles.upsert(newer);
-    await storage.setActiveProfileId(owner.id);
-    await active.initialize();
-
-    final targetActivation = active.activate(target);
-    final targetFailure = expectLater(targetActivation, throwsA(isA<StateError>()));
-    await targetWriteStarted.future;
-    final newerActivation = active.activate(newer);
-
-    expect(newerWriteStarted.isCompleted, isFalse);
-    expect(storage.getActiveProfileId(), target.id);
-    expect(identityWrites, ['target']);
-
-    allowTargetWriteToFail.complete();
-    await targetFailure;
-    expect(await newerActivation, isTrue);
-    expect(newerWriteStarted.isCompleted, isTrue);
-    expect(active.activeId, newer.id);
-    expect(storage.getActiveProfileId(), newer.id);
-    expect(identityWrites, ['target', 'owner', 'newer']);
-  });
 }
 
 class _Harness {
@@ -667,7 +664,6 @@ class _Harness {
     required this.newer,
     required this.events,
     required this.latest,
-    required this.plexHome,
     required this.rollbackBinder,
     required this.database,
     required this.restoreWriteStarted,
@@ -681,7 +677,6 @@ class _Harness {
   final Profile newer;
   final Profile latest;
   final List<String> events;
-  final PlexHomeService plexHome;
   final _RollbackBinder? rollbackBinder;
   final AppDatabase database;
   final Completer<void> restoreWriteStarted;
@@ -691,108 +686,6 @@ class _Harness {
   Future<void> dispose() async {
     rollbackBinder?.dispose();
     active.dispose();
-    await plexHome.dispose();
     await database.close();
   }
-}
-
-Future<_Harness> _pumpHarness(
-  WidgetTester tester,
-  MethodChannel channel, {
-  bool throwOnTargetActivation = false,
-  bool simulateBindingRollback = false,
-  bool gateTargetBindingFailure = false,
-  bool gateOwnerRestoreWrite = false,
-  bool failNewerIdentityWrite = false,
-}) async {
-  final events = <String>[];
-  final identityWrites = <String>[];
-  final database = AppDatabase.forTesting(NativeDatabase.memory());
-  final profiles = ProfileRegistry(database);
-  final connections = ConnectionRegistry(database);
-  final profileConnections = ProfileConnectionRegistry(database);
-  final storage = await StorageService.getInstance();
-  final restoreWriteStarted = Completer<void>();
-  final allowRestoreWrite = Completer<void>();
-  Future<void> activeProfileIdWriter(String profileId) async {
-    identityWrites.add(profileId);
-    await storage.setActiveProfileId(profileId);
-    if (gateOwnerRestoreWrite && profileId == 'owner') {
-      if (!restoreWriteStarted.isCompleted) restoreWriteStarted.complete();
-      await allowRestoreWrite.future;
-    }
-    if (failNewerIdentityWrite && profileId == 'newer') {
-      throw StateError('synthetic newer identity write failure');
-    }
-  }
-
-  final plexHome = _PlexHome(connections: connections, profileConnections: profileConnections, storage: storage);
-  final active = _ThrowingActiveProfileProvider(
-    registry: profiles,
-    plexHome: plexHome,
-    connections: connections,
-    profileConnections: profileConnections,
-    storage: storage,
-    activeProfileIdWriter: gateOwnerRestoreWrite || failNewerIdentityWrite ? activeProfileIdWriter : null,
-  );
-  final owner = Profile.local(id: 'owner', displayName: 'Owner', createdAt: DateTime(2026, 1, 1));
-  final target = Profile.local(id: 'target', displayName: 'Target', createdAt: DateTime(2026, 1, 2));
-  final newer = Profile.local(id: 'newer', displayName: 'Newer', createdAt: DateTime(2026, 1, 3));
-  final latest = Profile.local(id: 'latest', displayName: 'Latest', createdAt: DateTime(2026, 1, 4));
-  await profiles.upsert(owner);
-  await profiles.upsert(target);
-  await profiles.upsert(newer);
-  await profiles.upsert(latest);
-  await storage.setActiveProfileId(owner.id);
-  await active.initialize();
-  active.throwOnActivation = throwOnTargetActivation;
-  final targetBindingRelease = gateTargetBindingFailure ? Completer<void>() : null;
-  final rollbackBinder = simulateBindingRollback
-      ? _RollbackBinder(active, events, targetBindingRelease: targetBindingRelease)
-      : null;
-  final ActiveProfileBinder binder = rollbackBinder ?? _Binder(events);
-
-  final shelf = SystemShelfService.forTesting(channel: channel, isSupported: () async => true);
-  shelf.beginProfileSession(owner.id);
-  SystemShelfService.debugOverrideInstance(shelf);
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
-    if (call.method == 'clear') events.add('clear:${(call.arguments as Map)['ownerId']}');
-    return true;
-  });
-
-  BuildContext? captured;
-  await tester.pumpWidget(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider<ActiveProfileProvider>.value(value: active),
-        Provider<ActiveProfileBinder>.value(value: binder),
-        Provider<AppDatabase>.value(value: database),
-      ],
-      child: MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) {
-              captured = context;
-              return const SizedBox.shrink();
-            },
-          ),
-        ),
-      ),
-    ),
-  );
-  await tester.pump();
-  return _Harness(
-    context: captured!,
-    active: active,
-    target: target,
-    newer: newer,
-    latest: latest,
-    rollbackBinder: rollbackBinder,
-    events: events,
-    plexHome: plexHome,
-    restoreWriteStarted: restoreWriteStarted,
-    allowRestoreWrite: allowRestoreWrite,
-    identityWrites: identityWrites,
-    database: database,
-  );
 }

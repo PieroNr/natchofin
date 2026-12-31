@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
-import '../../connection/connection.dart';
 import '../../focus/focusable_wrapper.dart';
 import '../../i18n/strings.g.dart';
 import '../../media/media_backend.dart';
@@ -31,12 +30,10 @@ import 'pin_entry_dialog.dart';
 import 'profile_teardown.dart';
 import 'profile_detail_screen.dart';
 
-/// Flat picker showing every [Profile] in the system — Plex Home users
-/// auto-surfaced from connected accounts, plus user-created locals.
+/// Flat picker showing every [Profile] in the system.
 ///
 /// Each tile shows avatar, name, an Active badge for the current profile,
-/// and one backend chip per connection bound to the profile (parent Plex
-/// account + any borrowed connections for Plex Home users).
+/// and one backend chip per connection bound to the profile.
 class ProfileSwitchScreen extends StatefulWidget {
   final bool requireSelection;
 
@@ -213,10 +210,7 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
           final onManage = actionsEnabled ? () => _manageProfile(profile) : null;
           final onShowLink = actionsEnabled && !kIsWeb ? () => _showProfileLink(profile) : null;
           final onDelete = profile.isLocal && actionsEnabled ? () => _deleteProfile(profile) : null;
-          final onSignOut = profile.isPlexHome && profile.parentConnectionId != null && actionsEnabled
-              ? () => _signOutPlexAccount(profile)
-              : null;
-          final hasMenu = onManage != null || onShowLink != null || onDelete != null || onSignOut != null;
+          final hasMenu = onManage != null || onShowLink != null || onDelete != null;
           final connections = _chipsFor(profile, activeProvider);
 
           return Padding(
@@ -247,13 +241,9 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
                   hasConnections: connections.hasConnections,
                   onTap: () => _switchTo(profile),
                   onLongPress: hasMenu ? () => _openProfileMenu(profile) : null,
-                  // Manage available for any profile — adding/removing
-                  // borrowed connections is supported on plex_home too. Delete
-                  // stays local-only (Plex Home users are owned by Plex).
                   onManage: onManage,
                   onShowLink: onShowLink,
                   onDelete: onDelete,
-                  onSignOut: onSignOut,
                   menuFocusNode: menuFocusNode,
                   menuKey: menuKey,
                   onMenuNavigateLeft: () => profileFocusNode.requestFocus(),
@@ -275,12 +265,11 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
   /// Gate Manage/Delete on a non-active, PIN-protected local profile behind
   /// its PIN: without this the picker menu bypasses the lock entirely
   /// ([ProfileDetailScreen] exposes rename, PIN removal, and connection
-  /// edits). The active profile already proved its PIN at switch time, and
-  /// Plex Home profiles keep their server-side PIN flow. Loops on wrong
+  /// edits). The active profile already proved its PIN at switch time. Loops on wrong
   /// entries with the same shake-on-error pattern as activation — see
   /// [showPinEntryDialog].
   Future<bool> _verifyPinForProfileAction(Profile profile) async {
-    if (!profile.isLocal || !profile.isPinProtected) return true;
+    if (!profile.isPinProtected) return true;
     if (profile.id == context.read<ActiveProfileProvider>().activeId) return true;
     String? errorMessage;
     while (true) {
@@ -302,17 +291,6 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
   /// for a protected profile's PIN.
   Future<void> _showProfileLink(Profile profile) => showProfileLinkDialog(context, profile);
 
-  /// Drop the parent Plex account [profile] hangs off — same effect as
-  /// "Forget account" elsewhere in Plex apps. The shared teardown flow
-  /// removes the account, its virtual Plex Home profiles, and their
-  /// borrowed connections, then routes to auth when nothing selectable
-  /// remains (#1423).
-  Future<void> _signOutPlexAccount(Profile profile) async {
-    final parentId = profile.parentConnectionId;
-    if (parentId == null) return;
-    await confirmAndSignOutPlexAccount(context, accountConnectionId: parentId);
-  }
-
   Future<void> _deleteProfile(Profile profile) async {
     if (!await _verifyPinForProfileAction(profile)) return;
     if (!mounted) return;
@@ -330,25 +308,6 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
   ({List<_ChipData> chips, bool hasConnections}) _chipsFor(Profile profile, ActiveProfileProvider activeProvider) {
     final chips = <_ChipData>[];
     var hasConnections = false;
-    // With a single Plex account on the device, naming it under every tile
-    // tells no two profiles apart and reads as if each were that account's
-    // owner (#2590).
-    final namesAccount = activeProvider.connectionsById.values.whereType<PlexAccountConnection>().length > 1;
-    // Plex Home profiles implicitly own their parent Plex connection (no
-    // join-table row), so prepend it before any borrowed connections. The
-    // profile *is* the Home user there, so its own name identifies the user
-    // half of the label — and without the account half the chip would only
-    // repeat the tile's title.
-    if (profile.isPlexHome) {
-      final parentId = profile.parentConnectionId;
-      if (parentId != null) {
-        final conn = activeProvider.connectionsById[parentId];
-        if (conn != null) {
-          hasConnections = true;
-          if (namesAccount) chips.add(_chipFor(conn, user: profile.displayName, namesAccount: true));
-        }
-      }
-    }
     final pcs = visibleProfileConnections(
       profile,
       activeProvider.connectionsByProfile[profile.id] ?? const <ProfileConnection>[],
@@ -357,49 +316,9 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
       final conn = activeProvider.connectionsById[pc.connectionId];
       if (conn == null) continue;
       hasConnections = true;
-      chips.add(
-        _chipFor(conn, user: _plexHomeUserName(activeProvider, conn, pc.userIdentifier), namesAccount: namesAccount),
-      );
+      chips.add(_ChipData(backend: conn.backend, label: conn.displayLabel));
     }
     return (chips: chips, hasConnections: hasConnections);
-  }
-
-  /// A Plex account connection labels itself with the account owner's name,
-  /// which under a profile tile reads as the profile being signed in as that
-  /// person — wrong for a Plex Home user, and wrong again for a local profile
-  /// that borrowed a Home user out of someone else's account.
-  ///
-  /// Both halves of that relation go through a single translated string so a
-  /// locale can order them itself; several put the account first (`ja`, `ko`,
-  /// `tr`, `zh`). [namesAccount] false drops the account half and leaves the
-  /// user. [user] is null only when the Home cache cannot resolve the
-  /// connection's uuid yet, which falls back to naming the account alone.
-  _ChipData _chipFor(Connection conn, {required String? user, required bool namesAccount}) {
-    return _ChipData(
-      backend: conn.backend,
-      label: switch (conn) {
-        PlexAccountConnection() when user != null && !namesAccount => user,
-        PlexAccountConnection(:final accountLabel) when user != null => t.profiles.plexAccountUserChip(
-          user: user,
-          account: accountLabel,
-        ),
-        PlexAccountConnection(:final accountLabel) => t.profiles.plexAccountChip(account: accountLabel),
-        _ => conn.displayLabel,
-      },
-    );
-  }
-
-  /// Home user behind a borrowed Plex connection, or null when the live cache
-  /// has no match for [userIdentifier] (not loaded yet, or the row predates
-  /// the account's current Home membership).
-  String? _plexHomeUserName(ActiveProfileProvider activeProvider, Connection conn, String userIdentifier) {
-    if (conn is! PlexAccountConnection || userIdentifier.isEmpty) return null;
-    final users = activeProvider.plexHomeByConnectionId[conn.id];
-    if (users == null) return null;
-    for (final user in users) {
-      if (user.uuid == userIdentifier) return user.displayName;
-    }
-    return null;
   }
 
   Future<void> _addLocalProfile() async {
@@ -445,7 +364,6 @@ class _ProfileTile extends StatelessWidget {
   final VoidCallback? onManage;
   final VoidCallback? onShowLink;
   final VoidCallback? onDelete;
-  final VoidCallback? onSignOut;
   final FocusNode menuFocusNode;
   final GlobalKey<AppMenuButtonState<_TileAction>> menuKey;
   final VoidCallback onMenuNavigateLeft;
@@ -462,7 +380,6 @@ class _ProfileTile extends StatelessWidget {
     this.onManage,
     this.onShowLink,
     this.onDelete,
-    this.onSignOut,
     required this.menuFocusNode,
     required this.menuKey,
     required this.onMenuNavigateLeft,
@@ -471,7 +388,7 @@ class _ProfileTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hasMenu = onManage != null || onShowLink != null || onDelete != null || onSignOut != null;
+    final hasMenu = onManage != null || onShowLink != null || onDelete != null;
     return InkWell(
       canRequestFocus: false,
       onTap: isActive ? null : onTap,
@@ -523,7 +440,6 @@ class _ProfileTile extends StatelessWidget {
                   if (onManage != null) _TileAction.manage,
                   if (onShowLink != null) _TileAction.showLink,
                   if (onDelete != null) _TileAction.delete,
-                  if (onSignOut != null) _TileAction.signOut,
                 ],
               )
             else if (!isActive)
@@ -545,9 +461,6 @@ class _ProfileTile extends StatelessWidget {
           break;
         case _TileAction.delete:
           onDelete?.call();
-          break;
-        case _TileAction.signOut:
-          onSignOut?.call();
           break;
       }
     });
@@ -590,12 +503,11 @@ extension _TileActionLabel on _TileAction {
       _TileAction.manage => t.profiles.manage,
       _TileAction.showLink => t.deepLinks.showProfileLink,
       _TileAction.delete => t.profiles.delete,
-      _TileAction.signOut => t.profiles.signOut,
     };
   }
 }
 
-enum _TileAction { manage, showLink, delete, signOut }
+enum _TileAction { manage, showLink, delete }
 
 class _ConnectionChips extends StatelessWidget {
   final List<_ChipData> chips;

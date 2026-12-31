@@ -11,7 +11,6 @@ import 'package:plezy/media/media_part.dart';
 import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/media/media_version.dart';
 import 'package:plezy/services/jellyfin_api_cache.dart';
-import 'package:plezy/services/plex_api_cache.dart';
 import 'package:plezy/utils/external_ids.dart';
 import 'package:plezy/watch_together/models/watch_copy.dart';
 import 'package:plezy/watch_together/services/media_descriptor.dart';
@@ -19,35 +18,6 @@ import 'package:plezy/watch_together/services/media_descriptor.dart';
 import '../test_helpers/backend_client_fixtures.dart';
 import '../test_helpers/http_fixtures.dart';
 import '../test_helpers/media_items.dart';
-
-const _plexMovieGuid = 'plex://movie/5d7768ba96b655001fdc0408';
-const _plexShowGuid = 'plex://show/5d9c086c46115600200aa2fe';
-
-/// A Plex `/library/metadata/{id}` answer, for both `fetchItem` and the
-/// `includeGuids` lookup of `fetchExternalIds`.
-http.Response _plexMetadata(Map<String, Object?> metadata) => jsonResponse({
-  'MediaContainer': {
-    'Metadata': [metadata],
-  },
-});
-
-/// A Plex server answering `/library/metadata/{id}` from [items].
-MediaServerClient _plexServer(Map<String, Map<String, Object?>> items) {
-  final client = testPlexClient(
-    serverId: ServerId('plex-1'),
-    handler: (request) async {
-      final segments = request.url.pathSegments;
-      if (segments.length == 3 && segments[0] == 'library' && segments[1] == 'metadata') {
-        final item = items[segments[2]];
-        if (item != null) return _plexMetadata(item);
-        return http.Response('not found', 404);
-      }
-      return http.Response('unexpected ${request.url.path}', 500);
-    },
-  );
-  addTearDown(client.close);
-  return client;
-}
 
 /// A Jellyfin or Emby server answering `/Users/user-1/Items/{id}` from [items].
 MediaServerClient _mediaBrowserServer(MediaBackend backend, Map<String, Map<String, Object?>> items) {
@@ -89,6 +59,7 @@ Future<owp.Media> _describe(WatchCopy copy, MediaServerClient client, {int? play
 
 /// Narrow client for the lookups that fail or the fixtures no server sends.
 class _FakeClient implements MediaServerClient {
+  // ignore: unused_element_parameter
   _FakeClient({this.items = const {}, this.ids = const {}, this.itemError, this.idsError});
 
   final Map<String, MediaItem> items;
@@ -101,7 +72,7 @@ class _FakeClient implements MediaServerClient {
   ServerId get serverId => ServerId('fake-1');
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   Future<MediaItem?> fetchItem(String id) async {
@@ -131,182 +102,11 @@ void main() {
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
-    PlexApiCache.initialize(db);
     JellyfinApiCache.initialize(db);
   });
 
   tearDown(() async {
     await db.close();
-  });
-
-  group('Plex', () {
-    test('a movie carries its Guid IDs, its plex:// GUID, the version length and file hints', () async {
-      final client = _plexServer({
-        'movie-1': {
-          'ratingKey': 'movie-1',
-          'type': 'movie',
-          'title': 'The Matrix',
-          'year': 1999,
-          'guid': _plexMovieGuid,
-          'duration': 8160000,
-          'Guid': [
-            {'id': 'imdb://tt0133093'},
-            {'id': 'tmdb://603'},
-            {'id': 'tvdb://169'},
-          ],
-          'Media': [
-            {
-              'id': 11,
-              'duration': 8160000,
-              'Part': [
-                {
-                  'id': 21,
-                  'key': '/library/parts/21/file.mkv',
-                  'duration': 8160000,
-                  'file': '/movies/The Matrix (1999)/The Matrix (1999).mkv',
-                  'size': 4200000000,
-                },
-              ],
-            },
-          ],
-        },
-      });
-      final item = await _fetch(client, 'movie-1');
-
-      final media = await _describe(WatchCopy.of(item, item.mediaVersions!.single), client);
-
-      expect(media.kind, owp.MediaKind.movie);
-      expect(media.title, 'The Matrix');
-      expect(media.year, 1999);
-      expect(media.ids, {'imdb': 'tt0133093', 'tmdb': '603', 'tvdb': '169', 'plex': _plexMovieGuid});
-      expect(media.series, isNull);
-      expect((media.season, media.episode), (null, null));
-      expect(media.durationMs, 8160000);
-      expect(media.file?.sizeBytes, 4200000000);
-      expect(media.file?.name, 'The Matrix (1999).mkv');
-      expect(media.ext, {
-        plezyExtName: {'server': 'plex-1', 'item': 'movie-1', 'version': '11'},
-      });
-    });
-
-    test('each version is described with its own length and size', () async {
-      final client = _plexServer({
-        'movie-1': {
-          'ratingKey': 'movie-1',
-          'type': 'movie',
-          'title': 'Blade Runner',
-          'year': 1982,
-          'duration': 7020000,
-          'Media': [
-            {
-              'id': 11,
-              'Part': [
-                {'id': 21, 'duration': 7020000, 'file': '/m/Theatrical.mkv', 'size': 100},
-              ],
-            },
-            {
-              'id': 12,
-              'Part': [
-                {'id': 22, 'duration': 7020000 + 360000, 'file': '/m/Final Cut.mkv', 'size': 200},
-              ],
-            },
-          ],
-        },
-      });
-      final item = await _fetch(client, 'movie-1');
-      final finalCut = item.mediaVersions!.firstWhere((version) => version.id == '12');
-
-      final media = await _describe(WatchCopy.of(item, finalCut), client);
-
-      expect(media.durationMs, 7380000);
-      expect(media.file?.sizeBytes, 200);
-      expect(media.file?.name, 'Final Cut.mkv');
-      expect((media.ext![plezyExtName]! as Map)['version'], '12');
-    });
-
-    test('an episode carries its numbers and its show as series', () async {
-      final client = _plexServer({
-        'ep-1': {
-          'ratingKey': 'ep-1',
-          'type': 'episode',
-          'title': 'Half Loop',
-          'year': 2022,
-          'grandparentRatingKey': 'show-1',
-          'grandparentTitle': 'Severance',
-          'parentIndex': 1,
-          'index': 2,
-          'duration': 3300000,
-          'guid': 'plex://episode/5ea9e1c8a5bd6000418dc2b9',
-          'Guid': [
-            {'id': 'tvdb://8247063'},
-          ],
-          'Media': [
-            {
-              'id': 31,
-              'Part': [
-                {'id': 41, 'duration': 3300000, 'file': '/tv/Severance/S01E02.mkv', 'size': 300},
-              ],
-            },
-          ],
-        },
-        'show-1': {
-          'ratingKey': 'show-1',
-          'type': 'show',
-          'title': 'Severance',
-          'year': 2022,
-          'guid': _plexShowGuid,
-          'Guid': [
-            {'id': 'imdb://tt11280740'},
-            {'id': 'tvdb://371980'},
-          ],
-        },
-      });
-      final item = await _fetch(client, 'ep-1');
-
-      final media = await _describe(WatchCopy.of(item, item.mediaVersions!.single), client);
-
-      expect(media.kind, owp.MediaKind.episode);
-      expect(media.title, 'Half Loop');
-      expect(media.year, isNull, reason: 'an episode names its series year, not its own');
-      expect(media.ids, {'tvdb': '8247063', 'plex': 'plex://episode/5ea9e1c8a5bd6000418dc2b9'});
-      expect(media.series?.title, 'Severance');
-      expect(media.series?.year, 2022);
-      expect(media.series?.ids, {'imdb': 'tt11280740', 'tvdb': '371980', 'plex': _plexShowGuid});
-      expect((media.season, media.episode), (1, 2));
-    });
-
-    test('a clip goes out as a video without IDs, matched by file only', () async {
-      final client = _plexServer({
-        'clip-1': {
-          'ratingKey': 'clip-1',
-          'type': 'clip',
-          'title': 'Birthday 2019',
-          'year': 2019,
-          'guid': 'local://12345',
-          'duration': 60000,
-          'Guid': [
-            {'id': 'imdb://tt0133093'},
-          ],
-          'Media': [
-            {
-              'id': 51,
-              'Part': [
-                {'id': 61, 'duration': 60000, 'file': r'C:\Videos\Birthday 2019.mp4', 'size': 5000},
-              ],
-            },
-          ],
-        },
-      });
-      final item = await _fetch(client, 'clip-1');
-
-      final media = await _describe(WatchCopy.of(item, item.mediaVersions!.single), client);
-
-      expect(media.kind, owp.MediaKind.video);
-      expect(media.ids, isEmpty);
-      expect(media.year, 2019);
-      expect(media.file?.name, 'Birthday 2019.mp4', reason: 'Windows paths split too');
-      expect(media.file?.sizeBytes, 5000);
-    });
   });
 
   for (final backend in [MediaBackend.jellyfin, MediaBackend.emby]) {
@@ -529,38 +329,6 @@ void main() {
       expect(media.series?.year, isNull);
       expect(media.series?.ids, isEmpty);
       expect((media.season, media.episode), (1, 2));
-    });
-
-    test('an episode without its show title takes the show own title', () async {
-      final show = testMediaItem(
-        id: 'show-1',
-        kind: MediaKind.show,
-        title: 'Severance',
-        year: 2022,
-        guid: _plexShowGuid,
-        serverId: 'fake-1',
-      );
-      final episode = testMediaItem(
-        id: 'ep-1',
-        kind: MediaKind.episode,
-        title: 'Half Loop',
-        grandparentId: 'show-1',
-        parentIndex: 1,
-        index: 2,
-        serverId: 'fake-1',
-        durationMs: 3300000,
-      );
-      final client = _FakeClient(
-        items: {'show-1': show},
-        ids: {'show-1': const ExternalIds(tvdb: 371980), 'ep-1': const ExternalIds(tvdb: 8247063)},
-      );
-
-      final media = await _describe(WatchCopy.of(episode, null), client);
-
-      expect(media.series?.title, 'Severance');
-      expect(media.series?.year, 2022);
-      expect(media.series?.ids, {'tvdb': '371980', 'plex': _plexShowGuid});
-      expect(media.ids, {'tvdb': '8247063'});
     });
 
     test('an episode without a show at all is still an episode of an unknown series', () async {

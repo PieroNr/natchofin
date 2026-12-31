@@ -4,6 +4,7 @@ import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/media/ids.dart';
 import 'package:plezy/media/media_backend.dart';
 import 'package:plezy/media/media_item.dart';
+import 'package:plezy/media/media_browser_dialect.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/media/server_capabilities.dart';
@@ -53,7 +54,8 @@ void main() {
   });
 }
 
-const _album = MediaItem.plex(
+const _album = MediaItem.jellyfin(
+  dialect: MediaBrowserDialect.jellyfin,
   id: 'album_1',
   kind: MediaKind.album,
   title: 'Test Album',
@@ -68,7 +70,7 @@ List<MediaItem> _multiDiscTracks() {
   MediaItem track({required String id, required String title, required int disc, required int number}) {
     return testMediaItem(
       id: id,
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.track,
       title: title,
       parentId: 'album_1',
@@ -137,7 +139,7 @@ class _FakeMusicClient implements MediaServerClient {
   String? get serverName => 'Server';
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   ServerCapabilities get capabilities => ServerCapabilities.plex;

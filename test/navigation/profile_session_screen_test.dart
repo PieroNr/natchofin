@@ -7,11 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/connection/connection_registry.dart';
 import 'package:plezy/database/app_database.dart';
 import 'package:plezy/focus/covered_route_focus_boundary.dart';
-import 'package:plezy/models/plex/plex_home_user.dart';
 import 'package:plezy/navigation/profile_navigation_scope.dart';
 import 'package:plezy/navigation/profile_session_screen.dart';
 import 'package:plezy/profiles/active_profile_provider.dart';
-import 'package:plezy/profiles/plex_home_service.dart';
 import 'package:plezy/profiles/profile.dart';
 import 'package:plezy/profiles/profile_connection_registry.dart';
 import 'package:plezy/profiles/profile_registry.dart';
@@ -31,6 +29,95 @@ import 'package:provider/provider.dart';
 import '../test_helpers/io_fakes.dart';
 import '../test_helpers/multi_server_fixtures.dart';
 import '../test_helpers/prefs.dart';
+
+class _SessionGraph {
+  _SessionGraph._({
+    required this.db,
+    required this.profileRegistry,
+    required this.connectionRegistry,
+    required this.profileConnectionRegistry,
+    required this.storage,
+    required this.activeProfile,
+    required this.serverManager,
+    required this.multiServer,
+    required this.offlineWatch,
+  });
+
+  final AppDatabase db;
+  final ProfileRegistry profileRegistry;
+  final ConnectionRegistry connectionRegistry;
+  final ProfileConnectionRegistry profileConnectionRegistry;
+  final StorageService storage;
+  final ActiveProfileProvider activeProfile;
+  final MultiServerManager serverManager;
+  final MultiServerProvider multiServer;
+  final OfflineWatchSyncService offlineWatch;
+
+  static Future<_SessionGraph> create() async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    final profileRegistry = ProfileRegistry(db);
+    final connectionRegistry = ConnectionRegistry(db);
+    final profileConnectionRegistry = ProfileConnectionRegistry(db);
+    final storage = await StorageService.getInstance();
+    final serverManager = MultiServerManager();
+    return _SessionGraph._(
+      db: db,
+      profileRegistry: profileRegistry,
+      connectionRegistry: connectionRegistry,
+      profileConnectionRegistry: profileConnectionRegistry,
+      storage: storage,
+      activeProfile: ActiveProfileProvider(
+        registry: profileRegistry,
+        connections: connectionRegistry,
+        profileConnections: profileConnectionRegistry,
+        storage: storage,
+      ),
+      serverManager: serverManager,
+      multiServer: testMultiServerProvider(serverManager),
+      // The session tree instantiates MusicPlaybackServiceImpl (the mini-player
+      // overlay watches it), which needs the database + offline watch service.
+      offlineWatch: OfflineWatchSyncService(database: db, serverManager: serverManager),
+    );
+  }
+
+  Future<void> pump(
+    WidgetTester tester, {
+    required FakeHttpClient Function() httpClientFactory,
+    required WidgetBuilder profileShellBuilder,
+    GlobalKey<NavigatorState>? navigatorKey,
+    HolyArrsAccountProvider? holyArrs,
+  }) => tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        if (holyArrs != null) ChangeNotifierProvider<HolyArrsAccountProvider>.value(value: holyArrs),
+        Provider<StorageService>.value(value: storage),
+        Provider<AppDatabase>.value(value: db),
+        Provider<ConnectionRegistry>.value(value: connectionRegistry),
+        Provider<ProfileConnectionRegistry>.value(value: profileConnectionRegistry),
+        ChangeNotifierProvider<ActiveProfileProvider>.value(value: activeProfile),
+        ChangeNotifierProvider<MultiServerProvider>.value(value: multiServer),
+        ChangeNotifierProvider<OfflineWatchSyncService>.value(value: offlineWatch),
+      ],
+      child: MaterialApp(
+        navigatorKey: navigatorKey,
+        home: ProfileSessionScreen.forTesting(
+          initialPromptHandled: true,
+          httpClientFactory: httpClientFactory,
+          profileShellBuilder: profileShellBuilder,
+        ),
+      ),
+    ),
+  );
+
+  Future<void> dispose() async {
+    await activeProfile.resetForTesting();
+    activeProfile.dispose();
+    multiServer.dispose();
+    serverManager.dispose();
+    offlineWatch.dispose();
+    await db.close();
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -461,106 +548,6 @@ void _expectCloseCount(Iterable<FakeHttpClient> clients, int expected) {
   }
 }
 
-class _SessionGraph {
-  _SessionGraph._({
-    required this.db,
-    required this.profileRegistry,
-    required this.connectionRegistry,
-    required this.profileConnectionRegistry,
-    required this.storage,
-    required this.plexHome,
-    required this.activeProfile,
-    required this.serverManager,
-    required this.multiServer,
-    required this.offlineWatch,
-  });
-
-  final AppDatabase db;
-  final ProfileRegistry profileRegistry;
-  final ConnectionRegistry connectionRegistry;
-  final ProfileConnectionRegistry profileConnectionRegistry;
-  final StorageService storage;
-  final _FakePlexHomeService plexHome;
-  final ActiveProfileProvider activeProfile;
-  final MultiServerManager serverManager;
-  final MultiServerProvider multiServer;
-  final OfflineWatchSyncService offlineWatch;
-
-  static Future<_SessionGraph> create() async {
-    final db = AppDatabase.forTesting(NativeDatabase.memory());
-    final profileRegistry = ProfileRegistry(db);
-    final connectionRegistry = ConnectionRegistry(db);
-    final profileConnectionRegistry = ProfileConnectionRegistry(db);
-    final storage = await StorageService.getInstance();
-    final plexHome = _FakePlexHomeService(
-      connections: connectionRegistry,
-      profileConnections: profileConnectionRegistry,
-      storage: storage,
-    );
-    final serverManager = MultiServerManager();
-    return _SessionGraph._(
-      db: db,
-      profileRegistry: profileRegistry,
-      connectionRegistry: connectionRegistry,
-      profileConnectionRegistry: profileConnectionRegistry,
-      storage: storage,
-      plexHome: plexHome,
-      activeProfile: ActiveProfileProvider(
-        registry: profileRegistry,
-        plexHome: plexHome,
-        connections: connectionRegistry,
-        profileConnections: profileConnectionRegistry,
-        storage: storage,
-      ),
-      serverManager: serverManager,
-      multiServer: testMultiServerProvider(serverManager),
-      // The session tree instantiates MusicPlaybackServiceImpl (the mini-player
-      // overlay watches it), which needs the database + offline watch service.
-      offlineWatch: OfflineWatchSyncService(database: db, serverManager: serverManager),
-    );
-  }
-
-  Future<void> pump(
-    WidgetTester tester, {
-    required FakeHttpClient Function() httpClientFactory,
-    required WidgetBuilder profileShellBuilder,
-    GlobalKey<NavigatorState>? navigatorKey,
-    HolyArrsAccountProvider? holyArrs,
-  }) => tester.pumpWidget(
-    MultiProvider(
-      providers: [
-        if (holyArrs != null) ChangeNotifierProvider<HolyArrsAccountProvider>.value(value: holyArrs),
-        Provider<StorageService>.value(value: storage),
-        Provider<AppDatabase>.value(value: db),
-        Provider<ConnectionRegistry>.value(value: connectionRegistry),
-        Provider<ProfileConnectionRegistry>.value(value: profileConnectionRegistry),
-        Provider<PlexHomeService>.value(value: plexHome),
-        ChangeNotifierProvider<ActiveProfileProvider>.value(value: activeProfile),
-        ChangeNotifierProvider<MultiServerProvider>.value(value: multiServer),
-        ChangeNotifierProvider<OfflineWatchSyncService>.value(value: offlineWatch),
-      ],
-      child: MaterialApp(
-        navigatorKey: navigatorKey,
-        home: ProfileSessionScreen.forTesting(
-          initialPromptHandled: true,
-          httpClientFactory: httpClientFactory,
-          profileShellBuilder: profileShellBuilder,
-        ),
-      ),
-    ),
-  );
-
-  Future<void> dispose() async {
-    await activeProfile.resetForTesting();
-    activeProfile.dispose();
-    multiServer.dispose();
-    serverManager.dispose();
-    await plexHome.dispose();
-    offlineWatch.dispose();
-    await db.close();
-  }
-}
-
 class _ProfileProbeShell extends StatefulWidget {
   const _ProfileProbeShell({
     required this.discoverProviders,
@@ -633,26 +620,6 @@ class _ProfileProbeShellState extends State<_ProfileProbeShell> {
       ),
     );
   }
-}
-
-class _FakePlexHomeService extends PlexHomeService {
-  _FakePlexHomeService({required super.connections, required super.profileConnections, required StorageService storage})
-    : super(storage: storage, plexHomeUserFetcher: (_) async => const []);
-
-  @override
-  Map<String, List<PlexHomeUser>> get current => const {};
-
-  @override
-  Stream<Map<String, List<PlexHomeUser>>> get stream => Stream.value(const {});
-
-  @override
-  Future<void> start() async {}
-
-  @override
-  Future<void> reloadFromStorage() async {}
-
-  @override
-  Future<void> dispose() async {}
 }
 
 class _RecordingHolyArrs extends HolyArrsAccountProvider {

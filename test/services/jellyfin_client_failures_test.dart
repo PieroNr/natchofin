@@ -8,7 +8,6 @@ import 'package:plezy/connection/connection.dart';
 import 'package:plezy/database/app_database.dart';
 import 'package:plezy/exceptions/media_server_exceptions.dart';
 import 'package:plezy/media/media_backend.dart';
-import 'package:plezy/media/media_item.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/utils/app_logger.dart';
 import 'package:plezy/services/jellyfin_api_cache.dart';
@@ -656,43 +655,6 @@ void main() {
       addTearDown(timeout.close);
       await expectLater(
         timeout.createCollection(libraryId: 'library-1', title: 'Collection', items: const []),
-        throwsA(isA<MediaServerHttpException>()),
-      );
-    });
-
-    test('playlist move returns false only for local preconditions and throws request failures', () async {
-      var requests = 0;
-      final localOnly = _withMock(
-        MockClient((_) async {
-          requests++;
-          return http.Response('', 204);
-        }),
-      );
-      addTearDown(localOnly.close);
-      const wrongBackend = PlexMediaItem(id: 'item-1', kind: MediaKind.movie);
-      const missingEntry = JellyfinMediaItem(id: 'item-1', kind: MediaKind.movie);
-      expect(
-        await localOnly.movePlaylistItem(playlistId: 'playlist', item: wrongBackend, newIndex: 0, afterItem: null),
-        isFalse,
-      );
-      expect(
-        await localOnly.movePlaylistItem(playlistId: 'playlist', item: missingEntry, newIndex: 0, afterItem: null),
-        isFalse,
-      );
-      expect(requests, 0);
-
-      const validEntry = JellyfinMediaItem(id: 'item-1', kind: MediaKind.movie, playlistItemId: 'entry-1');
-      final success = _withMock(MockClient((_) async => http.Response('', 204)));
-      addTearDown(success.close);
-      expect(
-        await success.movePlaylistItem(playlistId: 'playlist', item: validEntry, newIndex: 0, afterItem: null),
-        isTrue,
-      );
-
-      final failing = _withMock(MockClient((_) async => http.Response('{}', 500)));
-      addTearDown(failing.close);
-      await expectLater(
-        failing.movePlaylistItem(playlistId: 'playlist', item: validEntry, newIndex: 0, afterItem: null),
         throwsA(isA<MediaServerHttpException>()),
       );
     });

@@ -3,7 +3,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../i18n/strings.g.dart';
-import '../../models/catalog/catalog_item.dart';
 import '../../services/discord_rpc_service.dart';
 import '../../services/settings_service.dart';
 import '../../widgets/app_icon.dart';
@@ -15,7 +14,6 @@ import '../../widgets/settings_section.dart';
 import 'holyarrs_sign_in_dialog.dart';
 import 'tracker_service_info.dart';
 import '../../providers/holyarrs_account_provider.dart';
-import '../../branding.dart';
 
 /// Unified hub for all connected services: the watch-progress trackers
 /// (Trakt, MyAnimeList, AniList, Simkl) and HolyArrs. Each

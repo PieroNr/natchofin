@@ -15,7 +15,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'platform/io.dart' show Directory, Platform, ProcessInfo;
 import 'connection/connection.dart';
-import 'connection/connection_bootstrap.dart';
 import 'connection/connection_registry.dart';
 import 'navigation/profile_navigation_scope.dart';
 import 'navigation/profile_session_screen.dart';
@@ -30,9 +29,7 @@ import 'profiles/profile_selection_policy.dart';
 import 'models/external_player_models.dart';
 import 'mixins/mounted_set_state_mixin.dart';
 import 'theme/mono_theme.dart';
-import 'profiles/plex_home_service.dart';
 import 'screens/auth_screen.dart';
-import 'screens/profile/pin_entry_dialog.dart';
 import 'screens/profile/profile_switch_screen.dart';
 import 'services/storage_service.dart';
 import 'services/assistive_technology_service.dart';
@@ -73,14 +70,12 @@ import 'services/library_events/library_event_service.dart';
 import 'services/offline_watch_sync_service.dart';
 import 'services/data_aggregation_service.dart';
 import 'services/credential_vault.dart';
-import 'services/server_registry.dart';
 import 'services/download_manager_service.dart';
 import 'services/pip_service.dart';
 import 'services/download_storage_service.dart';
 import 'services/connectivity_probe.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'services/jellyfin_api_cache.dart';
-import 'services/plex_api_cache.dart';
 import 'database/app_database.dart';
 import 'database/download_operations.dart';
 import 'database/tvos_database_recovery_store.dart';
@@ -1292,17 +1287,6 @@ Future<bool> awaitStartupBindSettle(Future<bool> settle, {required bool hasNetwo
   return settle.timeout(MediaServerTimeouts.noNetworkStartupBind, onTimeout: () => false);
 }
 
-/// Top-level PIN prompt used by [ActiveProfileBinder] when it runs above the
-/// profile-scoped widget tree. Routes through the app-global
-/// [rootNavigatorKey] so the dialog survives profile-session remounts. Returns
-/// `null` when no Navigator is available yet (early boot, post-dispose) so the
-/// binder treats it as "PIN cancelled".
-Future<String?> _rootPinPrompt(Profile profile, {String? errorMessage}) {
-  final ctx = rootNavigatorKey.currentContext;
-  if (ctx == null) return Future.value(null);
-  return showPinEntryDialog(ctx, profile.displayName, errorMessage: errorMessage);
-}
-
 /// Applies the profile a deep link names once the app is running, from the
 /// root navigator so the PIN dialog and the switch outlive the profile
 /// session they replace.
@@ -1356,7 +1340,6 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
   late final OfflineWatchSyncService _offlineWatchSyncService;
   late final ConnectionRegistry _connections;
   late final ProfileConnectionRegistry _profileConnections;
-  late final PlexHomeService _plexHomeService;
   late final AppLifecycleListener _appLifecycleListener;
   StreamSubscription<WatchStateEvent>? _watchStateSubscription;
 
@@ -1400,7 +1383,6 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     _libraryEventService = LibraryEventService(_serverManager);
     _appDatabase = widget.appDatabase;
 
-    PlexApiCache.initialize(_appDatabase);
     JellyfinApiCache.initialize(_appDatabase);
 
     _downloadManager = DownloadManagerService(
@@ -1418,17 +1400,6 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
 
     _connections = ConnectionRegistry(_appDatabase);
     _profileConnections = ProfileConnectionRegistry(_appDatabase);
-    // Owned here rather than by its provider: exit teardown must settle it
-    // before the database closes. Hydrate the disk cache eagerly for profile
-    // resolution; live refresh starts only after MainScreen has settled the
-    // startup offline decision.
-    _plexHomeService = PlexHomeService(
-      connections: _connections,
-      profileConnections: _profileConnections,
-      storage: widget.storage,
-    );
-    unawaited(_plexHomeService.hydrate());
-
     // The first read registers the link channel handler.
     DeepLinkService.instance.host = const _RootDeepLinkProfileHost();
 
@@ -1497,7 +1468,6 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     // after close throws from whichever timer or callback started it, and
     // those keep firing if the process outlives this teardown (#2651, #3012).
     await Future.wait([
-      _plexHomeService.dispose(),
       _offlineWatchSyncService.stopBackgroundSync(),
       ?_autoDeleteRun?.future,
     ]);
@@ -1515,7 +1485,6 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
       _libraryEventService.dispose();
       _downloadManager.dispose();
       _serverManager.dispose();
-      unawaited(_plexHomeService.dispose());
     }
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -1697,16 +1666,10 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
         if (now.difference(_lastResumeProbe) >= cooldown) {
           _lastResumeProbe = now;
           // Await health check before reconnecting so stale "online" servers
-          // get marked offline and included in the reconnection sweep. Servers
-          // that stayed online but were failed over onto a remote endpoint
-          // while local ones exist get re-raced: a same-interface sleep/wake
-          // never fires the connectivity event that would otherwise do it.
+          // get marked offline and included in the reconnection sweep.
           unawaited(() async {
             await _serverManager.checkServerHealth();
             await _serverManager.reconnectOfflineServers();
-            // A server woken by that probe may answer seconds later (#3075).
-            _serverManager.scheduleOfflineReconnectRetries();
-            await _serverManager.reoptimizeDemotedServers(reason: 'resume');
           }());
         }
       case AppLifecycleState.paused:
@@ -1745,7 +1708,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     return MultiProvider(
       providers: [
         // Expose AppDatabase + ConnectionRegistry so screens (Settings, Setup)
-        // can manage stored Jellyfin/Plex connections without re-creating
+        // can manage stored Jellyfin connections without re-creating
         // the registry per-call site.
         Provider<SettingsService>.value(value: widget.settings),
         Provider<StorageService>.value(value: widget.storage),
@@ -1753,12 +1716,10 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
         Provider<ConnectionRegistry>.value(value: _connections),
         Provider<ProfileRegistry>(create: (_) => ProfileRegistry(_appDatabase)),
         Provider<ProfileConnectionRegistry>.value(value: _profileConnections),
-        Provider<PlexHomeService>.value(value: _plexHomeService),
         ChangeNotifierProvider<ActiveProfileProvider>(
           create: (context) {
             final provider = ActiveProfileProvider(
               registry: context.read<ProfileRegistry>(),
-              plexHome: context.read<PlexHomeService>(),
               connections: context.read<ConnectionRegistry>(),
               profileConnections: context.read<ProfileConnectionRegistry>(),
               storage: context.read<StorageService>(),
@@ -1789,8 +1750,8 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
             return provider;
           },
         ),
-        // Profile binder owns the cold-start client connect: Plex token
-        // refresh + Jellyfin client creation. Hoisted out of MainScreen so
+        // Profile binder owns the cold-start client connect: Jellyfin client
+        // creation. Hoisted out of MainScreen so
         // the splash can await its first settle — without this, MainScreen
         // mounts (and discover/libraries query) before any client exists.
         // It is intentionally not auto-started here: SetupScreen starts it
@@ -1806,7 +1767,6 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
               profileConnections: context.read<ProfileConnectionRegistry>(),
               serverManager: _serverManager,
               multiServerProvider: context.read<MultiServerProvider>(),
-              pinPrompt: _rootPinPrompt,
               shouldDeferInitialBind: (profile) async {
                 // A launch link that names another profile replaces this bind.
                 final linkProfileId = DeepLinkService.instance.startupProfileId;
@@ -2205,26 +2165,13 @@ class _SetupScreenState extends State<SetupScreen> with MountedSetStateMixin {
     _setStatus(t.common.checkingNetwork);
 
     final storage = await StorageService.getInstance();
-    final registry = ServerRegistry(storage);
 
-    // Idempotent: brings legacy SharedPreferences state (plexToken,
-    // currentUserUUID, homeUsersCache) into the new ConnectionRegistry +
-    // ProfileRegistry tables. No-op on subsequent launches.
     if (mounted) {
       try {
         final connRegistry = context.read<ConnectionRegistry>();
         final profileConnections = context.read<ProfileConnectionRegistry>();
-        final profileRegistry = context.read<ProfileRegistry>();
         final activeProfiles = context.read<ActiveProfileProvider>();
         final serverManager = context.read<MultiServerProvider>().serverManager;
-        final bootstrap = ConnectionBootstrap(
-          storage: storage,
-          connectionRegistry: connRegistry,
-          serverRegistry: registry,
-          profileRegistry: profileRegistry,
-          plexHome: context.read<PlexHomeService>(),
-        );
-        await bootstrap.run();
         final pruned = await ProfileConnectionCleanup(
           profileConnections: profileConnections,
           connections: connRegistry,
@@ -2234,10 +2181,8 @@ class _SetupScreenState extends State<SetupScreen> with MountedSetStateMixin {
         if (pruned > 0) {
           appLogger.i('Setup: pruned $pruned unreferenced MediaBrowser connection${pruned == 1 ? '' : 's'}');
         }
-        // Provider initialization starts before this screen runs the legacy
-        // migration. Reload after bootstrap so copied Plex Home users and the
-        // selected active profile are visible before setup decides binding is
-        // already settled and navigates to MainScreen.
+        // Reload so the selected active profile is visible before setup
+        // decides binding is already settled and navigates to MainScreen.
         await activeProfiles.reloadFromStorage();
       } catch (e, st) {
         appLogger.w('Boot-time migration failed', error: e, stackTrace: st);
@@ -2292,23 +2237,18 @@ class _SetupScreenState extends State<SetupScreen> with MountedSetStateMixin {
     if (mounted) {
       setState(() {
         for (final conn in allConnections) {
-          if (conn is PlexAccountConnection) {
-            for (final s in conn.servers) {
-              _serverStatus[s.clientIdentifier] = (s.name, null);
-            }
-          } else if (conn is JellyfinConnection) {
+          if (conn is JellyfinConnection) {
             _serverStatus[conn.serverMachineId] = (conn.serverName, null);
           }
         }
       });
     }
 
-    final plexCount = allConnections.whereType<PlexAccountConnection>().fold<int>(0, (n, c) => n + c.servers.length);
     final mediaBrowserCount = allConnections.whereType<JellyfinConnection>().length;
     unawaited(
       Sentry.addBreadcrumb(
         Breadcrumb(
-          message: 'Handing off to MainScreen with $plexCount Plex + $mediaBrowserCount MediaBrowser server(s)',
+          message: 'Handing off to MainScreen with $mediaBrowserCount MediaBrowser server(s)',
           category: 'setup',
         ),
       ),
@@ -2351,11 +2291,9 @@ class _SetupScreenState extends State<SetupScreen> with MountedSetStateMixin {
     final linkSwitches = linkProfile != null && linkProfile.id != activeProfile.activeId;
     var linkApplied = linkProfile != null && !linkSwitches;
     try {
-      // Start only after the active profile snapshot is hydrated. Without a
-      // network the initial bind stays PIN-free: plex.tv cannot verify a PIN,
-      // and the capped wait below would navigate out from under the dialog.
+      // Start only after the active profile snapshot is hydrated.
       AndroidExitDiagnostics.markStartupPhase(AndroidStartupPhase.bindingStarted);
-      binder.start(allowInitialPinPrompt: hasNetwork);
+      binder.start();
 
       if (linkSwitches) {
         // Waits for the profile's bind, like the picker's switch.

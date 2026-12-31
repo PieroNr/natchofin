@@ -12,7 +12,7 @@ import 'base_shared_preferences_service.dart';
 enum LibraryPreference { filters, sort, grouping, tab }
 
 class StorageService extends BaseSharedPreferencesService {
-  static const String _keyPlexToken = 'plex_token';
+  static const String _keyLegacyPlexToken = 'plex_token';
   static const String _keyClientId = 'client_identifier';
   static const String _keySelectedLibraryKey = 'selected_library_key';
   static const String _keyLibraryFilters = 'library_filters';
@@ -29,10 +29,10 @@ class StorageService extends BaseSharedPreferencesService {
   static const String _prefixLibrarySort = 'library_sort_';
   static const String _prefixLibraryGrouping = 'library_grouping_';
   static const String _prefixLibraryTab = 'library_tab_';
-  static const String _prefixPlexHomeUsers = 'plex_home_users_';
+  static const String _prefixLegacyPlexHomeUsers = 'plex_home_users_';
   static const String _prefixProfileLastUsed = 'profile_last_used_';
   // Key groups for bulk clearing
-  static const List<String> _credentialKeys = [_keyPlexToken, _keyClientId, _keyCurrentUserUUID];
+  static const List<String> _credentialKeys = [_keyLegacyPlexToken, _keyClientId, _keyCurrentUserUUID];
 
   static const List<String> _libraryPreferenceKeys = [_keyLibraryFilters, _keyLibraryOrder, _keyHiddenLibraries];
 
@@ -44,49 +44,9 @@ class StorageService extends BaseSharedPreferencesService {
 
   @override
   Future<void> onInit() async {
-    // Seed known values so logs can redact immediately on startup. Reading
-    // the legacy plex_token slot here is acceptable: it's a one-shot
-    // redaction-priming read for any tokens lingering from before the
-    // migration ran (after migration the slot is empty so this is a no-op).
-    // ignore: deprecated_member_use_from_same_package
-    LogRedactionManager.registerToken(getPlexToken());
-    await _migratePlexHomeUserScopes();
-  }
-
-  /// One-time repair for prefs scoped by a full `plex-home-…` profile id.
-  /// [parsePlexHomeProfileId] historically rejected real 16-hex home-user
-  /// uuids, so `_userPrefix` fell back to the full profile id and wrote
-  /// `user_plex-home-{acct}-{uuid}_*` keys instead of the intended
-  /// `user_{uuid}_*`. Move them onto the uuid scope. On conflict the
-  /// full-id value wins: it is the more recently written one (uuid-scoped
-  /// keys can only predate the profiles migration).
-  Future<void> _migratePlexHomeUserScopes() async {
-    const scopePrefix = 'user_plex-home-';
-    final keys = prefs.keys.where((k) => k.startsWith(scopePrefix)).toList(growable: false);
-    for (final key in keys) {
-      final withoutUserPrefix = key.substring('user_'.length);
-      // Profile ids contain no underscores, so the first `_` ends the scope.
-      final sep = withoutUserPrefix.indexOf('_');
-      if (sep <= 0) continue;
-      final parsed = parsePlexHomeProfileId(withoutUserPrefix.substring(0, sep));
-      if (parsed == null) continue;
-      final newKey = 'user_${parsed.homeUserUuid}_${withoutUserPrefix.substring(sep + 1)}';
-      switch (prefs.get(key)) {
-        case final List<Object?> v:
-          await prefs.setStringList(newKey, v.cast<String>());
-        case final String v:
-          await prefs.setString(newKey, v);
-        case final bool v:
-          await prefs.setBool(newKey, v);
-        case final int v:
-          await prefs.setInt(newKey, v);
-        case final double v:
-          await prefs.setDouble(newKey, v);
-        default:
-          continue; // Unknown shape — leave the old key untouched.
-      }
-      await prefs.remove(key);
-    }
+    // Drop the token slot left by the previous media backend.
+    await prefs.remove(_keyLegacyPlexToken);
+    await _clearKeysWithPrefix(_prefixLegacyPlexHomeUsers);
   }
 
   // User-scoped storage for per-profile library settings
@@ -94,10 +54,7 @@ class StorageService extends BaseSharedPreferencesService {
   /// Returns the scope identifier for the active profile, or `null` if no
   /// profile is active.
   ///
-  /// For Plex Home profiles (id format `plex-home-{connId}-{homeUserUuid}`)
-  /// the scope is the home-user UUID — keeps per-user library prefs working
-  /// the same way the legacy `currentUserUUID` did. For local profiles, the
-  /// full profile id is the scope.
+  /// The full profile id is the scope.
   String? activeUserScope() => _activeUserScope();
 
   String userScopeForProfileId(String profileId) => profileUserScope(profileId);
@@ -174,30 +131,9 @@ class StorageService extends BaseSharedPreferencesService {
     await prefs.remove('$_prefixServerEndpoint$serverId');
   }
 
-  // Plex.tv Token — read once by [ConnectionBootstrap.migrateLegacyPlexAccount]
-  // on the upgrade run. The new pipeline stores Plex account tokens on
-  // [PlexAccountConnection.accountToken] in [ConnectionRegistry].
-  @Deprecated(
-    'Read PlexAccountConnection.accountToken from ConnectionRegistry instead. '
-    'Only ConnectionBootstrap.migrateLegacyPlexAccount may use this.',
-  )
-  String? getPlexToken() {
-    return readNullableString(_keyPlexToken);
-  }
-
-  /// Drop the legacy `plex_token` slot. Called by
-  /// [ConnectionBootstrap.migrateLegacyPlexAccount] after the token has
-  /// been moved into a [PlexAccountConnection] row, so a later sign-out
-  /// doesn't get resurrected on next launch (the migration would
-  /// otherwise see the orphaned token and re-create the connection).
-  Future<void> clearLegacyPlexToken() async {
-    await prefs.remove(_keyPlexToken);
-  }
-
   /// Return the persisted device identifier, generating and saving a UUID on
-  /// first call. Used by Plex's `X-Plex-Client-Identifier` header so plex.tv
-  /// sees the same device across launches; not Plex-specific in itself —
-  /// Jellyfin's `DeviceId` header reuses the same value too.
+  /// first call. Used as Jellyfin's `DeviceId` header so the server sees the
+  /// same device across launches.
   Future<String> getOrCreateClientIdentifier() async {
     final existing = readNullableString(_keyClientId);
     if (existing != null && existing.isNotEmpty) return existing;
@@ -465,20 +401,6 @@ class StorageService extends BaseSharedPreferencesService {
   }
 
   // Multi-Server Support Methods
-  //
-  // Servers now live on [PlexAccountConnection.servers] in
-  // [ConnectionRegistry]. The legacy `servers_list` JSON slot is read once
-  // by [ConnectionBootstrap.migrateLegacyPlexAccount] and then dropped.
-
-  /// Get legacy servers list as JSON string. Use [ConnectionRegistry] for
-  /// fresh data; this exists only for the boot-time migration.
-  @Deprecated(
-    'Read PlexAccountConnection.servers from ConnectionRegistry. '
-    'Only ConnectionBootstrap.migrateLegacyPlexAccount may use this.',
-  )
-  String? getServersListJson() {
-    return readNullableString(_keyServersList);
-  }
 
   /// Clear the legacy servers list.
   Future<void> clearServersList() async {
@@ -506,31 +428,8 @@ class StorageService extends BaseSharedPreferencesService {
     await prefs.remove(_keyActiveProfileId);
   }
 
-  // Per-connection Plex Home users cache. Plex Home profiles are not
-  // persisted as Profile rows — they're fetched live by [PlexHomeService]
-  // and cached here so the picker can paint immediately on cold start.
-  // Stored as a JSON list of [PlexHomeUser] payloads, no TTL — the service
-  // refreshes in the background via stale-while-revalidate.
-  Future<void> savePlexHomeUsersCache(String connectionId, List<Map<String, dynamic>> users) async {
-    await prefs.setString('$_prefixPlexHomeUsers$connectionId', json.encode(users));
-  }
-
-  String? getPlexHomeUsersCacheJson(String connectionId) {
-    return readNullableString('$_prefixPlexHomeUsers$connectionId');
-  }
-
-  Future<void> clearPlexHomeUsersCache(String connectionId) async {
-    await prefs.remove('$_prefixPlexHomeUsers$connectionId');
-  }
-
-  Future<void> clearAllPlexHomeUsersCache() async {
-    await _clearKeysWithPrefix(_prefixPlexHomeUsers);
-  }
-
   // `lastUsedAt` for ordering and future filtering of profiles by recency
-  // (currently surfaced via `Profile.lastUsedAt`). Stored separately so it
-  // works for both DB-backed local profiles and virtual Plex Home profiles
-  // (which don't have a Profile row to update).
+  // (currently surfaced via `Profile.lastUsedAt`).
   Future<void> markProfileUsed(String profileId, DateTime at) async {
     await prefs.setInt('$_prefixProfileLastUsed$profileId', at.millisecondsSinceEpoch);
   }
@@ -548,10 +447,8 @@ class StorageService extends BaseSharedPreferencesService {
     await prefs.remove('$_prefixProfileLastUsed$profileId');
   }
 
-  /// Remove every user-scoped pref under [profileId]'s scope. For Plex Home
-  /// profiles the scope is the home-user uuid, which is shared by any borrow
-  /// of the same home user — only call when that user's access is being torn
-  /// down entirely (profile delete / account sign-out).
+  /// Remove every user-scoped pref under [profileId]'s scope (profile delete
+  /// or sign-out).
   Future<void> clearUserScopedPreferencesForProfile(String profileId) async {
     await _clearKeysWithPrefix(_userPrefixForProfileId(profileId));
   }

@@ -75,7 +75,7 @@ class RecordingsTabState extends State<RecordingsTab> with WidgetsBindingObserve
   @override
   void onRefreshTick() => unawaited(_load());
 
-  // Same three gates as WhatsOnTab, but re-selecting the tab also reloads: a
+  // Three gates, but re-selecting the tab also reloads: a
   // recording scheduled from the guide has to show up on arrival, not on the
   // next 30s tick.
   @override

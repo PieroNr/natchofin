@@ -7,7 +7,7 @@ import 'catalog_cast_member.dart';
 import 'catalog_metadata.dart';
 
 /// External catalog providers that can back the Explore tab.
-enum CatalogSourceId { plex, trakt, mal, anilist, simkl, mdblist, holyarrs }
+enum CatalogSourceId { trakt, mal, anilist, simkl, mdblist, holyarrs }
 
 /// Normalized airing/production status across providers (Trakt `status`,
 /// MAL `status`). Null when unknown or uninteresting (released movies).
@@ -15,9 +15,8 @@ enum CatalogAirStatus { airing, ended, canceled, upcoming }
 
 /// External ids identifying a catalog item across providers and media
 /// servers. A superset of [ExternalIds] that also carries provider-native
-/// ids (Plex rating key, Trakt id/slug, MAL, AniList, and Simkl).
+/// ids (Trakt id/slug, MAL, AniList, and Simkl).
 class CatalogItemIds {
-  final String? plex;
   final int? trakt;
   final String? slug;
   final int? mal;
@@ -28,7 +27,6 @@ class CatalogItemIds {
   final int? tvdb;
 
   const CatalogItemIds({
-    this.plex,
     this.trakt,
     this.slug,
     this.mal,
@@ -49,7 +47,6 @@ class CatalogItemIds {
       mal != null ||
       anilist != null ||
       simkl != null ||
-      plex != null ||
       trakt != null ||
       slug != null;
 
@@ -62,7 +59,6 @@ class CatalogItemIds {
     if (mal != null) return 'mal:$mal';
     if (anilist != null) return 'anilist:$anilist';
     if (simkl != null) return 'simkl:$simkl';
-    if (plex != null) return 'plex:$plex';
     if (trakt != null) return 'trakt:$trakt';
     if (slug != null) return 'slug:$slug';
     return null;
@@ -85,7 +81,6 @@ class CatalogItemIds {
     if (anilist != null) return 'anilist:$anilist';
     if (simkl != null) return 'simkl:$simkl';
     if (trakt != null) return 'trakt:$trakt';
-    if (plex != null) return 'plex:$plex';
     if (slug != null) return 'slug:$slug';
     return canonicalKey;
   }
@@ -100,7 +95,6 @@ class CatalogItemIds {
     if (mal != null) 'mal:$mal',
     if (anilist != null) 'anilist:$anilist',
     if (simkl != null) 'simkl:$simkl',
-    if (plex != null) 'plex:$plex',
     if (trakt != null) 'trakt:$trakt',
     if (slug != null) 'slug:$slug',
   ];
@@ -110,7 +104,6 @@ class CatalogItemIds {
   /// Union of both id sets, preferring this one per key. A row entry and a
   /// detail body routinely carry different subsets of the same identity.
   CatalogItemIds mergedWith(CatalogItemIds other) => CatalogItemIds(
-    plex: plex ?? other.plex,
     trakt: trakt ?? other.trakt,
     slug: slug ?? other.slug,
     mal: mal ?? other.mal,
@@ -122,7 +115,6 @@ class CatalogItemIds {
   );
 
   Map<String, Object?> toJson() => {
-    if (plex != null) 'plex': plex,
     if (trakt != null) 'trakt': trakt,
     if (slug != null) 'slug': slug,
     if (mal != null) 'mal': mal,
@@ -134,7 +126,6 @@ class CatalogItemIds {
   };
 
   factory CatalogItemIds.fromJson(Map<String, Object?> json) => CatalogItemIds(
-    plex: json['plex'] as String?,
     trakt: json['trakt'] as int?,
     slug: json['slug'] as String?,
     mal: json['mal'] as int?,
@@ -486,7 +477,7 @@ class CatalogItem {
   /// the image pipeline loads directly.
   MediaItem toMediaItem() => MediaItem(
     id: 'catalog:${source.name}:$identityKey',
-    backend: MediaBackend.plex,
+    backend: MediaBackend.jellyfin,
     kind: kind,
     title: title,
     summary: overview,

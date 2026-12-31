@@ -12,7 +12,6 @@ import '../../widgets/backend_badge.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
 import '../profile/borrow_connection_screen.dart';
 import 'add_jellyfin_screen.dart';
-import 'add_plex_account_screen.dart';
 import '../../branding.dart';
 import '../../services/holyarrs/holyarrs_config.dart';
 
@@ -20,9 +19,8 @@ import '../../services/holyarrs/holyarrs_config.dart';
 ///
 /// When [targetProfile] is provided, also offers a "Borrow from another
 /// profile" option that opens [BorrowConnectionScreen] for the target. The
-/// global Connections screen invokes this without a target — Plex auto-
-/// surfaces its Home users as new profiles, while MediaBrowser servers bind
-/// to the active profile via [AddJellyfinScreen].
+/// global Connections screen invokes this without a target: servers bind to
+/// the active profile via [AddJellyfinScreen].
 ///
 /// Pops with `true` after the underlying flow succeeds so the parent list
 /// refreshes; pops with `null` (the default) when the user backs out.
@@ -37,13 +35,6 @@ class AddConnectionScreen extends StatelessWidget {
     const jellyfinDialect = MediaBrowserDialect.jellyfin;
     const embyDialect = MediaBrowserDialect.emby;
     final options = <_BackendOption>[
-      if (plexSignInEnabled)
-        _BackendOption(
-          backend: MediaBackend.plex,
-          title: t.addServer.signInWithPlexCard,
-          subtitle: scoped ? t.addServer.signInWithPlexCardSubtitleScoped : t.addServer.signInWithPlexCardSubtitle,
-          builder: (_) => AddPlexAccountScreen(targetProfile: targetProfile),
-        ),
       _BackendOption(
         backend: MediaBackend.jellyfin,
         title: t.addServer.connectToMediaBrowserCard(product: jellyfinDialect.productName),

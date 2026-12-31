@@ -1,6 +1,5 @@
 import '../database/app_database.dart';
 import '../media/ids.dart';
-import '../media/media_backend.dart';
 import '../media/media_kind.dart';
 import '../media/media_server_client.dart';
 import 'multi_server_manager.dart';
@@ -71,13 +70,7 @@ class PlaybackSourceResolver {
   }) {
     if (client == null || sourceKind == PlaybackSourceKind.localFile) return null;
 
-    final headers = Map<String, String>.from(client.streamHeaders);
-    if (client.backend == MediaBackend.plex &&
-        sessionIdentifier != null &&
-        Uri.tryParse(trackStreamUrl ?? '')?.queryParameters['X-Plex-Session-Identifier'] != sessionIdentifier) {
-      headers['X-Plex-Session-Identifier'] = sessionIdentifier;
-    }
-    return headers;
+    return Map<String, String>.from(client.streamHeaders);
   }
 
   MediaServerClient? _playbackClient(ServerId? serverId, {required bool offlineLibraryMode}) {

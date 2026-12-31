@@ -13,7 +13,6 @@ import '../media/media_server_client.dart';
 import '../utils/app_logger.dart';
 import '../utils/platform_detector.dart';
 import 'jellyfin_client.dart';
-import 'plex_client.dart';
 import 'settings_service.dart' show EpisodePosterMode;
 
 /// Syncs Continue Watching content to platform launcher surfaces.
@@ -344,31 +343,18 @@ class SystemShelfService {
   /// [MediaServerClient] interface deliberately hides. Unknown client types
   /// and clients without a usable base URL or token are skipped.
   static Map<String, dynamic>? _describeServerSource(MediaServerClient client) {
-    final String kind;
-    final String baseUrl;
-    final String? token;
-    String? userId;
-    if (client is PlexClient) {
-      kind = 'plex';
-      baseUrl = client.config.baseUrl;
-      token = client.config.token;
-    } else if (client is JellyfinClient) {
-      final connection = client.connection;
-      kind = connection.dialect.name;
-      baseUrl = connection.baseUrl;
-      token = connection.accessToken;
-      userId = connection.userId;
-    } else {
-      return null;
-    }
-    if (baseUrl.isEmpty || token == null || token.isEmpty) return null;
+    if (client is! JellyfinClient) return null;
+    final connection = client.connection;
+    final baseUrl = connection.baseUrl;
+    final token = connection.accessToken;
+    if (baseUrl.isEmpty || token.isEmpty) return null;
     return {
       'serverId': client.serverId,
-      'kind': kind,
+      'kind': connection.dialect.name,
       'name': client.serverName ?? '',
       'baseUrl': baseUrl,
       'token': token,
-      'userId': ?userId,
+      'userId': connection.userId,
     };
   }
 

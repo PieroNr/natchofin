@@ -63,7 +63,6 @@ class AccountPreferencesRepository {
   AccountPreferencesCapabilities capabilitiesFor(AccountRef ref) => switch (ref.backend) {
     MediaBackend.jellyfin => AccountPreferencesCapabilities.jellyfin,
     MediaBackend.emby => AccountPreferencesCapabilities.emby,
-    MediaBackend.plex => AccountPreferencesCapabilities.plex,
   };
 
   /// Last known reachability of [ref] — false once a read failed to resolve a

@@ -1,5 +1,3 @@
-import '../connection/connection.dart';
-import '../models/plex/plex_home_user.dart';
 import '../services/storage_service.dart';
 import 'profile.dart';
 import 'profile_connection.dart';
@@ -15,44 +13,12 @@ Map<String, List<ProfileConnection>> groupConnectionsByProfile(List<ProfileConne
 
 /// Join-table rows that should be shown as explicit, user-manageable
 /// connections for [profile].
-///
-/// Plex Home profiles own their parent account implicitly through
-/// [Profile.parentConnectionId]. A parent [ProfileConnection] row may still
-/// exist as a token cache, but UI should not render it as a removable
-/// borrowed connection.
-List<ProfileConnection> visibleProfileConnections(Profile profile, List<ProfileConnection> pcs) {
-  final parentId = profile.parentConnectionId;
-  if (!profile.isPlexHome || parentId == null) return pcs;
-  return pcs.where((pc) => pc.connectionId != parentId).toList();
-}
+List<ProfileConnection> visibleProfileConnections(Profile profile, List<ProfileConnection> pcs) => pcs;
 
-/// Merge local profiles with virtual Plex Home profiles. Each Plex Home
-/// user becomes a virtual profile attached to its `connectionId`. Home
-/// users whose connection isn't registered are dropped — their profile
-/// can't be activated until the parent account is re-added.
-List<Profile> mergeLocalWithPlexHome({
-  required List<Profile> locals,
-  required Map<String, List<PlexHomeUser>> plexHomeByConnectionId,
-  required Map<String, Connection> connectionsById,
-  StorageService? storage,
-}) {
-  final out = <Profile>[for (final local in locals) _withLatestStoredLastUsed(local, storage)];
-  for (final entry in plexHomeByConnectionId.entries) {
-    final connectionId = entry.key;
-    if (!connectionsById.containsKey(connectionId)) continue;
-    for (final user in entry.value) {
-      out.add(
-        Profile.virtualPlexHome(
-          connectionId: connectionId,
-          homeUser: user,
-          lastUsedAt: storage?.getProfileLastUsed(
-            plexHomeProfileId(accountConnectionId: connectionId, homeUserUuid: user.uuid),
-          ),
-        ),
-      );
-    }
-  }
-  return sortProfilesByLastUsed(out);
+/// Local profiles with their last-used time refreshed from [storage], most
+/// recently used first.
+List<Profile> mergeLocalProfiles({required List<Profile> locals, StorageService? storage}) {
+  return sortProfilesByLastUsed([for (final local in locals) _withLatestStoredLastUsed(local, storage)]);
 }
 
 List<Profile> sortProfilesByLastUsed(List<Profile> profiles) {

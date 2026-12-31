@@ -14,7 +14,6 @@ import 'package:plezy/screens/settings/account_preferences_detail_screen.dart';
 import 'package:plezy/screens/settings/account_preferences_screen.dart';
 import 'package:plezy/services/account_preferences_repository.dart';
 import 'package:plezy/theme/mono_theme.dart';
-import 'package:plezy/widgets/backend_badge.dart';
 import 'package:provider/provider.dart';
 
 /// The Account preferences section edits values that live on a media server, so
@@ -24,7 +23,6 @@ import 'package:provider/provider.dart';
 /// value the server has not accepted yet.
 void main() {
   const jellyfinRef = AccountRef.mediaBrowser(backend: MediaBackend.jellyfin, connectionId: 'machine-1/user-1');
-  const plexRef = AccountRef.plex(accountConnectionId: 'plex.account-1', homeUserUuid: 'home-1');
 
   const jellyfinTarget = AccountPreferenceTarget(
     ref: jellyfinRef,
@@ -32,7 +30,6 @@ void main() {
     subtitle: 'agent · 192.168.1.3',
     isDefaultConnection: true,
   );
-  const plexTarget = AccountPreferenceTarget(ref: plexRef, label: 'Plex', subtitle: 'Kids');
 
   setUp(() {
     LocaleSettings.setLocaleSync(AppLocale.en);
@@ -77,40 +74,6 @@ void main() {
   bool switchValueFor(WidgetTester tester, String title) =>
       tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title)).value;
 
-  testWidgets('several accounts are listed and open their own preferences', (tester) async {
-    final repository = repositoryOf({
-      jellyfinRef: _FakeAccountPreferencesSource(capabilities: AccountPreferencesCapabilities.jellyfin),
-      plexRef: _FakeAccountPreferencesSource(capabilities: AccountPreferencesCapabilities.plex),
-    });
-
-    await pumpSection(tester, repository: repository, targets: const [plexTarget, jellyfinTarget]);
-
-    expect(find.text('Basement'), findsOneWidget);
-    expect(find.text('agent · 192.168.1.3'), findsOneWidget);
-    expect(find.text('Plex'), findsOneWidget);
-    expect(find.text('Kids'), findsOneWidget);
-    expect(find.byType(BackendBadge), findsNWidgets(2));
-    // Nothing is editable until an account is chosen.
-    expect(find.byType(AccountPreferencesBody), findsNothing);
-
-    await tester.tap(find.text('Basement'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AccountPreferencesDetailScreen), findsOneWidget);
-    expect(find.text('Preferred audio language'), findsOneWidget);
-  });
-
-  testWidgets('the picker preserves the resolved account order', (tester) async {
-    final repository = repositoryOf({
-      jellyfinRef: _FakeAccountPreferencesSource(capabilities: AccountPreferencesCapabilities.jellyfin),
-      plexRef: _FakeAccountPreferencesSource(capabilities: AccountPreferencesCapabilities.plex),
-    });
-
-    await pumpSection(tester, repository: repository, targets: const [plexTarget, jellyfinTarget]);
-
-    expect(tester.getTopLeft(find.text('Plex')).dy, lessThan(tester.getTopLeft(find.text('Basement')).dy));
-  });
-
   testWidgets('a single account skips the picker and edits in place', (tester) async {
     final repository = repositoryOf({
       jellyfinRef: _FakeAccountPreferencesSource(capabilities: AccountPreferencesCapabilities.jellyfin),
@@ -133,42 +96,6 @@ void main() {
 
     expect(find.text('No accounts to configure'), findsOneWidget);
     expect(find.byType(AccountPreferencesBody), findsNothing);
-  });
-
-  testWidgets('a MediaBrowser account gets the library rows and no Plex-only rows', (tester) async {
-    final repository = repositoryOf({
-      jellyfinRef: _FakeAccountPreferencesSource(capabilities: AccountPreferencesCapabilities.jellyfin),
-    });
-
-    await pumpSection(tester, repository: repository, targets: const [jellyfinTarget]);
-
-    expect(find.text('Library'), findsOneWidget);
-    expect(find.text('Show missing episodes'), findsOneWidget);
-    expect(find.text('Hide watched items in Latest'), findsOneWidget);
-    expect(find.text('Show the Collections view'), findsOneWidget);
-
-    expect(find.text('SDH subtitles'), findsNothing);
-    expect(find.text('Forced subtitles'), findsNothing);
-    expect(find.text('Personal media'), findsNothing);
-    expect(find.text('Watched indicators'), findsNothing);
-  });
-
-  testWidgets('a Plex account gets the Plex-only rows and no library card', (tester) async {
-    final repository = repositoryOf({
-      plexRef: _FakeAccountPreferencesSource(capabilities: AccountPreferencesCapabilities.plex),
-    });
-
-    await pumpSection(tester, repository: repository, targets: const [plexTarget]);
-
-    expect(find.text('SDH subtitles'), findsOneWidget);
-    expect(find.text('Forced subtitles'), findsOneWidget);
-    expect(find.text('Personal media'), findsOneWidget);
-    expect(find.text('Watched indicators'), findsOneWidget);
-    expect(find.text('Ratings & reviews'), findsOneWidget);
-
-    expect(find.text('Library'), findsNothing);
-    expect(find.text('Show missing episodes'), findsNothing);
-    expect(find.text('Hide watched items in Latest'), findsNothing);
   });
 
   testWidgets('current values are read from the account', (tester) async {
@@ -250,65 +177,6 @@ void main() {
     expect(find.text('Could not save changes. Try again.'), findsNothing);
   });
 
-  testWidgets('switching the inline account during a write keeps the new account on screen', (tester) async {
-    final gate = Completer<void>();
-    final original = _FakeAccountPreferencesSource(
-      capabilities: AccountPreferencesCapabilities.jellyfin,
-      values: const {AccountPreferenceKey.hidePlayedInLatest: true},
-      writeGate: gate,
-    );
-    final sources = <AccountRef, AccountPreferencesSource>{
-      jellyfinRef: original,
-      plexRef: _FakeAccountPreferencesSource(
-        capabilities: AccountPreferencesCapabilities.plex,
-        values: const {AccountPreferenceKey.preferredAudioLanguage: 'fra'},
-      ),
-    };
-    final repository = repositoryOf(sources);
-    await pumpSection(tester, repository: repository, targets: const [jellyfinTarget]);
-    await tester.tap(find.text('Hide watched items in Latest'));
-    await tester.pump();
-    sources.remove(jellyfinRef);
-    repository.clear();
-    await pumpSection(tester, repository: repository, targets: const [plexTarget]);
-    expect(find.text('French'), findsOneWidget);
-    expect(find.text('Hide watched items in Latest'), findsNothing);
-
-    gate.complete();
-    await tester.pumpAndSettle();
-    expect(find.text('French'), findsOneWidget);
-    expect(repository.cached(jellyfinRef), isNull);
-    expect(repository.cached(plexRef)?.preferredAudioLanguage, 'fra');
-  });
-
-  testWidgets('same-account credential replacement reloads a pending preferences body', (tester) async {
-    final gate = Completer<void>();
-    final sources = <AccountRef, AccountPreferencesSource>{
-      plexRef: _FakeAccountPreferencesSource(
-        capabilities: AccountPreferencesCapabilities.plex,
-        values: const {AccountPreferenceKey.preferredAudioLanguage: 'eng'},
-        readGate: gate,
-      ),
-    };
-    final repository = repositoryOf(sources);
-    await pumpSection(tester, repository: repository, targets: const [plexTarget], settle: false);
-    await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    sources[plexRef] = _FakeAccountPreferencesSource(
-      capabilities: AccountPreferencesCapabilities.plex,
-      values: const {AccountPreferenceKey.preferredAudioLanguage: 'fra'},
-    );
-    repository.invalidate(plexRef);
-    await tester.pumpAndSettle();
-    expect(find.text('French'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-
-    gate.complete();
-    await tester.pumpAndSettle();
-    expect(find.text('French'), findsOneWidget);
-    expect(find.text('English'), findsNothing);
-  });
-
   testWidgets('an unreachable account offers a retry instead of rows', (tester) async {
     // No source for the ref: the repository reports the account unreachable.
     final repository = repositoryOf(const {});
@@ -329,6 +197,7 @@ class _FakeAccountPreferencesSource implements AccountPreferencesSource {
     required this.capabilities,
     Map<AccountPreferenceKey, Object?> values = const {},
     this.writeGate,
+    // ignore: unused_element_parameter
     this.readGate,
     this.rejectWrites = false,
   }) : _values = {...values};

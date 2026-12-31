@@ -6,7 +6,6 @@ import 'package:plezy/database/app_database.dart';
 import 'package:plezy/i18n/strings.g.dart';
 import 'package:plezy/navigation/navigation_tabs.dart';
 import 'package:plezy/profiles/active_profile_provider.dart';
-import 'package:plezy/profiles/plex_home_service.dart';
 import 'package:plezy/profiles/profile_connection_registry.dart';
 import 'package:plezy/profiles/profile_registry.dart';
 import 'package:plezy/screens/settings/general_settings_screen.dart';
@@ -24,9 +23,7 @@ void main() {
     LocaleSettings.setLocaleSync(AppLocale.en);
   });
 
-  Future<({AppDatabase database, PlexHomeService plexHome, ActiveProfileProvider activeProfile})> pumpGeneralScreen(
-    WidgetTester tester,
-  ) async {
+  Future<({AppDatabase database, ActiveProfileProvider activeProfile})> pumpGeneralScreen(WidgetTester tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1000, 1400);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -36,15 +33,9 @@ void main() {
     final connections = ConnectionRegistry(database);
     final profileConnections = ProfileConnectionRegistry(database);
     final profiles = ProfileRegistry(database);
-    final plexHome = PlexHomeService(
-      connections: connections,
-      profileConnections: profileConnections,
-      plexHomeUserFetcher: (_) async => const [],
-    );
     // Never initialized: zero profiles, so hasMultipleProfiles stays false.
     final activeProfile = ActiveProfileProvider(
       registry: profiles,
-      plexHome: plexHome,
       connections: connections,
       profileConnections: profileConnections,
     );
@@ -56,17 +47,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    return (database: database, plexHome: plexHome, activeProfile: activeProfile);
+    return (database: database, activeProfile: activeProfile);
   }
 
   Future<void> disposeHarness(
     WidgetTester tester,
-    ({AppDatabase database, PlexHomeService plexHome, ActiveProfileProvider activeProfile}) harness,
+    ({AppDatabase database, ActiveProfileProvider activeProfile}) harness,
   ) async {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     harness.activeProfile.dispose();
-    await harness.plexHome.dispose();
     await harness.database.close();
   }
 

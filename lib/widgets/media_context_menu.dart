@@ -16,7 +16,6 @@ import '../media/media_playlist.dart';
 import '../media/media_server_client.dart';
 import '../metadata_edit/metadata_edit_adapters.dart';
 import '../metadata_edit/metadata_edit_models.dart';
-import '../services/plex_client.dart';
 import '../services/media_list_playback_launcher.dart';
 import '../services/music/music_playback_service.dart';
 import '../services/offline_watch_sync_service.dart';
@@ -48,7 +47,6 @@ import '../utils/dialogs.dart';
 import '../utils/downloads_folder_actions.dart';
 import '../services/external_player_service.dart';
 import 'collection_picker_dialog.dart';
-import '../screens/plex_match_screen.dart';
 import '../screens/media_detail_screen.dart';
 import '../screens/metadata_edit_screen.dart';
 import '../screens/music/album_detail_screen.dart';
@@ -133,18 +131,10 @@ class _MenuContext {
   bool get isCollection => mediaKind == MediaKind.collection;
   MediaBackend? get itemBackend => mediaItem?.backend ?? playlist?.backend;
 
-  /// Backend-aware gate: a few menu items remain Plex-only because the
-  /// server-side feature has no MediaBrowser equivalent (match/unmatch).
-  /// No fallback: items without a backend marker show only neutral actions —
-  /// dispatching a Plex-only action against an unknown-backend item could
-  /// crash or hit the wrong server.
-  bool get isPlex => itemBackend == MediaBackend.plex;
-
   /// Jellyfin and Emby refuse collection edits unless the user is an
   /// administrator (or holds a collection-management policy that sign-in
-  /// does not capture), so MediaBrowser non-admins only get playlists. Plex
-  /// keeps offering collections to everyone, as before.
-  bool get canManageCollections => isPlex || isAdmin;
+  /// does not capture), so non-admins only get playlists.
+  bool get canManageCollections => isAdmin;
 }
 
 /// Whether the picked entry navigated away, in which case the menu must not
@@ -191,9 +181,7 @@ bool isAdminActionAllowedForMediaItem({
   required MediaBackend? itemBackend,
   required Profile? activeProfile,
 }) {
-  final blockedByPlexHomeRole =
-      itemBackend == MediaBackend.plex && activeProfile != null && activeProfile.isPlexHome && !activeProfile.plexAdmin;
-  return isOwnerOrAdmin && !blockedByPlexHomeRole;
+  return isOwnerOrAdmin;
 }
 
 /// Whether "Delete from server" may be offered for an item.
@@ -207,11 +195,6 @@ bool isAdminActionAllowedForMediaItem({
 /// [MediaDeletionPermissionClient]) is therefore the sole MediaBrowser condition,
 /// and anything unknown — offline, request failed, timed out, item invisible —
 /// stays hidden rather than offering a button that 401s.
-///
-/// Plex needs both: the account-level owner/admin gate, because Plex lets only
-/// the owning account delete, and the server's "Allow media deletion" switch
-/// ([resolvedItemPermission]), because PMS carries out the DELETE even with the
-/// switch off (#2897). An unknown switch stays hidden too.
 bool isMediaDeletionAllowed({
   required MediaBackend? itemBackend,
   required bool? resolvedItemPermission,
@@ -219,7 +202,6 @@ bool isMediaDeletionAllowed({
 }) => switch (itemBackend) {
   null => false,
   MediaBackend.jellyfin || MediaBackend.emby => resolvedItemPermission == true,
-  MediaBackend.plex => isAdminActionAllowed && resolvedItemPermission == true,
 };
 
 /// A reusable wrapper widget that adds a context menu (long press / right click)
@@ -340,24 +322,8 @@ class MediaContextMenuState extends State<MediaContextMenu> {
     _ => '',
   };
 
-  /// Get the correct PlexClient for this item's server. Throws on
-  /// non-Plex backends — Plex-only flows (Add to Collection, match,
-  /// unmatch, etc.) call this directly. Backend-neutral flows must use
-  /// [_getMediaClientForItem] instead.
-  ///
-  /// An item that names its server never falls back to another server's
-  /// client: its id means nothing there, so an action would fail or, with
-  /// colliding ids, change a different item. Throws when that server has no
-  /// client instead.
-  PlexClient _getClientForItem() {
-    final serverId = serverIdOrNull(_itemServerId);
-    return serverId != null ? context.getPlexClientForServer(serverId) : context.getPlexClientWithFallback(null);
-  }
-
-  /// Backend-neutral client for the active item's server. Used by flows
-  /// that work for Jellyfin too (downloads, basic browse). Like
-  /// [_getClientForItem], never another server's client for an item that
-  /// names its own.
+  /// Client for the active item's server. Never another server's client for
+  /// an item that names its own: its id means nothing there.
   MediaServerClient _getMediaClientForItem() {
     final serverId = serverIdOrNull(_itemServerId);
     return serverId != null ? context.getMediaClientForServer(serverId) : context.getMediaClientWithFallback(null);
@@ -556,7 +522,6 @@ class MediaContextMenuState extends State<MediaContextMenu> {
         mediaKind == MediaKind.season;
     final canDeleteFromServer =
         isDeletableKind &&
-        (itemBackend != MediaBackend.plex || isAdmin) &&
         isMediaDeletionAllowed(
           itemBackend: itemBackend,
           resolvedItemPermission: await _resolveDeletePermission(
@@ -628,7 +593,6 @@ class MediaContextMenuState extends State<MediaContextMenu> {
     final isPartiallyWatched = mediaItem.isPartiallyWatched;
     final hasActiveProgress = isMovieOrEpisode && mediaItem.hasActiveProgress;
     final isVideoKind = mediaItem.isVideoContent;
-    final isUnmatched = _isUnmatched(mediaItem);
 
     // Go to Series (for episodes and seasons) — hide if already on that series' detail screen
     final ancestorMeta = context.findAncestorWidgetOfExactType<MediaDetailScreen>()?.metadata;
@@ -666,15 +630,6 @@ class MediaContextMenuState extends State<MediaContextMenu> {
       // the kinds whose schema carries a 'label' field on both backends.
       if (menu.canEditMetadata && isMovieOrShow)
         _MenuAction(value: 'quick_tag', icon: Symbols.label_rounded, label: t.metadataEdit.quickTag),
-      // Match / Unmatch — Plex-only (MediaBrowser servers don't expose match agents).
-      if (menu.isPlex && menu.isAdmin && isMovieOrShow) ...[
-        _MenuAction(
-          value: 'match',
-          icon: Symbols.search_rounded,
-          label: isUnmatched ? t.matchScreen.match : t.matchScreen.fixMatch,
-        ),
-        if (!isUnmatched) _MenuAction(value: 'unmatch', icon: Symbols.link_off_rounded, label: t.matchScreen.unmatch),
-      ],
       // Remove from Collection (only when viewing items within a collection).
       // Every backend implements `removeFromCollection`.
       if (widget.collectionId != null && menu.canManageCollections)
@@ -924,13 +879,6 @@ class MediaContextMenuState extends State<MediaContextMenu> {
       case 'quick_tag':
         if (context.mounted) await _showQuickTagDialog(context, mediaItem);
         break;
-      case 'match':
-        outcome.didNavigate = true;
-        if (context.mounted) await _pushAndRefresh(context, mediaItem, PlexMatchScreen(metadata: mediaItem));
-        break;
-      case 'unmatch':
-        await _handleUnmatch(context, mediaItem);
-        break;
       case 'remove_from_collection':
         await _handleRemoveFromCollection(context, mediaItem);
         break;
@@ -1169,40 +1117,6 @@ class MediaContextMenuState extends State<MediaContextMenu> {
       if (context.mounted) {
         final reason = e is _ItemServerUnavailable ? t.errors.reasonUnreachable : localizedErrorReason(e);
         showErrorSnackBar(context, t.messages.errorLoading(error: reason));
-      }
-    }
-  }
-
-  /// Plex-only: an item is unmatched when its [MediaItem.guid] is missing or
-  /// references the Plex no-agent marker.
-  bool _isUnmatched(MediaItem item) {
-    final g = item.guid;
-    return g == null || g.isEmpty || g.contains('agents.none://');
-  }
-
-  Future<void> _handleUnmatch(BuildContext context, MediaItem item) async {
-    final confirmed = await showConfirmDialog(
-      context,
-      title: t.matchScreen.unmatch,
-      message: t.matchScreen.unmatchConfirm,
-      confirmText: t.matchScreen.unmatch,
-      isDestructive: true,
-    );
-    if (!confirmed || !context.mounted) return;
-
-    final client = _getClientForItem();
-    try {
-      final success = await client.unmatchItem(item.id);
-      if (!context.mounted) return;
-      if (success) {
-        showSuccessSnackBar(context, t.matchScreen.unmatchSuccess);
-        _notifyRefresh(item);
-      } else {
-        showErrorSnackBar(context, t.matchScreen.unmatchFailed);
-      }
-    } catch (e) {
-      if (context.mounted) {
-        showErrorSnackBar(context, t.messages.errorLoading(error: localizedErrorReason(e)));
       }
     }
   }

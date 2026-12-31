@@ -1,12 +1,9 @@
 import 'dart:collection';
 import 'dart:ui' as ui;
 
-import 'package:cached_network_image_ce/cached_network_image.dart';
-import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:plezy/database/app_database.dart';
 import 'package:plezy/focus/focus_glow_overlay.dart';
 import 'package:plezy/focus/focus_theme.dart';
 import 'package:plezy/focus/input_mode_tracker.dart';
@@ -17,8 +14,6 @@ import 'package:plezy/media/media_item.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/models/catalog/catalog_item.dart';
 import 'package:plezy/models/catalog/catalog_metadata.dart';
-import 'package:plezy/providers/multi_server_provider.dart';
-import 'package:plezy/services/plex_api_cache.dart';
 import 'package:plezy/services/settings_service.dart';
 import 'package:plezy/theme/mono_theme.dart';
 import 'package:plezy/utils/layout_constants.dart';
@@ -27,11 +22,8 @@ import 'package:plezy/widgets/focusable_media_card.dart';
 import 'package:plezy/widgets/media_card.dart';
 import 'package:plezy/widgets/media_grid_delegate.dart';
 import 'package:plezy/widgets/optimized_media_image.dart';
-import 'package:provider/provider.dart';
 
-import '../test_helpers/backend_client_fixtures.dart';
 import '../test_helpers/media_items.dart';
-import '../test_helpers/multi_server_fixtures.dart';
 import '../test_helpers/prefs.dart';
 
 void main() {
@@ -85,7 +77,7 @@ void main() {
   testWidgets('full bleed grid media cards hide text when constrained by a grid cell', (tester) async {
     final item = testMediaItem(
       id: 'movie_1',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.movie,
       title: 'Hidden Movie',
       year: 2024,
@@ -109,7 +101,7 @@ void main() {
   testWidgets('standard grid media cards still show text', (tester) async {
     final item = testMediaItem(
       id: 'movie_1',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.movie,
       title: 'Visible Movie',
     );
@@ -362,35 +354,6 @@ void main() {
     expect(image.imagePath, 'https://example.com/500.jpg');
   });
 
-  testWidgets('catalog artwork loads directly, not through an online Plex server (#2800)', (tester) async {
-    // A Seerr instance with image caching serves artwork from its LAN
-    // address; a Plex server's transcoder cannot be relied on to fetch it.
-    const proxied = 'http://192.168.1.135:5055/imageproxy/tmdb/t/p/w500/poster.jpg';
-    final item = CatalogItem(
-      source: CatalogSourceId.holyarrs,
-      kind: MediaKind.movie,
-      title: 'LAN Poster',
-      ids: const CatalogItemIds(tmdb: 1),
-      posterUrl: proxied,
-      posterVariants: const {500: proxied},
-    ).toMediaItem();
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
-    PlexApiCache.initialize(database);
-    final servers = testMultiServer(clients: [testPlexClient()]);
-
-    await tester.pumpWidget(
-      ChangeNotifierProvider<MultiServerProvider>.value(
-        value: servers.provider,
-        child: _catalogGridHarness(item, isOffline: false),
-      ),
-    );
-
-    final image = tester.widget<Image>(find.descendant(of: find.byType(MediaCard), matching: find.byType(Image)));
-    final fetched = (image.image as ResizeImage).imageProvider as CachedNetworkImageProvider;
-    expect(fetched.url, proxied);
-  });
-
   testWidgets('recommendation badge prefers a user count and falls back to viewer percentage', (tester) async {
     final withCount = CatalogItem(
       source: CatalogSourceId.simkl,
@@ -418,7 +381,12 @@ void main() {
   });
 
   testWidgets('full bleed flag does not hide list media card text', (tester) async {
-    final item = testMediaItem(id: 'movie_1', backend: MediaBackend.plex, kind: MediaKind.movie, title: 'List Movie');
+    final item = testMediaItem(
+      id: 'movie_1',
+      backend: MediaBackend.jellyfin,
+      kind: MediaKind.movie,
+      title: 'List Movie',
+    );
 
     await tester.pumpWidget(
       _TestApp(
@@ -554,7 +522,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     final item = testMediaItem(
       id: 'semantic_episode',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.episode,
       title: 'Decorative Episode Title',
       summary: 'Decorative episode summary',
@@ -756,7 +724,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     final item = testMediaItem(
       id: 'semantic_movie',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.movie,
       title: 'Custom Semantic Movie',
       summary: 'Decorative movie summary',
@@ -790,7 +758,7 @@ void main() {
   testWidgets('custom tap owns pointer and programmatic activation', (tester) async {
     final item = testMediaItem(
       id: 'custom_tap',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.movie,
       title: 'Custom Tap Movie',
     );
@@ -823,7 +791,7 @@ void main() {
   testWidgets('custom long press owns pointer and programmatic activation', (tester) async {
     final item = testMediaItem(
       id: 'custom_long_press',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.movie,
       title: 'Custom Long Press Movie',
     );
@@ -855,7 +823,12 @@ void main() {
 }
 
 Widget _fullCardHarness({required FocusNode focusNode, required bool fullBleed}) {
-  final item = testMediaItem(id: 'movie_1', backend: MediaBackend.plex, kind: MediaKind.movie, title: 'Focused Movie');
+  final item = testMediaItem(
+    id: 'movie_1',
+    backend: MediaBackend.jellyfin,
+    kind: MediaKind.movie,
+    title: 'Focused Movie',
+  );
   return InputModeTracker(
     child: _TestApp(
       child: SizedBox(

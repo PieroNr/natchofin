@@ -19,7 +19,6 @@ import 'package:plezy/services/catalog/mal_catalog_source.dart';
 import 'package:plezy/services/data_aggregation_service.dart';
 import 'package:plezy/services/jellyfin_api_cache.dart';
 import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/services/plex_api_cache.dart';
 import 'package:plezy/services/trackers/fribb_index.dart';
 import 'package:plezy/services/trackers/mal/mal_client.dart';
 import 'package:plezy/services/trackers/tracker_exceptions.dart';
@@ -43,58 +42,24 @@ Future<void> _expectNativeLibraryMatch(
   final searches = <Uri>[];
   Future<http.Response> respond(http.Request request) async {
     final uri = request.url;
-    final isPlex = backend == MediaBackend.plex;
     if (uri.path == '/Items' && uri.queryParameters.containsKey('ParentId')) {
       return _json({'Items': <Object>[], 'TotalRecordCount': 0});
     }
-    if (uri.path == '/hubs/search' || uri.path == '/Items') {
+    if (uri.path == '/Items') {
       searches.add(uri);
-      final query = uri.queryParameters[isPlex ? 'query' : 'SearchTerm'];
+      final query = uri.queryParameters['SearchTerm'];
       final rows = [
         if (query == nativeQuery)
           for (final id in ['owned', 'wrong-id', if (availableSeason != null) 'no-sequel'])
-            if (isPlex)
-              {
-                'ratingKey': id,
-                'type': item.kind.id,
-                'title': storedTitle,
-                'originalTitle': nativeQuery,
-                'librarySectionID': 1,
-                'librarySectionTitle': 'Anime',
-                'Guid': [
-                  {'id': 'tmdb://${id == 'wrong-id' ? 999 : tmdbId}'},
-                ],
-              }
-            else
-              {
-                'Id': id,
-                'Type': item.kind == MediaKind.movie ? 'Movie' : 'Series',
-                'Name': storedTitle,
-                'OriginalTitle': nativeQuery,
-                'ProviderIds': {'Tmdb': '${id == 'wrong-id' ? 999 : tmdbId}'},
-              },
+            {
+              'Id': id,
+              'Type': item.kind == MediaKind.movie ? 'Movie' : 'Series',
+              'Name': storedTitle,
+              'OriginalTitle': nativeQuery,
+              'ProviderIds': {'Tmdb': '${id == 'wrong-id' ? 999 : tmdbId}'},
+            },
       ];
-      return _json(
-        isPlex
-            ? {
-                'MediaContainer': {
-                  'Hub': [
-                    {'type': item.kind.id, 'Metadata': rows},
-                  ],
-                },
-              }
-            : {'Items': rows},
-      );
-    }
-    if (uri.path == '/library/all') {
-      return _json({
-        'MediaContainer': {
-          'Metadata': [
-            if (uri.queryParameters['type'] == '3' && availableSeason != null)
-              {'ratingKey': 'owned-season', 'parentRatingKey': 'owned', 'type': 'season', 'index': availableSeason},
-          ],
-        },
-      });
+      return _json({'Items': rows});
     }
     if (uri.path == '/Shows/owned/Seasons' || uri.path == '/Shows/no-sequel/Seasons') {
       return _json({
@@ -109,7 +74,6 @@ Future<void> _expectNativeLibraryMatch(
   }
 
   final MediaServerClient client = switch (backend) {
-    MediaBackend.plex => testPlexClient(handler: respond),
     MediaBackend.jellyfin => testJellyfinClient(handler: respond),
     MediaBackend.emby => testEmbyClient(handler: respond),
   };
@@ -394,7 +358,6 @@ void main() {
 
       setUp(() {
         db = AppDatabase.forTesting(NativeDatabase.memory());
-        PlexApiCache.initialize(db);
         JellyfinApiCache.initialize(db);
       });
 

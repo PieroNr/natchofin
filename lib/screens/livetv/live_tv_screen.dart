@@ -34,11 +34,10 @@ import 'live_tv_server_iteration.dart';
 import 'reorder_favorites_sheet.dart';
 import 'tabs/guide_tab.dart';
 import 'tabs/recordings_tab.dart';
-import 'tabs/whats_on_tab.dart';
 
 typedef _FavoriteScope = ({String source, String storeKey, FavoriteChannelPersistenceMode mode});
 
-enum LiveTvTab { guide, whatsOn, recordings }
+enum LiveTvTab { guide, recordings }
 
 class LiveTvScreen extends StatefulWidget {
   const LiveTvScreen({super.key});
@@ -51,10 +50,8 @@ class _LiveTvScreenState extends State<LiveTvScreen>
     with TickerProviderStateMixin, TabNavigationMixin
     implements FocusableTab, ManualRefreshable {
   final _guideTabFocusNode = FocusNode(debugLabel: 'tab_chip_guide');
-  final _whatsOnTabFocusNode = FocusNode(debugLabel: 'tab_chip_whats_on');
   final _recordingsTabFocusNode = FocusNode(debugLabel: 'tab_chip_recordings');
   final _guideTabKey = GlobalKey<GuideTabState>();
-  final _whatsOnTabKey = GlobalKey<WhatsOnTabState>();
   final _recordingsTabKey = GlobalKey<RecordingsTabState>();
 
   /// Focus target for the "Show all channels" action shown when the favorites
@@ -137,7 +134,6 @@ class _LiveTvScreenState extends State<LiveTvScreen>
 
   FocusNode _focusNodeForTab(LiveTvTab tab) => switch (tab) {
     LiveTvTab.guide => _guideTabFocusNode,
-    LiveTvTab.whatsOn => _whatsOnTabFocusNode,
     LiveTvTab.recordings => _recordingsTabFocusNode,
   };
 
@@ -156,7 +152,6 @@ class _LiveTvScreenState extends State<LiveTvScreen>
   @override
   void dispose() {
     _guideTabFocusNode.dispose();
-    _whatsOnTabFocusNode.dispose();
     _recordingsTabFocusNode.dispose();
     _guideEmptyStateActionFocusNode.dispose();
     disposeTabNavigation();
@@ -171,16 +166,10 @@ class _LiveTvScreenState extends State<LiveTvScreen>
       if (tabController.index >= _visibleTabs.length) return;
       switch (_visibleTabs[tabController.index]) {
         case LiveTvTab.guide:
-          _whatsOnTabKey.currentState?.pauseRefresh();
           _recordingsTabKey.currentState?.pauseRefresh();
           _guideTabKey.currentState?.resumeRefresh();
-        case LiveTvTab.whatsOn:
-          _guideTabKey.currentState?.pauseRefresh();
-          _recordingsTabKey.currentState?.pauseRefresh();
-          _whatsOnTabKey.currentState?.resumeRefresh();
         case LiveTvTab.recordings:
           _guideTabKey.currentState?.pauseRefresh();
-          _whatsOnTabKey.currentState?.pauseRefresh();
           _recordingsTabKey.currentState?.resumeRefresh();
       }
     }
@@ -269,21 +258,17 @@ class _LiveTvScreenState extends State<LiveTvScreen>
   }
 
   ({List<LiveTvTab> tabs, bool canProcessRules}) _tabStateFor(MultiServerProvider multiServer) {
-    var hasPlexServer = false;
     var hasDvr = false;
     var canProcessRules = false;
     for (final s in multiServer.liveTvServers) {
       final serverId = ServerId(s.serverId);
-      // What's On lists Plex's Live TV hubs; Jellyfin and Emby have none, so
-      // the tab would only ever be empty for them.
-      hasPlexServer = hasPlexServer || multiServer.getPlexClientForServer(serverId) != null;
       final dvr = multiServer.getClientForServer(serverId)?.liveTvDvr;
       if (dvr == null) continue;
       hasDvr = true;
       canProcessRules = canProcessRules || dvr.supportsRuleProcessing;
     }
     return (
-      tabs: [LiveTvTab.guide, if (hasPlexServer) LiveTvTab.whatsOn, if (hasDvr) LiveTvTab.recordings],
+      tabs: [LiveTvTab.guide, if (hasDvr) LiveTvTab.recordings],
       canProcessRules: canProcessRules,
     );
   }
@@ -739,8 +724,6 @@ class _LiveTvScreenState extends State<LiveTvScreen>
           } else if (_guideShowsFavoritesEmptyState && _guideEmptyStateActionFocusNode.context != null) {
             _guideEmptyStateActionFocusNode.requestFocus();
           }
-        case LiveTvTab.whatsOn:
-          _whatsOnTabKey.currentState?.focusFirstHub();
         case LiveTvTab.recordings:
           _recordingsTabKey.currentState?.focusContent();
       }
@@ -756,7 +739,6 @@ class _LiveTvScreenState extends State<LiveTvScreen>
   String _getTabLabel(LiveTvTab tab) {
     return switch (tab) {
       LiveTvTab.guide => t.liveTv.guide,
-      LiveTvTab.whatsOn => t.liveTv.whatsOn,
       LiveTvTab.recordings => t.liveTv.recordings,
     };
   }
@@ -854,12 +836,6 @@ class _LiveTvScreenState extends State<LiveTvScreen>
                 onNavigateUp: focusTabBar,
                 onBack: onTabBarBack,
               ),
-      LiveTvTab.whatsOn => WhatsOnTab(
-        key: _whatsOnTabKey,
-        channels: _channels,
-        onNavigateUp: focusTabBar,
-        onBack: onTabBarBack,
-      ),
       LiveTvTab.recordings => RecordingsTab(key: _recordingsTabKey, onNavigateUp: focusTabBar, onBack: onTabBarBack),
     };
   }

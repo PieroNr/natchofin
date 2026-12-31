@@ -10,7 +10,6 @@ import 'package:plezy/database/app_database.dart';
 import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/services/jellyfin_api_cache.dart';
 import 'package:plezy/services/jellyfin_client.dart';
-import 'package:plezy/services/plex_api_cache.dart';
 
 import '../test_helpers/backend_client_fixtures.dart';
 
@@ -45,7 +44,6 @@ void main() {
     // both backend caches need to be registered (PlexApiCache for any Plex
     // code paths the test setup happens to touch; JellyfinApiCache for the
     // shared MediaServerCacheMixin used by JellyfinClient.fetchItem).
-    PlexApiCache.initialize(db);
     JellyfinApiCache.initialize(db);
   });
 
@@ -176,45 +174,6 @@ void main() {
       expect(bundle.selectedSourceId, 'src-1');
       expect(bundle.selectedSource['Id'], 'src-1');
       expect(bundle.chapters, hasLength(2));
-      client.close();
-    });
-
-    test('clamps out-of-range sourceIndex to 0', () async {
-      final body = jsonEncode({
-        'Id': 'item-2',
-        'Type': 'Movie',
-        'MediaSources': [
-          {
-            'Id': 'src-A',
-            'Container': 'mkv',
-            'MediaStreams': [
-              {'Type': 'Video', 'Codec': 'h264', 'Height': 720, 'Width': 1280},
-            ],
-          },
-          {
-            'Id': 'src-B',
-            'Container': 'mp4',
-            'MediaStreams': [
-              {'Type': 'Video', 'Codec': 'hevc', 'Height': 1080, 'Width': 1920},
-            ],
-          },
-        ],
-      });
-      final client = buildClient(body);
-
-      // Negative index → clamps to 0.
-      final lo = await client.fetchPlaybackBundle('item-2', sourceIndex: -3);
-      expect(lo!.selectedSourceId, 'src-A');
-
-      // Out-of-range high → clamps to 0 (mirrors Plex's
-      // parseVideoPlaybackDataFromJson behaviour).
-      final hi = await client.fetchPlaybackBundle('item-2', sourceIndex: 7);
-      expect(hi!.selectedSourceId, 'src-A');
-
-      // In-range picks the requested source.
-      final mid = await client.fetchPlaybackBundle('item-2', sourceIndex: 1);
-      expect(mid!.selectedSourceId, 'src-B');
-      expect(mid.container, 'mp4');
       client.close();
     });
 

@@ -2,7 +2,6 @@ import 'dart:async';
 import '../media/ids.dart';
 import 'package:flutter/foundation.dart';
 import '../i18n/strings.g.dart';
-import '../media/media_backend.dart';
 import '../media/media_item.dart';
 import '../media/downloads_collection_grouping.dart';
 import '../media/media_item_merge.dart';
@@ -303,7 +302,6 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     _profileGeneration++;
     await _initFuture;
     await _profileScopedReloadFuture;
-    await _downloadManager.preparePlexMetadataForLogoutTransfer();
     await _database.clearAllDownloadOwners();
     _ownedDownloadKeys.clear();
     _syncRules.clear();
@@ -779,14 +777,8 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     containerKind: MediaKind.show,
     synthesize: (meta, showRatingKey) {
       // Fallback: synthesize from episode metadata (missing year, summary)
-      // Only Plex consumers read `raw['key']` (library-section + folder
-      // navigation), so we synthesize the Plex URI for Plex shows and
-      // emit a MediaBrowser-shaped item for Jellyfin or Emby
-      // (`Id` + `Type=Series`).
-      final synthesizedRaw = switch (meta.backend) {
-        MediaBackend.plex => <String, dynamic>{'key': '/library/metadata/$showRatingKey'},
-        MediaBackend.jellyfin || MediaBackend.emby => <String, dynamic>{'Id': showRatingKey, 'Type': 'Series'},
-      };
+      // Emit a MediaBrowser-shaped item (`Id` + `Type=Series`).
+      final synthesizedRaw = <String, dynamic>{'Id': showRatingKey, 'Type': 'Series'};
       return MediaItem(
         id: showRatingKey,
         backend: meta.backend,
@@ -2877,7 +2869,6 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
       }
       bool isStillActive() => _activeProfileId == profileId && _profileGeneration == generation;
       await _database.adoptLegacyDownloadsForProfile(profileId, isStillActive: isStillActive);
-      await _downloadManager.adoptTransferredPlexMetadataForProfile(profileId, isStillActive: isStillActive);
       if (!isStillActive()) return;
       final ownedKeys = await _database.getDownloadOwnerKeysForProfile(profileId);
       if (!isStillActive()) return;

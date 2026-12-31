@@ -15,10 +15,8 @@ import 'package:plezy/media/media_version.dart';
 import 'package:plezy/models/shader_preset.dart';
 import 'package:plezy/mpv/mpv.dart';
 import 'package:plezy/services/playback_subtitle_resolver.dart';
-import 'package:plezy/providers/playback_state_provider.dart';
 import 'package:plezy/services/settings_service.dart';
 import 'package:plezy/services/video_volume_controller.dart';
-import 'package:plezy/widgets/video_controls/widgets/player_toast_indicator.dart';
 import 'package:plezy/widgets/video_controls/desktop_video_controls.dart';
 import 'package:plezy/widgets/video_controls/mobile_video_controls.dart';
 import 'package:plezy/watch_together/providers/watch_together_provider.dart';
@@ -233,21 +231,6 @@ void main() {
 
       expect(result, [deliveryExternalEmbedded]);
     });
-  });
-
-  test('findNewExternalSubtitleTrack ignores embedded and existing source rows', () {
-    final embedded = MediaSubtitleTrack(id: 1, selected: false, forced: false);
-    final existing = MediaSubtitleTrack(id: 2, external: true, selected: false, forced: false);
-    final downloaded = MediaSubtitleTrack(id: 3, external: true, selected: false, forced: false);
-
-    expect(findNewExternalSubtitleTrack([embedded, existing, downloaded], {1, 2}), downloaded);
-  });
-
-  test('subtitle download treats an already-selected source as applied', () {
-    expect(
-      subtitleDownloadApplyOutcomeFor(PlaybackSourceChangeOutcome.unchanged),
-      SubtitleDownloadApplyOutcome.applied,
-    );
   });
 
   group('shouldShowSkipMarkerButton', () {
@@ -1908,85 +1891,6 @@ void main() {
     });
   });
 
-  group('subtitle visibility', () {
-    testWidgets('rolls back a failed latest toggle to the preceding successful mutation', (tester) async {
-      LocaleSettings.setLocaleSync(AppLocale.en);
-      await initializeDateFormatting('en');
-      tester.view.physicalSize = const Size(1200, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      resetSharedPreferencesForTest();
-      SettingsService.resetForTesting();
-      final settings = await SettingsService.getInstance();
-      final firstWrite = Completer<void>();
-      final secondWrite = Completer<void>();
-      final player = _FakeSubtitleVisibilityPlayer(writes: [firstWrite, secondWrite]);
-      final volume = VideoVolumeController(player: player, settings: settings, initialVolume: 100);
-      final playbackState = PlaybackStateProvider();
-      final watchTogether = WatchTogetherProvider();
-      final chrome = PlayerChromeController();
-      final toast = PlayerToastController();
-      addTearDown(volume.dispose);
-      addTearDown(playbackState.dispose);
-      addTearDown(watchTogether.dispose);
-      addTearDown(chrome.dispose);
-      addTearDown(toast.dispose);
-
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider<PlaybackStateProvider>.value(value: playbackState),
-            ChangeNotifierProvider<WatchTogetherProvider>.value(value: watchTogether),
-          ],
-          child: MaterialApp(
-            theme: ThemeData(platform: TargetPlatform.macOS, extensions: const [testMonoTokens]),
-            home: Scaffold(
-              body: SizedBox(
-                width: 1200,
-                height: 800,
-                child: PlexVideoControls(
-                  player: player,
-                  volumeController: volume,
-                  metadata: testMediaItem(id: 'subtitle-visibility'),
-                  toastController: toast,
-                  canNavigateMediaItems: false,
-                  chromeController: chrome,
-                  isLive: true,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      expect(find.byIcon(Symbols.subtitles_rounded), findsOneWidget);
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-      await tester.pump();
-      expect(player.propertyValues, ['no']);
-      expect(find.byIcon(Symbols.subtitles_off_rounded), findsOneWidget);
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-      await tester.pump();
-      expect(player.propertyValues, ['no'], reason: 'the latest toggle must wait for the in-flight native write');
-      expect(find.byIcon(Symbols.subtitles_rounded), findsOneWidget);
-
-      firstWrite.complete();
-      await tester.pump();
-      await tester.pump();
-      expect(player.propertyValues, ['no', 'yes']);
-
-      secondWrite.completeError(PlatformException(code: 'SET_PROPERTY_FAILED'));
-      await tester.pump();
-      await tester.pump();
-
-      expect(tester.takeException(), isNull);
-      expect(find.byIcon(Symbols.subtitles_off_rounded), findsOneWidget);
-      chrome.cancelAutoHide();
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-  });
-
   group('SyncOffsetControl', () {
     for (final (property, step) in [('audio-delay', 10), ('sub-delay', 50)]) {
       testWidgets('$property uses ${step}ms slider steps across ±10s without tick marks', (tester) async {
@@ -2429,60 +2333,6 @@ class _FakeSyncPlayer implements Player {
   @override
   Future<void> setProperty(String name, String value) {
     return onSetProperty?.call(name, value) ?? Future<void>.value();
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeSubtitleVisibilityPlayer implements Player {
-  _FakeSubtitleVisibilityPlayer({required this.writes});
-
-  final List<Completer<void>> writes;
-  final List<String> propertyValues = [];
-
-  @override
-  String get playerType => 'mpv';
-
-  @override
-  PlayerState get state => PlayerState(
-    duration: const Duration(minutes: 45),
-    seekable: true,
-    tracks: const Tracks(
-      subtitle: [SubtitleTrack(id: 'subtitle-1', language: 'eng')],
-    ),
-    track: const TrackSelection(
-      subtitle: SubtitleTrack(id: 'subtitle-1', language: 'eng'),
-    ),
-  );
-
-  @override
-  PlayerStreams get streams => PlayerStreams(
-    playing: const Stream<bool>.empty(),
-    completed: const Stream<bool>.empty(),
-    buffering: const Stream<bool>.empty(),
-    position: const Stream<Duration>.empty(),
-    duration: const Stream<Duration>.empty(),
-    seekable: const Stream<bool>.empty(),
-    buffer: const Stream<Duration>.empty(),
-    volume: const Stream<double>.empty(),
-    rate: const Stream<double>.empty(),
-    tracks: const Stream<Tracks>.empty(),
-    track: const Stream<TrackSelection>.empty(),
-    log: const Stream<PlayerLog>.empty(),
-    error: const Stream<PlayerError>.empty(),
-    audioDevice: const Stream<AudioDevice>.empty(),
-    audioDevices: const Stream<List<AudioDevice>>.empty(),
-    bufferRanges: const Stream<List<BufferRange>>.empty(),
-    playbackRestart: const Stream<void>.empty(),
-    backendSwitched: const Stream<void>.empty(),
-  );
-
-  @override
-  Future<void> setProperty(String name, String value) {
-    expect(name, 'sub-visibility');
-    propertyValues.add(value);
-    return writes[propertyValues.length - 1].future;
   }
 
   @override

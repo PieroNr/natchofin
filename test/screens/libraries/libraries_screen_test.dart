@@ -63,14 +63,14 @@ import '../../test_helpers/prefs.dart';
 
 const _libraryA = MediaLibrary(
   id: 'movies',
-  backend: MediaBackend.plex,
+  backend: MediaBackend.jellyfin,
   title: 'Library A',
   kind: MediaKind.movie,
   serverId: 'server',
 );
 const _libraryB = MediaLibrary(
   id: 'shows',
-  backend: MediaBackend.plex,
+  backend: MediaBackend.jellyfin,
   title: 'Library B',
   kind: MediaKind.show,
   serverId: 'server',
@@ -79,7 +79,7 @@ const _libraryB = MediaLibrary(
 // rebuilds the tab set.
 const _sharedLibrary = MediaLibrary(
   id: 'shared',
-  backend: MediaBackend.plex,
+  backend: MediaBackend.jellyfin,
   title: 'Shared',
   kind: MediaKind.movie,
   isShared: true,
@@ -108,7 +108,7 @@ const _jellyfinMovies = MediaLibrary(
 // is the saved tab. That is the four-action worst case of #3021.
 const _longLibrary = MediaLibrary(
   id: 'anime',
-  backend: MediaBackend.plex,
+  backend: MediaBackend.jellyfin,
   title: 'Animés (KenzNath) Japanese Animation',
   kind: MediaKind.show,
   serverId: 'server',
@@ -1076,7 +1076,7 @@ MediaHub _recommendationHub(String id) => MediaHub(
         id: '$id-$i',
         title: '$id-$i',
         kind: MediaKind.collection,
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         serverId: 'server',
       ),
   ],
@@ -1089,7 +1089,7 @@ class _HubClient extends _PagedClient {
   final Object authenticationSessionId = Object();
 
   @override
-  MediaBackend get backend => MediaBackend.plex;
+  MediaBackend get backend => MediaBackend.jellyfin;
 
   @override
   ServerCapabilities get capabilities => ServerCapabilities.plex;

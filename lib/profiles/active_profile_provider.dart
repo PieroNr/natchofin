@@ -5,10 +5,8 @@ import 'package:flutter/foundation.dart';
 import '../connection/connection.dart';
 import '../connection/connection_registry.dart';
 import '../mixins/disposable_change_notifier_mixin.dart';
-import '../models/plex/plex_home_user.dart';
 import '../services/storage_service.dart';
 import '../utils/app_logger.dart';
-import 'plex_home_service.dart';
 import 'profile.dart';
 import 'profile_avatar_source.dart';
 import 'profile_connection.dart';
@@ -16,18 +14,11 @@ import 'profile_connection_registry.dart';
 import 'profile_merge.dart';
 import 'profile_registry.dart';
 
-/// Holds the currently active [Profile] and a merged list of all available
-/// profiles — local rows from [ProfileRegistry] plus virtual Plex Home
-/// profiles built from [PlexHomeService]'s live cache.
-///
-/// The active id (in storage) can reference either a local row or a Plex
-/// Home virtual id like `plex-home-{connId}-{uuid}`. Resolution checks
-/// local profiles first, then live home users; if neither matches we fall
-/// back to the first profile in the merged list.
+/// Holds the currently active [Profile] and the list of all available
+/// profiles, the local rows from [ProfileRegistry].
 class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifierMixin {
   ActiveProfileProvider({
     required this._registry,
-    required this._plexHome,
     required this._connections,
     required this._profileConnections,
     this._storage,
@@ -35,7 +26,6 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
   });
 
   final ProfileRegistry _registry;
-  final PlexHomeService _plexHome;
   final ConnectionRegistry _connections;
   final ProfileConnectionRegistry _profileConnections;
   StorageService? _storage;
@@ -44,7 +34,6 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
   Profile? _active;
   List<Profile> _profiles = const [];
   List<Profile> _localProfiles = const [];
-  Map<String, List<PlexHomeUser>> _plexHomeUsers = const {};
   Map<String, Connection> _connectionsById = const {};
   Map<String, List<ProfileConnection>> _connectionsByProfile = const {};
   Map<String, String?> _avatarUrls = const {};
@@ -52,7 +41,6 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
   StreamSubscription<List<Profile>>? _localSub;
   StreamSubscription<List<Connection>>? _connSub;
   StreamSubscription<List<ProfileConnection>>? _pcSub;
-  StreamSubscription<Map<String, List<PlexHomeUser>>>? _plexHomeSub;
   Future<void>? _initializeFuture;
   Future<void>? _reloadFromStorageFuture;
   bool _initialized = false;
@@ -73,18 +61,10 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
   /// Derived picture URL for [profileId], or null when initials should render.
   String? avatarUrlFor(String profileId) => _avatarUrls[profileId];
 
-  /// Per-profile borrowed connections. Does **not** include the Plex Home
-  /// parent — that's implicit via [Profile.parentConnectionId]. Plex Home
-  /// profiles can have entries here too (e.g. borrowed Jellyfin servers).
+  /// Per-profile connections.
   Map<String, List<ProfileConnection>> get connectionsByProfile => _connectionsByProfile;
 
   Map<String, Connection> get connectionsById => _connectionsById;
-
-  /// Live Plex Home users per account connection id. Chip/label UI needs it
-  /// to turn a [ProfileConnection.userIdentifier] uuid into the Home user's
-  /// name; without it a borrowed Plex connection can only name the account
-  /// owner, which reads as the wrong identity.
-  Map<String, List<PlexHomeUser>> get plexHomeByConnectionId => _plexHomeUsers;
 
   bool get hasMultipleProfiles => _profiles.length > 1;
   bool get isInitialized => _initialized;
@@ -101,8 +81,8 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
   /// behind any PIN dialog the binder pops) until binding settles.
   bool get isBinding => _isBinding;
 
-  /// Outcome of the most recent settled bind. False after a PIN cancel,
-  /// failed `/home/users/{uuid}/switch`, or any error inside the binder.
+  /// Outcome of the most recent settled bind. False after any error inside
+  /// the binder.
   bool get lastBindingSucceeded => _lastBindingSucceeded;
 
   /// Called by [ActiveProfileBinder] at the start of a rebind cycle.
@@ -162,7 +142,7 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
     return future;
   }
 
-  /// Re-read connections, Plex Home cache, local profiles, and active id.
+  /// Re-read connections, local profiles, and active id.
   ///
   /// Provider initialization starts before boot-time migration, so the first
   /// snapshot can legitimately miss the migrated connection/profile state.
@@ -178,7 +158,6 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
   Future<void> _reloadFromStorage() async {
     try {
       await initialize();
-      await _plexHome.reloadFromStorage();
       await _reloadSnapshot();
       safeNotifyListeners();
     } finally {
@@ -216,13 +195,6 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
       _resolveActive();
       safeNotifyListeners();
     });
-    _plexHomeSub = _plexHome.stream.listen((cache) {
-      if (_samePlexHomeUsers(cache, _plexHomeUsers)) return;
-      _plexHomeUsers = cache;
-      _recomputeProfiles();
-      _resolveActive();
-      safeNotifyListeners();
-    });
 
     _initialized = true;
     safeNotifyListeners();
@@ -230,15 +202,11 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
 
   Future<void> _reloadSnapshot() async {
     _storage ??= await StorageService.getInstance();
-    // Hydrate the Plex Home cache before we read it — `_plexHome.current`
-    // is only populated after the disk-cache load finishes.
-    await _plexHome.hydrate();
 
     _localProfiles = await _registry.list();
     final initialConns = await _connections.list();
     _connectionsById = {for (final c in initialConns) c.id: c};
     _connectionsByProfile = groupConnectionsByProfile(await _profileConnections.listAll());
-    _plexHomeUsers = _plexHome.current;
     _recomputeProfiles();
     _resolveActive();
   }
@@ -290,27 +258,12 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
     return true;
   }
 
-  static bool _samePlexHomeUsers(Map<String, List<PlexHomeUser>> a, Map<String, List<PlexHomeUser>> b) {
-    if (a.length != b.length) return false;
-    for (final entry in a.entries) {
-      final other = b[entry.key];
-      if (other == null || !listEquals(entry.value, other)) return false;
-    }
-    return true;
-  }
-
   void _recomputeProfiles() {
-    _profiles = mergeLocalWithPlexHome(
-      locals: _localProfiles,
-      plexHomeByConnectionId: _plexHomeUsers,
-      connectionsById: _connectionsById,
-      storage: _storage,
-    );
+    _profiles = mergeLocalProfiles(locals: _localProfiles, storage: _storage);
     _avatarUrls = resolveProfileAvatarUrls(
       profiles: _profiles,
       connectionsByProfile: _connectionsByProfile,
       connectionsById: _connectionsById,
-      plexHomeByConnectionId: _plexHomeUsers,
     );
   }
 
@@ -337,7 +290,7 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
     }
     // Saved id no longer matches anything. Keep the persisted id: this
     // resolver runs on every stream emission, and early/partial snapshots
-    // (boot before migration, a Plex Home cache that hasn't hydrated yet)
+    // (boot before the registries hydrate)
     // must not irreversibly wipe the user's selection. Genuinely
     // unresolvable states clear the id at their decision points — the boot
     // guard and the post-removal settle flow.
@@ -363,9 +316,7 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
     if (reservation != null && !reservation.isCompleted) reservation.complete();
   }
 
-  /// Activate [profile]. PIN-protected local profiles must supply a matching
-  /// PIN; for Plex Home profiles the binder enforces the PIN via
-  /// `/home/users/{uuid}/switch` after activation.
+  /// Activate [profile]. PIN-protected profiles must supply a matching PIN.
   Future<bool> activate(Profile profile, {String? pin}) async {
     if (profile.isLocal && profile.isPinProtected) {
       final hash = profile.pinHash;
@@ -573,15 +524,12 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
   Future<void> resetForTesting() async {
     await _localSub?.cancel();
     await _connSub?.cancel();
-    await _plexHomeSub?.cancel();
     await _pcSub?.cancel();
     _localSub = null;
     _connSub = null;
-    _plexHomeSub = null;
     _pcSub = null;
     _profiles = const [];
     _localProfiles = const [];
-    _plexHomeUsers = const {};
     _connectionsById = const {};
     _connectionsByProfile = const {};
     _avatarUrls = const {};
@@ -615,7 +563,6 @@ class ActiveProfileProvider extends ChangeNotifier with DisposableChangeNotifier
     _initializeFuture = null;
     _localSub?.cancel();
     _connSub?.cancel();
-    _plexHomeSub?.cancel();
     _pcSub?.cancel();
     super.dispose();
   }

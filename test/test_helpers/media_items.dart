@@ -7,11 +7,11 @@ import 'package:plezy/media/media_version.dart';
 /// Canonical backend-neutral [MediaItem] fixture.
 ///
 /// Tests should override only fields relevant to the behavior under test. The
-/// defaults deliberately form a valid Plex movie without inventing hierarchy,
+/// defaults deliberately form a valid Jellyfin movie without inventing hierarchy,
 /// watch-state, or library metadata that could influence derived getters.
 MediaItem testMediaItem({
   String id = 'item-1',
-  MediaBackend backend = MediaBackend.plex,
+  MediaBackend backend = MediaBackend.jellyfin,
   MediaKind kind = MediaKind.movie,
   String? guid,
   String? title,
@@ -71,67 +71,8 @@ MediaItem testMediaItem({
   // Dispatch straight to the concrete variants: the fixture keeps the full
   // union surface while the production `MediaItem()` factory only declares
   // the fields synthetic call sites actually use. Mirrors the old compat
-  // dispatch, including dropping the Plex-only subtitle fields for
-  // MediaBrowser backends.
+  // dispatch.
   return switch (backend) {
-    MediaBackend.plex => MediaItem.plex(
-      id: id,
-      kind: kind,
-      guid: guid,
-      title: title,
-      titleSort: titleSort,
-      summary: summary,
-      tagline: tagline,
-      originalTitle: originalTitle,
-      studio: studio,
-      year: year,
-      originallyAvailableAt: originallyAvailableAt,
-      contentRating: contentRating,
-      parentId: parentId,
-      parentTitle: parentTitle,
-      parentThumbPath: parentThumbPath,
-      parentIndex: parentIndex,
-      index: index,
-      grandparentId: grandparentId,
-      grandparentTitle: grandparentTitle,
-      grandparentThumbPath: grandparentThumbPath,
-      grandparentArtPath: grandparentArtPath,
-      grandparentBackdropPaths: grandparentBackdropPaths,
-      thumbPath: thumbPath,
-      artPath: artPath,
-      backdropPaths: backdropPaths,
-      clearLogoPath: clearLogoPath,
-      backgroundSquarePath: backgroundSquarePath,
-      durationMs: durationMs,
-      viewOffsetMs: viewOffsetMs,
-      viewCount: viewCount,
-      lastViewedAt: lastViewedAt,
-      leafCount: leafCount,
-      viewedLeafCount: viewedLeafCount,
-      childCount: childCount,
-      addedAt: addedAt,
-      updatedAt: updatedAt,
-      rating: rating,
-      userRating: userRating,
-      isFavorite: isFavorite,
-      genres: genres,
-      directors: directors,
-      writers: writers,
-      producers: producers,
-      countries: countries,
-      collections: collections,
-      labels: labels,
-      styles: styles,
-      moods: moods,
-      roles: roles,
-      mediaVersions: mediaVersions,
-      libraryId: libraryId,
-      libraryTitle: libraryTitle,
-      serverId: serverId,
-      serverName: serverName,
-      backendFolderKey: backendFolderKey,
-      raw: raw,
-    ),
     MediaBackend.jellyfin || MediaBackend.emby => MediaItem.jellyfin(
       dialect: backend.dialect!,
       id: id,

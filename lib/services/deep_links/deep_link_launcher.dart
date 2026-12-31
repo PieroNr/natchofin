@@ -10,7 +10,6 @@ import '../../media/media_item.dart';
 import '../../media/media_kind.dart';
 import '../../media/media_server_client.dart';
 import '../../models/livetv_channel.dart';
-import '../../providers/catalog_sources_provider.dart';
 import '../../providers/download_provider.dart';
 import '../../providers/multi_server_provider.dart';
 import '../../utils/app_logger.dart';
@@ -18,7 +17,6 @@ import '../../utils/global_key_utils.dart';
 import '../../utils/live_tv_player_navigation.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../utils/video_player_navigation.dart';
-import '../catalog/plex_catalog_source.dart';
 import '../data_aggregation_service.dart';
 import '../media_list_playback_launcher.dart';
 import 'deep_link.dart';
@@ -43,11 +41,6 @@ Future<void> launchDeepLink(BuildContext context, DeepLink link, {required bool 
 Future<void> _launchPlayLink(BuildContext context, PlayLink link, {required bool isOffline}) async {
   final multiServer = context.read<MultiServerProvider>();
   final downloads = context.read<DownloadProvider>();
-  final plexCatalog = context
-      .read<CatalogSourcesProvider>()
-      .connectedSources
-      .whereType<PlexCatalogSource>()
-      .firstOrNull;
   final resolver = PlayLinkResolver(
     PlayLinkSources(
       clientFor: multiServer.getClientForServer,
@@ -64,9 +57,6 @@ Future<void> _launchPlayLink(BuildContext context, PlayLink link, {required bool
         final globalKey = buildGlobalKey(serverId, itemId);
         return downloads.isDownloaded(globalKey) ? downloads.getMetadata(globalKey) : null;
       },
-      resolvePlexHash: plexCatalog == null
-          ? null
-          : (target) async => (await plexCatalog.resolveItemIds(target.kind, target.ids))?.plex,
     ),
     // An offline session has no server to wait for.
     serverWait: isOffline ? Duration.zero : deepLinkServerWait,

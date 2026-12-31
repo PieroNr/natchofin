@@ -7,10 +7,7 @@ import '../connection/connection_registry.dart';
 import '../i18n/strings.g.dart';
 import '../models/companion_remote/remote_command.dart';
 import '../models/companion_remote/remote_session.dart';
-import '../models/plex/plex_home.dart';
-import '../profiles/active_plex_identity.dart';
 import '../profiles/active_profile_provider.dart';
-import '../profiles/plex_home_service.dart';
 import '../profiles/profile.dart';
 import '../profiles/profile_connection_registry.dart';
 import '../services/companion_remote/companion_remote_peer_service.dart';
@@ -25,7 +22,6 @@ import '../mixins/disposable_change_notifier_mixin.dart';
 export '../services/companion_remote/lan_discovery_service.dart' show DiscoveredHost;
 
 typedef CommandReceivedCallback = void Function(RemoteCommand command);
-typedef PlexHomeResolver = Future<PlexHome?> Function(String connectionId);
 typedef CompanionRemotePeerServiceFactory = CompanionRemotePeerService Function();
 typedef LanDiscoveryServiceFactory = LanDiscoveryService Function();
 
@@ -98,7 +94,6 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
   ConnectionRegistry? _boundConnections;
   ActiveProfileProvider? _boundActiveProfile;
   ProfileConnectionRegistry? _boundProfileConnections;
-  PlexHomeService? _boundPlexHome;
   final List<StreamSubscription<void>> _profileServiceSubs = [];
   bool _authRefreshScheduled = false;
 
@@ -150,15 +145,12 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
     required ConnectionRegistry connections,
     required ActiveProfileProvider activeProfile,
     required ProfileConnectionRegistry profileConnections,
-    required PlexHomeService plexHome,
   }) {
     if (_boundActiveProfile != null) return;
     _boundConnections = connections;
     _boundActiveProfile = activeProfile;
     _boundProfileConnections = profileConnections;
-    _boundPlexHome = plexHome;
 
-    _profileServiceSubs.add(plexHome.stream.listen((_) => _scheduleAuthContextRefresh()));
     _profileServiceSubs.add(connections.watchConnections().listen((_) => _scheduleAuthContextRefresh()));
     _profileServiceSubs.add(profileConnections.watchAll().listen((_) => _scheduleAuthContextRefresh()));
     activeProfile.addListener(_scheduleAuthContextRefresh);
@@ -181,8 +173,7 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
     final connections = _boundConnections;
     final activeProfile = _boundActiveProfile;
     final profileConnections = _boundProfileConnections;
-    final plexHome = _boundPlexHome;
-    if (connections == null || activeProfile == null || profileConnections == null || plexHome == null) {
+    if (connections == null || activeProfile == null || profileConnections == null) {
       return;
     }
     if (!isHostServerRunning) return;
@@ -191,11 +182,9 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
       if (isDisposed || !isHostServerRunning) return;
       final generation = _remoteGeneration;
       final ok = await _ensureCryptoReadyLocked(
-        null,
         connections: connections,
         activeProfile: activeProfile,
         profileConnections: profileConnections,
-        plexHomeForConnection: plexHome.materializePlexHomeForConnection,
       );
       // Unchanged identities leave the host running (no restart). When they
       // change, the rebuild tore the host down — bring it back so the new set
@@ -223,38 +212,26 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
   /// active profile. Serialized against host start/stop so a live refresh and
   /// a user-driven start can't interleave.
   /// Returns true if crypto is ready (already initialized or just initialized).
-  Future<bool> ensureCryptoReady(
-    PlexHome? home, {
+  Future<bool> ensureCryptoReady({
     required ConnectionRegistry connections,
     required ActiveProfileProvider activeProfile,
     required ProfileConnectionRegistry profileConnections,
-    ActivePlexIdentity? identity,
-    PlexAccountConnection? account,
-    PlexHomeResolver? plexHomeForConnection,
     void Function()? checkCurrent,
   }) {
     return _serializeLifecycle(
       () => _ensureCryptoReadyLocked(
-        home,
         connections: connections,
         activeProfile: activeProfile,
         profileConnections: profileConnections,
-        identity: identity,
-        account: account,
-        plexHomeForConnection: plexHomeForConnection,
         checkCurrent: checkCurrent,
       ),
     );
   }
 
-  Future<bool> _ensureCryptoReadyLocked(
-    PlexHome? home, {
+  Future<bool> _ensureCryptoReadyLocked({
     required ConnectionRegistry connections,
     required ActiveProfileProvider activeProfile,
     required ProfileConnectionRegistry profileConnections,
-    ActivePlexIdentity? identity,
-    PlexAccountConnection? account,
-    PlexHomeResolver? plexHomeForConnection,
     void Function()? checkCurrent,
   }) async {
     checkCurrent?.call();
@@ -270,10 +247,6 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
       profile: profile,
       connections: connections,
       profileConnections: profileConnections,
-      fallbackHome: home,
-      identity: identity,
-      preferredAccount: account,
-      plexHomeForConnection: plexHomeForConnection,
     );
     checkCurrent?.call();
 
@@ -299,23 +272,11 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
     required Profile profile,
     required ConnectionRegistry connections,
     required ProfileConnectionRegistry profileConnections,
-    required PlexHome? fallbackHome,
-    required ActivePlexIdentity? identity,
-    required PlexAccountConnection? preferredAccount,
-    required PlexHomeResolver? plexHomeForConnection,
   }) async {
     final contexts = <RemoteAuthContext>[];
     final seen = <String>{};
     final all = await connections.list();
     final byId = {for (final c in all) c.id: c};
-
-    Future<PlexHome?> resolvePlexHome(PlexAccountConnection account) async {
-      if (fallbackHome != null &&
-          (identity?.account.id == account.id || preferredAccount?.id == account.id || plexHomeForConnection == null)) {
-        return fallbackHome;
-      }
-      return plexHomeForConnection?.call(account.id);
-    }
 
     void addContext(RemoteAuthContext? context) {
       if (context == null || seen.contains(context.id)) return;
@@ -323,75 +284,14 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
       seen.add(context.id);
     }
 
-    Future<void> addConnection(Connection connection, {String? userUuid}) async {
-      switch (connection) {
-        case PlexAccountConnection():
-          addContext(
-            await _createPlexAuthContext(
-              account: connection,
-              home: await resolvePlexHome(connection),
-              activeProfile: profile,
-              userUuid: userUuid,
-            ),
-          );
-        case JellyfinConnection():
-          addContext(await _createMediaBrowserAuthContext(connection: connection));
-      }
-    }
-
-    if (profile.parentConnectionId case final parentId?) {
-      final parent = preferredAccount?.id == parentId
-          ? preferredAccount
-          : (identity?.account.id == parentId ? identity?.account : byId[parentId]);
-      if (parent is PlexAccountConnection) {
-        await addConnection(parent, userUuid: profile.plexHomeUserUuid);
-      }
-    }
-
     final pcs = await profileConnections.listForProfile(profile.id);
     for (final pc in pcs) {
-      final connection = byId[pc.connectionId];
-      if (connection == null) continue;
-      await addConnection(connection, userUuid: pc.userIdentifier.isEmpty ? null : pc.userIdentifier);
+      if (byId[pc.connectionId] case final JellyfinConnection connection) {
+        addContext(await _createMediaBrowserAuthContext(connection: connection));
+      }
     }
 
     return contexts;
-  }
-
-  Future<RemoteAuthContext?> _createPlexAuthContext({
-    required PlexAccountConnection account,
-    required PlexHome? home,
-    required Profile activeProfile,
-    required String? userUuid,
-  }) async {
-    if (home == null || home.adminUser == null) {
-      appLogger.w('CompanionRemote: Skipping Plex remote identity — no home data for ${account.id}');
-      return null;
-    }
-
-    final auth = RemoteAuthService.instance;
-    final homeSecret = await auth.deriveHomeSecretFromHome(home);
-    final resolvedUserUuid = userUuid != null && userUuid.isNotEmpty
-        ? userUuid
-        : (activeProfile.plexHomeUserUuid != null && activeProfile.plexHomeUserUuid!.isNotEmpty
-              ? activeProfile.plexHomeUserUuid!
-              : home.adminUser!.uuid);
-    final allowedUserUuids = {
-      for (final user in home.users)
-        if (user.uuid.isNotEmpty) user.uuid,
-      if (resolvedUserUuid.isNotEmpty) resolvedUserUuid,
-    }.toList();
-
-    return RemoteAuthContext(
-      id: auth.computeAuthContextId(homeSecret),
-      backend: account.kind.id,
-      connectionId: account.id,
-      homeSecret: homeSecret,
-      discoveryKey: await auth.deriveDiscoveryKey(homeSecret),
-      clientIdentifier: account.clientIdentifier.isNotEmpty ? account.clientIdentifier : account.id,
-      userUuid: resolvedUserUuid,
-      allowedUserUuids: allowedUserUuids,
-    );
   }
 
   Future<RemoteAuthContext?> _createMediaBrowserAuthContext({required JellyfinConnection connection}) async {

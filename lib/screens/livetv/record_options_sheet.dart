@@ -7,14 +7,11 @@ import '../../focus/focusable_button.dart';
 import '../../focus/focusable_text_field.dart';
 import '../../focus/focusable_wrapper.dart';
 import '../../i18n/strings.g.dart';
-import '../../media/media_backend.dart';
-import '../../media/media_kind.dart';
 import '../../media/media_library.dart';
 import '../../media/media_server_client.dart';
 import '../../mixins/controller_disposer_mixin.dart';
 import '../../models/livetv_program.dart';
 import '../../models/media_subscription.dart';
-import '../../services/plex_constants.dart';
 import '../../services/settings_service.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/dialogs.dart';
@@ -96,7 +93,6 @@ class _RecordOptionsContent extends StatefulWidget {
 class _RecordOptionsContentState extends State<_RecordOptionsContent> {
   late MediaSubscription _entry;
   final Map<String, Object?> _dirtyPrefs = {};
-  List<MediaLibrary> _libraries = const [];
   int? _selectedSectionId;
   bool _saving = false;
   final _saveFocusNode = FocusNode(debugLabel: 'record_options_save');
@@ -105,7 +101,6 @@ class _RecordOptionsContentState extends State<_RecordOptionsContent> {
   void initState() {
     super.initState();
     _entry = widget.entries.firstWhere((e) => e.selected == true, orElse: () => widget.entries.first);
-    if (!widget.isEdit) _loadLibraries();
   }
 
   @override
@@ -114,37 +109,9 @@ class _RecordOptionsContentState extends State<_RecordOptionsContent> {
     super.dispose();
   }
 
-  Future<void> _loadLibraries() async {
-    try {
-      final libraries = await widget.client.fetchLibraries();
-      if (mounted) setState(() => _libraries = libraries);
-    } catch (e) {
-      // Non-fatal: the row degrades to a read-only template default.
-      appLogger.w('Failed to fetch libraries for recording target picker', error: e);
-    }
-  }
-
-  /// Library kind a recording of [_entry]'s type lands in, or null when no
-  /// sensible mapping exists (no picker shown).
-  MediaKind? get _entryLibraryKind => switch (_entry.type) {
-    PlexMetadataType.movie => MediaKind.movie,
-    PlexMetadataType.show || PlexMetadataType.season || PlexMetadataType.episode => MediaKind.show,
-    _ => null,
-  };
-
   /// Sections eligible as recording targets for the selected entry.
-  ///
-  /// Only Plex records into a library section. MediaBrowser servers record
-  /// into their own configured folder, and Emby's numeric library ids must not
-  /// be mistaken for Plex section ids.
-  List<MediaLibrary> get _eligibleLibraries {
-    final kind = _entryLibraryKind;
-    if (kind == null || widget.client.backend != MediaBackend.plex) return const [];
-    return [
-      for (final library in _libraries)
-        if (library.kind == kind && !library.isShared && int.tryParse(library.id) != null) library,
-    ];
-  }
+  /// Servers record into their own configured folder, so none is offered.
+  List<MediaLibrary> get _eligibleLibraries => const [];
 
   /// Last explicitly picked target for this server + entry type, if it still
   /// refers to an eligible section.

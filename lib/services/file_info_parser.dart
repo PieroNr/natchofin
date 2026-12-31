@@ -2,11 +2,9 @@ import '../media/media_file_info.dart';
 import '../media/media_source_info.dart';
 import '../media/media_version.dart' show bitrateKbpsFromBps;
 import '../utils/json_utils.dart';
-import 'plex_constants.dart';
 
-/// Backend-agnostic stream-array walker. Plex and Jellyfin both express the
-/// per-source stream list (video/audio/subtitle entries) as `List<dynamic>`
-/// under different field names; the per-backend [FileInfoStreamReader]
+/// Stream-array walker. The per-source stream list (video/audio/subtitle
+/// entries) is a `List<dynamic>`; the per-backend [FileInfoStreamReader]
 /// implementations encapsulate the naming differences so the call sites in
 /// each client can hand a streams array straight to [walkStreams].
 enum FileInfoStreamType { video, audio, subtitle }
@@ -124,57 +122,6 @@ FileInfoStreams walkStreams(
   return FileInfoStreams(videoStream: videoStream, audioTracks: audioTracks, subtitleTracks: subtitleTracks);
 }
 
-/// Reader for Plex's `Part.Stream[]` entries. Field naming follows Plex's
-/// camelCase: `streamType` (1=video, 2=audio, 3=subtitle), numeric `id`,
-/// `language`/`languageCode`, `selected`/`forced` arrive as bool-ish strings
-/// or 0/1 ints (handled by [flexibleBool]).
-class PlexFileInfoStreamReader implements FileInfoStreamReader {
-  const PlexFileInfoStreamReader();
-
-  @override
-  FileInfoStreamType? typeOf(Map<String, dynamic> stream) {
-    final t = flexibleInt(stream['streamType']);
-    return switch (t) {
-      PlexStreamType.video => FileInfoStreamType.video,
-      PlexStreamType.audio => FileInfoStreamType.audio,
-      PlexStreamType.subtitle => FileInfoStreamType.subtitle,
-      _ => null,
-    };
-  }
-
-  @override
-  MediaAudioTrack toAudioTrack(Map<String, dynamic> stream, int _) {
-    return MediaAudioTrack(
-      id: flexibleInt(stream['id']) ?? (throw const FormatException('Plex audio stream is missing a numeric id')),
-      index: flexibleInt(stream['index']),
-      codec: stream['codec'] as String?,
-      language: stream['language'] as String?,
-      languageCode: stream['languageCode'] as String?,
-      title: stream['title'] as String?,
-      displayTitle: stream['displayTitle'] as String?,
-      channels: flexibleInt(stream['channels']),
-      selected: flexibleBool(stream['selected']),
-      isDefault: flexibleBool(stream['default']),
-    );
-  }
-
-  @override
-  MediaSubtitleTrack toSubtitleTrack(Map<String, dynamic> stream, int _) {
-    return MediaSubtitleTrack(
-      id: flexibleInt(stream['id']) ?? (throw const FormatException('Plex subtitle stream is missing a numeric id')),
-      index: flexibleInt(stream['index']),
-      codec: stream['codec'] as String?,
-      language: stream['language'] as String?,
-      languageCode: stream['languageCode'] as String?,
-      title: stream['title'] as String?,
-      displayTitle: stream['displayTitle'] as String?,
-      selected: flexibleBool(stream['selected']),
-      forced: flexibleBool(stream['forced']),
-      key: stream['key'] as String?,
-    );
-  }
-}
-
 /// Reader for Jellyfin's `MediaSources[].MediaStreams[]` entries. Field
 /// naming is PascalCase: `Type` ('Video'/'Audio'/'Subtitle'), `Index` per
 /// stream-type ordinal, `IsDefault`/`IsForced` as proper booleans. The
@@ -242,20 +189,6 @@ class JellyfinFileInfoStreamReader implements FileInfoStreamReader {
 // readers above do: one place to compare when a server adds a key.
 // ---------------------------------------------------------------------------
 
-/// Classify a Plex `Part.Stream[]` entry. Plex numbers stream types 1–4
-/// ([PlexStreamType]); anything else maps to [MediaStreamKind.unknown].
-///
-/// Type 4 is lyrics, not an embedded image — music tracks are the only items
-/// that carry it, so the mismatch only became visible once File Info was
-/// offered for tracks.
-MediaStreamKind plexStreamKind(Map<String, dynamic> s) => switch (flexibleInt(s['streamType'])) {
-  PlexStreamType.video => MediaStreamKind.video,
-  PlexStreamType.audio => MediaStreamKind.audio,
-  PlexStreamType.subtitle => MediaStreamKind.subtitle,
-  PlexStreamType.lyrics => MediaStreamKind.lyric,
-  _ => MediaStreamKind.unknown,
-};
-
 /// Classify a Jellyfin `MediaStreams[]` entry.
 MediaStreamKind jellyfinStreamKind(Map<String, dynamic> s) => switch ((s['Type'] as String?)?.toLowerCase()) {
   'video' => MediaStreamKind.video,
@@ -266,69 +199,6 @@ MediaStreamKind jellyfinStreamKind(Map<String, dynamic> s) => switch ((s['Type']
   'data' => MediaStreamKind.data,
   _ => MediaStreamKind.unknown,
 };
-
-/// Project a Plex `Part.Stream[]` entry. [ordinal] is the 1-based position
-/// among streams of the same kind.
-MediaStreamDetails plexStreamDetails(Map<String, dynamic> s, int ordinal) {
-  final kind = plexStreamKind(s);
-  final dolbyVision = _plexDolbyVision(s);
-  return MediaStreamDetails(
-    kind: kind,
-    ordinal: ordinal,
-    id: s['id']?.toString(),
-    index: flexibleInt(s['index']),
-    title: _text(s['title']),
-    displayTitle: _text(s['extendedDisplayTitle']) ?? _text(s['displayTitle']),
-    codec: _text(s['codec']),
-    codecTag: _text(s['codecID']),
-    profile: _text(s['profile']),
-    level: flexibleInt(s['level']),
-    language: _text(s['language']),
-    languageCode: _text(s['languageCode']) ?? _text(s['languageTag']),
-    // Plex already reports stream bitrates in kbps.
-    bitrateKbps: flexibleInt(s['bitrate']),
-    isDefault: flexibleBoolNullable(s['default']),
-    isForced: flexibleBoolNullable(s['forced']),
-    isSelected: flexibleBoolNullable(s['selected']),
-    isExternal: _plexIsExternal(s),
-    isHearingImpaired: flexibleBoolNullable(s['hearingImpaired']),
-    isDub: flexibleBoolNullable(s['dub']),
-    isOriginal: flexibleBoolNullable(s['original']),
-    width: flexibleInt(s['width']),
-    height: flexibleInt(s['height']),
-    codedWidth: flexibleInt(s['codedWidth']),
-    codedHeight: flexibleInt(s['codedHeight']),
-    frameRate: flexibleDouble(s['frameRate']),
-    scanType: _text(s['scanType']),
-    isInterlaced: _plexInterlaced(s),
-    bitDepth: flexibleInt(s['bitDepth']),
-    refFrames: flexibleInt(s['refFrames']),
-    colorSpace: _text(s['colorSpace']),
-    colorRange: _text(s['colorRange']),
-    colorPrimaries: _text(s['colorPrimaries']),
-    colorTransfer: _text(s['colorTrc']),
-    chromaSubsampling: _text(s['chromaSubsampling']),
-    chromaLocation: _text(s['chromaLocation']),
-    pixelAspectRatio: _text(s['pixelAspectRatio']),
-    isAnamorphic: flexibleBoolNullable(s['anamorphic']),
-    videoRange: kind == MediaStreamKind.video ? _plexVideoRange(s, dolbyVision) : MediaVideoRange.unknown,
-    dolbyVision: dolbyVision,
-    hasScalingMatrix: flexibleBoolNullable(s['hasScalingMatrix']),
-    streamIdentifier: _text(s['streamIdentifier']),
-    channels: flexibleInt(s['channels']),
-    channelLayout: _text(s['audioChannelLayout']),
-    sampleRate: flexibleInt(s['samplingRate']),
-    subtitleFormat: _text(s['format']),
-    providerTitle: _text(s['providerTitle']),
-    score: flexibleInt(s['score']),
-    externalKey: _text(s['key']),
-    isTransient: flexibleBoolNullable(s['transient']),
-    sourceKey: _text(s['sourceKey']),
-    comment: _text(s['comment']),
-    hasDescriptions: flexibleBoolNullable(s['descriptions']),
-    headerCompression: flexibleBoolNullable(s['headerCompression']),
-  );
-}
 
 /// Project a Jellyfin `MediaSources[].MediaStreams[]` entry.
 MediaStreamDetails jellyfinStreamDetails(Map<String, dynamic> s, int ordinal) {
@@ -385,8 +255,7 @@ MediaStreamDetails jellyfinStreamDetails(Map<String, dynamic> s, int ordinal) {
   );
 }
 
-/// Project a Jellyfin `MediaSources[].MediaAttachments[]` entry. Plex does not
-/// expose attachments on `/library/metadata`, so this has no Plex sibling.
+/// Project a Jellyfin `MediaSources[].MediaAttachments[]` entry.
 MediaFileAttachment jellyfinAttachment(Map<String, dynamic> a) {
   return MediaFileAttachment(
     index: flexibleInt(a['Index']),
@@ -405,32 +274,6 @@ String? _text(Object? value) {
   return text.isEmpty ? null : text;
 }
 
-/// Plex marks sidecar subtitles with a `/library/streams/...` key rather than
-/// an explicit flag.
-bool? _plexIsExternal(Map<String, dynamic> s) {
-  if (flexibleInt(s['streamType']) != PlexStreamType.subtitle) return null;
-  final key = s['key'];
-  return key is String && key.isNotEmpty;
-}
-
-bool? _plexInterlaced(Map<String, dynamic> s) {
-  final scanType = _text(s['scanType'])?.toLowerCase();
-  return scanType == null ? null : scanType != 'progressive';
-}
-
-MediaDolbyVisionInfo? _plexDolbyVision(Map<String, dynamic> s) {
-  if (!flexibleBool(s['DOVIPresent'])) return null;
-  return MediaDolbyVisionInfo(
-    profile: flexibleInt(s['DOVIProfile']),
-    level: flexibleInt(s['DOVILevel']),
-    version: _text(s['DOVIVersion']),
-    blCompatibilityId: flexibleInt(s['DOVIBLCompatID']),
-    blPresent: flexibleBoolNullable(s['DOVIBLPresent']),
-    elPresent: flexibleBoolNullable(s['DOVIELPresent']),
-    rpuPresent: flexibleBoolNullable(s['DOVIRPUPresent']),
-  );
-}
-
 MediaDolbyVisionInfo? _jellyfinDolbyVision(Map<String, dynamic> s) {
   final major = flexibleInt(s['DvVersionMajor']);
   final minor = flexibleInt(s['DvVersionMinor']);
@@ -445,28 +288,6 @@ MediaDolbyVisionInfo? _jellyfinDolbyVision(Map<String, dynamic> s) {
     title: _text(s['VideoDoViTitle']),
   );
   return info.isEmpty ? null : info;
-}
-
-/// Plex reports no dynamic-range field, so classify from the Dolby Vision
-/// block first and fall back to the transfer characteristics.
-MediaVideoRange _plexVideoRange(Map<String, dynamic> s, MediaDolbyVisionInfo? dolbyVision) {
-  if (dolbyVision != null) {
-    // `dv_bl_signal_compatibility_id`: 1 = HDR10, 2 = SDR/BT.709, 4 = HLG,
-    // 6 = Blu-ray HDR10. Profile 7 always carries an HDR10 base layer, and
-    // profile 5 carries none (0), so it stays plain Dolby Vision.
-    final compatibility = dolbyVision.blCompatibilityId;
-    if (compatibility == 4) return MediaVideoRange.dolbyVisionHlg;
-    if (dolbyVision.profile == 7 || compatibility == 1 || compatibility == 6) {
-      return MediaVideoRange.dolbyVisionHdr10;
-    }
-    return MediaVideoRange.dolbyVision;
-  }
-  return switch (_text(s['colorTrc'])?.toLowerCase()) {
-    'smpte2084' => MediaVideoRange.hdr10,
-    'arib-std-b67' => MediaVideoRange.hlg,
-    null => MediaVideoRange.unknown,
-    _ => MediaVideoRange.sdr,
-  };
 }
 
 MediaVideoRange _jellyfinVideoRange(Map<String, dynamic> s) {

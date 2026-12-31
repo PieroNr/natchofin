@@ -4,8 +4,6 @@ import 'package:plezy/media/ids.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:plezy/connection/connection.dart';
 import 'package:plezy/connection/connection_registry.dart';
 import 'package:plezy/database/app_database.dart';
@@ -20,67 +18,17 @@ import 'package:plezy/services/data_aggregation_service.dart';
 import 'package:plezy/services/download_manager_service.dart';
 import 'package:plezy/services/download_storage_service.dart';
 import 'package:plezy/services/jellyfin_api_cache.dart';
-import 'package:plezy/services/jellyfin_client.dart';
 import 'package:plezy/services/multi_server_manager.dart';
-import 'package:plezy/services/plex_api_cache.dart';
-import 'package:plezy/services/plex_auth_service.dart';
 import 'package:provider/provider.dart';
 
 import '../../test_helpers/prefs.dart';
 import '../../test_helpers/media_items.dart';
 import '../../test_helpers/multi_server_fixtures.dart';
 
-PlexConnection _plexConnection() {
-  return PlexConnection(
-    protocol: 'http',
-    address: '127.0.0.1',
-    port: 32400,
-    uri: 'http://127.0.0.1:32400',
-    local: true,
-    relay: false,
-    ipv6: false,
-  );
-}
-
-PlexServer _plexServer(String id, String name) {
-  return PlexServer(
-    name: name,
-    clientIdentifier: id,
-    accessToken: 'token-$id',
-    connections: [_plexConnection()],
-    owned: true,
-  );
-}
-
-JellyfinConnection _jellyfinConnection({
-  required String machineId,
-  required String userId,
-  required String serverName,
-}) {
-  return JellyfinConnection(
-    id: '$machineId/$userId',
-    baseUrl: 'https://jf.example.com',
-    serverName: serverName,
-    serverMachineId: machineId,
-    userId: userId,
-    userName: userId,
-    accessToken: 'token-$userId',
-    deviceId: 'device',
-    createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-  );
-}
-
-JellyfinClient _jellyfinClient(JellyfinConnection connection) {
-  return JellyfinClient.forTesting(
-    connection: connection,
-    httpClient: MockClient((_) async => http.Response('{}', 200)),
-  );
-}
-
 MediaItem _show(ServerId serverId, String ratingKey, String title) {
   return testMediaItem(
     id: ratingKey,
-    backend: MediaBackend.plex,
+    backend: MediaBackend.jellyfin,
     kind: MediaKind.show,
     title: title,
     serverId: serverId,
@@ -90,7 +38,7 @@ MediaItem _show(ServerId serverId, String ratingKey, String title) {
 MediaItem _playlist(ServerId serverId, String ratingKey, String title) {
   return testMediaItem(
     id: ratingKey,
-    backend: MediaBackend.plex,
+    backend: MediaBackend.jellyfin,
     kind: MediaKind.playlist,
     title: title,
     serverId: serverId,
@@ -124,7 +72,6 @@ void main() {
   setUp(() async {
     resetSharedPreferencesForTest();
     db = AppDatabase.forTesting(NativeDatabase.memory());
-    PlexApiCache.initialize(db);
     JellyfinApiCache.initialize(db);
     downloadManager = DownloadManagerService(
       database: db,
@@ -206,53 +153,6 @@ void main() {
   }
 
   String? primaryFocusLabel() => FocusManager.instance.primaryFocus?.debugLabel;
-
-  testWidgets('shows server context and active-profile availability for device sync rules', (tester) async {
-    connections.add(
-      PlexAccountConnection(
-        id: 'plex-account',
-        accountToken: 'account-token',
-        clientIdentifier: 'client-id',
-        accountLabel: 'Plex Account',
-        servers: [_plexServer('plex-srv', 'Living Room Plex')],
-        createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-      ),
-    );
-
-    final availableJellyfin = _jellyfinConnection(
-      machineId: 'jf-machine',
-      userId: 'user-a',
-      serverName: 'Shared Jellyfin',
-    );
-    connections.add(availableJellyfin);
-    final availableClient = _jellyfinClient(availableJellyfin);
-    addTearDown(availableClient.close);
-    serverManager.debugRegisterJellyfinClientForTesting(availableClient);
-
-    final authJellyfin = _jellyfinConnection(machineId: 'auth-jf', userId: 'user-b', serverName: 'Auth Jellyfin');
-    connections.add(authJellyfin);
-    final authClient = _jellyfinClient(authJellyfin);
-    addTearDown(authClient.close);
-    serverManager.debugRegisterJellyfinClientForTesting(authClient, online: false);
-    serverManager.debugMarkAuthErrorForTesting(ServerId('auth-jf'));
-    multiServerProvider = testMultiServerProvider(serverManager);
-
-    await insertRule(ServerId('plex-srv'), 'show-1');
-    await insertRule(ServerId('jf-machine'), 'show-2');
-    await insertRule(ServerId('auth-jf'), 'show-3');
-    await insertRule(ServerId('unknown-srv'), 'show-4');
-
-    await pumpScreen(tester);
-
-    expect(find.text('Plex Show'), findsOneWidget);
-    expect(find.text('Server: Living Room Plex • Not available for current profile'), findsOneWidget);
-    expect(find.text('Jellyfin Show'), findsOneWidget);
-    expect(find.text('Server: Shared Jellyfin • Available'), findsOneWidget);
-    expect(find.text('Auth Show'), findsOneWidget);
-    expect(find.text('Server: Auth Jellyfin • Sign in required'), findsOneWidget);
-    expect(find.text('Unknown Show'), findsOneWidget);
-    expect(find.text('Server: unknown-srv • Unknown server'), findsOneWidget);
-  });
 
   testWidgets('removes orphaned sync rules from the sync rules screen', (tester) async {
     multiServerProvider = testMultiServerProvider(serverManager);

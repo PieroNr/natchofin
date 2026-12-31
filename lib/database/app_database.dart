@@ -10,7 +10,6 @@ import 'package:path/path.dart' as p;
 
 import 'executor_native.dart' if (dart.library.js_interop) 'executor_web.dart';
 import 'tables.dart';
-import 'plex_metadata_recovery.dart';
 import 'tvos_database_recovery_store.dart';
 import '../models/download_models.dart';
 import '../services/base_shared_preferences_service.dart';
@@ -238,10 +237,7 @@ class AppDatabase extends _$AppDatabase {
     bool isPlaintext(Object? value) => value is String && value.isNotEmpty && !CredentialVault.isProtected(value);
 
     if (kind == 'jellyfin' || kind == 'emby') return isPlaintext(config['accessToken']);
-    if (kind != 'plex') return false;
-    if (isPlaintext(config['accountToken'])) return true;
-    final servers = config['servers'];
-    return servers is List && servers.any((server) => server is Map && isPlaintext(server['accessToken']));
+    return false;
   }
 
   Future<Map<String, Object?>> _readIdentityRecoveryRows() async {
@@ -542,104 +538,6 @@ class AppDatabase extends _$AppDatabase {
             () => m.addColumn(syncRules, syncRules.includeSpecials),
           );
         }
-        if (from < 17) {
-          appLogger.i('Scoping pinned legacy Plex metadata before removing bare cache rows (v17 migration)');
-          await customStatement(
-            _rescopePinnedPlexMetadataStatement(
-              namespaceExpression: "'/~plex-profile/' || owner.profile_id || ':'",
-              ownerJoin: '''JOIN download_owners AS owner
-                ON owner.global_key = metadata.global_key''',
-            ),
-          );
-          // A direct pre-v14 upgrade has no owners yet: profiles and owner
-          // adoption are bootstrapped only after the database opens. Preserve
-          // those downloads in the neutral Plex transfer namespace so the
-          // first profile can adopt them without inheriting legacy watch data.
-          await customStatement(
-            _rescopePinnedPlexMetadataStatement(
-              namespaceExpression: "'/~plex-transfer:'",
-              ownerFilter: '''AND NOT EXISTS (
-                  SELECT 1
-                  FROM download_owners AS owner
-                  WHERE owner.global_key = metadata.global_key
-                )''',
-            ),
-          );
-
-          final transferRows = await customSelect('''
-            SELECT cache_key, data
-            FROM api_cache
-            WHERE instr(
-              substr(cache_key, 1, instr(cache_key, ':') - 1),
-              '/~plex-transfer'
-            ) > 0
-              AND instr(cache_key, ':/library/metadata/') > 0
-          ''').get();
-          for (final row in transferRows) {
-            final cacheKey = row.read<String>('cache_key');
-            try {
-              final sanitized = sanitizePlexMetadataForOwnerlessTransfer(row.read<String>('data'));
-              await customStatement('UPDATE api_cache SET data = ? WHERE cache_key = ?', [sanitized, cacheKey]);
-            } on FormatException catch (error, stackTrace) {
-              appLogger.w(
-                'Discarding invalid legacy Plex transfer metadata for $cacheKey',
-                error: error,
-                stackTrace: stackTrace,
-              );
-              await customStatement('DELETE FROM api_cache WHERE cache_key = ?', [cacheKey]);
-            }
-          }
-
-          // Only mark a physical row as transferable when its sanitized leaf
-          // exists. Parent-only cache remnants cannot hydrate an offline item.
-          await customStatement('''
-            UPDATE downloaded_media
-            SET client_scope_id = server_id || '/~plex-transfer'
-            WHERE NOT EXISTS (
-                SELECT 1
-                FROM download_owners AS owner
-                WHERE owner.global_key = downloaded_media.global_key
-              )
-              AND EXISTS (
-                SELECT 1
-                FROM api_cache AS transfer
-                WHERE transfer.cache_key =
-                    downloaded_media.server_id
-                      || '/~plex-transfer:/library/metadata/'
-                      || downloaded_media.rating_key
-                  AND transfer.pinned = 1
-              )
-          ''');
-          await customStatement('''
-            WITH legacy_plex_metadata AS (
-              SELECT
-                cache_key,
-                substr(cache_key, instr(cache_key, ':') + 1) AS endpoint
-              FROM api_cache
-              WHERE instr(cache_key, ':/library/metadata/') > 0
-                AND instr(
-                  substr(cache_key, 1, instr(cache_key, ':') - 1),
-                  '/~plex-profile/'
-                ) = 0
-                AND instr(
-                  substr(cache_key, 1, instr(cache_key, ':') - 1),
-                  '/~plex-transfer'
-                ) = 0
-            )
-            DELETE FROM api_cache
-            WHERE cache_key IN (
-              SELECT cache_key
-              FROM legacy_plex_metadata
-              WHERE (
-                endpoint GLOB '/library/metadata/?*'
-                AND endpoint NOT GLOB '/library/metadata/*/*'
-              ) OR (
-                endpoint GLOB '/library/metadata/?*/children'
-                AND endpoint NOT GLOB '/library/metadata/*/*/*'
-              )
-            )
-          ''');
-        }
         if (from < 18) {
           appLogger.i('Adding safRootUri column to DownloadedMedia (v18 migration)');
           await _ignoreAlreadyExists(
@@ -660,16 +558,6 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('''
             UPDATE download_owners
             SET client_scope_id = CASE
-              WHEN EXISTS (
-                SELECT 1
-                FROM downloaded_media
-                WHERE downloaded_media.global_key = download_owners.global_key
-                  AND downloaded_media.client_scope_id LIKE '%/~plex-profile/%'
-              ) THEN (
-                SELECT downloaded_media.server_id || '/~plex-profile/' || download_owners.profile_id
-                FROM downloaded_media
-                WHERE downloaded_media.global_key = download_owners.global_key
-              )
               WHEN EXISTS (
                 SELECT 1
                 FROM downloaded_media
@@ -716,7 +604,6 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('''
             UPDATE download_owners
             SET backend = CASE
-              WHEN client_scope_id LIKE '%/~plex-profile/%' THEN 'plex'
               WHEN client_scope_id IS NOT NULL AND EXISTS (
                 SELECT 1
                 FROM downloaded_media
@@ -1389,57 +1276,6 @@ class AppDatabase extends _$AppDatabase {
     return (select(downloadedMedia)..where((t) => t.status.equals(DownloadStatus.completed.index))).get();
   }
 }
-
-/// Builds the v17 statement that re-keys pinned legacy Plex metadata rows into
-/// a scoped cache namespace.
-///
-/// The owned and the ownerless branch run the same operation over the same
-/// `download_metadata_ids` set and differ only in three spots: the expression
-/// spliced into the new `cache_key` ([namespaceExpression]), an optional join
-/// that exposes the owning profile ([ownerJoin]), and an optional extra
-/// predicate that keeps each branch to its own rows ([ownerFilter]).
-String _rescopePinnedPlexMetadataStatement({
-  required String namespaceExpression,
-  String ownerJoin = '',
-  String ownerFilter = '',
-}) =>
-    '''
-  WITH download_metadata_ids AS (
-    SELECT global_key, server_id, rating_key AS metadata_id
-    FROM downloaded_media
-    UNION
-    SELECT global_key, server_id, parent_rating_key AS metadata_id
-    FROM downloaded_media
-    WHERE parent_rating_key IS NOT NULL
-      AND parent_rating_key != ''
-    UNION
-    SELECT global_key, server_id, grandparent_rating_key AS metadata_id
-    FROM downloaded_media
-    WHERE grandparent_rating_key IS NOT NULL
-      AND grandparent_rating_key != ''
-  )
-  INSERT INTO api_cache (cache_key, data, pinned, cached_at)
-  SELECT DISTINCT
-    metadata.server_id
-      || $namespaceExpression
-      || substr(source.cache_key, length(metadata.server_id) + 2),
-    source.data,
-    source.pinned,
-    source.cached_at
-  FROM download_metadata_ids AS metadata
-  $ownerJoin
-  JOIN api_cache AS source
-    ON source.cache_key =
-        metadata.server_id || ':/library/metadata/' || metadata.metadata_id
-      OR source.cache_key =
-        metadata.server_id || ':/library/metadata/' || metadata.metadata_id || '/children'
-  WHERE source.pinned = 1
-    $ownerFilter
-  ON CONFLICT(cache_key) DO UPDATE SET
-    data = excluded.data,
-    pinned = excluded.pinned,
-    cached_at = excluded.cached_at
-''';
 
 Future<File> _resolveProductionDatabaseFile() async {
   final dbFolder = (Platform.isAndroid || Platform.isIOS)

@@ -172,7 +172,7 @@ abstract class MediaServerClient {
   ///
   /// The library UI builds a neutral [LibraryQuery] at the call boundary via
   /// `libraryQueryFromSelection`, and the Plex client translates it back to
-  /// wire params via [PlexLibraryQueryTranslator].
+  /// wire params via [JellyfinLibraryQueryTranslator].
   Future<LibraryPage<MediaItem>> fetchLibraryPagedContent(
     String libraryId, {
     required LibraryQuery query,

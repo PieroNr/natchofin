@@ -17,7 +17,6 @@ import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/media/media_playlist.dart';
 import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/media/server_capabilities.dart';
-import 'package:plezy/models/plex/play_queue_response.dart';
 import 'package:plezy/profiles/active_profile_provider.dart';
 import 'package:plezy/providers/download_provider.dart';
 import 'package:plezy/providers/multi_server_provider.dart';
@@ -29,11 +28,8 @@ import 'package:plezy/services/download_storage_service.dart';
 import 'package:plezy/services/jellyfin_api_cache.dart';
 import 'package:plezy/services/multi_server_manager.dart';
 import 'package:plezy/services/playlist_items_loader.dart';
-import 'package:plezy/services/plex_api_cache.dart';
-import 'package:plezy/services/plex_client.dart';
 import 'package:plezy/services/settings_service.dart';
 import 'package:plezy/theme/mono_theme.dart';
-import 'package:plezy/utils/active_client_scope.dart';
 import 'package:plezy/utils/media_navigation_helper.dart';
 import 'package:plezy/utils/media_server_http_client.dart';
 import 'package:plezy/utils/platform_detector.dart';
@@ -51,6 +47,154 @@ import '../test_helpers/multi_server_fixtures.dart';
 import '../test_helpers/paged_fakes.dart';
 import '../test_helpers/prefs.dart';
 import '../test_helpers/profile_stack.dart';
+
+class _PagedPlaylistClient implements MediaServerClient {
+  final List<MediaItem> items;
+  final int? failOnceAt;
+  final bool deleteResult;
+  final MediaBackend _backend;
+  bool blockRequests = false;
+  AbortController? activeAbort;
+  final List<int?> requestedStarts = [];
+  final List<int?> requestedSizes = [];
+  final List<_MoveRequest> moveRequests = [];
+  final List<_RemoveRequest> removeRequests = [];
+  int activeMutationCount = 0;
+  int peakMutationCount = 0;
+  int deleteCalls = 0;
+  bool _hasFailed = false;
+
+  factory _PagedPlaylistClient(
+    List<MediaItem> items, {
+    int? failOnceAt,
+    bool deleteResult = false,
+    MediaBackend backend = MediaBackend.jellyfin,
+  }) => _PagedPlaylistClient._(items, failOnceAt, deleteResult, backend);
+
+  _PagedPlaylistClient._(this.items, this.failOnceAt, this.deleteResult, this._backend);
+
+  List<String> get authoritativeItemIds => items.map((item) => item.id).toList();
+
+  @override
+  ServerId get serverId => ServerId('server_1');
+
+  @override
+  String? get serverName => 'Server';
+
+  @override
+  MediaBackend get backend => _backend;
+
+  @override
+  ServerCapabilities get capabilities =>
+      _backend == MediaBackend.jellyfin ? ServerCapabilities.jellyfin : ServerCapabilities.plex;
+
+  @override
+  Future<LibraryPage<MediaItem>> fetchPlaylistPage(String id, {int? start, int? size, AbortController? abort}) async {
+    requestedStarts.add(start);
+    requestedSizes.add(size);
+    if (blockRequests) {
+      activeAbort = abort;
+      if (abort == null) {
+        await Completer<void>().future;
+      } else {
+        await abort.trigger;
+        abort.throwIfAborted();
+      }
+    }
+
+    final offset = start ?? 0;
+    if (!_hasFailed && offset == failOnceAt) {
+      _hasFailed = true;
+      throw StateError('temporary continuation failure');
+    }
+    return fakeLibraryPage(items, start: start, size: size);
+  }
+
+  @override
+  Future<bool> movePlaylistItem({
+    required String playlistId,
+    required MediaItem item,
+    required int newIndex,
+    required MediaItem? afterItem,
+  }) async {
+    final request = _MoveRequest(item: item, newIndex: newIndex);
+    moveRequests.add(request);
+    activeMutationCount++;
+    peakMutationCount = activeMutationCount > peakMutationCount ? activeMutationCount : peakMutationCount;
+    try {
+      return await request.result.future;
+    } finally {
+      activeMutationCount--;
+    }
+  }
+
+  void completeMove(int index, bool result, {bool applyToServer = false}) {
+    final request = moveRequests[index];
+    if (applyToServer) _applyMove(request);
+    request.result.complete(result);
+  }
+
+  void failMove(int index, {bool applyToServer = false}) {
+    final request = moveRequests[index];
+    if (applyToServer) _applyMove(request);
+    request.result.completeError(StateError('connection closed after playlist move'), StackTrace.current);
+  }
+
+  void _applyMove(_MoveRequest request) {
+    final oldIndex = items.indexWhere((item) => item.id == request.item.id);
+    if (oldIndex < 0) return;
+    final item = items.removeAt(oldIndex);
+    items.insert(request.newIndex.clamp(0, items.length), item);
+  }
+
+  @override
+  Future<bool> removeFromPlaylist({required String playlistId, required MediaItem item}) async {
+    final request = _RemoveRequest(item);
+    removeRequests.add(request);
+    activeMutationCount++;
+    peakMutationCount = activeMutationCount > peakMutationCount ? activeMutationCount : peakMutationCount;
+    try {
+      return await request.result.future;
+    } finally {
+      activeMutationCount--;
+    }
+  }
+
+  void completeRemove(int index, bool result, {bool applyToServer = false}) {
+    final request = removeRequests[index];
+    if (applyToServer) _applyRemove(request);
+    request.result.complete(result);
+  }
+
+  void failRemove(int index, {bool applyToServer = false}) {
+    final request = removeRequests[index];
+    if (applyToServer) _applyRemove(request);
+    request.result.completeError(StateError('connection closed after playlist removal'), StackTrace.current);
+  }
+
+  void _applyRemove(_RemoveRequest request) {
+    items.removeWhere((item) => item.id == request.item.id);
+  }
+
+  @override
+  Future<bool> deletePlaylist(MediaPlaylist playlist) async {
+    deleteCalls++;
+    return deleteResult;
+  }
+
+  /// Item metadata, like the real endpoints: it carries no playlist entry id.
+  @override
+  Future<MediaItem?> fetchItem(String id) async {
+    final item = items.firstWhere((item) => item.id == id);
+    return item;
+  }
+
+  @override
+  void close() {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -73,7 +217,7 @@ void main() {
       playlistItemsPageSize + 5,
       (index) => testMediaItem(
         id: 'item_$index',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.movie,
         title: 'Item $index',
         serverId: 'server_1',
@@ -107,7 +251,7 @@ void main() {
     final harness = await _createHarness([
       testMediaItem(
         id: 'track_1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.track,
         title: 'Track 1',
         serverId: 'server_1',
@@ -135,7 +279,7 @@ void main() {
     final harness = await _createHarness([
       testMediaItem(
         id: 'track_1',
-        backend: MediaBackend.plex,
+        backend: MediaBackend.jellyfin,
         kind: MediaKind.track,
         title: 'Track 1',
         serverId: 'server_1',
@@ -465,50 +609,6 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('activating a smart playlist card plays the playlist from that entry (#2634)', (tester) async {
-    final items = _mediaItems(3);
-    final client = _PlexQueuePlaylistClient(items);
-    final harness = await _createHarness(items, client: client);
-    await tester.pumpWidget(
-      harness.wrap(
-        const SizedBox(width: 1280, height: 720, child: PlaylistDetailScreen(playlist: _smartVideoPlaylist)),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final cards = find.byType(FocusableMediaCard);
-    expect(cards, findsNWidgets(3));
-
-    Future<void> expectSequentialLaunchFrom(String itemId) async {
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      final request = client.queueRequests.last;
-      expect(request.playlistID, 42);
-      expect(request.key, '/library/metadata/$itemId');
-      expect(request.shuffle, 0);
-      final dialogTitle = find.descendant(of: find.byType(AlertDialog), matching: find.text(t.common.play));
-      expect(dialogTitle, findsOneWidget);
-
-      await tester.tap(find.text(t.common.cancel));
-      request.completeEmpty();
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(harness.playbackState.isQueueActive, isFalse);
-    }
-
-    // Pointer tap.
-    await tester.tap(cards.at(1));
-    await expectSequentialLaunchFrom('item_1');
-
-    // D-pad SELECT on a focused card takes the same path.
-    tester.widget<FocusableMediaCard>(cards.at(2)).focusNode!.requestFocus();
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.select);
-    await expectSequentialLaunchFrom('item_2');
-
-    expect(client.queueRequests, hasLength(2));
-    expect(find.byType(PlaylistDetailScreen), findsOneWidget);
-  });
-
   testWidgets('pending D-pad move disables playlist mutations and restores the exact order on rejection', (
     tester,
   ) async {
@@ -630,26 +730,6 @@ void main() {
     harness.client.completeRemove(1, true, applyToServer: true);
     await tester.pumpAndSettle();
     expect(_visiblePlaylistItemIds(tester), ['item_2']);
-  });
-
-  testWidgets('refreshing a row keeps its playlist entry id for the next removal', (tester) async {
-    final items = [
-      for (final (index, item) in _mediaItems(2).indexed) (item as PlexMediaItem).copyWith(playlistItemId: 100 + index),
-    ];
-    final harness = await _createHarness(items);
-    await _pushPlaylistRoute(tester, harness);
-
-    final firstCard = tester.widget<PlaylistItemCard>(find.byType(PlaylistItemCard).first);
-    firstCard.onRefresh!(firstCard.item);
-    await tester.pumpAndSettle();
-    expect(find.text('Item 0 (refreshed)'), findsOneWidget);
-
-    await tester.tap(find.byTooltip(t.playlists.removeItem).first);
-    await tester.pump();
-    final removed = harness.client.removeRequests.single.item as PlexMediaItem;
-    expect(removed.playlistItemId, 100);
-    harness.client.completeRemove(0, true, applyToServer: true);
-    await tester.pumpAndSettle();
   });
 
   testWidgets('D-pad walking a long playlist keeps the whole focused card on screen', (tester) async {
@@ -793,7 +873,7 @@ List<String> _visiblePlaylistItemIds(WidgetTester tester) {
 
 const _playlist = MediaPlaylist(
   id: 'playlist_1',
-  backend: MediaBackend.plex,
+  backend: MediaBackend.jellyfin,
   title: 'Long Playlist',
   playlistType: 'video',
   serverId: 'server_1',
@@ -811,7 +891,7 @@ const _jellyfinPlaylist = MediaPlaylist(
 
 const _audioPlaylist = MediaPlaylist(
   id: 'audio_playlist_1',
-  backend: MediaBackend.plex,
+  backend: MediaBackend.jellyfin,
   title: 'Audio Playlist',
   playlistType: 'audio',
   serverId: 'server_1',
@@ -820,19 +900,9 @@ const _audioPlaylist = MediaPlaylist(
 
 const _smartAudioPlaylist = MediaPlaylist(
   id: 'smart_audio_playlist_1',
-  backend: MediaBackend.plex,
+  backend: MediaBackend.jellyfin,
   title: 'Smart Audio Playlist',
   playlistType: 'audio',
-  smart: true,
-  serverId: 'server_1',
-  serverName: 'Server',
-);
-
-const _smartVideoPlaylist = MediaPlaylist(
-  id: '42',
-  backend: MediaBackend.plex,
-  title: 'Smart Video Playlist',
-  playlistType: 'video',
   smart: true,
   serverId: 'server_1',
   serverName: 'Server',
@@ -843,7 +913,7 @@ List<MediaItem> _mediaItems(int count) {
     count,
     (index) => testMediaItem(
       id: 'item_$index',
-      backend: MediaBackend.plex,
+      backend: MediaBackend.jellyfin,
       kind: MediaKind.movie,
       title: 'Item $index',
       serverId: 'server_1',
@@ -856,13 +926,12 @@ Future<_PlaylistHarness> _createHarness(
   List<MediaItem> items, {
   int? failOnceAt,
   bool deleteResult = false,
-  MediaBackend backend = MediaBackend.plex,
+  MediaBackend backend = MediaBackend.jellyfin,
   _PagedPlaylistClient? client,
 }) async {
   await SettingsService.getInstance();
 
   final db = AppDatabase.forTesting(NativeDatabase.memory());
-  PlexApiCache.initialize(db);
   JellyfinApiCache.initialize(db);
 
   final downloadManager = DownloadManagerService(
@@ -930,205 +999,6 @@ class _PlaylistHarness {
       ),
     );
   }
-}
-
-class _PagedPlaylistClient implements MediaServerClient {
-  final List<MediaItem> items;
-  final int? failOnceAt;
-  final bool deleteResult;
-  final MediaBackend _backend;
-  bool blockRequests = false;
-  AbortController? activeAbort;
-  final List<int?> requestedStarts = [];
-  final List<int?> requestedSizes = [];
-  final List<_MoveRequest> moveRequests = [];
-  final List<_RemoveRequest> removeRequests = [];
-  int activeMutationCount = 0;
-  int peakMutationCount = 0;
-  int deleteCalls = 0;
-  bool _hasFailed = false;
-
-  factory _PagedPlaylistClient(
-    List<MediaItem> items, {
-    int? failOnceAt,
-    bool deleteResult = false,
-    MediaBackend backend = MediaBackend.plex,
-  }) => _PagedPlaylistClient._(items, failOnceAt, deleteResult, backend);
-
-  _PagedPlaylistClient._(this.items, this.failOnceAt, this.deleteResult, this._backend);
-
-  List<String> get authoritativeItemIds => items.map((item) => item.id).toList();
-
-  @override
-  ServerId get serverId => ServerId('server_1');
-
-  @override
-  String? get serverName => 'Server';
-
-  @override
-  MediaBackend get backend => _backend;
-
-  @override
-  ServerCapabilities get capabilities =>
-      _backend == MediaBackend.jellyfin ? ServerCapabilities.jellyfin : ServerCapabilities.plex;
-
-  @override
-  Future<LibraryPage<MediaItem>> fetchPlaylistPage(String id, {int? start, int? size, AbortController? abort}) async {
-    requestedStarts.add(start);
-    requestedSizes.add(size);
-    if (blockRequests) {
-      activeAbort = abort;
-      if (abort == null) {
-        await Completer<void>().future;
-      } else {
-        await abort.trigger;
-        abort.throwIfAborted();
-      }
-    }
-
-    final offset = start ?? 0;
-    if (!_hasFailed && offset == failOnceAt) {
-      _hasFailed = true;
-      throw StateError('temporary continuation failure');
-    }
-    return fakeLibraryPage(items, start: start, size: size);
-  }
-
-  @override
-  Future<bool> movePlaylistItem({
-    required String playlistId,
-    required MediaItem item,
-    required int newIndex,
-    required MediaItem? afterItem,
-  }) async {
-    final request = _MoveRequest(item: item, newIndex: newIndex);
-    moveRequests.add(request);
-    activeMutationCount++;
-    peakMutationCount = activeMutationCount > peakMutationCount ? activeMutationCount : peakMutationCount;
-    try {
-      return await request.result.future;
-    } finally {
-      activeMutationCount--;
-    }
-  }
-
-  void completeMove(int index, bool result, {bool applyToServer = false}) {
-    final request = moveRequests[index];
-    if (applyToServer) _applyMove(request);
-    request.result.complete(result);
-  }
-
-  void failMove(int index, {bool applyToServer = false}) {
-    final request = moveRequests[index];
-    if (applyToServer) _applyMove(request);
-    request.result.completeError(StateError('connection closed after playlist move'), StackTrace.current);
-  }
-
-  void _applyMove(_MoveRequest request) {
-    final oldIndex = items.indexWhere((item) => item.id == request.item.id);
-    if (oldIndex < 0) return;
-    final item = items.removeAt(oldIndex);
-    items.insert(request.newIndex.clamp(0, items.length), item);
-  }
-
-  @override
-  Future<bool> removeFromPlaylist({required String playlistId, required MediaItem item}) async {
-    final request = _RemoveRequest(item);
-    removeRequests.add(request);
-    activeMutationCount++;
-    peakMutationCount = activeMutationCount > peakMutationCount ? activeMutationCount : peakMutationCount;
-    try {
-      return await request.result.future;
-    } finally {
-      activeMutationCount--;
-    }
-  }
-
-  void completeRemove(int index, bool result, {bool applyToServer = false}) {
-    final request = removeRequests[index];
-    if (applyToServer) _applyRemove(request);
-    request.result.complete(result);
-  }
-
-  void failRemove(int index, {bool applyToServer = false}) {
-    final request = removeRequests[index];
-    if (applyToServer) _applyRemove(request);
-    request.result.completeError(StateError('connection closed after playlist removal'), StackTrace.current);
-  }
-
-  void _applyRemove(_RemoveRequest request) {
-    items.removeWhere((item) => item.id == request.item.id);
-  }
-
-  @override
-  Future<bool> deletePlaylist(MediaPlaylist playlist) async {
-    deleteCalls++;
-    return deleteResult;
-  }
-
-  /// Item metadata, like the real endpoints: it carries no playlist entry id.
-  @override
-  Future<MediaItem?> fetchItem(String id) async {
-    final item = items.firstWhere((item) => item.id == id);
-    return item is PlexMediaItem ? item.copyWith(playlistItemId: null, title: '${item.title} (refreshed)') : item;
-  }
-
-  @override
-  void close() {}
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-/// Plex flavour of [_PagedPlaylistClient] for launches: the Plex launcher
-/// resolves a [PlexClient] and creates a server-side play queue. Each queue
-/// request stays open until the test completes it, so the loading dialog can
-/// be inspected and cancelled.
-class _PlexQueuePlaylistClient extends _PagedPlaylistClient implements PlexClient {
-  _PlexQueuePlaylistClient(List<MediaItem> items)
-    : profileScopeId = buildPlexProfileScopeId(serverId: ServerId('server_1'), profileId: 'profile_1'),
-      super._(items, null, false, MediaBackend.plex);
-
-  final List<_QueueRequest> queueRequests = [];
-
-  @override
-  PlexProfileScopeId profileScopeId;
-
-  @override
-  String get scopedServerId => profileScopeId;
-
-  @override
-  Future<void> closeGracefully({Duration drainTimeout = const Duration(seconds: 2)}) async {}
-
-  @override
-  Future<PlayQueueResponse> createPlayQueue({
-    String? uri,
-    int? playlistID,
-    required String type,
-    String? key,
-    int shuffle = 0,
-    int repeat = 0,
-    int continuous = 0,
-    String? librarySectionID,
-    String? librarySectionTitle,
-  }) {
-    final request = _QueueRequest(playlistID: playlistID, key: key, shuffle: shuffle);
-    queueRequests.add(request);
-    return request.result.future;
-  }
-}
-
-class _QueueRequest {
-  final int? playlistID;
-  final String? key;
-  final int shuffle;
-  final Completer<PlayQueueResponse> result = Completer<PlayQueueResponse>();
-
-  _QueueRequest({required this.playlistID, required this.key, required this.shuffle});
-
-  /// Answer with an empty queue; used after the launch was cancelled.
-  void completeEmpty() =>
-      result.complete(PlayQueueResponse(playQueueID: 1, playQueueShuffled: false, playQueueTotalCount: 0));
 }
 
 class _MoveRequest {

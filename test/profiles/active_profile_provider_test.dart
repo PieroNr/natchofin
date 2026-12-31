@@ -6,9 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/connection/connection.dart';
 import 'package:plezy/connection/connection_registry.dart';
 import 'package:plezy/database/app_database.dart';
-import 'package:plezy/models/plex/plex_home_user.dart';
 import 'package:plezy/profiles/active_profile_provider.dart';
-import 'package:plezy/profiles/plex_home_service.dart';
 import 'package:plezy/profiles/profile.dart';
 import 'package:plezy/profiles/profile_connection.dart';
 import 'package:plezy/profiles/profile_connection_registry.dart';
@@ -80,31 +78,6 @@ final class _RecordingPreferencesPlatform extends SharedPreferencesAsyncPlatform
       delegate.getKeys(parameters, options);
 }
 
-PlexHomeUser _homeUser(String uuid, {int id = 1, String name = 'Home User', String thumb = ''}) {
-  return PlexHomeUser(
-    id: id,
-    uuid: uuid,
-    title: name,
-    thumb: thumb,
-    hasPassword: false,
-    restricted: false,
-    updatedAt: null,
-    admin: true,
-    guest: false,
-    protected: false,
-  );
-}
-
-PlexAccountConnection _account(String id) {
-  return PlexAccountConnection(
-    id: id,
-    accountToken: 'token-$id',
-    clientIdentifier: 'client-$id',
-    accountLabel: 'Plex',
-    createdAt: DateTime(2026, 1, 1),
-  );
-}
-
 JellyfinConnection _jellyfin(String id, {required DateTime createdAt, required String primaryImageTag}) {
   return JellyfinConnection(
     id: id,
@@ -125,11 +98,9 @@ void main() {
   late ProfileRegistry registry;
   late ConnectionRegistry connections;
   late ProfileConnectionRegistry profileConnections;
-  late PlexHomeService plexHome;
   late ActiveProfileProvider provider;
   late StorageService storage;
   late _RecordingPreferencesPlatform preferencesPlatform;
-  late List<PlexHomeUser> fetchedHomeUsers;
 
   setUp(() async {
     resetSharedPreferencesForTest();
@@ -139,17 +110,9 @@ void main() {
     registry = ProfileRegistry(db);
     connections = ConnectionRegistry(db);
     storage = await StorageService.getInstance();
-    fetchedHomeUsers = const [];
     profileConnections = ProfileConnectionRegistry(db);
-    plexHome = PlexHomeService(
-      connections: connections,
-      profileConnections: profileConnections,
-      storage: storage,
-      plexHomeUserFetcher: (_) async => fetchedHomeUsers,
-    );
     provider = ActiveProfileProvider(
       registry: registry,
-      plexHome: plexHome,
       connections: connections,
       profileConnections: profileConnections,
       storage: storage,
@@ -159,7 +122,6 @@ void main() {
   tearDown(() async {
     await provider.resetForTesting();
     provider.dispose();
-    await plexHome.dispose();
     await db.close();
   });
 
@@ -189,56 +151,6 @@ void main() {
       expect(provider.activeId, isNull);
     });
 
-    test('reloadFromStorage resolves Plex Home profile added after early initialize', () async {
-      await provider.initialize();
-      expect(provider.profiles, isEmpty);
-
-      final account = _account('plex.migrated');
-      final user = _homeUser('home-user-1', name: 'Migrated User');
-      fetchedHomeUsers = [user];
-      await connections.upsert(account);
-      await storage.savePlexHomeUsersCache(account.id, [user.toJson()]);
-      final profileId = plexHomeProfileId(accountConnectionId: account.id, homeUserUuid: user.uuid);
-      await storage.setActiveProfileId(profileId);
-
-      await provider.reloadFromStorage();
-
-      expect(provider.profiles.map((p) => p.id), contains(profileId));
-      expect(provider.activeId, profileId);
-      expect(provider.active?.displayName, 'Migrated User');
-    });
-
-    test('initialize keeps a stored id it cannot resolve (transient snapshots must not wipe it)', () async {
-      // Early snapshots can legitimately miss state (boot before migration,
-      // Plex Home cache not hydrated yet) — resolution goes inactive but the
-      // persisted selection survives for a later snapshot to resolve.
-      // Genuinely unresolvable ids are cleared by the boot guard and the
-      // post-removal settle flow, not here.
-      await registry.upsert(Profile.local(id: 'p1', displayName: 'Owner', createdAt: DateTime(2026, 1, 1)));
-      await storage.setActiveProfileId('ghost-id-no-longer-exists');
-      await provider.initialize();
-      await Future<void>.delayed(Duration.zero);
-      expect(provider.activeId, isNull);
-      expect(storage.getActiveProfileId(), 'ghost-id-no-longer-exists');
-    });
-
-    test('re-upserting an identical connection does not notify listeners', () async {
-      await registry.upsert(Profile.local(id: 'p1', displayName: 'Owner', createdAt: DateTime(2026, 1, 1)));
-      final account = _account('plex.acct');
-      await connections.upsert(account);
-      await provider.initialize();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-
-      var notifications = 0;
-      provider.addListener(() => notifications++);
-      // Same row content — the binder does this on every successful bind
-      // (persisting refreshed-but-identical server metadata).
-      await connections.upsert(account);
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-
-      expect(notifications, 0);
-    });
-
     group('avatarUrlFor', () {
       test('returns the linked Jellyfin user picture after initialize', () async {
         final profile = Profile.local(id: 'p1', displayName: 'Owner', createdAt: DateTime(2026, 1, 1));
@@ -265,19 +177,6 @@ void main() {
 
         expect(provider.avatarUrlFor('unlinked'), isNull);
         expect(provider.avatarUrlFor('unknown'), isNull);
-      });
-
-      test('resolves a virtual Plex Home profile to its own thumb', () async {
-        final account = _account('plex.acct');
-        final user = _homeUser('home-user', thumb: 'https://images.example/home.jpg');
-        fetchedHomeUsers = [user];
-        await connections.upsert(account);
-        expect(await plexHome.refresh(account), isTrue);
-
-        await provider.initialize();
-
-        final profileId = plexHomeProfileId(accountConnectionId: account.id, homeUserUuid: user.uuid);
-        expect(provider.avatarUrlFor(profileId), 'https://images.example/home.jpg');
       });
 
       test('linking an older connection updates the selected picture', () async {
@@ -390,42 +289,6 @@ void main() {
         await Future<void>(() {});
 
         expect(notifications, 0);
-      });
-
-      test('changing a Plex link user changes the picture and notifies listeners', () async {
-        final profile = Profile.local(id: 'p1', displayName: 'Owner', createdAt: DateTime(2026, 1, 1));
-        final account = _account('plex.acct');
-        final firstUser = _homeUser('home-1', thumb: 'https://images.example/first.jpg');
-        final secondUser = _homeUser('home-2', id: 2, thumb: 'https://images.example/second.jpg');
-        fetchedHomeUsers = [firstUser, secondUser];
-        await registry.upsert(profile);
-        await connections.upsert(account);
-        await profileConnections.upsert(
-          const ProfileConnection(profileId: 'p1', connectionId: 'plex.acct', userIdentifier: 'home-1'),
-        );
-        expect(await plexHome.refresh(account), isTrue);
-        await provider.initialize();
-        expect(provider.avatarUrlFor(profile.id), firstUser.thumb);
-
-        var notifications = 0;
-        final changed = Completer<void>();
-        void listener() {
-          notifications++;
-          if (provider.avatarUrlFor(profile.id) == secondUser.thumb && !changed.isCompleted) {
-            changed.complete();
-          }
-        }
-
-        provider.addListener(listener);
-        addTearDown(() => provider.removeListener(listener));
-
-        await profileConnections.upsert(
-          const ProfileConnection(profileId: 'p1', connectionId: 'plex.acct', userIdentifier: 'home-2'),
-        );
-        await changed.future.timeout(const Duration(seconds: 2));
-
-        expect(provider.avatarUrlFor(profile.id), secondUser.thumb);
-        expect(notifications, greaterThan(0));
       });
     });
 

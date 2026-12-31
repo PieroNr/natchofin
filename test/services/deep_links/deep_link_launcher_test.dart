@@ -14,7 +14,7 @@ import '../../test_helpers/media_items.dart';
 
 /// Serves canned items. Every other call reaches [noSuchMethod] and throws.
 class _Client implements MediaServerClient {
-  _Client(String serverId, {this.backend = MediaBackend.plex}) : serverId = ServerId(serverId);
+  _Client(String serverId, {this.backend = MediaBackend.jellyfin}) : serverId = ServerId(serverId);
 
   @override
   final ServerId serverId;

@@ -393,22 +393,6 @@ class AccountPreferencesCapabilities {
     SubtitlePlaybackMode.smart,
   };
 
-  /// plex.tv `/api/v2/user/profile`. `autoSelectSubtitle` has three states
-  /// only: manual (`none`), with foreign audio (`smart`), always (`always`).
-  static const plex = AccountPreferencesCapabilities(
-    supportedKeys: {
-      AccountPreferenceKey.preferredAudioLanguage,
-      AccountPreferenceKey.autoSelectAudio,
-      AccountPreferenceKey.preferredSubtitleLanguage,
-      AccountPreferenceKey.subtitleMode,
-      AccountPreferenceKey.watchedIndicator,
-      AccountPreferenceKey.mediaReviewsVisibility,
-      AccountPreferenceKey.subtitleAccessibility,
-      AccountPreferenceKey.forcedSubtitles,
-    },
-    subtitleModes: {SubtitlePlaybackMode.none, SubtitlePlaybackMode.smart, SubtitlePlaybackMode.always},
-  );
-
   static const unsupported = AccountPreferencesCapabilities(supportedKeys: {}, subtitleModes: {});
 
   final Set<AccountPreferenceKey> supportedKeys;

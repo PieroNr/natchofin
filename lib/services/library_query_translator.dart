@@ -1,7 +1,6 @@
 import '../media/library_query.dart';
 import '../media/media_filter.dart';
 import '../media/media_kind.dart';
-import 'plex_constants.dart';
 
 /// Browse responses retain up to three backdrops so hero surfaces can rotate
 /// artwork without allowing image-tag payloads to grow without bound.
@@ -17,8 +16,7 @@ const jellyfinImageQueryParameters = <String, String>{
 };
 
 /// Translates a backend-neutral [LibraryQuery] into the per-backend
-/// query-parameter map that the corresponding `/library/sections/{id}/all`
-/// (Plex) or `/Items` (Jellyfin) endpoint expects.
+/// query-parameter map that the `/Items` endpoint expects.
 ///
 /// Pulled out of the clients so the translation can be unit-tested without
 /// spinning up an HTTP layer, and so the per-backend filter/sort name
@@ -48,81 +46,6 @@ abstract class LibraryQueryTranslator {
   }
 }
 
-/// Plex's `/library/sections/{id}/all` accepts a flat `key=value` query.
-/// Numeric `type=` selects the result class (1=movie, 2=show, …);
-/// `sort=titleSort:asc` chains field+direction; filter clauses are lowered by
-/// [plexFilterQueryParameters].
-class PlexLibraryQueryTranslator implements LibraryQueryTranslator {
-  const PlexLibraryQueryTranslator();
-
-  @override
-  Map<String, dynamic> toQueryParameters(LibraryQuery query) {
-    final params = <String, dynamic>{};
-    if (query.includeKinds.isNotEmpty) {
-      final kindNumbers = query.includeKinds.map(PlexMetadataType.forKind).whereType<int>().join(',');
-      if (kindNumbers.isNotEmpty) {
-        params['type'] = kindNumbers;
-      }
-    } else {
-      final kindNumber = PlexMetadataType.forKind(query.kind);
-      if (kindNumber != null) {
-        params['type'] = kindNumber.toString();
-      }
-    }
-    final sort = query.sort;
-    if (sort != null) {
-      final dir = sort.direction == LibrarySortDirection.descending ? ':desc' : ':asc';
-      params['sort'] = '${sort.field}$dir';
-    }
-    if (query.search != null && query.search!.isNotEmpty) {
-      params['title'] = query.search!;
-    }
-    if (query.nameStartsWith != null && query.nameStartsWith!.isNotEmpty) {
-      params['alphaPrefix'] = query.nameStartsWith!;
-    }
-    for (final entry in plexFilterQueryParameters(query.filters).entries) {
-      final existing = params[entry.key];
-      if (existing == null) {
-        params[entry.key] = entry.value;
-        continue;
-      }
-      // `title` can arrive from both the search box and a clause; Plex ANDs
-      // repeated keys, so keep both instead of letting one win.
-      params[entry.key] = <String>[
-        ...existing is List<String> ? existing : <String>[existing as String],
-        ...entry.value is List<String> ? entry.value as List<String> : <String>[entry.value as String],
-      ];
-    }
-    return params;
-  }
-}
-
-/// Lower filter clauses onto Plex's query vocabulary.
-///
-/// The operator lives in the query *key* (`year>>=2015` is key `year>>`,
-/// value `2015`), values inside one clause are comma-joined and OR, and two
-/// clauses that produce the same key repeat it, which Plex ANDs. Repeated
-/// keys survive to the wire because `encodeQueryParameters` expands iterable
-/// values into repeated pairs.
-Map<String, dynamic> plexFilterQueryParameters(Iterable<LibraryFilter> clauses) {
-  final params = <String, dynamic>{};
-  for (final clause in clauses) {
-    final values = clause.values.where((value) => value.isNotEmpty).toList();
-    if (clause.field.isEmpty || values.isEmpty) continue;
-    final key = '${clause.field}${clause.op.wireSuffix}';
-    final value = values.join(',');
-    final existing = params[key];
-    if (existing == null) {
-      params[key] = value;
-    } else if (existing is List<String>) {
-      existing.add(value);
-    } else {
-      params[key] = <String>[existing as String, value];
-    }
-  }
-  return params;
-}
-
 /// Assemble the neutral [LibraryQuery] the library browse surfaces run.
 ///
 /// [clauses] is the user's filter selection; [typeParam] is the grouping's
@@ -146,7 +69,7 @@ LibraryQuery libraryQueryFromSelection({
 
   final typeRaw = nonEmpty(typeParam);
   final kindFromType = (typeRaw != null && !typeRaw.contains(','))
-      ? PlexMetadataType.kindFor(int.tryParse(typeRaw))
+      ? _kindForBrowseType(int.tryParse(typeRaw))
       : null;
   final kind = libraryKind ?? kindFromType;
 
@@ -307,3 +230,16 @@ class JellyfinLibraryQueryTranslator implements LibraryQueryTranslator {
     };
   }
 }
+
+/// Media kind for a numeric browse grouping type (1=movie, 2=show, 3=season,
+/// 4=episode, 8=artist, 9=album, 10=track); null for unknown codes.
+MediaKind? _kindForBrowseType(int? type) => switch (type) {
+  1 => MediaKind.movie,
+  2 => MediaKind.show,
+  3 => MediaKind.season,
+  4 => MediaKind.episode,
+  8 => MediaKind.artist,
+  9 => MediaKind.album,
+  10 => MediaKind.track,
+  _ => null,
+};

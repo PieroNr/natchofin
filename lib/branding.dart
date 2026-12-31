@@ -21,9 +21,6 @@ const String appRepository = 'PieroNr/Natchofin';
 /// Discord, inscriptions des trackers). Toujours faux pour Natchofin.
 const bool plezyHostedServicesEnabled = false;
 
-/// Connexion Plex sur l'écran d'accueil. Natchofin vise Jellyfin.
-const bool plexSignInEnabled = false;
-
 /// Quick Connect de Jellyfin. Natchofin : identifiant et mot de passe
 /// uniquement, la même saisie ouvrant aussi la session HolyArrs.
 const bool mediaBrowserQuickConnectEnabled = false;
