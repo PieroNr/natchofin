@@ -71,7 +71,8 @@ jobs:
             --build-name="${{ steps.version.outputs.name }}" \
             --build-number="${{ steps.version.outputs.code }}" \
             --dart-define=NATCHOFIN_JELLYFIN_URL="$JELLYFIN_URL" \
-            --dart-define=NATCHOFIN_HOLYARRS_URL="$HOLYARRS_URL"
+            --dart-define=NATCHOFIN_HOLYARRS_URL="$HOLYARRS_URL" \
+            --dart-define=ENABLE_UPDATE_CHECK=true
           cd build/app/outputs/flutter-apk
           for abi in armeabi-v7a arm64-v8a x86_64; do
             mv "app-$abi-release.apk" "natchofin-${{ steps.version.outputs.name }}-$abi.apk"

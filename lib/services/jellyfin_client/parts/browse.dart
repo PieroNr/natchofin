@@ -336,13 +336,12 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
     throwIfHttpError(response);
     final items = _itemsArray(response.data);
     // Both MediaBrowser dialects surface collection (BoxSet) and playlist roots as
-    // top-level views. We expose those as per-library tabs instead of
-    // standalone library entries — matches the Plex shape and avoids
-    // duplicating the same data in two navigation slots.
+    // top-level views. Playlists stay per-library tabs; Natchofin keeps the
+    // Collections root as a library of its own, like the Jellyfin clients.
     return items
         .where((view) {
           final ct = (view['CollectionType'] as String?)?.toLowerCase();
-          return ct != 'boxsets' && ct != 'playlists';
+          return ct != 'playlists';
         })
         .map((view) => JellyfinMappers.library(view, serverId: serverId, serverName: serverName, dialect: dialect))
         .whereType<MediaLibrary>()

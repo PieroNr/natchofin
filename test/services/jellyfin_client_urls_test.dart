@@ -12,6 +12,7 @@ import 'package:plezy/media/library_query.dart';
 import 'package:plezy/media/media_backend.dart';
 import 'package:plezy/media/media_item.dart';
 import 'package:plezy/media/media_kind.dart';
+import 'package:plezy/media/media_library.dart';
 import 'package:plezy/media/media_playlist.dart';
 import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/models/transcode_quality_preset.dart';
@@ -5213,11 +5214,10 @@ void main() {
   });
 
   group('JellyfinClient.fetchLibraries view filtering', () {
-    test('drops boxsets and playlists views — they surface as per-library tabs instead', () async {
+    test('keeps the Collections view as a library and drops playlists', () async {
       // Jellyfin's `/Users/{userId}/Views` returns the user's collection
-      // (BoxSet) and playlist roots as top-level "library" views. Surfacing
-      // them in the library list duplicates content that's already exposed as
-      // tabs on each real library, matching the Plex shape.
+      // (BoxSet) and playlist roots as top-level "library" views. Natchofin
+      // shows Collections as a library of its own; playlists stay tabs.
       final mock = MockClient((req) async {
         if (req.url.path == '/Users/user-1/Views') {
           return http.Response(
@@ -5242,7 +5242,8 @@ void main() {
 
       final libraries = await client.fetchLibraries();
 
-      expect(libraries.map((l) => l.id), ['lib-movies', 'lib-shows', 'lib-music']);
+      expect(libraries.map((l) => l.id), ['lib-movies', 'lib-shows', 'lib-music', 'lib-coll']);
+      expect(libraries.last.kind, MediaKind.collection);
       client.close();
     });
   });
@@ -5850,6 +5851,115 @@ void main() {
 
       expect(page.items, isEmpty);
       expect(requestCount, 0);
+    });
+  });
+
+  group('Natchofin home', () {
+    http.Response json(Object body) =>
+        http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json; charset=utf-8'});
+
+    test('flags series whose new episodes arrived after the last one watched', () async {
+      final requests = <Uri>[];
+      final mock = MockClient((req) async {
+        requests.add(req.url);
+        final q = req.url.queryParameters;
+        if (q['IncludeItemTypes'] == 'Episode' && q['IsPlayed'] == 'false') {
+          return json({
+            'Items': [
+              {'Id': 'e1', 'SeriesId': 'followed', 'DateCreated': '2026-12-20T10:00:00Z'},
+              {'Id': 'e2', 'SeriesId': 'caught-up', 'DateCreated': '2026-12-01T10:00:00Z'},
+              {'Id': 'e3', 'SeriesId': 'never-started', 'DateCreated': '2026-12-25T10:00:00Z'},
+            ],
+          });
+        }
+        if (q['SortBy'] == 'DatePlayed') {
+          final lastPlayed = switch (q['ParentId']) {
+            'followed' => '2026-12-10T21:00:00Z',
+            'caught-up' => '2026-12-15T21:00:00Z',
+            _ => null,
+          };
+          return json({
+            'Items': [
+              if (lastPlayed != null)
+                {
+                  'Id': 'seen',
+                  'UserData': {'Played': true, 'LastPlayedDate': lastPlayed},
+                },
+            ],
+          });
+        }
+        return http.Response('not found', 404);
+      });
+      final client = JellyfinClient.forTesting(connection: _conn(), httpClient: mock);
+
+      final series = await client.fetchSeriesWithNewEpisodes(now: DateTime.utc(2026, 12, 31));
+
+      expect(series, {'followed'});
+      final recent = requests.firstWhere((u) => u.queryParameters['IsPlayed'] == 'false');
+      expect(recent.path, '/Users/user-1/Items');
+      expect(recent.queryParameters['MinDateCreated'], startsWith('2026-11-01'));
+      client.close();
+    });
+
+    test('titles movie recommendations and adds unseen similar series', () async {
+      final mock = MockClient((req) async {
+        if (req.url.path == '/Movies/Recommendations') {
+          return json([
+            {
+              'RecommendationType': 'SimilarToRecentlyPlayed',
+              'BaselineItemName': 'Heat',
+              'CategoryId': 'c1',
+              'Items': [
+                {'Id': 'm1', 'Name': 'Collateral', 'Type': 'Movie'},
+              ],
+            },
+            {'RecommendationType': 'HasActorFromRecentlyPlayed', 'BaselineItemName': 'Al Pacino', 'Items': []},
+          ]);
+        }
+        if (req.url.path == '/Items/show-1/Similar') {
+          return json({
+            'Items': [
+              {'Id': 's1', 'Name': 'The Wire', 'Type': 'Series'},
+              {
+                'Id': 's2',
+                'Name': 'Already seen',
+                'Type': 'Series',
+                'UserData': {'Played': true},
+              },
+            ],
+          });
+        }
+        return http.Response('not found', 404);
+      });
+      final client = JellyfinClient.forTesting(connection: _conn(), httpClient: mock);
+
+      final hubs = await client.fetchNatchofinRecommendations(recentSeries: (id: 'show-1', title: 'The Shield'));
+
+      expect(hubs.map((h) => h.title), ['Because you watched Heat', 'Because you watched The Shield']);
+      expect(hubs.last.items.map((i) => i.id), ['s1']);
+      client.close();
+    });
+
+    test('library shortcuts are 16:9 tiles with the library image', () {
+      final client = JellyfinClient.forTesting(
+        connection: _conn(),
+        httpClient: MockClient((_) async => http.Response('', 404)),
+      );
+      final library = MediaLibrary(
+        id: 'lib-films',
+        backend: MediaBackend.jellyfin,
+        title: 'Films',
+        kind: MediaKind.movie,
+        serverId: client.serverId.value,
+      );
+
+      final tile = client.libraryShortcut(library);
+
+      expect(tile.kind, MediaKind.clip);
+      expect(tile.thumbPath, contains('/Items/lib-films/Images/Primary'));
+      expect(tile.thumbPath, contains('api_key='));
+      expect(tile.serverId, client.serverId.value);
+      client.close();
     });
   });
 }

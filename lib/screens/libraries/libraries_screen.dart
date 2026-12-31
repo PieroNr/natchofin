@@ -47,6 +47,8 @@ enum LibraryTabType { recommended, browse, collections, playlists, genres }
 List<LibraryTabType> visibleLibraryTabs(MediaLibrary library) {
   final fullTools = fullLibraryToolsHere();
   if (library.isShared) return [LibraryTabType.browse, if (fullTools) LibraryTabType.playlists];
+  // La bibliothèque Collections ne contient que des collections : une grille suffit.
+  if (library.kind == MediaKind.collection) return const [LibraryTabType.browse];
   // Genres filter the library's own type; only movie and show libraries
   // browse a type both backends tag with genres.
   final hasGenres = library.kind == MediaKind.movie || library.kind == MediaKind.show;

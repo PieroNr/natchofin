@@ -29,6 +29,8 @@ import '../widgets/rasterized_gradient.dart';
 import '../widgets/toolbar_scrim.dart';
 import '../widgets/system_clock.dart';
 import '../providers/discover_provider.dart';
+import '../providers/natchofin_home_provider.dart';
+import '../utils/global_key_utils.dart';
 import '../providers/ready_asks_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../providers/watch_state_store.dart';
@@ -92,32 +94,57 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   List<MediaItem> get _onDeck => _discover.onDeck;
 
-  /// Rangées de l'Accueil, précédées de « Vos demandes prêtes » quand
-  /// HolyArrs en a. Mémorisée sur l'identité des listes : les deux
-  /// fournisseurs remplacent leurs listes à chaque changement.
+  /// Rangées de l'Accueil de Natchofin : les bibliothèques, puis (après
+  /// Reprendre) mes demandes avec leur statut, les recommandations et les
+  /// derniers ajouts de chaque bibliothèque. Mémorisée sur l'identité des
+  /// listes : les fournisseurs remplacent leurs listes à chaque changement.
   List<MediaHub> get _hubs {
-    final ready = _readyAsks?.items ?? const <MediaItem>[];
-    final key = (ready, _discover.hubs, t.holyarrs.readyAsks);
+    final libraries = _home?.libraryShortcuts ?? const <MediaItem>[];
+    final asks = _readyAsks?.asks ?? const <MediaItem>[];
+    final recommendations = _home?.recommendations ?? const <MediaHub>[];
+    final key = (libraries, asks, recommendations, _discover.hubs, t.discover.libraries);
     if (_hubsCache != null && key == _hubsCacheKey) return _hubsCache!;
     _hubsCacheKey = key;
     return _hubsCache = [
-      if (ready.isNotEmpty)
+      if (libraries.isNotEmpty)
         MediaHub(
-          id: readyAsksHubId,
-          identifier: readyAsksHubId,
-          title: t.holyarrs.readyAsks,
-          type: 'mixed',
-          items: ready,
-          size: ready.length,
+          id: librariesHubId,
+          identifier: librariesHubId,
+          title: t.discover.libraries,
+          type: 'clip',
+          items: libraries,
+          size: libraries.length,
         ),
+      if (asks.isNotEmpty)
+        MediaHub(
+          id: myAsksHubId,
+          identifier: myAsksHubId,
+          title: t.discover.myAsks,
+          type: 'mixed',
+          items: asks,
+          size: asks.length,
+        ),
+      ...recommendations,
       ..._discover.hubs,
     ];
   }
 
-  static const readyAsksHubId = 'natchofin.ready_asks';
+  static const librariesHubId = 'natchofin.libraries';
+  static const myAsksHubId = 'natchofin.my_asks';
   ReadyAsksProvider? _readyAsks;
+  NatchofinHomeProvider? _home;
   List<MediaHub>? _hubsCache;
-  (List<MediaItem>, List<MediaHub>, String)? _hubsCacheKey;
+  (List<MediaItem>, List<MediaItem>, List<MediaHub>, List<MediaHub>, String)? _hubsCacheKey;
+
+  /// Une tuile de bibliothèque ouvre la bibliothèque, pas une fiche.
+  bool _openLibraryShortcut(MediaHub hub, MediaItem item) {
+    if (hub.id != librariesHubId) return false;
+    final serverId = item.serverId;
+    if (serverId == null) return false;
+    MainScreenFocusScope.of(context, listen: false)?.selectLibrary?.call(buildGlobalKey(ServerId(serverId), item.id));
+    return true;
+  }
+
   bool get _hasMoreContinueWatching => _discover.hasMoreContinueWatching;
   bool get _isLoading => _discover.isLoading;
   bool get _areHubsLoading => _discover.areHubsLoading;
@@ -219,10 +246,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final key = (_onDeck, _hubs, _hasMoreContinueWatching, t.discover.continueWatching);
     if (_tvBrowseHubsCache != null && key == _tvBrowseHubsCacheKey) return _tvBrowseHubsCache!;
     final hubs = <MediaHub>[];
+    // Sur la télé, l'Accueil s'ouvre sur les bibliothèques, puis Reprendre.
+    final rows = _hubs.where((hub) => hub.items.isNotEmpty).toList();
+    final libraries = rows.where((hub) => hub.id == librariesHubId).firstOrNull;
+    if (libraries != null) hubs.add(libraries);
     if (_onDeck.isNotEmpty) {
       hubs.add(_continueWatchingHub);
     }
-    hubs.addAll(_hubs.where((hub) => hub.items.isNotEmpty));
+    hubs.addAll(rows.where((hub) => hub.id != librariesHubId));
     _tvBrowseHubsCache = hubs;
     _tvBrowseHubsCacheKey = key;
     return hubs;
@@ -428,9 +459,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _discover.addListener(_onDiscoverChanged);
     _readyAsks = context.read<ReadyAsksProvider?>();
     _readyAsks?.addListener(_onDiscoverChanged);
+    _home = context.read<NatchofinHomeProvider?>();
+    _home?.addListener(_onDiscoverChanged);
     _updateHubKeys();
     unawaited(_discover.load());
     unawaited(_readyAsks?.refresh());
+    unawaited(_home?.refresh(onDeck: _onDeck));
     _startAutoScroll();
   }
 
@@ -454,7 +488,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final isNewLoad = generation != _seenLoadGeneration;
     _seenLoadGeneration = generation;
     // Chaque nouveau passage de l'Accueil relit aussi les demandes prêtes.
-    if (isNewLoad) unawaited(_readyAsks?.refresh());
+    if (isNewLoad) {
+      unawaited(_readyAsks?.refresh());
+      unawaited(_home?.refresh(onDeck: _onDeck));
+    } else {
+      _home?.followOnDeck(_onDeck);
+    }
     final heroOutOfBounds = _heroIndex.value >= _onDeck.length;
     final signature = _renderSignature;
     final renderChanged = isNewLoad || heroOutOfBounds || signature != _seenRenderSignature;
@@ -549,6 +588,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   void dispose() {
     _discover.removeListener(_onDiscoverChanged);
     _readyAsks?.removeListener(_onDiscoverChanged);
+    _home?.removeListener(_onDiscoverChanged);
     WidgetsBinding.instance.removeObserver(this);
     _autoScrollTimer?.cancel();
     _indicatorTimer?.cancel();
@@ -1091,6 +1131,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       icon: hubIconFor(_hubs[i]),
                       showServerName: showServerNameOnHubs || hubsSpanMultipleServers,
                       onRefresh: _discover.updateItem,
+                      onItemTap: _hubs[i].id == librariesHubId ? (item) => _openLibraryShortcut(_hubs[i], item) : null,
                       // Hub index is i + 1 if continue watching exists, otherwise i
                       onVerticalNavigation: (isUp) => _handleVerticalNavigation(_onDeck.isNotEmpty ? i + 1 : i, isUp),
                       onNavigateUp: (i == 0 && _onDeck.isEmpty) ? _focusTopBoundary : null,
@@ -1172,7 +1213,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     return _tvBrowseRailWidget = TvBrowseRail(
       key: _tvBrowseRailKey,
       hubs: browseHubs,
-      initialHubId: 'continue_watching',
+      initialHubId: browseHubs.firstOrNull?.id == librariesHubId ? librariesHubId : 'continue_watching',
+      onActivateItem: _openLibraryShortcut,
       focusMemory: _hubFocusMemory,
       showServerName: showServerName,
       iconForHub: (hub, _) => hubIconFor(hub),

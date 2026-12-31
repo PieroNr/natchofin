@@ -3,6 +3,8 @@ import 'dart:ui';
 import '../media/ids.dart';
 
 import 'package:flutter/material.dart';
+
+import '../providers/natchofin_home_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:plezy/widgets/app_icon.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -649,6 +651,8 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
     final overlays = <Widget>[
       if (item is MediaItem && _showsWatchedIndicator(item)) WatchedIndicator(item: item),
       if (badgeLabels.isNotEmpty) _CatalogBadges(labels: badgeLabels),
+      if (item is MediaItem && (item.kind == MediaKind.show || item.kind == MediaKind.episode))
+        _NewEpisodesRibbon(item: item),
     ];
     return ExcludeSemantics(
       child: _CatalogFocusBorder(
@@ -1697,6 +1701,49 @@ class _CardTapRegion extends StatelessWidget {
       onSecondaryTap: onSecondaryTap,
       borderRadius: borderRadius,
       child: child,
+    );
+  }
+}
+
+/// Bandeau rouge façon Netflix sur une série qui a reçu des épisodes depuis
+/// le dernier vu par le profil (voir [NewEpisodesRegistry]).
+class _NewEpisodesRibbon extends StatelessWidget {
+  final MediaItem item;
+
+  const _NewEpisodesRibbon({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 8,
+      child: ValueListenableBuilder<Set<String>>(
+        valueListenable: NewEpisodesRegistry.series,
+        builder: (context, known, _) {
+          final badge = NewEpisodesRegistry.badgeFor(item, known);
+          if (badge == null) return const SizedBox.shrink();
+          return Center(
+            key: const Key('new-episodes-ribbon'),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xFFE50914),
+                borderRadius: BorderRadius.circular(2),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 4)],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                child: Text(
+                  badge == NewEpisodesBadge.series ? t.discover.newEpisodes : t.discover.newEpisode,
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: .w800, height: 1),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

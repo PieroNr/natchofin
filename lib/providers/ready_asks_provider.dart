@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../media/catalog_item_ref.dart';
 import '../media/media_item.dart';
 import '../models/catalog/catalog_item.dart';
 import '../services/data_aggregation_service.dart';
@@ -15,14 +16,23 @@ import '../utils/app_logger.dart';
 /// la route `watch-links` de HolyArrs est réservée aux gestionnaires de la
 /// bibliothèque.
 class ReadyAsksProvider extends ChangeNotifier {
-  ReadyAsksProvider({required this.readyAsks, required this.match, Listenable? changes, Object? Function()? scope})
-    : _changes = changes,
-      _scope = scope ?? readyAsks {
+  ReadyAsksProvider({
+    required this.readyAsks,
+    required this.match,
+    this.myAsks,
+    Listenable? changes,
+    Object? Function()? scope,
+  }) : _changes = changes,
+       _scope = scope ?? readyAsks {
     _changes?.addListener(_onSourcesChanged);
   }
 
   final Future<List<CatalogItem>> Function()? Function() readyAsks;
   final Future<LibraryLookupResult> Function(CatalogItem item) match;
+
+  /// Toutes les demandes de l'utilisateur, pour la rangée « Mes demandes »
+  /// de l'Accueil, chacune avec son étiquette de statut.
+  final Future<List<CatalogItem>> Function()? Function()? myAsks;
 
   /// Prévient quand les sources ou le compte HolyArrs changent : un
   /// changement de [_scope] (source, compte, profil) relit la rangée, le
@@ -40,6 +50,11 @@ class ReadyAsksProvider extends ChangeNotifier {
   bool _disposed = false;
 
   List<MediaItem> get items => _items;
+
+  List<MediaItem> _asks = const [];
+
+  /// Mes demandes, dans l'ordre de HolyArrs, en vignettes du catalogue.
+  List<MediaItem> get asks => _asks;
 
   /// Relit les demandes prêtes. Un appel pendant un passage le dépasse : le
   /// passage en cours ne publie rien et un nouveau part à sa fin.
@@ -62,6 +77,7 @@ class ReadyAsksProvider extends ChangeNotifier {
 
   Future<void> _refresh(int generation) async {
     _lastScope = _scope();
+    unawaited(_refreshAsks(generation));
     final fetch = readyAsks();
     if (fetch == null) {
       _publish(const []);
@@ -82,6 +98,42 @@ class ReadyAsksProvider extends ChangeNotifier {
       for (final copy in copies)
         if (copy != null && seen.add(copy.globalKey)) copy,
     ]);
+  }
+
+  Future<void> _refreshAsks(int generation) async {
+    final fetch = myAsks?.call();
+    if (fetch == null) {
+      _publishAsks(const []);
+      return;
+    }
+    try {
+      final asks = await fetch();
+      if (generation != _generation) return;
+      _publishAsks([for (final ask in asks) ask.toMediaItem()]);
+    } catch (e, st) {
+      appLogger.w('Demandes illisibles', error: e, stackTrace: st);
+    }
+  }
+
+  void _publishAsks(List<MediaItem> asks) {
+    if (_disposed) return;
+    final keys = asks.map((i) => i.globalKey).toList();
+    if (listEquals(keys, _asks.map((i) => i.globalKey).toList()) && _sameStates(asks, _asks)) return;
+    _asks = List.unmodifiable(asks);
+    notifyListeners();
+  }
+
+  /// Une demande qui change de statut garde sa clé : comparer aussi l'état.
+  static bool _sameStates(List<MediaItem> a, List<MediaItem> b) {
+    String state(MediaItem item) {
+      final s = item.catalogItem?.serverState;
+      return '${s?.request}|${s?.request4k}|${s?.availability}|${s?.availability4k}|${s?.askReady}';
+    }
+
+    for (var i = 0; i < a.length; i++) {
+      if (state(a[i]) != state(b[i])) return false;
+    }
+    return true;
   }
 
   Future<MediaItem?> _copyOf(CatalogItem ask) async {

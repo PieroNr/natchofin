@@ -27,6 +27,7 @@ import '../providers/explore_provider.dart';
 import '../providers/hidden_libraries_provider.dart';
 import '../providers/libraries_provider.dart';
 import '../providers/multi_server_provider.dart';
+import '../providers/natchofin_home_provider.dart';
 import '../providers/playback_state_provider.dart';
 import '../providers/seerr_account_provider.dart';
 import '../providers/trackers_provider.dart';
@@ -303,6 +304,7 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                       sources.connectedSources.whereType<HolyArrsCatalogSource>().firstOrNull;
                   return ReadyAsksProvider(
                     readyAsks: () => holyArrs()?.fetchReadyAsks,
+                    myAsks: () => holyArrs()?.fetchMyAsks,
                     match: matcher.match,
                     // Une autre session HolyArrs (déconnexion, autre compte,
                     // autre profil) relit la rangée, même sur la même source.
@@ -345,6 +347,23 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                     profileId: activeId,
                   );
                 },
+              ),
+              ChangeNotifierProvider(
+                create: (context) {
+                  final servers = context.read<MultiServerProvider>();
+                  final libraries = context.read<LibrariesProvider>();
+                  final hidden = context.read<HiddenLibrariesProvider>();
+                  return NatchofinHomeProvider(
+                    clients: () => [
+                      for (final id in servers.onlineServerIds)
+                        if (servers.getClientForServer(ServerId(id)) case final JellyfinClient client) client,
+                    ],
+                    libraries: () => libraries.libraries,
+                    hiddenLibraryKeys: () => hidden.hiddenLibraryKeys,
+                    changes: Listenable.merge([servers, libraries, hidden]),
+                  );
+                },
+                lazy: true,
               ),
               ChangeNotifierProvider(create: (context) => PlaybackStateProvider()),
               // Profile-session scope so a profile switch tears the music

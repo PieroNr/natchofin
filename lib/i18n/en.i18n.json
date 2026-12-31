@@ -150,7 +150,14 @@
     "skipVersion": "Skip This Version",
     "viewRelease": "View Release",
     "latestVersion": "You are on the latest version",
-    "checkFailed": "Failed to check for updates"
+    "checkFailed": "Failed to check for updates",
+    "install": "Update",
+    "downloading": "Downloading… ${percent}%",
+    "installPermission": "To install the update, allow Natchofin to install apps, then come back here.",
+    "openSettings": "Open settings",
+    "downloadFailed": "The download failed. Try again later.",
+    "installFailed": "The installer could not start.",
+    "ready": "Download complete, the installer is opening."
   },
   "supporter": {
     "title": "Theme & Icon Pack",
@@ -1223,7 +1230,16 @@
       "birthplace": "Birthplace",
       "dateWithAge": "${date} (age ${age})",
       "dateWithAgeAtDeath": "${date} (aged ${age})"
-    }
+    },
+    "libraries": "Libraries",
+    "myAsks": "My requests",
+    "recommendedForYou": "Recommended for you",
+    "becauseYouWatched": "Because you watched ${title}",
+    "becauseYouLiked": "Because you liked ${title}",
+    "withActor": "Starring ${name}",
+    "fromDirector": "Directed by ${name}",
+    "newEpisodes": "New episodes",
+    "newEpisode": "New episode"
   },
   "errors": {
     "searchFailed": "Search failed: ${error}",

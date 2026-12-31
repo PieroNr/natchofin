@@ -4,6 +4,7 @@ import 'package:plezy/utils/app_logger.dart';
 import 'package:plezy/utils/app_version.dart';
 import 'package:plezy/utils/media_server_http_client.dart';
 import 'package:plezy/utils/platform_detector.dart';
+import 'apk_updater.dart';
 import '../platform/io.dart';
 import 'base_shared_preferences_service.dart';
 import '../branding.dart';
@@ -185,6 +186,8 @@ class UpdateService {
           'releaseName': data['name'] as String? ?? 'Version $cleanVersion',
           'releaseNotes': data['body'] as String? ?? '',
           'publishedAt': data['published_at'] as String,
+          // Les APK de la version, pour l'installer depuis l'application sur Android.
+          'apkAssets': apkAssetsOf(data['assets']),
         };
       }
     } catch (error, stackTrace) {

@@ -7,7 +7,9 @@ import 'package:plezy/media/ids.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plezy/media/catalog_item_ref.dart';
 import 'package:plezy/models/catalog/catalog_item.dart';
+import 'package:plezy/models/catalog/catalog_metadata.dart';
 import 'package:plezy/providers/ready_asks_provider.dart';
 import 'package:plezy/connection/connection.dart';
 import 'package:plezy/focus/covered_route_focus_boundary.dart';
@@ -783,11 +785,11 @@ void main() {
     },
   );
 
-  testWidgets('my ready requests lead the Home rows once Home loads', (tester) async {
-    final ready = testMediaItem(id: 'dune', backend: MediaBackend.jellyfin, kind: MediaKind.movie, title: 'Dune');
+  testWidgets('my requests, with their status, lead the Home rows once Home loads', (tester) async {
     var fetched = 0;
     final readyAsks = ReadyAsksProvider(
-      readyAsks: () => () async {
+      readyAsks: () => null,
+      myAsks: () => () async {
         fetched++;
         return [
           const CatalogItem(
@@ -795,11 +797,12 @@ void main() {
             kind: MediaKind.movie,
             title: 'Dune',
             ids: CatalogItemIds(tmdb: 1),
+            serverState: CatalogServerState(request: CatalogRequestState.pending),
           ),
         ];
       },
       match: (_) async => (
-        items: [ready],
+        items: const <MediaItem>[],
         succeededServerIds: const <String>{},
         cancelledServerIds: const <String>{},
         failedServerIds: const <String>{},
@@ -814,8 +817,9 @@ void main() {
 
     expect(fetched, greaterThan(0));
     final hubs = tester.widget<TvBrowseRail>(find.byType(TvBrowseRail)).hubs;
-    expect(hubs.first.title, t.holyarrs.readyAsks);
-    expect(hubs.first.items.single.id, 'dune');
+    expect(hubs.first.title, t.discover.myAsks);
+    expect(hubs.first.items.single.title, 'Dune');
+    expect(hubs.first.items.single.catalogItem?.serverState?.request, CatalogRequestState.pending);
     expect(hubs.map((h) => h.title), contains('Recommended'));
   });
 

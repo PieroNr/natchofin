@@ -240,6 +240,13 @@ class _Translations$update$fr extends Translations$update$en {
 	@override String get viewRelease => 'Voir les notes de version';
 	@override String get latestVersion => 'Vous utilisez la dernière version';
 	@override String get checkFailed => 'Échec de la vérification des mises à jour';
+	@override String get install => 'Mettre à jour';
+	@override String downloading({required Object percent}) => 'Téléchargement… ${percent} %';
+	@override String get installPermission => 'Pour installer la mise à jour, autorisez Natchofin à installer des applications, puis revenez ici.';
+	@override String get openSettings => 'Ouvrir les réglages';
+	@override String get downloadFailed => 'Le téléchargement a échoué. Réessayez plus tard.';
+	@override String get installFailed => 'L\'installation n\'a pas pu démarrer.';
+	@override String get ready => 'Téléchargement terminé, l\'installation s\'ouvre.';
 }
 
 // Path: supporter
@@ -1354,6 +1361,15 @@ class _Translations$discover$fr extends Translations$discover$en {
 		other: '${n} titres',
 	);
 	@override late final _Translations$discover$person$fr person = _Translations$discover$person$fr._(_root);
+	@override String get libraries => 'Bibliothèques';
+	@override String get myAsks => 'Mes demandes';
+	@override String get recommendedForYou => 'Recommandé pour vous';
+	@override String becauseYouWatched({required Object title}) => 'Parce que vous avez regardé ${title}';
+	@override String becauseYouLiked({required Object title}) => 'Parce que vous avez aimé ${title}';
+	@override String withActor({required Object name}) => 'Avec ${name}';
+	@override String fromDirector({required Object name}) => 'Réalisé par ${name}';
+	@override String get newEpisodes => 'Nouveaux épisodes';
+	@override String get newEpisode => 'Nouvel épisode';
 }
 
 // Path: errors
@@ -3714,6 +3730,13 @@ extension on TranslationsFr {
 			'update.viewRelease' => 'Voir les notes de version',
 			'update.latestVersion' => 'Vous utilisez la dernière version',
 			'update.checkFailed' => 'Échec de la vérification des mises à jour',
+			'update.install' => 'Mettre à jour',
+			'update.downloading' => ({required Object percent}) => 'Téléchargement… ${percent} %',
+			'update.installPermission' => 'Pour installer la mise à jour, autorisez Natchofin à installer des applications, puis revenez ici.',
+			'update.openSettings' => 'Ouvrir les réglages',
+			'update.downloadFailed' => 'Le téléchargement a échoué. Réessayez plus tard.',
+			'update.installFailed' => 'L\'installation n\'a pas pu démarrer.',
+			'update.ready' => 'Téléchargement terminé, l\'installation s\'ouvre.',
 			'supporter.title' => 'Pack de thèmes et d’icônes',
 			'supporter.intro' => 'Un achat unique et facultatif qui ajoute des bonus esthétiques :',
 			'supporter.presetThemes' => 'Thèmes prédéfinis',
@@ -4084,6 +4107,8 @@ extension on TranslationsFr {
 			'themeEditor.title' => 'Thème personnalisé',
 			'themeEditor.startFrom' => 'Partir d’un thème',
 			'themeEditor.startFromDescription' => 'Copier toutes les couleurs d’un autre thème',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.colors' => 'Couleurs',
 			'themeEditor.preview' => 'Aperçu',
 			'themeEditor.slots.bg' => 'Arrière-plan',
@@ -4091,8 +4116,6 @@ extension on TranslationsFr {
 			'themeEditor.slots.outline' => 'Contour',
 			'themeEditor.slots.text' => 'Texte',
 			'themeEditor.slots.textMuted' => 'Texte secondaire',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.slots.accent' => 'Accent',
 			'themeEditor.opacity' => 'Opacité',
 			'themeEditor.hexHint' => '#RRGGBB ou #AARRGGBB',
@@ -4598,6 +4621,8 @@ extension on TranslationsFr {
 			'profiles.borrowFromProfile' => ({required Object displayName}) => 'De ${displayName}',
 			'profiles.borrowConnectionBorrowed' => 'Connexion empruntée.',
 			'profiles.borrowFailed' => 'Impossible d\'emprunter la connexion.',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.incorrectPin' => 'PIN incorrect.',
 			'profiles.incorrectPinTryAgain' => 'PIN incorrect. Veuillez réessayer.',
 			'profiles.sourceProfileMissingParentAccount' => 'Le profil source ne possède pas de compte parent.',
@@ -4605,8 +4630,6 @@ extension on TranslationsFr {
 			'profiles.failedToVerifyPin' => 'Impossible de vérifier le PIN.',
 			'profiles.newProfile' => 'Nouveau profil',
 			'profiles.profileNameHint' => 'ex. Invités, Enfants, Salon familial',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.pinProtectionOptional' => 'Protection par PIN (optionnelle)',
 			'profiles.pinExplain' => 'PIN à 4 chiffres requis pour changer de profil.',
 			'profiles.continueButton' => 'Continuer',
@@ -4711,6 +4734,15 @@ extension on TranslationsFr {
 			'discover.person.birthplace' => 'Lieu de naissance',
 			'discover.person.dateWithAge' => ({required Object date, required Object age}) => '${date} (${age} ans)',
 			'discover.person.dateWithAgeAtDeath' => ({required Object date, required Object age}) => '${date} (à ${age} ans)',
+			'discover.libraries' => 'Bibliothèques',
+			'discover.myAsks' => 'Mes demandes',
+			'discover.recommendedForYou' => 'Recommandé pour vous',
+			'discover.becauseYouWatched' => ({required Object title}) => 'Parce que vous avez regardé ${title}',
+			'discover.becauseYouLiked' => ({required Object title}) => 'Parce que vous avez aimé ${title}',
+			'discover.withActor' => ({required Object name}) => 'Avec ${name}',
+			'discover.fromDirector' => ({required Object name}) => 'Réalisé par ${name}',
+			'discover.newEpisodes' => 'Nouveaux épisodes',
+			'discover.newEpisode' => 'Nouvel épisode',
 			'errors.searchFailed' => ({required Object error}) => 'Échec de la recherche : ${error}',
 			'errors.searchUnavailable' => 'La recherche n\'a pu atteindre aucun serveur multimédia.',
 			'errors.connectionTimeout' => ({required Object context}) => 'Délai d\'attente de connexion dépassé pendant le chargement ${context}',
@@ -5103,6 +5135,8 @@ extension on TranslationsFr {
 			'liveTv.noScheduledRecordings' => 'Aucun enregistrement programmé',
 			'liveTv.manageRecording' => 'Gérer l\'enregistrement',
 			'liveTv.cancelRecording' => 'Annuler l\'enregistrement',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.cancelRecordingTitle' => 'Annuler cet enregistrement ?',
 			'liveTv.cancelRecordingMessage' => ({required Object title}) => '${title} ne sera plus enregistré.',
 			'liveTv.deleteRule' => 'Supprimer la règle',
@@ -5119,8 +5153,6 @@ extension on TranslationsFr {
 			'liveTv.processRecordingRules' => 'Réévaluer les règles',
 			'liveTv.recordingInProgress' => 'Enregistrement en cours',
 			'liveTv.recordingsCount' => ({required Object count}) => '${count} programmés',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.editRule' => 'Modifier la règle',
 			'liveTv.editRuleAction' => 'Modifier',
 			'liveTv.recordingRuleUpdated' => 'Règle d\'enregistrement mise à jour',
@@ -5617,6 +5649,8 @@ extension on TranslationsFr {
 			'performanceOverlay.dvRouteBaseLayerHlg' => 'Couche de base HLG',
 			'performanceOverlay.dvRouteBaseLayerSdr' => 'Couche de base SDR',
 			'performanceOverlay.dvRouteReshaped' => 'Remodelage RPU (gpu-next)',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.p7Conversion' => 'Conv. P7',
 			'performanceOverlay.sampleRate' => 'Fréquence d’échantillonnage',
 			'performanceOverlay.pixelFormat' => 'Fmt pixel',
@@ -5633,8 +5667,6 @@ extension on TranslationsFr {
 			'performanceOverlay.dvSampleAverage' => 'Moy. échant. DV',
 			'performanceOverlay.maxLuma' => 'Luma max.',
 			'performanceOverlay.minLuma' => 'Luma min.',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.maxCll' => 'MaxCLL',
 			'performanceOverlay.maxFall' => 'MaxFALL',
 			'performanceOverlay.cacheUsed' => 'Cache utilisé',
