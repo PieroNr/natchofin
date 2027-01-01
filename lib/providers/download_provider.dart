@@ -127,6 +127,10 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   int _profileGeneration = 0;
   Future<void>? _profileScopedReloadFuture;
 
+  /// Appelé quand l'état du profil actif est rechargé (démarrage, changement
+  /// de profil) : l'app y relance l'expiration des téléchargements.
+  VoidCallback? onProfileReady;
+
   _QueueOwnership _captureQueueOwnership() => (profileId: _requireActiveProfileId(), generation: _profileGeneration);
 
   bool _isQueueOwnershipCurrent(_QueueOwnership ownership) =>
@@ -218,6 +222,7 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     await refreshMetadataFromCache();
     if (_activeProfileId == targetProfileId && _profileGeneration == targetGeneration) {
       safeNotifyListeners();
+      if (targetProfileId != null && targetProfileId.isNotEmpty) onProfileReady?.call();
     }
   }
 
@@ -2431,9 +2436,21 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     return soonest;
   }
 
+  /// Attend le chargement initial puis celui du profil actif ; faux sans
+  /// profil actif, l'état visible étant alors vide.
+  Future<bool> _profileScopeReady() async {
+    await ensureInitialized();
+    await _profileScopedReloadFuture;
+    final profileId = _activeProfileId;
+    return profileId != null && profileId.isNotEmpty;
+  }
+
   /// Supprime les téléchargements terminés depuis plus de [downloadLifetime].
   /// Tourne hors ligne : aucune requête réseau. Renvoie les titres supprimés.
-  Future<List<String>> deleteExpiredDownloads({String? activeGlobalKey}) async {
+  /// [currentActiveKey] donne le titre en lecture ; il est relu avant chaque
+  /// suppression, la lecture pouvant commencer pendant la passe.
+  Future<List<String>> deleteExpiredDownloads({String? Function()? currentActiveKey}) async {
+    if (!await _profileScopeReady()) return const [];
     final profileGeneration = _profileGeneration;
     final expired = expiredDownloadKeys(
       {
@@ -2441,11 +2458,12 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
           if (_ownsDownloadKey(e.key) && e.value.status == DownloadStatus.completed) e.key: e.value.downloadedAt,
       },
       DateTime.now(),
-      activeGlobalKey: activeGlobalKey,
+      activeGlobalKey: currentActiveKey?.call(),
     );
     final titles = <String>[];
     for (final globalKey in expired) {
       if (profileGeneration != _profileGeneration) break;
+      if (currentActiveKey?.call() == globalKey) continue;
       final title = _resolvedMetadata(globalKey)?.title ?? t.common.unknown;
       try {
         appLogger.i('Téléchargement expiré supprimé : $title ($globalKey)');
@@ -2461,9 +2479,12 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   /// Retire les règles de synchronisation créées il y a plus de
   /// [downloadLifetime]. Les fichiers restent et expirent d'eux-mêmes.
   Future<int> expireSyncRules() async {
+    if (!await _profileScopeReady()) return 0;
+    final profileGeneration = _profileGeneration;
     final expired = expiredSyncRuleKeys({for (final e in _syncRules.entries) e.key: e.value.createdAt}, DateTime.now());
     var removed = 0;
     for (final globalKey in expired) {
+      if (profileGeneration != _profileGeneration) break;
       try {
         await deleteSyncRule(globalKey);
         removed++;

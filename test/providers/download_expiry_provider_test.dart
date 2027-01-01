@@ -130,4 +130,61 @@ void main() {
     expect(manager.deleted, isEmpty);
     p.dispose();
   });
+
+  test('juste après un changement de profil, la passe attend le rechargement et expire quand même', () async {
+    await seedMovie('vieux');
+    await db.addDownloadOwner(profileId: 'profile-b', globalKey: 'srv:vieux');
+    final old = DateTime.now().subtract(const Duration(days: 8)).millisecondsSinceEpoch;
+    final p = DownloadProvider.forTesting(downloadManager: manager, database: db);
+    await p.ensureInitialized();
+    // Téléchargements physiques déjà chargés, comme au démarrage réel.
+    p.debugSeedState(
+      downloads: {
+        'srv:vieux': DownloadProgress(globalKey: 'srv:vieux', status: DownloadStatus.completed, downloadedAt: old),
+      },
+    );
+
+    // Les propriétaires du nouveau profil ne sont pas encore rechargés ici.
+    p.setActiveProfileId('profile-b');
+    final titles = await p.deleteExpiredDownloads();
+
+    // Le profil d'origine possède encore le fichier : seul le lien de
+    // profile-b disparaît, mais le titre est bien traité comme expiré.
+    expect(titles, hasLength(1));
+    expect(p.downloads, isEmpty);
+    p.dispose();
+  });
+
+  test('le titre en lecture est relu avant chaque suppression', () async {
+    await seedMovie('a');
+    await seedMovie('b');
+    final old = DateTime.now().subtract(const Duration(days: 8)).millisecondsSinceEpoch;
+    final p = DownloadProvider.forTesting(downloadManager: manager, database: db);
+    await p.ensureInitialized();
+    p.debugSeedState(
+      downloads: {
+        'srv:a': DownloadProgress(globalKey: 'srv:a', status: DownloadStatus.completed, downloadedAt: old),
+        'srv:b': DownloadProgress(globalKey: 'srv:b', status: DownloadStatus.completed, downloadedAt: old),
+      },
+      ownedDownloadKeys: {'srv:a', 'srv:b'},
+    );
+    // La lecture de b commence pendant la suppression de a.
+    await p.deleteExpiredDownloads(currentActiveKey: () => manager.deleted.isNotEmpty ? 'srv:b' : null);
+
+    expect(manager.deleted, ['srv:a']);
+    p.dispose();
+  });
+
+  test('onProfileReady est appelé une fois le profil rechargé', () async {
+    final p = DownloadProvider.forTesting(downloadManager: manager, database: db);
+    await p.ensureInitialized();
+    var ready = 0;
+    p.onProfileReady = () => ready++;
+
+    p.setActiveProfileId('profile-b');
+    await p.debugWaitForProfileScopedReload();
+
+    expect(ready, 1);
+    p.dispose();
+  });
 }

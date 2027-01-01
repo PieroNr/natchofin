@@ -1362,6 +1362,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
   /// Fournisseur des téléchargements, pour relancer l'expiration au retour au
   /// premier plan, même hors ligne.
   DownloadProvider? _expiryDownloadProvider;
+  DateTime _lastResumeExpiry = DateTime(0);
 
   /// Periodic RSS watchdog timer (desktop + Android).
   Timer? _memoryCheckTimer;
@@ -1609,11 +1610,11 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     }
     final run = _autoDeleteRun = Completer<void>();
     try {
-      await downloadProvider.ensureInitialized();
-      await downloadProvider.refreshMetadataFromCache();
-      final activeGlobalKey = VideoPlayerScreenState.activeGlobalKey;
-      // Expiration à 7 jours : sans condition de réglage ni de réseau.
-      final expired = await downloadProvider.deleteExpiredDownloads(activeGlobalKey: activeGlobalKey);
+      // Expiration à 7 jours d'abord : sans condition de réglage ni de réseau,
+      // avant l'actualisation des métadonnées qui peut attendre le serveur.
+      final expired = await downloadProvider.deleteExpiredDownloads(
+        currentActiveKey: () => VideoPlayerScreenState.activeGlobalKey,
+      );
       await downloadProvider.expireSyncRules();
       if (expired.isNotEmpty) {
         showMainSnackBar(
@@ -1622,6 +1623,9 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
               : t.messages.expiredDownloads(n: expired.length),
         );
       }
+
+      await downloadProvider.refreshMetadataFromCache();
+      final activeGlobalKey = VideoPlayerScreenState.activeGlobalKey;
       final settings = SettingsService.instanceOrNull;
       if (settings != null && settings.read(SettingsService.autoRemoveWatchedDownloads)) {
         final deleted = await downloadProvider.autoDeleteWatchedDownloads(activeGlobalKey: activeGlobalKey);
@@ -1666,8 +1670,16 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
         // App came back to foreground - trigger sync check
         _offlineWatchSyncService.onAppResumed();
         // Une liste vide de règles : expiration et vus seulement, sans réseau.
+        // Délai de garde : sur desktop, resumed part à chaque alt-tab.
         final expiryProvider = _expiryDownloadProvider;
-        if (expiryProvider != null) unawaited(_autoDeleteAndSync(expiryProvider, targetKeys: const []));
+        final resumedAt = DateTime.now();
+        final expiryCooldown = (Platform.isIOS || Platform.isAndroid)
+            ? const Duration(seconds: 10)
+            : const Duration(minutes: 2);
+        if (expiryProvider != null && resumedAt.difference(_lastResumeExpiry) >= expiryCooldown) {
+          _lastResumeExpiry = resumedAt;
+          unawaited(_autoDeleteAndSync(expiryProvider, targetKeys: const []));
+        }
         unawaited(TrackerCoordinator.instance.flushWriteQueue());
         // Re-arm the per-server library push channels torn down on pause
         // (and any that exhausted their reconnect attempts).
@@ -1847,6 +1859,10 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
             // Au démarrage, y compris hors ligne : expiration et vus, sans
             // passe de règles (liste vide).
             _expiryDownloadProvider = downloadProvider;
+            // Le profil actif peut arriver après ce point : relancer la passe
+            // dès que son état est chargé.
+            downloadProvider.onProfileReady = () =>
+                unawaited(_autoDeleteAndSync(downloadProvider, targetKeys: const []));
             unawaited(_autoDeleteAndSync(downloadProvider, targetKeys: const []));
 
             // Thread the offline flag into services so queue/resume paths can
