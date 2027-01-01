@@ -887,6 +887,50 @@ void main() {
       expect(result.track.id, '2');
     });
 
+    test('SubtitleMode.Always prend le français complet, même placé après le forcé', () {
+      final tracks = [
+        _sub('1', lang: 'eng'),
+        _sub('2', lang: 'fre', isForced: true, isDefault: true, codec: 'subrip'),
+        _sub('3', lang: 'fre', codec: 'subrip'),
+      ];
+      final result = _svc(
+        metadata: _meta(backend: MediaBackend.jellyfin),
+        profile: _jellyfinProfile(defaultSubtitleLanguage: 'fre', subtitleMode: SubtitlePlaybackMode.always),
+      ).selectSubtitleTrack(tracks, null, null)!;
+      expect(result.track.id, '3');
+    });
+
+    test('SubtitleMode.Always : un forcé marqué seulement par son titre reste en dernier recours', () {
+      final tracks = [_sub('1', lang: 'fre', title: 'FR Forced'), _sub('2', lang: 'fre', codec: 'ass')];
+      final result = _svc(
+        metadata: _meta(backend: MediaBackend.jellyfin),
+        profile: _jellyfinProfile(defaultSubtitleLanguage: 'fre', subtitleMode: SubtitlePlaybackMode.always),
+      ).selectSubtitleTrack(tracks, null, null)!;
+      expect(result.track.id, '2');
+    });
+
+    test('SubtitleMode.Smart en VO : le texte passe avant l\'image', () {
+      final tracks = [_sub('1', lang: 'fre', codec: 'hdmv_pgs_subtitle'), _sub('2', lang: 'fre', codec: 'subrip')];
+      final result = _svc(
+        metadata: _meta(backend: MediaBackend.jellyfin),
+        profile: _jellyfinProfile(
+          defaultAudioLanguage: 'fre',
+          defaultSubtitleLanguage: 'fre',
+          subtitleMode: SubtitlePlaybackMode.smart,
+        ),
+      ).selectSubtitleTrack(tracks, null, _audio('A', lang: 'eng'))!;
+      expect(result.track.id, '2');
+    });
+
+    test('seul un forcé existe dans la langue : il est pris plutôt que rien', () {
+      final tracks = [_sub('1', lang: 'eng'), _sub('2', lang: 'fre', isForced: true)];
+      final result = _svc(
+        metadata: _meta(backend: MediaBackend.jellyfin),
+        profile: _jellyfinProfile(defaultSubtitleLanguage: 'fre', subtitleMode: SubtitlePlaybackMode.always),
+      ).selectSubtitleTrack(tracks, null, null)!;
+      expect(result.track.id, '2');
+    });
+
     test('Jellyfin SubtitleMode.Smart uses forced subtitle when audio matches preferred language', () {
       final tracks = [_sub('1', lang: 'eng'), _sub('2', lang: 'eng', isForced: true)];
       final result = _svc(

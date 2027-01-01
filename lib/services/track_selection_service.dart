@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../mpv/mpv.dart';
 
 import '../media/media_item.dart';
@@ -7,6 +9,7 @@ import '../media/media_server_user_profile.dart';
 import '../media/media_source_info.dart';
 import '../utils/future_extensions.dart';
 import '../utils/app_logger.dart';
+import '../utils/codec_utils.dart';
 import '../utils/language_codes.dart';
 import '../utils/subtitle_forced_semantics.dart';
 import 'subtitle_preference.dart';
@@ -766,7 +769,35 @@ class TrackSelectionService {
     if (candidates.isEmpty) return null;
     final preferredLanguage = _preferredLanguage(profile, isAudio: false);
     if (preferredLanguage == null) return null;
-    return _findTrackByPreferredLanguage<SubtitleTrack>(candidates, preferredLanguage, (track) => track.language);
+    if (forcedOnly) {
+      return _findTrackByPreferredLanguage<SubtitleTrack>(candidates, preferredLanguage, (track) => track.language);
+    }
+    return preferredFullSubtitle(candidates, preferredLanguage);
+  }
+
+  /// Sous-titres complets demandés : une piste forcée ne traduit que les passages étrangers, elle ne
+  /// passe qu'en dernier recours, même placée avant la complète dans le fichier. Parmi les complètes,
+  /// le texte passe avant l'image (PGS, VobSub), que le navigateur ne sait pas afficher et que le
+  /// serveur devrait alors incruster dans la vidéo.
+  @visibleForTesting
+  SubtitleTrack? preferredFullSubtitle(List<SubtitleTrack> tracks, String preferredLanguage) {
+    int rank(SubtitleTrack track) {
+      if (track.effectiveForced) return 3;
+      if (CodecUtils.isTextSubtitleCodec(track.codec)) return 0;
+      return CodecUtils.isImageSubtitleCodec(track.codec) ? 2 : 1;
+    }
+
+    SubtitleTrack? best;
+    var bestRank = 4;
+    for (final track in tracks) {
+      if (!languageMatches(track.language, preferredLanguage)) continue;
+      final r = rank(track);
+      if (r < bestRank) {
+        best = track;
+        bestRank = r;
+      }
+    }
+    return best;
   }
 
   SubtitleTrack? _findDefaultSubtitleTrack(List<SubtitleTrack> availableTracks) {
