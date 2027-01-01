@@ -77,6 +77,10 @@ jobs:
           for abi in armeabi-v7a arm64-v8a x86_64; do
             mv "app-$abi-release.apk" "natchofin-${{ steps.version.outputs.name }}-$abi.apk"
           done
+          # Nom fixe pour l'installation sur télé (code Downloader) :
+          # releases/latest/download/natchofin-tv.apk mène toujours à la dernière version.
+          # L'ARM 32 bits tourne aussi sur les télés 64 bits.
+          cp "natchofin-${{ steps.version.outputs.name }}-armeabi-v7a.apk" natchofin-tv.apk
 
       - name: Nettoyage de la clé
         if: always()
@@ -181,4 +185,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" --title "Natchofin $GITHUB_REF_NAME" \
-            --notes "armeabi-v7a : Chromecast et la plupart des télés. arm64-v8a : téléphones et télés récentes. Windows : l'installateur (.exe), ou la version portable (.7z) à décompresser."
+            --notes "natchofin-tv.apk : le fichier à installer sur une télé (identique à armeabi-v7a). armeabi-v7a : Chromecast et la plupart des télés. arm64-v8a : téléphones et télés récentes. Windows : l'installateur (.exe), ou la version portable (.7z) à décompresser."
