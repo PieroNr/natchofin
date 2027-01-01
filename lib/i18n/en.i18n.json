@@ -913,6 +913,11 @@
       "one": "Auto-removed ${n} watched download",
       "other": "Auto-removed ${n} watched downloads"
     },
+    "expiredDownload": "${title} expired and was removed",
+    "expiredDownloads": {
+      "one": "Removed ${n} expired download",
+      "other": "Removed ${n} expired downloads"
+    },
     "removedFromContinueWatching": "Removed from Continue Watching",
     "errorLoading": "Error: ${error}",
     "searchPartialResults": "Some media servers could not be searched. Showing available results.",

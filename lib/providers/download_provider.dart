@@ -15,6 +15,7 @@ import '../database/app_database.dart';
 import '../database/download_collection_operations.dart';
 import '../database/download_operations.dart';
 import '../services/background_work_diagnostics_service.dart';
+import '../services/download_expiry.dart';
 import '../services/download_manager_service.dart';
 import '../services/download_track_choice.dart';
 import '../services/api_cache.dart';
@@ -2409,6 +2410,49 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     }
 
     return deletedTitles;
+  }
+
+  /// Supprime les téléchargements terminés depuis plus de [downloadLifetime].
+  /// Tourne hors ligne : aucune requête réseau. Renvoie les titres supprimés.
+  Future<List<String>> deleteExpiredDownloads({String? activeGlobalKey}) async {
+    final profileGeneration = _profileGeneration;
+    final expired = expiredDownloadKeys(
+      {
+        for (final e in _downloads.entries)
+          if (_ownsDownloadKey(e.key) && e.value.status == DownloadStatus.completed) e.key: e.value.downloadedAt,
+      },
+      DateTime.now(),
+      activeGlobalKey: activeGlobalKey,
+    );
+    final titles = <String>[];
+    for (final globalKey in expired) {
+      if (profileGeneration != _profileGeneration) break;
+      final title = _resolvedMetadata(globalKey)?.title ?? t.common.unknown;
+      try {
+        appLogger.i('Téléchargement expiré supprimé : $title ($globalKey)');
+        await deleteDownload(globalKey);
+        titles.add(title);
+      } catch (e) {
+        appLogger.w('Échec de la suppression du téléchargement expiré $globalKey: $e');
+      }
+    }
+    return titles;
+  }
+
+  /// Retire les règles de synchronisation créées il y a plus de
+  /// [downloadLifetime]. Les fichiers restent et expirent d'eux-mêmes.
+  Future<int> expireSyncRules() async {
+    final expired = expiredSyncRuleKeys({for (final e in _syncRules.entries) e.key: e.value.createdAt}, DateTime.now());
+    var removed = 0;
+    for (final globalKey in expired) {
+      try {
+        await deleteSyncRule(globalKey);
+        removed++;
+      } catch (e) {
+        appLogger.w('Échec du retrait de la règle expirée $globalKey: $e');
+      }
+    }
+    return removed;
   }
 
   /// All sync rules for the active profile (profile-scoped globalKey -> SyncRuleItem).

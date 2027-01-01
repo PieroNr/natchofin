@@ -913,6 +913,11 @@
       "one": "${n} téléchargement vu supprimé automatiquement",
       "other": "${n} téléchargements vus supprimés automatiquement"
     },
+    "expiredDownload": "${title} a expiré et a été supprimé",
+    "expiredDownloads": {
+      "one": "${n} téléchargement expiré supprimé",
+      "other": "${n} téléchargements expirés supprimés"
+    },
     "removedFromContinueWatching": "Supprimé de « Continuer à regarder »",
     "errorLoading": "Erreur : ${error}",
     "searchPartialResults": "Certains serveurs multimédia n'ont pas pu être interrogés. Affichage des résultats disponibles.",

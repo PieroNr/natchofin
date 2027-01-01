@@ -1359,6 +1359,10 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
   /// Last time server health probes ran from a resume event (cooldown for desktop)
   DateTime _lastResumeProbe = DateTime(0);
 
+  /// Fournisseur des téléchargements, pour relancer l'expiration au retour au
+  /// premier plan, même hors ligne.
+  DownloadProvider? _expiryDownloadProvider;
+
   /// Periodic RSS watchdog timer (desktop + Android).
   Timer? _memoryCheckTimer;
 
@@ -1467,10 +1471,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     // Settle everything that can still query the database. A query issued
     // after close throws from whichever timer or callback started it, and
     // those keep firing if the process outlives this teardown (#2651, #3012).
-    await Future.wait([
-      _offlineWatchSyncService.stopBackgroundSync(),
-      ?_autoDeleteRun?.future,
-    ]);
+    await Future.wait([_offlineWatchSyncService.stopBackgroundSync(), ?_autoDeleteRun?.future]);
     await _appDatabase.close();
   }
 
@@ -1586,7 +1587,8 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     _connectivitySyncProvider = null;
   }
 
-  /// Run auto-delete (if enabled) and then a sync-rule pass.
+  /// Expire downloads older than 7 days (always, even offline), run the
+  /// watched auto-delete (if enabled), then a sync-rule pass.
   ///
   /// When [targetKeys] is non-null, only those rules are re-evaluated
   /// (cooldown doesn't apply — targeted runs are always "we know this
@@ -1607,8 +1609,19 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     }
     final run = _autoDeleteRun = Completer<void>();
     try {
+      await downloadProvider.ensureInitialized();
       await downloadProvider.refreshMetadataFromCache();
       final activeGlobalKey = VideoPlayerScreenState.activeGlobalKey;
+      // Expiration à 7 jours : sans condition de réglage ni de réseau.
+      final expired = await downloadProvider.deleteExpiredDownloads(activeGlobalKey: activeGlobalKey);
+      await downloadProvider.expireSyncRules();
+      if (expired.isNotEmpty) {
+        showMainSnackBar(
+          expired.length == 1
+              ? t.messages.expiredDownload(title: expired.first)
+              : t.messages.expiredDownloads(n: expired.length),
+        );
+      }
       final settings = SettingsService.instanceOrNull;
       if (settings != null && settings.read(SettingsService.autoRemoveWatchedDownloads)) {
         final deleted = await downloadProvider.autoDeleteWatchedDownloads(activeGlobalKey: activeGlobalKey);
@@ -1652,6 +1665,9 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
       case AppLifecycleState.resumed:
         // App came back to foreground - trigger sync check
         _offlineWatchSyncService.onAppResumed();
+        // Une liste vide de règles : expiration et vus seulement, sans réseau.
+        final expiryProvider = _expiryDownloadProvider;
+        if (expiryProvider != null) unawaited(_autoDeleteAndSync(expiryProvider, targetKeys: const []));
         unawaited(TrackerCoordinator.instance.flushWriteQueue());
         // Re-arm the per-server library push channels torn down on pause
         // (and any that exhausted their reconnect attempts).
@@ -1827,6 +1843,11 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
             });
 
             _startConnectivitySyncTrigger(downloadProvider, offlineModeProvider);
+
+            // Au démarrage, y compris hors ligne : expiration et vus, sans
+            // passe de règles (liste vide).
+            _expiryDownloadProvider = downloadProvider;
+            unawaited(_autoDeleteAndSync(downloadProvider, targetKeys: const []));
 
             // Thread the offline flag into services so queue/resume paths can
             // short-circuit instead of hitting the network and failing.

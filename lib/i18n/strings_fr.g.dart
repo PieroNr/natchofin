@@ -1032,6 +1032,11 @@ class _Translations$messages$fr extends Translations$messages$en {
 		one: '${n} téléchargement vu supprimé automatiquement',
 		other: '${n} téléchargements vus supprimés automatiquement',
 	);
+	@override String expiredDownload({required Object title}) => '${title} a expiré et a été supprimé';
+	@override String expiredDownloads({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} téléchargement expiré supprimé',
+		other: '${n} téléchargements expirés supprimés',
+	);
 	@override String get removedFromContinueWatching => 'Supprimé de « Continuer à regarder »';
 	@override String errorLoading({required Object error}) => 'Erreur : ${error}';
 	@override String get searchPartialResults => 'Certains serveurs multimédia n\'ont pas pu être interrogés. Affichage des résultats disponibles.';
@@ -4300,6 +4305,8 @@ extension on TranslationsFr {
 			'messages.markedAsUnwatchedOffline' => 'Marqué comme non vu (sera synchronisé lorsque vous serez en ligne)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Supprimé automatiquement : ${title}',
 			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} téléchargement vu supprimé automatiquement', other: '${n} téléchargements vus supprimés automatiquement', ), 
+			'messages.expiredDownload' => ({required Object title}) => '${title} a expiré et a été supprimé',
+			'messages.expiredDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} téléchargement expiré supprimé', other: '${n} téléchargements expirés supprimés', ), 
 			'messages.removedFromContinueWatching' => 'Supprimé de « Continuer à regarder »',
 			'messages.errorLoading' => ({required Object error}) => 'Erreur : ${error}',
 			'messages.searchPartialResults' => 'Certains serveurs multimédia n\'ont pas pu être interrogés. Affichage des résultats disponibles.',
@@ -4473,10 +4480,10 @@ extension on TranslationsFr {
 			'accountPreferences.unavailable' => 'Impossible de joindre ce compte',
 			'accountPreferences.loadFailed' => 'Impossible de charger ces préférences',
 			'accountPreferences.noPreference' => 'Aucune préférence',
-			'accountPreferences.notSet' => 'Non défini',
-			'accountPreferences.groups.audioAndSubtitles' => 'Audio et sous-titres',
 			_ => null,
 		} ?? switch (path) {
+			'accountPreferences.notSet' => 'Non défini',
+			'accountPreferences.groups.audioAndSubtitles' => 'Audio et sous-titres',
 			'accountPreferences.groups.libraryDisplay' => 'Bibliothèque',
 			'accountPreferences.groups.personalMedia' => 'Médias personnels',
 			'accountPreferences.preferredAudioLanguage' => 'Langue audio préférée',
@@ -4987,10 +4994,10 @@ extension on TranslationsFr {
 			'collections.addedToCollection' => 'Ajouté à la collection',
 			'collections.errorAddingToCollection' => 'Échec de l\'ajout à la collection',
 			'collections.created' => 'Collection créée',
-			'collections.removeFromCollection' => 'Supprimer de la collection',
-			'collections.removeFromCollectionConfirm' => ({required Object title}) => 'Retirer "${title}" de cette collection ?',
 			_ => null,
 		} ?? switch (path) {
+			'collections.removeFromCollection' => 'Supprimer de la collection',
+			'collections.removeFromCollectionConfirm' => ({required Object title}) => 'Retirer "${title}" de cette collection ?',
 			'collections.removedFromCollection' => 'Retiré de la collection',
 			'collections.removeFromCollectionFailed' => 'Impossible de supprimer de la collection',
 			'collections.removeFromCollectionError' => ({required Object error}) => 'Erreur lors du retrait de la collection : ${error}',
@@ -5501,10 +5508,10 @@ extension on TranslationsFr {
 			'externalPlayer.off' => 'Désactivé',
 			'externalPlayer.launchFailed' => 'Impossible d\'ouvrir le lecteur externe',
 			'externalPlayer.appNotInstalled' => ({required Object name}) => '${name} n\'est pas installé',
-			'externalPlayer.playInExternalPlayer' => 'Lire dans un lecteur externe',
-			'metadataEdit.editMetadata' => 'Modifier...',
 			_ => null,
 		} ?? switch (path) {
+			'externalPlayer.playInExternalPlayer' => 'Lire dans un lecteur externe',
+			'metadataEdit.editMetadata' => 'Modifier...',
 			'metadataEdit.screenTitle' => 'Modifier les métadonnées',
 			'metadataEdit.basicInfo' => 'Informations de base',
 			'metadataEdit.artwork' => 'Illustrations',
