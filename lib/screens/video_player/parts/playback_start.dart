@@ -230,6 +230,17 @@ extension _VideoPlayerPlaybackStartMethods on VideoPlayerScreenState {
         throw PlaybackException(t.messages.playbackFailed);
       }
       final streamHeaders = playbackContext.streamHeaders;
+      if (_preferredSubtitleTrack == null && widget.preferredSubtitleTrack == null && !widget.isLive) {
+        await _waitForProfileSettingsIfNeeded();
+        if (!attempt.isCurrent || !mounted) return;
+        _preferredSubtitleTrack = rememberedSubtitlePreference(
+          TrackLanguageMemory.shared,
+          _currentMetadata,
+          result.mediaInfo,
+          profile: context.read<AccountPreferencesController>().activePreferences,
+          preferredAudio: _preferredAudioTrack,
+        );
+      }
       final subtitleSelection = await _resolveSubtitleSelectionForOpen(
         metadata: _currentMetadata,
         result: result,

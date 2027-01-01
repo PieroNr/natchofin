@@ -1072,6 +1072,15 @@ class SettingsService extends BaseSharedPreferencesService {
     decode: (raw) => Map<String, dynamic>.from(raw as Map),
   );
 
+  /// Langues audio et sous-titres choisies à la main sur cet appareil
+  /// ([TrackLanguageMemory]) : dernier choix et choix par titre.
+  static final trackLanguageMemory = JsonPref<Map<String, dynamic>>(
+    'track_language_memory',
+    defaultValue: const {},
+    encode: json.encode,
+    decode: (raw) => Map<String, dynamic>.from(raw as Map),
+  );
+
   /// Local record of when items were last played on this device
   /// (item/show globalKey → epoch ms). Written by LocalPlaybackHistory; used
   /// to pick the last-played sibling in the Continue Watching dedup (#1492).
@@ -1643,6 +1652,7 @@ class SettingsService extends BaseSharedPreferencesService {
     customDownloadPathType,
     mediaVersionPreferences,
     localLastPlayedAt,
+    trackLanguageMemory,
     customDownloadPath,
     mpvConfigText,
     mpvPresets,

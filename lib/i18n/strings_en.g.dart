@@ -792,11 +792,11 @@ class Translations$settings$en {
 	/// en: '${minutes} minutes'
 	String minutesUnit({required Object minutes}) => '${minutes} minutes';
 
-	/// en: 'Remember track selections per show/movie'
-	String get rememberTrackSelections => 'Remember track selections per show/movie';
+	/// en: 'Remember track selections'
+	String get rememberTrackSelections => 'Remember track selections';
 
-	/// en: 'Remember audio and subtitle choices per title'
-	String get rememberTrackSelectionsDescription => 'Remember audio and subtitle choices per title';
+	/// en: 'Reuse your audio and subtitle choices for this title and the next ones on this device'
+	String get rememberTrackSelectionsDescription => 'Reuse your audio and subtitle choices for this title and the next ones on this device';
 
 	/// en: 'Plex saves each choice on the server per file; Jellyfin also turns on the account's Remember selections; Emby is not supported'
 	String get rememberTrackSelectionsBackendRule => 'Plex saves each choice on the server per file; Jellyfin also turns on the account\'s Remember selections; Emby is not supported';
@@ -8286,8 +8286,8 @@ extension on Translations {
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} seconds',
 			'settings.defaultSleepTimer' => 'Default Sleep Timer',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} minutes',
-			'settings.rememberTrackSelections' => 'Remember track selections per show/movie',
-			'settings.rememberTrackSelectionsDescription' => 'Remember audio and subtitle choices per title',
+			'settings.rememberTrackSelections' => 'Remember track selections',
+			'settings.rememberTrackSelectionsDescription' => 'Reuse your audio and subtitle choices for this title and the next ones on this device',
 			'settings.rememberTrackSelectionsBackendRule' => 'Plex saves each choice on the server per file; Jellyfin also turns on the account\'s Remember selections; Emby is not supported',
 			'settings.followServerTrackSelections' => 'Use server\'s per-episode track selections',
 			'settings.followServerTrackSelectionsDescription' => 'On episode change, apply the audio and subtitles selected on the server instead of carrying over the current choice',

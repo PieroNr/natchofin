@@ -10,6 +10,7 @@ import '../media/media_source_info.dart';
 import '../services/scoped_player_prefs.dart';
 import '../services/settings_service.dart';
 import '../services/subtitle_preference.dart';
+import '../services/track_language_memory.dart';
 import '../services/track_selection_service.dart';
 import '../utils/app_logger.dart';
 import '../utils/track_label_builder.dart';
@@ -70,6 +71,9 @@ class TrackManager {
   /// the room seeded it from the same saved preference at attach, and a late
   /// local re-apply would move the player underneath the room's agreed rate.
   final bool Function()? playbackRateOwnedExternally;
+
+  /// Where explicit picks are remembered for the next titles on this device.
+  TrackLanguageMemory languageMemory = TrackLanguageMemory.shared;
 
   // ── Mutable configuration (updated on episode navigation) ──────────
 
@@ -461,6 +465,7 @@ class TrackManager {
   /// before the user's.
   Future<void> onAudioTrackSelectedByUser(AudioTrack track) async {
     await invalidatePendingSelection();
+    languageMemory.recordAudio(metadata, track);
     await onAudioTrackChanged(track);
   }
 
@@ -468,6 +473,7 @@ class TrackManager {
   /// selection for the same reason as [onAudioTrackSelectedByUser].
   Future<void> onSubtitleTrackSelectedByUser(SubtitleTrack track, {int? sourceStreamId}) async {
     await invalidatePendingSelection();
+    languageMemory.recordSubtitle(metadata, track, audioLanguage: player.state.track.audio?.language);
     await onSubtitleTrackChanged(track, sourceStreamId: sourceStreamId);
   }
 

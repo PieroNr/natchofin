@@ -5,6 +5,7 @@ import 'package:natchofin/media/media_kind.dart';
 import 'package:natchofin/media/media_source_info.dart';
 import 'package:natchofin/services/jellyfin_media_info_mapper.dart';
 import 'package:natchofin/services/playback_track_preview.dart';
+import 'package:natchofin/services/track_language_memory.dart';
 import 'package:natchofin/services/track_selection_service.dart';
 import 'package:natchofin/mpv/mpv.dart';
 
@@ -107,5 +108,44 @@ void main() {
       expect(choice.audioTrack?.id, 'source:2');
       expect(choice.subtitleTrack.id, 'source:4');
     });
+  });
+
+  test('languages remembered on this device drive the preview of a new title', () {
+    var store = <String, dynamic>{};
+    final memory = TrackLanguageMemory(read: () => store, write: (value) => store = value);
+    const other = MediaItem.jellyfin(id: 'other', kind: MediaKind.movie, title: 'Other', serverId: 's');
+    memory.recordAudio(other, const AudioTrack(id: '9', language: 'fre'));
+    memory.recordSubtitle(other, SubtitleTrack.off, audioLanguage: 'fre');
+    memory.recordSubtitle(
+      other,
+      const SubtitleTrack(id: '8', language: 'fre'),
+      audioLanguage: 'eng',
+    );
+
+    final source = jellyfinMediaSourceToMediaSourceInfo({
+      'Id': 'src-3',
+      'DefaultAudioStreamIndex': 1,
+      'DefaultSubtitleStreamIndex': 3,
+      'MediaStreams': [
+        {'Index': 1, 'Type': 'Audio', 'Codec': 'ac3', 'Language': 'eng', 'IsDefault': true},
+        {'Index': 2, 'Type': 'Audio', 'Codec': 'ac3', 'Language': 'fre'},
+        {'Index': 3, 'Type': 'Subtitle', 'Codec': 'subrip', 'Language': 'eng', 'IsDefault': true},
+        {'Index': 4, 'Type': 'Subtitle', 'Codec': 'subrip', 'Language': 'fre'},
+      ],
+    });
+    final preview = previewPlaybackTracks(jellyfinEpisode, source, memory: memory)!;
+    expect(preview.audio?.id, 2);
+    expect(preview.subtitle, isNull);
+
+    final englishOnly = jellyfinMediaSourceToMediaSourceInfo({
+      'Id': 'src-4',
+      'MediaStreams': [
+        {'Index': 1, 'Type': 'Audio', 'Codec': 'ac3', 'Language': 'eng', 'IsDefault': true},
+        {'Index': 2, 'Type': 'Subtitle', 'Codec': 'subrip', 'Language': 'fre'},
+      ],
+    });
+    final vo = previewPlaybackTracks(jellyfinEpisode, englishOnly, memory: memory)!;
+    expect(vo.audio?.id, 1);
+    expect(vo.subtitle?.id, 2);
   });
 }

@@ -173,6 +173,7 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
             source,
             profile: context.watch<AccountPreferencesController?>()?.activePreferences,
             choice: _playbackTrackChoices[target.globalKey],
+            memory: TrackLanguageMemory.shared,
           );
     final videoLabels = probed?.mediaIndex == null
         ? const <String>[]
@@ -255,9 +256,11 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
       source,
       profile: context.read<AccountPreferencesController?>()?.activePreferences,
       choice: _playbackTrackChoices[target.globalKey],
+      memory: TrackLanguageMemory.shared,
     );
 
     var audio = preview?.audio;
+    var audioPicked = false;
     if (source.audioTracks.length > 1) {
       final picked = await showOptionPickerDialog<MediaAudioTrack>(
         context,
@@ -273,6 +276,7 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
       );
       if (picked == null || !context.mounted || !_canUseDetail) return;
       audio = picked;
+      audioPicked = true;
     }
 
     // A sentinel stands for "off": the picker treats a null result as dismissed.
@@ -299,7 +303,12 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
     // The probe may have been retired while a dialog was open.
     if (!identical(_playbackSources[target.globalKey]?.source, source)) return;
     final subtitle = pickedId == offId ? null : source.subtitleTracks.firstWhere((row) => row.id == pickedId);
-    _playbackTrackChoices[target.globalKey] = PlaybackTrackChoice(audio: audio, subtitle: subtitle);
+    final choice = PlaybackTrackChoice(audio: audio, subtitle: subtitle);
+    _playbackTrackChoices[target.globalKey] = choice;
+    // Also the default for the next titles on this device.
+    final audioTrack = choice.audioTrack;
+    if (audioPicked && audioTrack != null) TrackLanguageMemory.shared.recordAudio(probed.item, audioTrack);
+    TrackLanguageMemory.shared.recordSubtitle(probed.item, choice.subtitleTrack, audioLanguage: audio?.language);
     _playbackStatusRevision.value++;
   }
 }

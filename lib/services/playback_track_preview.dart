@@ -4,6 +4,7 @@ import '../media/media_source_info.dart';
 import '../mpv/mpv.dart';
 import 'playback_subtitle_resolver.dart';
 import 'subtitle_preference.dart';
+import 'track_language_memory.dart';
 import 'track_selection_service.dart';
 
 /// What the player will do with an item's tracks, decided before playback by
@@ -51,24 +52,47 @@ PlaybackTrackPreview? previewPlaybackTracks(
   MediaSourceInfo source, {
   MediaServerUserProfile? profile,
   PlaybackTrackChoice? choice,
+  TrackLanguageMemory? memory,
 }) {
   if (!mediaSourceHasTrackRows(source)) return null;
   final service = TrackSelectionService(profileSettings: profile, metadata: item, plexMediaInfo: source);
 
+  // Without a choice made here, the languages remembered on this device
+  // enter the ladder as the player will receive them (see
+  // [rememberedSubtitlePreference]).
   final audioResult = service.selectAudioTrack(
     PlaybackSubtitleResolver.audioTracksForSource(source),
-    choice?.audioTrack,
+    choice != null ? choice.audioTrack : memory?.audioFor(item),
   );
   final audio = audioResult == null ? null : _sourceAudioRow(source, audioResult.track);
   final subtitleResult = service.selectSubtitleTrack(
     [for (final row in source.subtitleTracks) PlaybackSubtitleResolver.subtitleTrackForSource(row)],
-    SubtitlePreference.trackOrNull(choice?.subtitleTrack),
+    choice != null
+        ? SubtitlePreference.trackOrNull(choice.subtitleTrack)
+        : memory?.subtitleFor(item, audio?.language ?? audioResult?.track.language),
     audioResult?.track,
     waitForPendingSource: false,
   );
   final subtitle = subtitleResult == null ? null : _sourceSubtitleRow(source, subtitleResult.track);
 
   return PlaybackTrackPreview(source: source, audio: audio, subtitle: subtitle);
+}
+
+/// The remembered subtitles for [item] on [source], given the audio track the
+/// ladder will start with [preferredAudio]. Shared by the player's first open
+/// and the detail page preview so both reach the same decision.
+SubtitlePreference? rememberedSubtitlePreference(
+  TrackLanguageMemory memory,
+  MediaItem item,
+  MediaSourceInfo? source, {
+  MediaServerUserProfile? profile,
+  AudioTrack? preferredAudio,
+}) {
+  if (source == null) return null;
+  final service = TrackSelectionService(profileSettings: profile, metadata: item, plexMediaInfo: source);
+  final audioResult = service.selectAudioTrack(PlaybackSubtitleResolver.audioTracksForSource(source), preferredAudio);
+  final row = audioResult == null ? null : _sourceAudioRow(source, audioResult.track);
+  return memory.subtitleFor(item, row?.language ?? audioResult?.track.language);
 }
 
 /// Audio and subtitle rows picked before playback for one item's source.

@@ -78,6 +78,8 @@ import '../services/scoped_player_prefs.dart';
 import '../services/settings_service.dart';
 import '../services/sleep_timer_service.dart';
 import '../services/subtitle_preference.dart';
+import '../services/playback_track_preview.dart';
+import '../services/track_language_memory.dart';
 import '../services/track_manager.dart';
 import '../services/track_selection_service.dart';
 import '../services/ambient_lighting_service.dart';
@@ -1506,7 +1508,10 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     _playbackSessionIdentifier = generateSessionIdentifier();
     _playbackTranscodeSessionId = generateSessionIdentifier();
     _selectedAudioStreamId = widget.selectedAudioStreamId;
-    _preferredAudioTrack = widget.preferredAudioTrack;
+    // Without a carried or explicit pick, aim for the languages last chosen
+    // on this device (subtitles wait for the source, see _startPlayback).
+    _preferredAudioTrack =
+        widget.preferredAudioTrack ?? (widget.isLive ? null : TrackLanguageMemory.shared.audioFor(widget.metadata));
     _preferredSubtitleTrack = SubtitlePreference.trackOrNull(widget.preferredSubtitleTrack);
     _preferredSecondarySubtitleTrack = SubtitlePreference.trackOrNull(widget.preferredSecondarySubtitleTrack);
     _selectedQualityPreset = widget.selectedQualityPreset ?? TranscodeQualityPreset.original;
