@@ -3321,6 +3321,20 @@ class _Translations$holyarrs$rows$fr extends Translations$holyarrs$rows$en {
 	@override String get npPicks => 'Pour vous, tout juste sortis';
 	@override String get npSeries => 'Premières saisons';
 	@override String becauseHave({required Object title}) => 'Parce que vous avez ${title}';
+	@override String get npTopShows => 'Top 10 des nouvelles séries';
+	@override String get household => 'Populaire chez vous';
+	@override String get hidden => 'Pépites méconnues';
+	@override String genrePicks({required Object genre}) => 'Sélection ${genre} pour vous';
+	@override String decade({required Object decade}) => 'Les années ${decade}';
+	@override String becauseAsked({required Object title}) => 'Parce que vous avez demandé ${title}';
+	@override String person({required Object name}) => 'Plus de titres avec ${name}';
+	@override String popularGenre({required Object genre}) => 'Populaire en ${genre}';
+	@override String get newServices => 'Nouveautés sur vos services';
+	@override String get collection => 'Complétez la collection';
+	@override String get cinemas => 'Bientôt au cinéma et en streaming';
+	@override String get newSeasons => 'Nouvelles saisons et premières';
+	@override String get returning => 'Bientôt de retour';
+	@override String get classics => 'Classiques';
 }
 
 // Path: holyarrs.ask
@@ -5633,6 +5647,20 @@ extension on TranslationsFr {
 			'holyarrs.rows.npPicks' => 'Pour vous, tout juste sortis',
 			'holyarrs.rows.npSeries' => 'Premières saisons',
 			'holyarrs.rows.becauseHave' => ({required Object title}) => 'Parce que vous avez ${title}',
+			'holyarrs.rows.npTopShows' => 'Top 10 des nouvelles séries',
+			'holyarrs.rows.household' => 'Populaire chez vous',
+			'holyarrs.rows.hidden' => 'Pépites méconnues',
+			'holyarrs.rows.genrePicks' => ({required Object genre}) => 'Sélection ${genre} pour vous',
+			'holyarrs.rows.decade' => ({required Object decade}) => 'Les années ${decade}',
+			'holyarrs.rows.becauseAsked' => ({required Object title}) => 'Parce que vous avez demandé ${title}',
+			'holyarrs.rows.person' => ({required Object name}) => 'Plus de titres avec ${name}',
+			'holyarrs.rows.popularGenre' => ({required Object genre}) => 'Populaire en ${genre}',
+			'holyarrs.rows.newServices' => 'Nouveautés sur vos services',
+			'holyarrs.rows.collection' => 'Complétez la collection',
+			'holyarrs.rows.cinemas' => 'Bientôt au cinéma et en streaming',
+			'holyarrs.rows.newSeasons' => 'Nouvelles saisons et premières',
+			'holyarrs.rows.returning' => 'Bientôt de retour',
+			'holyarrs.rows.classics' => 'Classiques',
 			'holyarrs.errorBuilding' => 'Votre sélection est en préparation, réessayez dans un instant',
 			'holyarrs.exploreFailed' => ({required Object reason}) => 'Impossible de charger l\'Explorateur : ${reason}.',
 			'holyarrs.ask.action' => 'Demander',

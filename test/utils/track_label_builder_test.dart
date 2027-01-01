@@ -10,6 +10,21 @@ void main() {
     });
   });
 
+  group('cleanSubtitleTitle', () {
+    test('retire le « version » des sous-titres posés par le serveur', () {
+      expect(cleanSubtitleTitle('version VF'), 'VF');
+      expect(cleanSubtitleTitle('version SDH', codec: 'subrip'), 'SDH');
+    });
+
+    test('annonce une traduction automatique', () {
+      expect(cleanSubtitleTitle('version traduction auto'), 'Traduction automatique');
+    });
+
+    test('laisse les autres titres', () {
+      expect(cleanSubtitleTitle('Français (VOST) [ASS]'), 'Français (VOST) [ASS]');
+    });
+  });
+
   group('titleSaysForced', () {
     test('matches the forced token anywhere in the title', () {
       expect(titleSaysForced('Forced'), isTrue);

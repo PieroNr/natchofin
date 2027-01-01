@@ -210,7 +210,9 @@ class _CatalogSpotlightBackgroundState extends State<_CatalogSpotlightBackground
     final backdrop = bannerUrl != null && bannerUrl.isNotEmpty
         ? bannerUrl
         : catalogItem.backdropFor(widget.targetWidthPx);
-    final logoUrl = catalogItem.logoUrl;
+    final logoUrl = logoMatchesTitle(catalogItem, LocaleSettings.currentLocale.languageCode)
+        ? catalogItem.logoUrl
+        : null;
     _renderItem = item.copyWith(
       artPath: backdrop ?? item.artPath,
       backdropPaths: backdrop == null ? item.backdropPaths : [backdrop],
@@ -293,4 +295,16 @@ class TvToolbarOverlay extends StatelessWidget {
           Positioned(top: 0, left: -animatedBleed, width: fullBleedWidth, child: child!),
     );
   }
+}
+
+/// Le logo d'un titre du catalogue vient de TMDB, en anglais ou dans la langue d'origine. Quand
+/// l'app montre un titre traduit (« Projet Dernière Chance » pour « Project Hail Mary »), le logo
+/// dirait autre chose que le titre : mieux vaut alors le titre écrit.
+@visibleForTesting
+bool logoMatchesTitle(CatalogItem item, String appLanguage) {
+  if (appLanguage == 'en') return true;
+  final original = item.originalTitle;
+  if (original == null || original.trim().isEmpty) return true;
+  String norm(String s) => s.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '');
+  return norm(original) == norm(item.title);
 }

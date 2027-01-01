@@ -117,7 +117,7 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
       hubs.add(
         CatalogHub(
           id: id,
-          title: holyArrsRowTitle(type, title),
+          title: holyArrsRowTitle(type, title, subtitle: row['subtitle'] is String ? row['subtitle'] as String : null),
           page: CatalogPage(items: converted),
         ),
       );

@@ -7,6 +7,7 @@ import '../mpv/models.dart';
 import '../mpv/player/player.dart';
 import '../mpv/video.dart';
 import '../services/holyarrs/holyarrs_image_auth.dart';
+import '../services/holyarrs/trailer_source_health.dart';
 import '../services/playback_coordinator.dart';
 import '../services/settings_service.dart';
 import '../utils/app_logger.dart';
@@ -25,6 +26,7 @@ class TrailerPlayerScreen extends StatefulWidget {
     this.videoBuilder,
     this.headersFor,
     this.attemptTimeout = const Duration(seconds: 8),
+    this.health,
   });
 
   final List<Uri> sources;
@@ -37,6 +39,9 @@ class TrailerPlayerScreen extends StatefulWidget {
   /// seulement, rien pour YouTube.
   final Map<String, String> Function(Uri uri)? headersFor;
   final Duration attemptTimeout;
+
+  /// Saute les types d'adresse qui échouent en ce moment ; par défaut [TrailerSourceHealth.shared].
+  final TrailerSourceHealth? health;
 
   /// Le fond, noir jusqu'à l'image puis transparent : sur Android la surface
   /// vidéo native est derrière la vue Flutter.
@@ -60,6 +65,8 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
   /// Rang de l'adresse en cours ; un signal d'une adresse abandonnée ne
   /// compte plus.
   int _attempt = -1;
+  late final TrailerSourceHealth _health = widget.health ?? TrailerSourceHealth.shared;
+  late final List<Uri> _sources = _health.usable(widget.sources);
   int _failedAttempt = -1;
   Timer? _attemptTimer;
 
@@ -101,11 +108,11 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
     final player = _player;
     if (player == null || _closing) return;
     final index = ++_attempt;
-    if (index >= widget.sources.length) {
+    if (index >= _sources.length) {
       _close(false);
       return;
     }
-    final uri = widget.sources[index];
+    final uri = _sources[index];
     final headers = (widget.headersFor ?? (u) => HolyArrsImageAuth.headersFor(u.toString()))(uri);
     _attemptTimer = Timer(widget.attemptTimeout, () {
       if (!_started) _onFailed(index, 'timeout');
@@ -120,6 +127,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
   void _onStarted() {
     if (_started || _closing) return;
     _attemptTimer?.cancel();
+    if (_attempt >= 0 && _attempt < _sources.length) _health.recordSuccess(_sources[_attempt]);
     setState(() => _started = true);
   }
 
@@ -127,7 +135,8 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
   void _onFailed(int index, [Object? reason]) {
     if (_started || _closing || index != _attempt || index <= _failedAttempt) return;
     _failedAttempt = index;
-    appLogger.d('Trailer source ${index + 1}/${widget.sources.length} did not play', error: reason);
+    if (index < _sources.length) _health.recordFailure(_sources[index]);
+    appLogger.d('Trailer source ${index + 1}/${_sources.length} did not play', error: reason);
     unawaited(_next());
   }
 

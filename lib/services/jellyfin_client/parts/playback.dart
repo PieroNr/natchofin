@@ -1191,7 +1191,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
         'MediaSourceId': ?mediaSourceId,
         'AudioStreamIndex': ?audioStreamIndex,
         'SubtitleStreamIndex': ?subtitleStreamIndex,
-        'PositionTicks': msToJellyfinTicks(position.inMilliseconds),
+        'PositionTicks': msToJellyfinTicks(ResumePolicy.stopPosition(position).inMilliseconds),
         'Failed': false,
         'PlaySessionId': ?_resolvePlaySessionId(playSessionId, itemId),
         'LiveStreamId': ?liveStreamId,

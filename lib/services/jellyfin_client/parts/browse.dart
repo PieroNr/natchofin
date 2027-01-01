@@ -1934,7 +1934,9 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
     ]);
 
     return (
-      resume: stamped(_mapItems(results.first)),
+      resume: stamped(
+        _mapItems(results.first).where((item) => ResumePolicy.keepInContinueWatching(item, DateTime.now())).toList(),
+      ),
       // `/Shows/NextUp` rows carry no series play date, so stamp them with one
       // before the recency merge.
       nextUp: stamped(await _attachSeriesLastPlayed(_mapItems(results[1]))),

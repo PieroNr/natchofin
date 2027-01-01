@@ -7815,6 +7815,48 @@ class Translations$holyarrs$rows$en {
 
 	/// en: 'Because you have ${title}'
 	String becauseHave({required Object title}) => 'Because you have ${title}';
+
+	/// en: 'Top 10 new shows'
+	String get npTopShows => 'Top 10 new shows';
+
+	/// en: 'Popular in your household'
+	String get household => 'Popular in your household';
+
+	/// en: 'Hidden gems'
+	String get hidden => 'Hidden gems';
+
+	/// en: '${genre} picks for you'
+	String genrePicks({required Object genre}) => '${genre} picks for you';
+
+	/// en: 'The ${decade}'
+	String decade({required Object decade}) => 'The ${decade}';
+
+	/// en: 'Because you asked for ${title}'
+	String becauseAsked({required Object title}) => 'Because you asked for ${title}';
+
+	/// en: 'More from ${name}'
+	String person({required Object name}) => 'More from ${name}';
+
+	/// en: 'Popular ${genre}'
+	String popularGenre({required Object genre}) => 'Popular ${genre}';
+
+	/// en: 'New on your services'
+	String get newServices => 'New on your services';
+
+	/// en: 'Finish the collection'
+	String get collection => 'Finish the collection';
+
+	/// en: 'Coming to cinemas and streaming'
+	String get cinemas => 'Coming to cinemas and streaming';
+
+	/// en: 'New seasons and premieres'
+	String get newSeasons => 'New seasons and premieres';
+
+	/// en: 'Returning soon'
+	String get returning => 'Returning soon';
+
+	/// en: 'Classics'
+	String get classics => 'Classics';
 }
 
 // Path: holyarrs.ask
@@ -10209,6 +10251,20 @@ extension on Translations {
 			'holyarrs.rows.npPicks' => 'Made for you, just out',
 			'holyarrs.rows.npSeries' => 'First seasons',
 			'holyarrs.rows.becauseHave' => ({required Object title}) => 'Because you have ${title}',
+			'holyarrs.rows.npTopShows' => 'Top 10 new shows',
+			'holyarrs.rows.household' => 'Popular in your household',
+			'holyarrs.rows.hidden' => 'Hidden gems',
+			'holyarrs.rows.genrePicks' => ({required Object genre}) => '${genre} picks for you',
+			'holyarrs.rows.decade' => ({required Object decade}) => 'The ${decade}',
+			'holyarrs.rows.becauseAsked' => ({required Object title}) => 'Because you asked for ${title}',
+			'holyarrs.rows.person' => ({required Object name}) => 'More from ${name}',
+			'holyarrs.rows.popularGenre' => ({required Object genre}) => 'Popular ${genre}',
+			'holyarrs.rows.newServices' => 'New on your services',
+			'holyarrs.rows.collection' => 'Finish the collection',
+			'holyarrs.rows.cinemas' => 'Coming to cinemas and streaming',
+			'holyarrs.rows.newSeasons' => 'New seasons and premieres',
+			'holyarrs.rows.returning' => 'Returning soon',
+			'holyarrs.rows.classics' => 'Classics',
 			'holyarrs.errorBuilding' => 'Your selection is being prepared, try again in a moment',
 			'holyarrs.exploreFailed' => ({required Object reason}) => 'The Explorer could not load: ${reason}.',
 			'holyarrs.ask.action' => 'Ask',

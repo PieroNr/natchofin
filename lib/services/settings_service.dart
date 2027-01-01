@@ -1063,6 +1063,15 @@ class SettingsService extends BaseSharedPreferencesService {
     decode: (raw) => Map<String, dynamic>.from(raw as Map),
   );
 
+  /// Types d'adresse de bande-annonce qui échouent en ce moment ([TrailerSourceHealth]) :
+  /// type → `{'f': échecs de suite, 't': ms du dernier échec}`.
+  static final trailerSourceHealth = JsonPref<Map<String, dynamic>>(
+    'trailer_source_health',
+    defaultValue: const {},
+    encode: json.encode,
+    decode: (raw) => Map<String, dynamic>.from(raw as Map),
+  );
+
   /// Local record of when items were last played on this device
   /// (item/show globalKey → epoch ms). Written by LocalPlaybackHistory; used
   /// to pick the last-played sibling in the Continue Watching dedup (#1492).

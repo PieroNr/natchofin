@@ -78,6 +78,14 @@ String? cleanSubtitleTitle(String? title, {String? codec}) {
   var cleaned = cleanTrackMetadataValue(title);
   if (cleaned == null) return null;
 
+  // Les .srt posés par le serveur s'appellent « Film.fra.version VF.srt » : Jellyfin en fait le
+  // titre « version VF ». « version traduction auto » marque un sous-titre traduit par une machine.
+  final version = RegExp(r'^version\s+(.+)$', caseSensitive: false).firstMatch(cleaned);
+  if (version != null) {
+    final rest = version.group(1)!.trim();
+    cleaned = rest.toLowerCase() == 'traduction auto' ? 'Traduction automatique' : rest;
+  }
+
   final codecAliases = _subtitleCodecAliases(codec);
   if (codecAliases.isEmpty) return cleaned;
 
