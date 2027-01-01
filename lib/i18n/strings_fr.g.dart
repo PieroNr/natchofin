@@ -2352,6 +2352,13 @@ class _Translations$holyarrs$fr extends Translations$holyarrs$en {
 	@override late final _Translations$holyarrs$asks$fr asks = _Translations$holyarrs$asks$fr._(_root);
 	@override String get readyAsks => 'Vos demandes prêtes';
 	@override late final _Translations$holyarrs$readyAnnouncement$fr readyAnnouncement = _Translations$holyarrs$readyAnnouncement$fr._(_root);
+	@override String get requestNotifications => 'Notifications des demandes';
+	@override String get requestNotificationsDescription => 'Recevoir une notification sur cet appareil à chaque nouvelle demande, avec les boutons Approuver et Refuser';
+	@override String get requestNotificationsOn => 'Notifications activées : les nouvelles demandes arriveront sur cet appareil';
+	@override String get requestNotificationsUnsupported => 'Ce navigateur ne peut pas recevoir de notifications. Sur iPhone, ajoutez Natchofin à l\'écran d\'accueil (Partager, Sur l\'écran d\'accueil) puis ouvrez-le depuis son icône';
+	@override String get requestNotificationsDenied => 'Les notifications sont bloquées pour ce site dans les réglages du navigateur';
+	@override String get requestNotificationsForbidden => 'Réservé aux comptes qui approuvent les demandes';
+	@override String get requestNotificationsFailed => 'Impossible d\'activer les notifications, réessayez plus tard';
 }
 
 // Path: remotePlay
@@ -5705,6 +5712,13 @@ extension on TranslationsFr {
 			'holyarrs.readyAnnouncement.one' => ({required Object title}) => '${title} est arrivé dans la bibliothèque.',
 			'holyarrs.readyAnnouncement.many' => ({required Object title, required Object n}) => '${title} et ${n} autres demandes sont arrivés dans la bibliothèque.',
 			'holyarrs.readyAnnouncement.watch' => 'Regarder',
+			'holyarrs.requestNotifications' => 'Notifications des demandes',
+			'holyarrs.requestNotificationsDescription' => 'Recevoir une notification sur cet appareil à chaque nouvelle demande, avec les boutons Approuver et Refuser',
+			'holyarrs.requestNotificationsOn' => 'Notifications activées : les nouvelles demandes arriveront sur cet appareil',
+			'holyarrs.requestNotificationsUnsupported' => 'Ce navigateur ne peut pas recevoir de notifications. Sur iPhone, ajoutez Natchofin à l\'écran d\'accueil (Partager, Sur l\'écran d\'accueil) puis ouvrez-le depuis son icône',
+			'holyarrs.requestNotificationsDenied' => 'Les notifications sont bloquées pour ce site dans les réglages du navigateur',
+			'holyarrs.requestNotificationsForbidden' => 'Réservé aux comptes qui approuvent les demandes',
+			'holyarrs.requestNotificationsFailed' => 'Impossible d\'activer les notifications, réessayez plus tard',
 			'remotePlay.chooseScreen' => 'Lire sur',
 			'remotePlay.browserCast' => 'Chromecast ou AirPlay depuis ce navigateur',
 			'remotePlay.playingOn' => ({required Object device}) => 'Lecture sur ${device}',

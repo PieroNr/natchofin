@@ -2516,7 +2516,14 @@
       "one": "${title} est arrivé dans la bibliothèque.",
       "many": "${title} et ${n} autres demandes sont arrivés dans la bibliothèque.",
       "watch": "Regarder"
-    }
+    },
+    "requestNotifications": "Notifications des demandes",
+    "requestNotificationsDescription": "Recevoir une notification sur cet appareil à chaque nouvelle demande, avec les boutons Approuver et Refuser",
+    "requestNotificationsOn": "Notifications activées : les nouvelles demandes arriveront sur cet appareil",
+    "requestNotificationsUnsupported": "Ce navigateur ne peut pas recevoir de notifications. Sur iPhone, ajoutez Natchofin à l'écran d'accueil (Partager, Sur l'écran d'accueil) puis ouvrez-le depuis son icône",
+    "requestNotificationsDenied": "Les notifications sont bloquées pour ce site dans les réglages du navigateur",
+    "requestNotificationsForbidden": "Réservé aux comptes qui approuvent les demandes",
+    "requestNotificationsFailed": "Impossible d'activer les notifications, réessayez plus tard"
   },
   "remotePlay": {
     "chooseScreen": "Lire sur",

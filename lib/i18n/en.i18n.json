@@ -2516,7 +2516,14 @@
       "one": "${title} has arrived in the library.",
       "many": "${title} and ${n} other requests have arrived in the library.",
       "watch": "Watch"
-    }
+    },
+    "requestNotifications": "Request notifications",
+    "requestNotificationsDescription": "Get a notification on this device for each new request, with Approve and Refuse buttons",
+    "requestNotificationsOn": "Notifications on: new requests will show up on this device",
+    "requestNotificationsUnsupported": "This browser cannot receive notifications. On iPhone, add Natchofin to the Home Screen (Share, Add to Home Screen) and open it from its icon",
+    "requestNotificationsDenied": "Notifications are blocked for this site in the browser settings",
+    "requestNotificationsForbidden": "Only accounts that approve requests can receive them",
+    "requestNotificationsFailed": "Could not turn notifications on, try again later"
   },
   "remotePlay": {
     "chooseScreen": "Play on",

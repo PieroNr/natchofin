@@ -1,8 +1,13 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../i18n/strings.g.dart';
+import '../../platform/request_notifications.dart';
+import '../../utils/snackbar_helper.dart';
 import '../../services/discord_rpc_service.dart';
 import '../../services/settings_service.dart';
 import '../../widgets/app_icon.dart';
@@ -40,6 +45,7 @@ class ServicesSettingsScreen extends StatelessWidget {
             SettingsGroup(
               children: [
                 const _HolyArrsRow(),
+                if (kIsWeb) const _RequestNotificationsRow(),
                 for (final info in TrackerServiceInfo.all) _TrackerHubRow(info),
               ],
             ),
@@ -151,6 +157,88 @@ class _ServiceHubRow extends StatelessWidget {
       subtitle: Text(username != null ? t.services.connectedAs(username: username!) : t.services.notConnected),
       trailing: const AppIcon(Symbols.chevron_right_rounded),
       onTap: onTap,
+    );
+  }
+}
+
+/// Notifications des nouvelles demandes sur cet appareil (site web), pour les
+/// comptes qui peuvent les approuver. Le relais du serveur revérifie ce droit.
+class _RequestNotificationsRow extends StatefulWidget {
+  const _RequestNotificationsRow();
+
+  @override
+  State<_RequestNotificationsRow> createState() => _RequestNotificationsRowState();
+}
+
+class _RequestNotificationsRowState extends State<_RequestNotificationsRow> {
+  String? _checkedFor;
+  bool _canApprove = false;
+  bool _enabled = false;
+  bool _busy = false;
+
+  Future<void> _check(HolyArrsAccountProvider account) async {
+    final key = '${account.baseUrl}|${account.displayName}';
+    if (_checkedFor == key) return;
+    _checkedFor = key;
+    var canApprove = false;
+    try {
+      final response = await account.request('GET', '/api/v1/auth/me');
+      if (response.statusCode == 200) {
+        final perms = (jsonDecode(response.body) as Map<String, dynamic>)['perms'];
+        canApprove = perms is List && perms.contains('approve');
+      }
+    } catch (_) {}
+    final enabled = canApprove && await requestNotificationsEnabled();
+    if (!mounted) return;
+    setState(() {
+      _canApprove = canApprove;
+      _enabled = enabled;
+    });
+  }
+
+  Future<void> _toggle(bool value) async {
+    setState(() => _busy = true);
+    if (!value) {
+      await disableRequestNotifications();
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _enabled = false;
+      });
+      return;
+    }
+    final outcome = await enableRequestNotifications();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _enabled = outcome == RequestNotificationsOutcome.enabled;
+    });
+    switch (outcome) {
+      case RequestNotificationsOutcome.enabled:
+        showSuccessSnackBar(context, t.holyarrs.requestNotificationsOn);
+      case RequestNotificationsOutcome.unsupported:
+        showErrorSnackBar(context, t.holyarrs.requestNotificationsUnsupported);
+      case RequestNotificationsOutcome.denied:
+        showErrorSnackBar(context, t.holyarrs.requestNotificationsDenied);
+      case RequestNotificationsOutcome.forbidden:
+        showErrorSnackBar(context, t.holyarrs.requestNotificationsForbidden);
+      case RequestNotificationsOutcome.failed:
+        showErrorSnackBar(context, t.holyarrs.requestNotificationsFailed);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final account = context.watch<HolyArrsAccountProvider?>();
+    if (account == null || account.status != HolyArrsAccountStatus.signedIn) return const SizedBox.shrink();
+    _check(account);
+    if (!_canApprove) return const SizedBox.shrink();
+    return FocusableListTile(
+      leading: const AppIcon(Symbols.notifications_active_rounded, size: 24),
+      title: Text(t.holyarrs.requestNotifications),
+      subtitle: Text(t.holyarrs.requestNotificationsDescription),
+      trailing: Switch(value: _enabled, onChanged: _busy ? null : _toggle),
+      onTap: _busy ? null : () => _toggle(!_enabled),
     );
   }
 }

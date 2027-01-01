@@ -5802,6 +5802,27 @@ class Translations$holyarrs$en {
 	String get readyAsks => 'Your requests, ready to watch';
 
 	late final Translations$holyarrs$readyAnnouncement$en readyAnnouncement = Translations$holyarrs$readyAnnouncement$en.internal(_root);
+
+	/// en: 'Request notifications'
+	String get requestNotifications => 'Request notifications';
+
+	/// en: 'Get a notification on this device for each new request, with Approve and Refuse buttons'
+	String get requestNotificationsDescription => 'Get a notification on this device for each new request, with Approve and Refuse buttons';
+
+	/// en: 'Notifications on: new requests will show up on this device'
+	String get requestNotificationsOn => 'Notifications on: new requests will show up on this device';
+
+	/// en: 'This browser cannot receive notifications. On iPhone, add Natchofin to the Home Screen (Share, Add to Home Screen) and open it from its icon'
+	String get requestNotificationsUnsupported => 'This browser cannot receive notifications. On iPhone, add Natchofin to the Home Screen (Share, Add to Home Screen) and open it from its icon';
+
+	/// en: 'Notifications are blocked for this site in the browser settings'
+	String get requestNotificationsDenied => 'Notifications are blocked for this site in the browser settings';
+
+	/// en: 'Only accounts that approve requests can receive them'
+	String get requestNotificationsForbidden => 'Only accounts that approve requests can receive them';
+
+	/// en: 'Could not turn notifications on, try again later'
+	String get requestNotificationsFailed => 'Could not turn notifications on, try again later';
 }
 
 // Path: remotePlay
@@ -10309,6 +10330,13 @@ extension on Translations {
 			'holyarrs.readyAnnouncement.one' => ({required Object title}) => '${title} has arrived in the library.',
 			'holyarrs.readyAnnouncement.many' => ({required Object title, required Object n}) => '${title} and ${n} other requests have arrived in the library.',
 			'holyarrs.readyAnnouncement.watch' => 'Watch',
+			'holyarrs.requestNotifications' => 'Request notifications',
+			'holyarrs.requestNotificationsDescription' => 'Get a notification on this device for each new request, with Approve and Refuse buttons',
+			'holyarrs.requestNotificationsOn' => 'Notifications on: new requests will show up on this device',
+			'holyarrs.requestNotificationsUnsupported' => 'This browser cannot receive notifications. On iPhone, add Natchofin to the Home Screen (Share, Add to Home Screen) and open it from its icon',
+			'holyarrs.requestNotificationsDenied' => 'Notifications are blocked for this site in the browser settings',
+			'holyarrs.requestNotificationsForbidden' => 'Only accounts that approve requests can receive them',
+			'holyarrs.requestNotificationsFailed' => 'Could not turn notifications on, try again later',
 			'remotePlay.chooseScreen' => 'Play on',
 			'remotePlay.browserCast' => 'Chromecast or AirPlay from this browser',
 			'remotePlay.playingOn' => ({required Object device}) => 'Playing on ${device}',
