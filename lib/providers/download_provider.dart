@@ -16,6 +16,7 @@ import '../database/download_collection_operations.dart';
 import '../database/download_operations.dart';
 import '../services/background_work_diagnostics_service.dart';
 import '../services/download_manager_service.dart';
+import '../services/download_track_choice.dart';
 import '../services/api_cache.dart';
 import '../services/download_artwork_service.dart';
 import '../services/download_storage_service.dart';
@@ -77,6 +78,9 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   // Downloads are shared across profiles/users; scoped Jellyfin state lives in
   // watch actions, cache namespaces, and sync-rule ownership.
   final Map<String, DownloadProgress> _downloads = {};
+
+  /// Pistes choisies au téléchargement, par clé globale (voir [trackChoiceFor]).
+  final Map<String, DownloadTrackChoice> _trackChoices = {};
 
   // Metadata and artwork cache lifecycle is isolated from queue ownership.
   late final _DownloadMetadataStore _metadataStore;
@@ -418,6 +422,7 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
 
       // Clear existing data to prevent stale entries after deletions
       _downloads.clear();
+      _trackChoices.clear();
       _artworkPaths.clear();
       _metadata.clear();
       _queueing.clear();
@@ -450,6 +455,8 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
 
         _artworkPaths[item.globalKey] = DownloadedArtwork(thumbPath: item.thumbPath);
         _downloadLibraries[item.globalKey] = (libraryId: item.libraryId, libraryTitle: item.libraryTitle);
+        final trackChoice = DownloadTrackChoice.fromJsonString(item.trackChoice);
+        if (trackChoice != null) _trackChoices[item.globalKey] = trackChoice;
 
         if (_ownsDownloadKey(item.globalKey)) {
           await _hydrateDownloadMetadata(item.globalKey, pinned);
@@ -1778,10 +1785,13 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     safeNotifyListeners();
 
     if (!_isQueueOwnershipCurrent(ownership)) return false;
+    final trackChoice = versionConfig?.trackChoice;
+    if (trackChoice != null) _trackChoices[globalKey] = trackChoice;
     final storedMetadata = await _downloadManager.queueDownload(
       metadata: metadataToStore,
       client: client,
       mediaIndex: resolvedIndex,
+      trackChoice: trackChoice?.encode(),
     );
     // The manager may have stamped library identity during the enqueue; keep
     // the hydrated item and the row-derived map in sync with what was stored.
@@ -2163,6 +2173,7 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     final finalOwner = await _database.getDownloadOwner(profileId: profileId, globalKey: globalKey);
     await remove();
     final released = await _releaseDownloadForProfile(globalKey, profileId, ownerHint: finalOwner);
+    _trackChoices.remove(globalKey);
     _downloads.remove(globalKey);
     _metadata.remove(globalKey);
     _artworkPaths.remove(globalKey);
@@ -2335,6 +2346,9 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
       safeNotifyListeners();
     }
   }
+
+  /// Les pistes choisies au téléchargement de [globalKey], ou null.
+  DownloadTrackChoice? trackChoiceFor(String globalKey) => _trackChoices[globalKey];
 
   /// Deletes [globalKey] if it is a completed episode/movie download; returns
   /// the deleted item's display title, or null when it is not an auto-remove

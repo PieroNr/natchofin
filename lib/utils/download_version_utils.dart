@@ -1,3 +1,4 @@
+import '../services/download_track_choice.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../media/media_item.dart';
@@ -16,8 +17,15 @@ class DownloadVersionConfig {
   final Set<String> acceptedSignatures;
   final Future<int?> Function(MediaItem episode, List<MediaVersion> versions)? onVersionMismatch;
 
-  DownloadVersionConfig({this.mediaIndex = 0, Set<String>? acceptedSignatures, this.onVersionMismatch})
-    : acceptedSignatures = acceptedSignatures ?? {};
+  /// Pistes choisies au téléchargement, posées sur chaque ligne mise en file.
+  DownloadTrackChoice? trackChoice;
+
+  DownloadVersionConfig({
+    this.mediaIndex = 0,
+    Set<String>? acceptedSignatures,
+    this.onVersionMismatch,
+    this.trackChoice,
+  }) : acceptedSignatures = acceptedSignatures ?? {};
 
   /// Create from a selected version's signature.
   factory DownloadVersionConfig.fromSignature(

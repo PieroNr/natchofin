@@ -1677,6 +1677,7 @@ class DownloadManagerService {
     bool downloadSubtitles = true,
     bool downloadArtwork = true,
     int mediaIndex = 0,
+    String? trackChoice,
   }) async {
     if (_skipDownloadsUnsupported('queue download')) return metadata;
 
@@ -1713,6 +1714,7 @@ class DownloadManagerService {
       priority: priority,
       downloadSubtitles: downloadSubtitles,
       downloadArtwork: downloadArtwork,
+      trackChoice: trackChoice,
     );
     if (outcome == QueueDownloadOutcome.unchanged) {
       appLogger.i('Download already active, paused, or completed for $globalKey');

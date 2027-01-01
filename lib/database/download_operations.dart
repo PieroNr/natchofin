@@ -316,6 +316,7 @@ extension DownloadDatabaseOperations on AppDatabase {
     int priority = 0,
     bool downloadSubtitles = true,
     bool downloadArtwork = true,
+    String? trackChoice,
   }) {
     return transaction(() async {
       final admitted = await customUpdate(
@@ -332,8 +333,9 @@ extension DownloadDatabaseOperations on AppDatabase {
           library_title,
           status,
           media_index,
-          media_source_id
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          media_source_id,
+          track_choice
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(global_key) DO UPDATE SET
           server_id = excluded.server_id,
           client_scope_id = excluded.client_scope_id,
@@ -353,7 +355,10 @@ extension DownloadDatabaseOperations on AppDatabase {
           retry_count = 0,
           bg_task_id = NULL,
           media_index = excluded.media_index,
-          media_source_id = excluded.media_source_id
+          media_source_id = excluded.media_source_id,
+          -- Une remise en file sans choix (règle de synchronisation, reprise)
+          -- garde celui posé au premier téléchargement.
+          track_choice = COALESCE(excluded.track_choice, downloaded_media.track_choice)
         WHERE downloaded_media.status IN (?, ?, ?)
         ''',
         variables: [
@@ -369,6 +374,7 @@ extension DownloadDatabaseOperations on AppDatabase {
           Variable<int>(DownloadStatus.queued.index),
           Variable<int>(mediaIndex),
           Variable<String>(mediaSourceId),
+          Variable<String>(trackChoice),
           Variable<int>(DownloadStatus.failed.index),
           Variable<int>(DownloadStatus.cancelled.index),
           Variable<int>(DownloadStatus.partial.index),
@@ -398,6 +404,13 @@ extension DownloadDatabaseOperations on AppDatabase {
       }
       return QueueDownloadOutcome.unchanged;
     });
+  }
+
+  /// Remplace le choix de pistes d'un téléchargement ; [json] nul l'efface.
+  Future<void> setTrackChoice(String globalKey, String? json) async {
+    await (update(
+      downloadedMedia,
+    )..where((t) => t.globalKey.equals(globalKey))).write(DownloadedMediaCompanion(trackChoice: Value(json)));
   }
 
   /// Restores queue items omitted by legacy non-atomic queue creation.

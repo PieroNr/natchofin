@@ -77,6 +77,10 @@ class DownloadedMedia extends Table {
   /// Null for rows enqueued before v23 or when resolution was skipped/failed.
   TextColumn get libraryId => text().nullable()();
   TextColumn get libraryTitle => text().nullable()();
+
+  /// Pistes audio et sous-titres choisies au téléchargement, en JSON
+  /// ([DownloadTrackChoice]). Null sans choix ou pour les lignes d'avant v26.
+  TextColumn get trackChoice => text().nullable()();
 }
 
 /// Profile ownership for shared physical downloads.
