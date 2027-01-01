@@ -1,7 +1,7 @@
 name: Release
 
-# Un tag vX.Y.Z produit les APK signés (télé, téléphones) et l'installateur
-# Windows, puis les publie dans une version GitHub. Les adresses des serveurs et la clé de signature
+# Un tag vX.Y.Z produit les APK signés (télé, téléphones), l'installateur
+# Windows et l'app macOS, puis les publie dans une version GitHub. Les adresses des serveurs et la clé de signature
 # viennent des secrets du dépôt, jamais du code.
 on:
   push:
@@ -169,9 +169,51 @@ jobs:
             natchofin-*-windows-installer.exe
             natchofin-*-windows-x64-portable.7z
 
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - run: flutter pub get --enforce-lockfile --no-example
+
+      - name: Version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then name="${GITHUB_REF_NAME#v}"; else name="0.0.0-dev"; fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+
+      # Sans ENABLE_UPDATE_CHECK : la mise à jour intégrée vise l'APK.
+      - name: Compilation
+        env:
+          JELLYFIN_URL: ${{ secrets.NATCHOFIN_JELLYFIN_URL }}
+          HOLYARRS_URL: ${{ secrets.NATCHOFIN_HOLYARRS_URL }}
+        run: |
+          flutter build macos --release \
+            --build-name="${{ steps.version.outputs.name }}" \
+            --build-number="${{ steps.version.outputs.code }}" \
+            --dart-define=NATCHOFIN_JELLYFIN_URL="$JELLYFIN_URL" \
+            --dart-define=NATCHOFIN_HOLYARRS_URL="$HOLYARRS_URL"
+          ditto -c -k --keepParent build/macos/Build/Products/Release/Natchofin.app \
+            "natchofin-${{ steps.version.outputs.name }}-macos.zip"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: natchofin-macos
+          path: natchofin-*-macos.zip
+
   publish:
     if: github.ref_type == 'tag'
-    needs: [android, windows]
+    needs: [android, windows, macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
@@ -185,4 +227,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" --title "Natchofin $GITHUB_REF_NAME" \
-            --notes "natchofin-tv.apk : le fichier à installer sur une télé (identique à armeabi-v7a). armeabi-v7a : Chromecast et la plupart des télés. arm64-v8a : téléphones et télés récentes. Windows : l'installateur (.exe), ou la version portable (.7z) à décompresser."
+            --notes "natchofin-tv.apk : le fichier à installer sur une télé (identique à armeabi-v7a). armeabi-v7a : Chromecast et la plupart des télés. arm64-v8a : téléphones et télés récentes. Windows : l'installateur (.exe), ou la version portable (.7z) à décompresser. macOS : décompresser, puis clic droit → Ouvrir la première fois."
