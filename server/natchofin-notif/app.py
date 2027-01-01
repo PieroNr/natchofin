@@ -9,6 +9,8 @@ API du serveur, qui ne quitte jamais cette machine.
 Routes, toutes sous /api/v1/natchofin-notif (même origine que le site, donc
 avec le cookie de session HolyArrs) :
   GET  /key          clé publique VAPID
+  GET  /open         redirige vers la demande dans HolyArrs (?ask=<id>) ; sur
+                     iPhone, une notification n'ouvre que des pages du site
   POST /subscribe    enregistre un abonnement (session qui peut approuver)
   POST /unsubscribe  retire un abonnement (même contrôle)
   POST /hook         webhook HolyArrs, signé
@@ -27,6 +29,7 @@ import secrets
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -268,7 +271,7 @@ class Relay:
             self.push_all({
                 "title": "Natchofin",
                 "body": "Les notifications des demandes fonctionnent.",
-                "url": self.public_url + "/requests",
+                "url": PREFIX + "/open",
                 "tag": "natchofin-test",
             })
             return
@@ -283,7 +286,7 @@ class Relay:
             "title": "Nouvelle demande",
             "body": ask_text(ask),
             "image": ask.get("poster") or None,
-            "url": f"{self.public_url}/requests?ask={ask_id}",
+            "url": f"{PREFIX}/open?ask={ask_id}",
             "tag": f"natchofin-ask-{ask_id}",
             "ask": ask_id,
             "name": ask.get("name"),
@@ -368,8 +371,18 @@ def make_handler(relay: Relay):
             return json.loads(self.body() or b"{}")
 
         def do_GET(self):
-            if self.path == PREFIX + "/key":
+            url = urllib.parse.urlsplit(self.path)
+            if url.path == PREFIX + "/key":
                 return self.reply(200, {"key": relay.store.public_key})
+            if url.path == PREFIX + "/open":
+                ask = urllib.parse.parse_qs(url.query).get("ask", [""])[0]
+                target = relay.public_url + (f"/requests?ask={int(ask)}" if ask.isdigit() else "/requests")
+                self.send_response(302)
+                self.send_header("Location", target)
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             self.reply(404)
 
         def do_POST(self):
