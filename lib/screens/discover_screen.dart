@@ -163,7 +163,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     if (hub.id != librariesHubId) return false;
     final serverId = item.serverId;
     if (serverId == null) return false;
-    MainScreenFocusScope.of(context, listen: false)?.selectLibrary?.call(buildGlobalKey(ServerId(serverId), item.id));
+    final selectLibrary = MainScreenLibrarySelector.of(context);
+    if (selectLibrary == null) return false;
+    selectLibrary(buildGlobalKey(ServerId(serverId), item.id));
     return true;
   }
 

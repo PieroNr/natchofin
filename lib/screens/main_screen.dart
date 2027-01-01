@@ -6,7 +6,7 @@ import '../navigation/main_screen_scope.dart';
 import '../navigation/page_refresh_shortcut.dart';
 
 export '../navigation/main_screen_scope.dart'
-    show MainScreenFocusScope, MainScreenScopeAspect, SideNavigationBleedBuilder;
+    show MainScreenFocusScope, MainScreenLibrarySelector, MainScreenScopeAspect, SideNavigationBleedBuilder;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
@@ -2093,7 +2093,9 @@ class _MainScreenState extends State<MainScreen>
     // covers this route without unmounting it. Every focus self-heal below
     // (offline sidebar refocus, library reload, tab claims) is dropped while
     // covered, and focus returns to where it was when the cover pops (#2915).
-    return CoveredRouteFocusBoundary(child: _buildContent(context, useSideNav));
+    return CoveredRouteFocusBoundary(
+      child: MainScreenLibrarySelector(selectLibrary: _selectLibrary, child: _buildContent(context, useSideNav)),
+    );
   }
 
   Widget _buildContent(BuildContext context, bool useSideNav) {

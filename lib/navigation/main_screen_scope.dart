@@ -142,3 +142,20 @@ class SideNavigationBleedBuilder extends StatelessWidget {
     );
   }
 }
+
+/// Ouvre une bibliothèque depuis n'importe quel onglet, quelle que soit la
+/// navigation affichée (barre latérale, rail ou barre du bas).
+/// [MainScreenFocusScope] n'existe qu'avec la barre latérale.
+class MainScreenLibrarySelector extends InheritedWidget {
+  final void Function(String libraryGlobalKey) selectLibrary;
+
+  const MainScreenLibrarySelector({super.key, required this.selectLibrary, required super.child});
+
+  static void Function(String libraryGlobalKey)? of(BuildContext context) =>
+      (context.getElementForInheritedWidgetOfExactType<MainScreenLibrarySelector>()?.widget
+              as MainScreenLibrarySelector?)
+          ?.selectLibrary;
+
+  @override
+  bool updateShouldNotify(MainScreenLibrarySelector oldWidget) => false;
+}
