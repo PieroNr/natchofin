@@ -32,6 +32,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
+from py_vapid import Vapid
 from pywebpush import WebPushException, webpush
 
 PREFIX = "/api/v1/natchofin-notif"
@@ -209,6 +210,7 @@ class Relay:
         self.public_url = public_url.rstrip("/")
         self.vapid_subject = vapid_subject
         self.seen_deliveries = {}
+        self.vapid = Vapid.from_pem(store.data["vapid_private"].encode())
 
     # Jetons des boutons -------------------------------------------------
 
@@ -297,7 +299,7 @@ class Relay:
                 webpush(
                     subscription_info=entry["sub"],
                     data=body,
-                    vapid_private_key=self.store.data["vapid_private"],
+                    vapid_private_key=self.vapid,
                     vapid_claims={"sub": self.vapid_subject},
                     ttl=24 * 3600,
                     headers={"Urgency": "high"},
@@ -308,9 +310,10 @@ class Relay:
                     log.info("abonnement expiré retiré")
                     self.store.drop(endpoint)
                 else:
-                    log.warning("envoi refusé (%s)", code)
+                    detail = e.response.text[:200] if e.response is not None else ""
+                    log.warning("envoi refusé (%s) %s", code, detail)
             except Exception as e:  # noqa: BLE001 - un abonnement cassé ne bloque pas les autres
-                log.warning("envoi impossible : %s", type(e).__name__)
+                log.warning("envoi impossible : %s %s", type(e).__name__, str(e)[:200])
 
     # Boutons ------------------------------------------------------------
 
