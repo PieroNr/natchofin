@@ -6,7 +6,14 @@ import 'holyarrs_session.dart';
 /// Trousseau Apple), jamais dans les préférences. Une session par profil ;
 /// sans profil, la clé d'origine sert à la toute première connexion.
 class HolyArrsSessionStore {
-  const HolyArrsSessionStore({this._storage = const FlutterSecureStorage()});
+  const HolyArrsSessionStore({this._storage = _defaultStorage});
+
+  /// Sur macOS, le Trousseau classique : le Trousseau « protection des
+  /// données » exige une app signée avec un identifiant d'équipe, ce que la
+  /// version Mac distribuée n'a pas (erreur -34018, session jamais gardée).
+  static const FlutterSecureStorage _defaultStorage = FlutterSecureStorage(
+    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+  );
 
   static const String _key = 'natchofin.holyarrs.session';
 
