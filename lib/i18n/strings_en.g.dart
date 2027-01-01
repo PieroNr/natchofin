@@ -4948,6 +4948,12 @@ class Translations$downloads$en {
 
 	/// en: 'None'
 	String get noSubtitles => 'None';
+
+	/// en: 'Expires today'
+	String get expiresToday => 'Expires today';
+
+	/// en: 'Expires in ${n} d'
+	String expiresInDays({required Object n}) => 'Expires in ${n} d';
 }
 
 // Path: shaders
@@ -9996,6 +10002,8 @@ extension on Translations {
 			'downloads.chooseAudio' => 'Download audio',
 			'downloads.chooseSubtitles' => 'Download subtitles',
 			'downloads.noSubtitles' => 'None',
+			'downloads.expiresToday' => 'Expires today',
+			'downloads.expiresInDays' => ({required Object n}) => 'Expires in ${n} d',
 			'shaders.title' => 'Shaders',
 			'shaders.noShaderDescription' => 'No video enhancement',
 			'shaders.nvscalerDescription' => 'NVIDIA image scaling for sharper video',
@@ -10168,10 +10176,10 @@ extension on Translations {
 			'externalPlayer.playerPackage' => 'Package Name',
 			'externalPlayer.playerUrlScheme' => 'URL Scheme',
 			'externalPlayer.off' => 'Off',
-			'externalPlayer.launchFailed' => 'Failed to open external player',
-			'externalPlayer.appNotInstalled' => ({required Object name}) => '${name} is not installed',
 			_ => null,
 		} ?? switch (path) {
+			'externalPlayer.launchFailed' => 'Failed to open external player',
+			'externalPlayer.appNotInstalled' => ({required Object name}) => '${name} is not installed',
 			'externalPlayer.playInExternalPlayer' => 'Play in External Player',
 			'metadataEdit.editMetadata' => 'Edit...',
 			'metadataEdit.screenTitle' => 'Edit Metadata',

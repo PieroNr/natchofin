@@ -34,6 +34,7 @@ import '../libraries/library_browse_grouping.dart';
 import '../main_screen.dart';
 import '../libraries/state_messages.dart';
 import '../libraries/content_state_builder.dart';
+import 'download_expiry_badge.dart';
 import 'downloads_options.dart';
 import '../../i18n/strings.g.dart';
 import 'sync_rules_screen.dart';
@@ -483,15 +484,25 @@ class _DownloadsGridContentState extends State<_DownloadsGridContent>
       useWideAspectRatio: useWideAspectRatio,
       itemBuilder: (context, position) {
         final item = items[position.index];
-        return FocusableMediaCard(
-          item: item,
-          focusNode: attachFirstItemFocus && position.index == 0 ? firstItemFocusNode : null,
-          disableScale: position.disableScale,
-          onBack: widget.onBack,
-          isOffline: true, // Downloaded content works without server
-          fullBleedImage: fullCardLayout && position.isGrid,
-          onNavigateUp: position.isFirstRow ? firstRowUp : null,
-          onNavigateLeft: position.isFirstColumn ? navigateToSidebar : null,
+        return Stack(
+          children: [
+            FocusableMediaCard(
+              item: item,
+              focusNode: attachFirstItemFocus && position.index == 0 ? firstItemFocusNode : null,
+              disableScale: position.disableScale,
+              onBack: widget.onBack,
+              isOffline: true, // Downloaded content works without server
+              fullBleedImage: fullCardLayout && position.isGrid,
+              onNavigateUp: position.isFirstRow ? firstRowUp : null,
+              onNavigateLeft: position.isFirstColumn ? navigateToSidebar : null,
+            ),
+            // Échéance du téléchargement, coin haut droit.
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IgnorePointer(child: DownloadExpiryBadge(item: item)),
+            ),
+          ],
         );
       },
     );

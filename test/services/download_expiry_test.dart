@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:natchofin/i18n/strings.g.dart';
 import 'package:natchofin/services/download_expiry.dart';
 import 'package:natchofin/services/settings_service.dart';
 
@@ -45,5 +46,22 @@ void main() {
 
   test('réglage autoRemoveWatchedDownloads vaut true sans valeur enregistrée', () {
     expect(SettingsService.autoRemoveWatchedDownloads.resolvedDefault, isTrue);
+  });
+
+  group('expiryLabel', () {
+    setUp(() => LocaleSettings.setLocale(AppLocale.fr));
+    tearDown(() => LocaleSettings.setLocaleSync(AppLocale.en));
+
+    test('reste 2 j 3 h → « Expire dans 3 j »', () {
+      expect(expiryLabel(now.add(const Duration(days: 2, hours: 3)), now), 'Expire dans 3 j');
+    });
+
+    test("reste 5 h → « Expire aujourd'hui »", () {
+      expect(expiryLabel(now.add(const Duration(hours: 5)), now), "Expire aujourd'hui");
+    });
+
+    test("échéance dépassée → « Expire aujourd'hui »", () {
+      expect(expiryLabel(now.subtract(const Duration(hours: 1)), now), "Expire aujourd'hui");
+    });
   });
 }

@@ -1,3 +1,5 @@
+import '../i18n/strings.g.dart';
+
 /// Durée de vie d'un téléchargement terminé, puis d'une règle de
 /// synchronisation : passé ce délai, ils sont retirés même hors ligne.
 const Duration downloadLifetime = Duration(days: 7);
@@ -21,3 +23,12 @@ List<String> expiredSyncRuleKeys(Map<String, int> createdAtMsByKey, DateTime now
   for (final MapEntry(:key, :value) in createdAtMsByKey.entries)
     if (_isPast(DateTime.fromMillisecondsSinceEpoch(value).add(downloadLifetime), now)) key,
 ];
+
+/// Libellé d'échéance : « Expire dans N j », N arrondi au jour supérieur, ou
+/// « Expire aujourd'hui » à moins d'un jour.
+String expiryLabel(DateTime expiresAt, DateTime now) {
+  final remaining = expiresAt.difference(now);
+  if (remaining < const Duration(days: 1)) return t.downloads.expiresToday;
+  final days = (remaining.inMicroseconds / Duration.microsecondsPerDay).ceil();
+  return t.downloads.expiresInDays(n: days);
+}

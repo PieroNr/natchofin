@@ -2412,6 +2412,25 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     return deletedTitles;
   }
 
+  /// Échéance la plus proche des téléchargements terminés de [item] : le
+  /// titre lui-même, ou les épisodes d'une série ou d'une saison. Null quand
+  /// aucune date n'est connue.
+  DateTime? expiresAtFor(MediaItem item) {
+    final serverId = serverIdOrNull(item.serverId);
+    final Iterable<DownloadProgress> progresses = switch (item.kind) {
+      MediaKind.show when serverId != null => _getLeafDownloads(serverId: serverId, grandparentRatingKey: item.id),
+      MediaKind.season when serverId != null => _getLeafDownloads(serverId: serverId, parentRatingKey: item.id),
+      _ => [?_downloads[item.globalKey]],
+    };
+    DateTime? soonest;
+    for (final progress in progresses) {
+      if (progress.status != DownloadStatus.completed) continue;
+      final expiresAt = downloadExpiresAt(progress.downloadedAt);
+      if (expiresAt != null && (soonest == null || expiresAt.isBefore(soonest))) soonest = expiresAt;
+    }
+    return soonest;
+  }
+
   /// Supprime les téléchargements terminés depuis plus de [downloadLifetime].
   /// Tourne hors ligne : aucune requête réseau. Renvoie les titres supprimés.
   Future<List<String>> deleteExpiredDownloads({String? activeGlobalKey}) async {

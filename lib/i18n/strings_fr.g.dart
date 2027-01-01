@@ -1995,6 +1995,8 @@ class _Translations$downloads$fr extends Translations$downloads$en {
 	@override String get chooseAudio => 'Audio du téléchargement';
 	@override String get chooseSubtitles => 'Sous-titres du téléchargement';
 	@override String get noSubtitles => 'Aucun';
+	@override String get expiresToday => 'Expire aujourd\'hui';
+	@override String expiresInDays({required Object n}) => 'Expire dans ${n} j';
 }
 
 // Path: shaders
@@ -5334,6 +5336,8 @@ extension on TranslationsFr {
 			'downloads.chooseAudio' => 'Audio du téléchargement',
 			'downloads.chooseSubtitles' => 'Sous-titres du téléchargement',
 			'downloads.noSubtitles' => 'Aucun',
+			'downloads.expiresToday' => 'Expire aujourd\'hui',
+			'downloads.expiresInDays' => ({required Object n}) => 'Expire dans ${n} j',
 			'shaders.title' => 'Shaders',
 			'shaders.noShaderDescription' => 'Aucune amélioration vidéo',
 			'shaders.nvscalerDescription' => 'Mise à l\'échelle NVIDIA pour une vidéo plus nette',
@@ -5506,10 +5510,10 @@ extension on TranslationsFr {
 			'externalPlayer.playerPackage' => 'Nom du paquet',
 			'externalPlayer.playerUrlScheme' => 'Schéma URL',
 			'externalPlayer.off' => 'Désactivé',
-			'externalPlayer.launchFailed' => 'Impossible d\'ouvrir le lecteur externe',
-			'externalPlayer.appNotInstalled' => ({required Object name}) => '${name} n\'est pas installé',
 			_ => null,
 		} ?? switch (path) {
+			'externalPlayer.launchFailed' => 'Impossible d\'ouvrir le lecteur externe',
+			'externalPlayer.appNotInstalled' => ({required Object name}) => '${name} n\'est pas installé',
 			'externalPlayer.playInExternalPlayer' => 'Lire dans un lecteur externe',
 			'metadataEdit.editMetadata' => 'Modifier...',
 			'metadataEdit.screenTitle' => 'Modifier les métadonnées',

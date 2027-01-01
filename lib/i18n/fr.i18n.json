@@ -2066,7 +2066,9 @@
     "notificationPaused": "Téléchargement en pause",
     "chooseAudio": "Audio du téléchargement",
     "chooseSubtitles": "Sous-titres du téléchargement",
-    "noSubtitles": "Aucun"
+    "noSubtitles": "Aucun",
+    "expiresToday": "Expire aujourd'hui",
+    "expiresInDays": "Expire dans ${n} j"
   },
   "shaders": {
     "title": "Shaders",
