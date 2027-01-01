@@ -70,9 +70,12 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
         final episode = _showPlayEpisode();
         if (episode != null) {
           appLogger.d('Playing episode: ${episode.title}');
+          final choice = _playbackTrackChoiceFor(episode);
           await navigateToVideoPlayerWithRefresh(
             context,
             metadata: episode,
+            preferredAudioTrack: choice?.audioTrack,
+            preferredSubtitleTrack: choice?.subtitleTrack,
             isOffline: widget.isOffline,
             onRefresh: _refreshWatchState,
             isLaunchCurrent: () => _canUseDetail,
@@ -83,9 +86,12 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
       } else if (metadata.isSeason) {
         // For seasons, play the first episode
         if (_episodes.isNotEmpty) {
+          final choice = _playbackTrackChoiceFor(_episodes.first);
           await navigateToVideoPlayerWithRefresh(
             context,
             metadata: _episodes.first,
+            preferredAudioTrack: choice?.audioTrack,
+            preferredSubtitleTrack: choice?.subtitleTrack,
             isOffline: widget.isOffline,
             onRefresh: _refreshWatchState,
             isLaunchCurrent: () => _canUseDetail,
@@ -96,9 +102,12 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
       } else {
         appLogger.d('Playing: ${metadata.title}');
         // For movies or episodes, play directly
+        final choice = _playbackTrackChoiceFor(metadata);
         await navigateToVideoPlayerWithRefresh(
           context,
           metadata: metadata,
+          preferredAudioTrack: choice?.audioTrack,
+          preferredSubtitleTrack: choice?.subtitleTrack,
           isOffline: widget.isOffline,
           onRefresh: _refreshWatchState,
           isLaunchCurrent: () => _canUseDetail,
@@ -264,6 +273,22 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
           )
         : null;
 
+    // Pick audio and subtitles before Play. Online only: offline playback
+    // reads the download's own tracks, which the page does not probe.
+    void onPickTracks() => unawaited(_pickPlaybackTracks(context, metadata));
+    final tracksAction = widget.isOffline
+        ? null
+        : FocusableAction(
+            debugLabel: 'detail_tracks',
+            onPressed: onPickTracks,
+            builder: (context, state) => iconActionButton(
+              state,
+              onPressed: onPickTracks,
+              icon: const AppIcon(Symbols.subtitles_rounded),
+              tooltip: t.videoControls.tracksButton,
+            ),
+          );
+
     final trailerAction = primaryTrailer == null
         ? null
         : FocusableAction(
@@ -359,6 +384,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     final allActions = <FocusableAction>[
       playAction,
       ?versionAction,
+      ?tracksAction,
       ?trailerAction,
       ?shuffleAction,
       ?downloadAction,
@@ -399,10 +425,17 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
         return compact;
       }
 
-      final medium = <FocusableAction>[playAction, ?versionAction, ?downloadAction, watchedAction, ?moreActionsAction];
+      final medium = <FocusableAction>[
+        playAction,
+        ?versionAction,
+        ?tracksAction,
+        ?downloadAction,
+        watchedAction,
+        ?moreActionsAction,
+      ];
       if (!maxWidth.isFinite || estimatedRowWidth(medium) <= maxWidth) return medium;
 
-      final compact = <FocusableAction>[playAction, ?versionAction, watchedAction, ?moreActionsAction];
+      final compact = <FocusableAction>[playAction, ?versionAction, ?tracksAction, watchedAction, ?moreActionsAction];
       if (estimatedRowWidth(compact) <= maxWidth) return compact;
 
       return [playAction, ?versionAction, ?moreActionsAction];

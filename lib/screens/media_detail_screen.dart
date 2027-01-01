@@ -410,6 +410,9 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
   int _playbackProbeGeneration = 0;
   final ValueNotifier<int> _playbackStatusRevision = ValueNotifier(0);
   String? _playbackStatusTarget;
+  // Audio and subtitles picked on this page before playback, by global key.
+  // Tied to the probed source: cleared whenever the sources are.
+  final Map<String, PlaybackTrackChoice> _playbackTrackChoices = {};
   Timer? _playbackProbeTimer;
 
   // Scores from the full record a probe fetched, by global key. Plex children

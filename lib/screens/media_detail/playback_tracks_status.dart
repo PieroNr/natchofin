@@ -2,9 +2,9 @@ part of '../media_detail_screen.dart';
 
 /// The action row's trailing status: what Play will do with this item's
 /// picture, audio, and subtitles, computed by the player's own selection
-/// ladder ([previewPlaybackTracks]). Read-only — it describes the episode the
-/// hero shows, and on TV that changes with rail focus, so there is no per-
-/// episode target for a control here to act on.
+/// ladder ([previewPlaybackTracks]). It describes the item Play would start;
+/// the row's "Audio & Subtitles" action ([_pickPlaybackTracks]) changes it
+/// for that item before playback.
 extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
   /// The item Play would start: the hero's episode for a show, the first
   /// episode for a season, the item itself otherwise. Null while a show has
@@ -38,6 +38,7 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
     _playbackProbeTimer?.cancel();
     _playbackProbeRequests.clear();
     _playbackSources.clear();
+    _playbackTrackChoices.clear();
     if (refreshItems) _probedPlaybackItems.clear();
     _playbackStatusRevision.value++;
   }
@@ -171,6 +172,7 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
             probed!.item,
             source,
             profile: context.watch<AccountPreferencesController?>()?.activePreferences,
+            choice: _playbackTrackChoices[target.globalKey],
           );
     final videoLabels = probed?.mediaIndex == null
         ? const <String>[]
@@ -229,5 +231,75 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
         child: FittedMetadataLine(textStyle: textStyle, parts: parts, ratingIconSize: textStyle.fontSize! * 1.15),
       ),
     );
+  }
+
+  /// The choice Play hands the player for [target], if one was made here.
+  PlaybackTrackChoice? _playbackTrackChoiceFor(MediaItem? target) =>
+      target == null ? null : _playbackTrackChoices[target.globalKey];
+
+  /// Lets the viewer pick the audio track, then the subtitles, of the item
+  /// Play would start. Each list marks what Play would pick right now. The
+  /// audio step is skipped when the file has a single audio track; dismissing
+  /// either step keeps the previous choice.
+  Future<void> _pickPlaybackTracks(BuildContext context, MediaItem metadata) async {
+    final target = _playbackTargetItem(metadata);
+    if (target == null) return;
+    final probed = _playbackSources[target.globalKey];
+    final source = probed?.source;
+    if (probed == null || source == null || !mediaSourceHasTrackRows(source)) {
+      _scheduleTargetProbe(context, target);
+      return;
+    }
+    final preview = previewPlaybackTracks(
+      probed.item,
+      source,
+      profile: context.read<AccountPreferencesController?>()?.activePreferences,
+      choice: _playbackTrackChoices[target.globalKey],
+    );
+
+    var audio = preview?.audio;
+    if (source.audioTracks.length > 1) {
+      final picked = await showOptionPickerDialog<MediaAudioTrack>(
+        context,
+        title: t.videoControls.audioLabel,
+        options: [
+          for (final row in source.audioTracks)
+            (
+              icon: row.id == audio?.id ? Symbols.check_rounded : Symbols.volume_up_rounded,
+              label: row.label.joined,
+              value: row,
+            ),
+        ],
+      );
+      if (picked == null || !context.mounted || !_canUseDetail) return;
+      audio = picked;
+    }
+
+    // A sentinel stands for "off": the picker treats a null result as dismissed.
+    const offId = -1;
+    final current = preview?.subtitle;
+    final pickedId = await showOptionPickerDialog<int>(
+      context,
+      title: t.videoControls.subtitlesLabel,
+      options: [
+        (
+          icon: current == null ? Symbols.check_rounded : Symbols.subtitles_off_rounded,
+          label: t.common.off,
+          value: offId,
+        ),
+        for (final row in source.subtitleTracks)
+          (
+            icon: row.id == current?.id ? Symbols.check_rounded : Symbols.subtitles_rounded,
+            label: row.label.joined,
+            value: row.id,
+          ),
+      ],
+    );
+    if (pickedId == null || !context.mounted || !_canUseDetail) return;
+    // The probe may have been retired while a dialog was open.
+    if (!identical(_playbackSources[target.globalKey]?.source, source)) return;
+    final subtitle = pickedId == offId ? null : source.subtitleTracks.firstWhere((row) => row.id == pickedId);
+    _playbackTrackChoices[target.globalKey] = PlaybackTrackChoice(audio: audio, subtitle: subtitle);
+    _playbackStatusRevision.value++;
   }
 }

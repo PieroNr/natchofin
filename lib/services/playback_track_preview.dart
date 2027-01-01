@@ -3,6 +3,7 @@ import '../media/media_server_user_profile.dart';
 import '../media/media_source_info.dart';
 import '../mpv/mpv.dart';
 import 'playback_subtitle_resolver.dart';
+import 'subtitle_preference.dart';
 import 'track_selection_service.dart';
 
 /// What the player will do with an item's tracks, decided before playback by
@@ -39,23 +40,51 @@ bool mediaSourceHasTrackRows(MediaSourceInfo source) =>
 /// [PlaybackSubtitleResolver.subtitleTrackForSource]) the playback resolver
 /// ranks before the native player has produced its tracks.
 ///
+/// A choice made before playback ([PlaybackTrackChoice], the detail page's
+/// track picker) enters the ladder exactly as the player receives it, so the
+/// preview shows what that choice will actually start.
+///
 /// Returns null when [source] has no track rows (see
 /// [mediaSourceHasTrackRows]) — the caller shows nothing rather than a guess.
-PlaybackTrackPreview? previewPlaybackTracks(MediaItem item, MediaSourceInfo source, {MediaServerUserProfile? profile}) {
+PlaybackTrackPreview? previewPlaybackTracks(
+  MediaItem item,
+  MediaSourceInfo source, {
+  MediaServerUserProfile? profile,
+  PlaybackTrackChoice? choice,
+}) {
   if (!mediaSourceHasTrackRows(source)) return null;
   final service = TrackSelectionService(profileSettings: profile, metadata: item, plexMediaInfo: source);
 
-  final audioResult = service.selectAudioTrack(PlaybackSubtitleResolver.audioTracksForSource(source), null);
+  final audioResult = service.selectAudioTrack(
+    PlaybackSubtitleResolver.audioTracksForSource(source),
+    choice?.audioTrack,
+  );
   final audio = audioResult == null ? null : _sourceAudioRow(source, audioResult.track);
   final subtitleResult = service.selectSubtitleTrack(
     [for (final row in source.subtitleTracks) PlaybackSubtitleResolver.subtitleTrackForSource(row)],
-    null,
+    SubtitlePreference.trackOrNull(choice?.subtitleTrack),
     audioResult?.track,
     waitForPendingSource: false,
   );
   final subtitle = subtitleResult == null ? null : _sourceSubtitleRow(source, subtitleResult.track);
 
   return PlaybackTrackPreview(source: source, audio: audio, subtitle: subtitle);
+}
+
+/// Audio and subtitle rows picked before playback for one item's source.
+/// [subtitle] null means the viewer chose to start with subtitles off.
+class PlaybackTrackChoice {
+  final MediaAudioTrack? audio;
+  final MediaSubtitleTrack? subtitle;
+
+  const PlaybackTrackChoice({required this.audio, required this.subtitle});
+
+  /// The player's preferred audio track, or null to let the ladder decide.
+  AudioTrack? get audioTrack => audio == null ? null : PlaybackSubtitleResolver.audioTrackForSource(audio!);
+
+  /// The player's preferred subtitle track; [SubtitleTrack.off] when off.
+  SubtitleTrack get subtitleTrack =>
+      subtitle == null ? SubtitleTrack.off : PlaybackSubtitleResolver.subtitleTrackForSource(subtitle!);
 }
 
 int? _sourceIdOf(String trackId) {

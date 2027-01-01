@@ -68,4 +68,44 @@ void main() {
   test('the Jellyfin default subtitle index is the prediction', () {
     expect(previewPlaybackTracks(jellyfinEpisode, jellyfinSource(defaultSubtitleStreamIndex: 2))!.subtitle?.id, 2);
   });
+
+  group('a choice made on the detail page', () {
+    MediaSourceInfo twoOfEach() => jellyfinMediaSourceToMediaSourceInfo({
+      'Id': 'src-2',
+      'DefaultAudioStreamIndex': 1,
+      'DefaultSubtitleStreamIndex': 3,
+      'MediaStreams': [
+        {'Index': 1, 'Type': 'Audio', 'Codec': 'ac3', 'Language': 'eng', 'Channels': 6, 'IsDefault': true},
+        {'Index': 2, 'Type': 'Audio', 'Codec': 'ac3', 'Language': 'fre', 'Channels': 6},
+        {'Index': 3, 'Type': 'Subtitle', 'Codec': 'subrip', 'Language': 'eng', 'IsDefault': true},
+        {'Index': 4, 'Type': 'Subtitle', 'Codec': 'subrip', 'Language': 'fre'},
+      ],
+    });
+
+    test('overrides the server defaults in the preview', () {
+      final source = twoOfEach();
+      expect(previewPlaybackTracks(jellyfinEpisode, source)!.audio?.id, 1);
+      final choice = PlaybackTrackChoice(
+        audio: source.audioTracks.firstWhere((row) => row.id == 2),
+        subtitle: source.subtitleTracks.firstWhere((row) => row.id == 4),
+      );
+      final preview = previewPlaybackTracks(jellyfinEpisode, source, choice: choice)!;
+      expect(preview.audio?.id, 2);
+      expect(preview.subtitle?.id, 4);
+    });
+
+    test('subtitles off is honoured and handed to the player as off', () {
+      final source = twoOfEach();
+      final choice = PlaybackTrackChoice(audio: source.audioTracks.first, subtitle: null);
+      expect(previewPlaybackTracks(jellyfinEpisode, source, choice: choice)!.subtitle, isNull);
+      expect(choice.subtitleTrack.id, SubtitleTrack.off.id);
+    });
+
+    test('hands the player source ids it can match', () {
+      final source = twoOfEach();
+      final choice = PlaybackTrackChoice(audio: source.audioTracks[1], subtitle: source.subtitleTracks[1]);
+      expect(choice.audioTrack?.id, 'source:2');
+      expect(choice.subtitleTrack.id, 'source:4');
+    });
+  });
 }
