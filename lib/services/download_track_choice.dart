@@ -82,3 +82,32 @@ class DownloadTrackChoice {
     return SubtitlePreference.intent(SubtitleIntent(language: subtitleLanguage, forced: subtitleForced));
   }
 }
+
+/// Audio du démarrage : choix explicite (fiche, enchaînement), puis choix du
+/// téléchargement, puis mémoire de l'appareil.
+AudioTrack? startAudioTrack({
+  AudioTrack? explicit,
+  DownloadTrackChoice? download,
+  required AudioTrack? Function() memory,
+}) {
+  if (explicit != null) return explicit;
+  return download?.audioTrack ?? memory();
+}
+
+/// Sous-titres du démarrage quand aucun choix explicite n'est posé. Avec un
+/// choix de téléchargement, une langue absente de [source] donne « aucun »
+/// plutôt que les sous-titres par défaut d'une autre langue.
+SubtitlePreference? startSubtitlePreference({
+  DownloadTrackChoice? download,
+  required MediaSourceInfo? source,
+  SubtitlePreference? Function()? memory,
+}) {
+  if (download == null) return memory?.call();
+  final preference = download.subtitlePreference;
+  if (preference is! SubtitleIntentPreference || source == null) return preference;
+  final wanted = download.subtitleLanguage;
+  final present = source.subtitleTracks.any(
+    (row) => DownloadTrackChoice._normalize(row.languageCode ?? row.language) == wanted,
+  );
+  return present ? preference : const SubtitlePreference.off();
+}

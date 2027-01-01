@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:natchofin/media/media_source_info.dart';
+import 'package:natchofin/mpv/mpv.dart';
+import 'package:natchofin/services/jellyfin_media_info_mapper.dart';
 import 'package:natchofin/services/download_track_choice.dart';
 import 'package:natchofin/services/subtitle_preference.dart';
 import 'package:natchofin/services/track_selection_service.dart';
@@ -61,5 +63,54 @@ void main() {
     final intent = (pref as SubtitleIntentPreference).intent;
     expect(intent.language, 'fr');
     expect(intent.forced, isTrue);
+  });
+
+  group('pistes au démarrage de la lecture', () {
+    final memoryAudio = AudioTrack(id: carriedAudioTrackId, language: 'it');
+    final choice = DownloadTrackChoice.fromPicked(audio: french);
+    final explicit = AudioTrack(id: '7', language: 'de');
+
+    test('explicite l\'emporte sur le téléchargement', () {
+      expect(startAudioTrack(explicit: explicit, download: choice, memory: () => memoryAudio), explicit);
+    });
+
+    test('téléchargement l\'emporte sur la mémoire', () {
+      expect(startAudioTrack(download: choice, memory: () => memoryAudio)?.language, 'fr');
+    });
+
+    test('sans téléchargement, la mémoire s\'applique', () {
+      expect(startAudioTrack(memory: () => memoryAudio), memoryAudio);
+      const remembered = SubtitlePreference.intent(SubtitleIntent(language: 'fr', forced: false));
+      expect(startSubtitlePreference(source: null, memory: () => remembered), remembered);
+    });
+
+    test('choix sous-titres off donne off() même si la mémoire dit français', () {
+      const remembered = SubtitlePreference.intent(SubtitleIntent(language: 'fr', forced: false));
+      expect(
+        startSubtitlePreference(download: choice, source: null, memory: () => remembered),
+        isA<SubtitleOffPreference>(),
+      );
+    });
+
+    test('épisode sans la langue choisie : aucun sous-titre d\'une autre langue', () {
+      final englishOnly = jellyfinMediaSourceToMediaSourceInfo({
+        'Id': 'src-1',
+        'MediaStreams': [
+          {'Index': 1, 'Type': 'Audio', 'Codec': 'aac', 'Language': 'eng', 'IsDefault': true},
+          {'Index': 2, 'Type': 'Subtitle', 'Codec': 'srt', 'Language': 'eng', 'IsDefault': true},
+        ],
+      });
+      final frenchSubs = DownloadTrackChoice.fromPicked(audio: french, subtitle: frenchForced);
+      expect(startSubtitlePreference(download: frenchSubs, source: englishOnly), isA<SubtitleOffPreference>());
+
+      final withFrench = jellyfinMediaSourceToMediaSourceInfo({
+        'Id': 'src-2',
+        'MediaStreams': [
+          {'Index': 1, 'Type': 'Audio', 'Codec': 'aac', 'Language': 'eng', 'IsDefault': true},
+          {'Index': 2, 'Type': 'Subtitle', 'Codec': 'srt', 'Language': 'fre', 'IsForced': true},
+        ],
+      });
+      expect(startSubtitlePreference(download: frenchSubs, source: withFrench), isA<SubtitleIntentPreference>());
+    });
   });
 }

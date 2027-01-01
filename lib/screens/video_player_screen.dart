@@ -79,6 +79,7 @@ import '../services/settings_service.dart';
 import '../services/sleep_timer_service.dart';
 import '../services/subtitle_preference.dart';
 import '../services/playback_track_preview.dart';
+import '../services/download_track_choice.dart';
 import '../services/track_language_memory.dart';
 import '../services/track_manager.dart';
 import '../services/track_selection_service.dart';
@@ -1125,6 +1126,17 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   bool get _usesLocalPlaybackSource => _effectiveIsOffline;
 
+  /// Tracks picked when [item] was downloaded; null when live, not
+  /// downloaded, or without a downloads provider above the player.
+  DownloadTrackChoice? _downloadTrackChoiceFor(MediaItem item) {
+    if (widget.isLive) return null;
+    try {
+      return context.read<DownloadProvider>().trackChoiceFor(item.globalKey);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   bool get _isOfflinePlayback => _offlineLibraryMode || _effectiveIsOffline;
 
   /// Whether a downloaded copy may stand in for a capped
@@ -1510,8 +1522,12 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     _selectedAudioStreamId = widget.selectedAudioStreamId;
     // Without a carried or explicit pick, aim for the languages last chosen
     // on this device (subtitles wait for the source, see _startPlayback).
-    _preferredAudioTrack =
-        widget.preferredAudioTrack ?? (widget.isLive ? null : TrackLanguageMemory.shared.audioFor(widget.metadata));
+    // A downloaded title starts with the tracks picked at download time.
+    _preferredAudioTrack = startAudioTrack(
+      explicit: widget.preferredAudioTrack,
+      download: _downloadTrackChoiceFor(widget.metadata),
+      memory: () => widget.isLive ? null : TrackLanguageMemory.shared.audioFor(widget.metadata),
+    );
     _preferredSubtitleTrack = SubtitlePreference.trackOrNull(widget.preferredSubtitleTrack);
     _preferredSecondarySubtitleTrack = SubtitlePreference.trackOrNull(widget.preferredSecondarySubtitleTrack);
     _selectedQualityPreset = widget.selectedQualityPreset ?? TranscodeQualityPreset.original;
