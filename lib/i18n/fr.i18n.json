@@ -2058,7 +2058,10 @@
     "reasonDeviceStorageFull": "cet appareil n'a plus d'espace de stockage",
     "notificationDownloading": "Téléchargement...",
     "notificationComplete": "Téléchargement terminé",
-    "notificationPaused": "Téléchargement en pause"
+    "notificationPaused": "Téléchargement en pause",
+    "chooseAudio": "Audio du téléchargement",
+    "chooseSubtitles": "Sous-titres du téléchargement",
+    "noSubtitles": "Aucun"
   },
   "shaders": {
     "title": "Shaders",

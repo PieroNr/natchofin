@@ -19,6 +19,7 @@ import '../widgets/background_download_warning_banner.dart';
 import 'app_logger.dart';
 import 'content_utils.dart';
 import 'dialogs.dart';
+import 'download_track_picker.dart';
 import 'download_version_utils.dart';
 import '../branding.dart';
 import 'snackbar_helper.dart';
@@ -172,6 +173,13 @@ Future<DownloadResult?> showDownloadOptionsAndQueue(
 
   final versionConfig = await resolveDownloadVersion(context, metadata, client);
   if (versionConfig == null || !context.mounted) return null;
+
+  // Audio et sous-titres, repris à la lecture hors ligne (pas pour la musique).
+  if (!kind.isMusic) {
+    final tracks = await pickDownloadTracks(context, metadata, client, mediaIndex: versionConfig.mediaIndex);
+    if (tracks is DownloadTrackCancelled || !context.mounted) return null;
+    if (tracks is DownloadTrackPicked) versionConfig.trackChoice = tracks.choice;
+  }
 
   // Create or update sync rule before queueing (so the rule exists even if queue fails)
   bool syncRuleUpdated = false;

@@ -2058,7 +2058,10 @@
     "reasonDeviceStorageFull": "this device is out of storage",
     "notificationDownloading": "Downloading...",
     "notificationComplete": "Download complete",
-    "notificationPaused": "Download paused"
+    "notificationPaused": "Download paused",
+    "chooseAudio": "Download audio",
+    "chooseSubtitles": "Download subtitles",
+    "noSubtitles": "None"
   },
   "shaders": {
     "title": "Shaders",

@@ -1987,6 +1987,9 @@ class _Translations$downloads$fr extends Translations$downloads$en {
 	@override String get notificationDownloading => 'Téléchargement...';
 	@override String get notificationComplete => 'Téléchargement terminé';
 	@override String get notificationPaused => 'Téléchargement en pause';
+	@override String get chooseAudio => 'Audio du téléchargement';
+	@override String get chooseSubtitles => 'Sous-titres du téléchargement';
+	@override String get noSubtitles => 'Aucun';
 }
 
 // Path: shaders
@@ -5321,6 +5324,9 @@ extension on TranslationsFr {
 			'downloads.notificationDownloading' => 'Téléchargement...',
 			'downloads.notificationComplete' => 'Téléchargement terminé',
 			'downloads.notificationPaused' => 'Téléchargement en pause',
+			'downloads.chooseAudio' => 'Audio du téléchargement',
+			'downloads.chooseSubtitles' => 'Sous-titres du téléchargement',
+			'downloads.noSubtitles' => 'Aucun',
 			'shaders.title' => 'Shaders',
 			'shaders.noShaderDescription' => 'Aucune amélioration vidéo',
 			'shaders.nvscalerDescription' => 'Mise à l\'échelle NVIDIA pour une vidéo plus nette',
@@ -5497,11 +5503,11 @@ extension on TranslationsFr {
 			'externalPlayer.appNotInstalled' => ({required Object name}) => '${name} n\'est pas installé',
 			'externalPlayer.playInExternalPlayer' => 'Lire dans un lecteur externe',
 			'metadataEdit.editMetadata' => 'Modifier...',
+			_ => null,
+		} ?? switch (path) {
 			'metadataEdit.screenTitle' => 'Modifier les métadonnées',
 			'metadataEdit.basicInfo' => 'Informations de base',
 			'metadataEdit.artwork' => 'Illustrations',
-			_ => null,
-		} ?? switch (path) {
 			'metadataEdit.title' => 'Titre',
 			'metadataEdit.sortTitle' => 'Titre de tri',
 			'metadataEdit.originalTitle' => 'Titre original',

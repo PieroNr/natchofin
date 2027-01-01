@@ -4930,6 +4930,15 @@ class Translations$downloads$en {
 
 	/// en: 'Download paused'
 	String get notificationPaused => 'Download paused';
+
+	/// en: 'Download audio'
+	String get chooseAudio => 'Download audio';
+
+	/// en: 'Download subtitles'
+	String get chooseSubtitles => 'Download subtitles';
+
+	/// en: 'None'
+	String get noSubtitles => 'None';
 }
 
 // Path: shaders
@@ -9973,6 +9982,9 @@ extension on Translations {
 			'downloads.notificationDownloading' => 'Downloading...',
 			'downloads.notificationComplete' => 'Download complete',
 			'downloads.notificationPaused' => 'Download paused',
+			'downloads.chooseAudio' => 'Download audio',
+			'downloads.chooseSubtitles' => 'Download subtitles',
+			'downloads.noSubtitles' => 'None',
 			'shaders.title' => 'Shaders',
 			'shaders.noShaderDescription' => 'No video enhancement',
 			'shaders.nvscalerDescription' => 'NVIDIA image scaling for sharper video',
@@ -10149,11 +10161,11 @@ extension on Translations {
 			'externalPlayer.appNotInstalled' => ({required Object name}) => '${name} is not installed',
 			'externalPlayer.playInExternalPlayer' => 'Play in External Player',
 			'metadataEdit.editMetadata' => 'Edit...',
+			_ => null,
+		} ?? switch (path) {
 			'metadataEdit.screenTitle' => 'Edit Metadata',
 			'metadataEdit.basicInfo' => 'Basic Info',
 			'metadataEdit.artwork' => 'Artwork',
-			_ => null,
-		} ?? switch (path) {
 			'metadataEdit.title' => 'Title',
 			'metadataEdit.sortTitle' => 'Sort Title',
 			'metadataEdit.originalTitle' => 'Original Title',
