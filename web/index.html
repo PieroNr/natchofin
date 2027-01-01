@@ -29,6 +29,28 @@
   <script>
     addEventListener('flutter-first-frame', () => document.getElementById('splash')?.remove(), { once: true });
   </script>
+  <script>
+    // Notification touchée (web/natchofin-sw.js) : aller sur la destination notée.
+    (function () {
+      if (!('caches' in window)) return;
+      function follow() {
+        caches.open('natchofin-pending').then(function (cache) {
+          return cache.match('/__natchofin-pending-open').then(function (res) {
+            if (!res) return;
+            return res.json().then(function (data) {
+              return cache.delete('/__natchofin-pending-open').then(function () {
+                if (data && data.url && Date.now() - data.at < 120000 && new URL(data.url).origin === window.location.origin) window.location.href = data.url;
+              });
+            });
+          });
+        }).catch(function () {});
+      }
+      follow();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') follow();
+      });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

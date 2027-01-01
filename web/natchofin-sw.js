@@ -53,12 +53,31 @@ async function act(data, action) {
   });
 }
 
+// iOS ouvre l'appli installée sur son accueil sans suivre l'adresse demandée :
+// la destination est notée ici, et index.html la suit au lancement ou au retour
+// au premier plan.
+const PENDING_CACHE = 'natchofin-pending';
+const PENDING_KEY = '/__natchofin-pending-open';
+
 async function open(url) {
+  const target = new URL(url, self.location.origin).href;
+  const cache = await caches.open(PENDING_CACHE);
+  await cache.put(PENDING_KEY, new Response(JSON.stringify({ url: target, at: Date.now() })));
   const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   for (const client of all) {
-    if (client.url === url && 'focus' in client) return client.focus();
+    try {
+      if ('navigate' in client) {
+        await cache.delete(PENDING_KEY);
+        await client.navigate(target);
+        if ('focus' in client) await client.focus();
+        return;
+      }
+    } catch (_) {
+      // Fenêtre non contrôlée : la destination notée prendra le relais.
+      await cache.put(PENDING_KEY, new Response(JSON.stringify({ url: target, at: Date.now() })));
+    }
   }
-  return self.clients.openWindow(url);
+  return self.clients.openWindow(target);
 }
 
 self.addEventListener('notificationclick', (event) => {
