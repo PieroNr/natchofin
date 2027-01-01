@@ -128,3 +128,66 @@ final class HolyArrsAskRefused extends HolyArrsAskResult {
 
   final int status;
 }
+
+/// Une demande en attente d'approbation (`GET /api/v1/asks?state=asked`),
+/// telle qu'un compte qui approuve la voit : celles de tout le monde.
+class HolyArrsPendingAsk {
+  const HolyArrsPendingAsk({
+    required this.id,
+    required this.name,
+    required this.isShow,
+    this.year,
+    this.poster,
+    this.askedBy,
+    this.others = 0,
+    this.fourK = false,
+    this.seasons = const [],
+    this.futureOnly = false,
+    this.someEpisodes = false,
+    this.note,
+  });
+
+  final int id;
+  final String name;
+  final bool isShow;
+  final int? year;
+  final String? poster;
+  final String? askedBy;
+
+  /// Autres personnes qui ont rejoint la demande.
+  final int others;
+  final bool fourK;
+
+  /// Saisons demandées en entier ; vide avec [someEpisodes] faux : toute la série.
+  final List<int> seasons;
+  final bool futureOnly;
+  final bool someEpisodes;
+  final String? note;
+
+  static HolyArrsPendingAsk? fromJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    final name = json['name'];
+    if (id is! int || name is! String || json['state'] != 'asked') return null;
+    final kind = json['kind'];
+    if (kind != 'movie' && kind != 'show') return null;
+    final people = json['people'];
+    final askedBy = json['asked_by'];
+    final note = json['note'];
+    return HolyArrsPendingAsk(
+      id: id,
+      name: name,
+      isShow: kind == 'show',
+      year: json['year'] is int && json['year'] != 0 ? json['year'] as int : null,
+      poster: json['poster'] is String && (json['poster'] as String).isNotEmpty ? json['poster'] as String : null,
+      askedBy: askedBy is Map && askedBy['name'] is String ? askedBy['name'] as String : null,
+      others: people is List && people.length > 1 ? people.length - 1 : 0,
+      fourK: json['four_k'] == true || json['quality'] == '4k',
+      seasons: [
+        for (final s in json['seasons'] is List ? json['seasons'] as List : const []) ?(s is int ? s : null),
+      ],
+      futureOnly: json['future_only'] == true,
+      someEpisodes: json['episodes'] is List && (json['episodes'] as List).isNotEmpty,
+      note: note is String && note.trim().isNotEmpty ? note.trim() : null,
+    );
+  }
+}

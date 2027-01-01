@@ -8,7 +8,7 @@ import '../navigation/page_refresh_shortcut.dart';
 export '../navigation/main_screen_scope.dart'
     show MainScreenFocusScope, MainScreenLibrarySelector, MainScreenScopeAspect, SideNavigationBleedBuilder;
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'
     show HardwareKeyboard, KeyDownEvent, KeyRepeatEvent, KeyUpEvent, LogicalKeyboardKey;
@@ -582,6 +582,15 @@ class _MainScreenState extends State<MainScreen>
     _pendingStartupTab = (!_isOffline && preferredStartup != null && preferredStartup != _currentTab)
         ? preferredStartup
         : null;
+    // Notification d'une demande (site web, ?open=asks) : l'onglet Demandes,
+    // sur « À approuver », dès qu'il est disponible.
+    if (kIsWeb && !_isOffline && Uri.base.queryParameters['open'] == 'asks') {
+      AsksScreen.openToApproveRequested = true;
+      _pendingStartupTab = NavigationTabId.asks;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _applyPendingStartupTab();
+      });
+    }
     _mountedTabs.add(_currentTab);
     _screens = _buildScreens(_isOffline);
 

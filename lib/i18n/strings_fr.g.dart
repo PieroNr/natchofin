@@ -3406,6 +3406,23 @@ class _Translations$holyarrs$asks$fr extends Translations$holyarrs$asks$en {
 	@override String get declined => 'Refusées';
 	@override String get empty => 'Aucune demande pour l\'instant';
 	@override String get emptyFilter => 'Aucune demande dans cette catégorie';
+	@override String get toApprove => 'À approuver';
+	@override String get approve => 'Approuver';
+	@override String get turnDown => 'Refuser';
+	@override String approvedDone({required Object name}) => '${name} : demande approuvée';
+	@override String turnedDownDone({required Object name}) => '${name} : demande refusée';
+	@override String get decisionFailed => 'HolyArrs a refusé, réessayez plus tard';
+	@override String get noneToApprove => 'Aucune demande ne vous attend';
+	@override String get movie => 'Film';
+	@override String get show => 'Série';
+	@override String get wholeShow => 'série entière';
+	@override String season({required Object n}) => 'saison ${n}';
+	@override String seasons({required Object list}) => 'saisons ${list}';
+	@override String get futureOnly => 'prochains épisodes';
+	@override String get someEpisodes => 'quelques épisodes';
+	@override String get fourK => '4K';
+	@override String get standard => 'Standard';
+	@override String andOthers({required Object name, required Object n}) => '${name} (+${n})';
 }
 
 // Path: holyarrs.readyAnnouncement
@@ -5707,6 +5724,23 @@ extension on TranslationsFr {
 			'holyarrs.asks.declined' => 'Refusées',
 			'holyarrs.asks.empty' => 'Aucune demande pour l\'instant',
 			'holyarrs.asks.emptyFilter' => 'Aucune demande dans cette catégorie',
+			'holyarrs.asks.toApprove' => 'À approuver',
+			'holyarrs.asks.approve' => 'Approuver',
+			'holyarrs.asks.turnDown' => 'Refuser',
+			'holyarrs.asks.approvedDone' => ({required Object name}) => '${name} : demande approuvée',
+			'holyarrs.asks.turnedDownDone' => ({required Object name}) => '${name} : demande refusée',
+			'holyarrs.asks.decisionFailed' => 'HolyArrs a refusé, réessayez plus tard',
+			'holyarrs.asks.noneToApprove' => 'Aucune demande ne vous attend',
+			'holyarrs.asks.movie' => 'Film',
+			'holyarrs.asks.show' => 'Série',
+			'holyarrs.asks.wholeShow' => 'série entière',
+			'holyarrs.asks.season' => ({required Object n}) => 'saison ${n}',
+			'holyarrs.asks.seasons' => ({required Object list}) => 'saisons ${list}',
+			'holyarrs.asks.futureOnly' => 'prochains épisodes',
+			'holyarrs.asks.someEpisodes' => 'quelques épisodes',
+			'holyarrs.asks.fourK' => '4K',
+			'holyarrs.asks.standard' => 'Standard',
+			'holyarrs.asks.andOthers' => ({required Object name, required Object n}) => '${name} (+${n})',
 			'holyarrs.readyAsks' => 'Vos demandes prêtes',
 			'holyarrs.readyAnnouncement.title' => 'Ta demande est prête',
 			'holyarrs.readyAnnouncement.one' => ({required Object title}) => '${title} est arrivé dans la bibliothèque.',

@@ -334,6 +334,45 @@ class HolyArrsCatalogSource implements CatalogSource, CatalogHubSource {
   }
 
   /// Quotas hebdomadaires de l'utilisateur.
+  bool? _canApprove;
+
+  /// Le compte peut approuver les demandes des autres (droit `approve`).
+  /// Retenu pour la session ; faux si la question échoue.
+  Future<bool> canApproveAsks() async {
+    final known = _canApprove;
+    if (known != null) return known;
+    try {
+      final perms = (await _get('/api/v1/auth/me'))['perms'];
+      return _canApprove = perms is List && perms.contains('approve');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Les demandes de tout le monde qui attendent une décision, les plus
+  /// récentes d'abord.
+  Future<List<HolyArrsPendingAsk>> fetchAsksToApprove() async {
+    final asks = (await _get('/api/v1/asks', query: {'state': 'asked', 'limit': '200'}))['asks'];
+    if (asks is! List) return const [];
+    return [
+      for (final a in asks)
+        if (a is Map<String, dynamic>) ?HolyArrsPendingAsk.fromJson(a),
+    ];
+  }
+
+  /// Approuve la demande telle qu'elle a été faite. Vrai si HolyArrs l'accepte.
+  Future<bool> approveAsk(int id) => _decideAsk(id, 'approve');
+
+  /// Refuse la demande. Vrai si HolyArrs l'accepte.
+  Future<bool> turnDownAsk(int id) => _decideAsk(id, 'turn-down');
+
+  Future<bool> _decideAsk(int id, String action) async {
+    final response = await _request('POST', '/api/v1/asks/$id/$action', jsonBody: const <String, dynamic>{});
+    if (response.statusCode >= 300) return false;
+    _watchlist.notify();
+    return true;
+  }
+
   Future<HolyArrsAskLimit> fetchAskLimit() async => HolyArrsAskLimit.fromJson(await _get('/api/v1/asks/limit'));
 
   /// Saisons d'une série (hors spéciaux) et ce qui en est déjà demandé.

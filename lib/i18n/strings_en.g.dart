@@ -8016,6 +8016,57 @@ class Translations$holyarrs$asks$en {
 
 	/// en: 'No requests in this category'
 	String get emptyFilter => 'No requests in this category';
+
+	/// en: 'To approve'
+	String get toApprove => 'To approve';
+
+	/// en: 'Approve'
+	String get approve => 'Approve';
+
+	/// en: 'Turn down'
+	String get turnDown => 'Turn down';
+
+	/// en: '${name}: request approved'
+	String approvedDone({required Object name}) => '${name}: request approved';
+
+	/// en: '${name}: request turned down'
+	String turnedDownDone({required Object name}) => '${name}: request turned down';
+
+	/// en: 'HolyArrs refused, try again later'
+	String get decisionFailed => 'HolyArrs refused, try again later';
+
+	/// en: 'No request waiting for you'
+	String get noneToApprove => 'No request waiting for you';
+
+	/// en: 'Movie'
+	String get movie => 'Movie';
+
+	/// en: 'Show'
+	String get show => 'Show';
+
+	/// en: 'whole show'
+	String get wholeShow => 'whole show';
+
+	/// en: 'season ${n}'
+	String season({required Object n}) => 'season ${n}';
+
+	/// en: 'seasons ${list}'
+	String seasons({required Object list}) => 'seasons ${list}';
+
+	/// en: 'upcoming episodes'
+	String get futureOnly => 'upcoming episodes';
+
+	/// en: 'some episodes'
+	String get someEpisodes => 'some episodes';
+
+	/// en: '4K'
+	String get fourK => '4K';
+
+	/// en: 'Standard'
+	String get standard => 'Standard';
+
+	/// en: '${name} (+${n})'
+	String andOthers({required Object name, required Object n}) => '${name} (+${n})';
 }
 
 // Path: holyarrs.readyAnnouncement
@@ -10325,6 +10376,23 @@ extension on Translations {
 			'holyarrs.asks.declined' => 'Declined',
 			'holyarrs.asks.empty' => 'No requests yet',
 			'holyarrs.asks.emptyFilter' => 'No requests in this category',
+			'holyarrs.asks.toApprove' => 'To approve',
+			'holyarrs.asks.approve' => 'Approve',
+			'holyarrs.asks.turnDown' => 'Turn down',
+			'holyarrs.asks.approvedDone' => ({required Object name}) => '${name}: request approved',
+			'holyarrs.asks.turnedDownDone' => ({required Object name}) => '${name}: request turned down',
+			'holyarrs.asks.decisionFailed' => 'HolyArrs refused, try again later',
+			'holyarrs.asks.noneToApprove' => 'No request waiting for you',
+			'holyarrs.asks.movie' => 'Movie',
+			'holyarrs.asks.show' => 'Show',
+			'holyarrs.asks.wholeShow' => 'whole show',
+			'holyarrs.asks.season' => ({required Object n}) => 'season ${n}',
+			'holyarrs.asks.seasons' => ({required Object list}) => 'seasons ${list}',
+			'holyarrs.asks.futureOnly' => 'upcoming episodes',
+			'holyarrs.asks.someEpisodes' => 'some episodes',
+			'holyarrs.asks.fourK' => '4K',
+			'holyarrs.asks.standard' => 'Standard',
+			'holyarrs.asks.andOthers' => ({required Object name, required Object n}) => '${name} (+${n})',
 			'holyarrs.readyAsks' => 'Your requests, ready to watch',
 			'holyarrs.readyAnnouncement.title' => 'Your request is ready',
 			'holyarrs.readyAnnouncement.one' => ({required Object title}) => '${title} has arrived in the library.',

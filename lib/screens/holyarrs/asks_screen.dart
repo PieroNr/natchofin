@@ -11,9 +11,12 @@ import '../../models/catalog/catalog_item.dart';
 import '../../models/catalog/catalog_metadata.dart';
 import '../../providers/catalog_sources_provider.dart';
 import '../../services/catalog/holyarrs_catalog_source.dart';
+import '../../focus/focusable_action_bar.dart';
+import '../../services/holyarrs/holyarrs_asks.dart';
 import '../../services/holyarrs/holyarrs_messages.dart';
 import '../../services/settings_service.dart';
 import '../../utils/catalog_navigation_helper.dart';
+import '../../utils/snackbar_helper.dart';
 import '../settings/holyarrs_sign_in_dialog.dart';
 import '../../widgets/desktop_app_bar.dart';
 import '../../widgets/focusable_media_card.dart';
@@ -22,14 +25,18 @@ import '../../widgets/media_card_sliver_layout.dart';
 import '../../widgets/system_clock.dart';
 import '../libraries/state_messages.dart';
 import '../main_screen.dart';
+import 'pending_ask_row.dart';
 
 /// Filtre de la vue Demandes.
-enum AsksFilter { all, pending, approved, declined }
+enum AsksFilter { toApprove, all, pending, approved, declined }
 
 /// Toutes mes demandes HolyArrs, avec leur pastille d'état et un filtre.
 /// Rechargées à chaque affichage de l'onglet et au retour d'une fiche.
 class AsksScreen extends StatefulWidget {
   const AsksScreen({super.key});
+
+  /// Demandé par une notification : ouvrir sur « À approuver ».
+  static bool openToApproveRequested = false;
 
   @override
   State<AsksScreen> createState() => AsksScreenState();
@@ -44,9 +51,17 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
   bool _focusWhenLoaded = false;
   int _loadGeneration = 0;
 
+  // Comptes qui approuvent : les demandes de tout le monde en attente.
+  bool _canApprove = false;
+  List<HolyArrsPendingAsk> _toApprove = const [];
+  final Set<int> _deciding = {};
+  bool _filterChosen = false;
+  final List<GlobalKey<FocusableActionBarState>> _rowKeys = [];
+
   final _firstNode = FocusNode(debugLabel: 'AsksFirst');
   final _retryNode = FocusNode(debugLabel: 'AsksRetry');
   late final Map<AsksFilter, FocusNode> _chipNodes = {
+    AsksFilter.toApprove: FocusNode(debugLabel: 'AsksChipToApprove'),
     AsksFilter.all: FocusNode(debugLabel: 'AsksChipAll'),
     AsksFilter.pending: FocusNode(debugLabel: 'AsksChipPending'),
     AsksFilter.approved: FocusNode(debugLabel: 'AsksChipApproved'),
@@ -82,11 +97,31 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
     if (source == null) return;
     final generation = ++_loadGeneration;
     try {
-      final items = await source.fetchMyAsks();
+      final results = await Future.wait([source.fetchMyAsks(), source.canApproveAsks()]);
+      final items = results[0] as List<CatalogItem>;
+      final canApprove = results[1] as bool;
+      var toApprove = const <HolyArrsPendingAsk>[];
+      if (canApprove) {
+        try {
+          toApprove = await source.fetchAsksToApprove();
+        } catch (_) {
+          toApprove = _toApprove;
+        }
+      }
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _items = items;
         _error = null;
+        _canApprove = canApprove;
+        _toApprove = toApprove;
+        if (canApprove && AsksScreen.openToApproveRequested) {
+          AsksScreen.openToApproveRequested = false;
+          _filter = AsksFilter.toApprove;
+        } else if (!_filterChosen) {
+          _filter = canApprove && toApprove.isNotEmpty ? AsksFilter.toApprove : AsksFilter.all;
+        } else if (!canApprove && _filter == AsksFilter.toApprove) {
+          _filter = AsksFilter.all;
+        }
       });
     } catch (e) {
       if (!mounted || generation != _loadGeneration) return;
@@ -133,7 +168,9 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
   void focusActiveTabIfReady() {
     if (_error != null || _needsSignIn) {
       _retryNode.requestFocus();
-    } else if (_visible.isNotEmpty) {
+    } else if (_filter == AsksFilter.toApprove && _toApprove.isNotEmpty && _rowKeys.isNotEmpty) {
+      _rowKeys.first.currentState?.requestFocusOnFirst();
+    } else if (_filter != AsksFilter.toApprove && _visible.isNotEmpty) {
       _firstNode.requestFocus();
     } else if (_items != null) {
       _chipNodes[_filter]!.requestFocus();
@@ -143,6 +180,7 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
   }
 
   static bool matches(AsksFilter filter, CatalogServerState? state) => switch (filter) {
+    AsksFilter.toApprove => false,
     AsksFilter.all => true,
     AsksFilter.pending => state?.request == CatalogRequestState.pending,
     AsksFilter.approved =>
@@ -168,7 +206,45 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
     }
   }
 
+  Future<void> _decide(HolyArrsPendingAsk ask, {required bool approve}) async {
+    final source = _source;
+    if (source == null || _deciding.contains(ask.id)) return;
+    setState(() => _deciding.add(ask.id));
+    var ok = false;
+    try {
+      ok = approve ? await source.approveAsk(ask.id) : await source.turnDownAsk(ask.id);
+    } catch (_) {
+      ok = false;
+    }
+    if (!mounted) return;
+    final index = _toApprove.indexWhere((a) => a.id == ask.id);
+    setState(() {
+      _deciding.remove(ask.id);
+      if (ok) _toApprove = [..._toApprove]..removeWhere((a) => a.id == ask.id);
+    });
+    if (ok) {
+      showSuccessSnackBar(
+        context,
+        approve ? t.holyarrs.asks.approvedDone(name: ask.name) : t.holyarrs.asks.turnedDownDone(name: ask.name),
+      );
+      // Le focus reste sur la demande suivante, ou revient au filtre.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (_toApprove.isEmpty) {
+          _chipNodes[_filter]!.requestFocus();
+        } else {
+          final next = index.clamp(0, _toApprove.length - 1);
+          if (next < _rowKeys.length) _rowKeys[next].currentState?.requestFocusOnFirst();
+        }
+      });
+      unawaited(_load());
+    } else {
+      showErrorSnackBar(context, t.holyarrs.asks.decisionFailed);
+    }
+  }
+
   String _label(AsksFilter filter) => switch (filter) {
+    AsksFilter.toApprove => '${t.holyarrs.asks.toApprove} (${_toApprove.length})',
     AsksFilter.all => t.holyarrs.asks.all,
     AsksFilter.pending => t.holyarrs.asks.pending,
     AsksFilter.approved => t.holyarrs.asks.approved,
@@ -176,7 +252,10 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
   };
 
   Widget _buildChips() {
-    const filters = AsksFilter.values;
+    final filters = [
+      for (final filter in AsksFilter.values)
+        if (filter != AsksFilter.toApprove || _canApprove) filter,
+    ];
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -188,13 +267,20 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
                 label: _label(filter),
                 isSelected: _filter == filter,
                 focusNode: _chipNodes[filter]!,
-                onSelect: () => setState(() => _filter = filter),
+                onSelect: () => setState(() {
+                  _filter = filter;
+                  _filterChosen = true;
+                }),
                 onNavigateLeft: index == 0 ? _navigateToSidebar : () => _chipNodes[filters[index - 1]]!.requestFocus(),
                 onNavigateRight: index < filters.length - 1
                     ? () => _chipNodes[filters[index + 1]]!.requestFocus()
                     : null,
                 onNavigateDown: () {
-                  if (_visible.isNotEmpty) _firstNode.requestFocus();
+                  if (_filter == AsksFilter.toApprove) {
+                    if (_rowKeys.isNotEmpty) _rowKeys.first.currentState?.requestFocusOnFirst();
+                  } else if (_visible.isNotEmpty) {
+                    _firstNode.requestFocus();
+                  }
                 },
                 onBack: _navigateToSidebar,
               ),
@@ -202,6 +288,41 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildToApprove() {
+    final asks = _toApprove;
+    if (asks.isEmpty) {
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: EmptyStateWidget(message: t.holyarrs.asks.noneToApprove, icon: Symbols.task_alt_rounded),
+      );
+    }
+    while (_rowKeys.length < asks.length) {
+      _rowKeys.add(GlobalKey<FocusableActionBarState>());
+    }
+    return SliverList.builder(
+      itemCount: asks.length,
+      itemBuilder: (context, index) {
+        final ask = asks[index];
+        return PendingAskRow(
+          key: ValueKey('pending_ask_${ask.id}'),
+          barKey: _rowKeys[index],
+          ask: ask,
+          busy: _deciding.contains(ask.id),
+          onApprove: () => unawaited(_decide(ask, approve: true)),
+          onTurnDown: () => unawaited(_decide(ask, approve: false)),
+          onNavigateUp: index == 0
+              ? () => _chipNodes[_filter]!.requestFocus()
+              : () => _rowKeys[index - 1].currentState?.requestFocusOnFirst(),
+          onNavigateDown: index < asks.length - 1
+              ? () => _rowKeys[index + 1].currentState?.requestFocusOnFirst()
+              : null,
+          onNavigateLeft: _navigateToSidebar,
+          onBack: _navigateToSidebar,
+        );
+      },
     );
   }
 
@@ -275,7 +396,9 @@ class AsksScreenState extends State<AsksScreen> with TabVisibilityAware, Focusab
               const SliverFillRemaining(hasScrollBody: false, child: Center(child: CircularProgressIndicator()))
             else ...[
               _buildChips(),
-              if (visible.isEmpty)
+              if (_filter == AsksFilter.toApprove)
+                _buildToApprove()
+              else if (visible.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: EmptyStateWidget(

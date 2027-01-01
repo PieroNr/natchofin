@@ -9,8 +9,8 @@ API du serveur, qui ne quitte jamais cette machine.
 Routes, toutes sous /api/v1/natchofin-notif (même origine que le site, donc
 avec le cookie de session HolyArrs) :
   GET  /key          clé publique VAPID
-  GET  /open         redirige vers la demande dans HolyArrs (?ask=<id>) ; sur
-                     iPhone, une notification n'ouvre que des pages du site
+  GET  /open         redirige vers la demande dans HolyArrs (?ask=<id>) ; les
+                     notifications ouvrent plutôt l'onglet Demandes du site
   POST /subscribe    enregistre un abonnement (session qui peut approuver)
   POST /unsubscribe  retire un abonnement (même contrôle)
   POST /hook         webhook HolyArrs, signé
@@ -271,7 +271,7 @@ class Relay:
             self.push_all({
                 "title": "Natchofin",
                 "body": "Les notifications des demandes fonctionnent.",
-                "url": PREFIX + "/open",
+                "url": "/?open=asks",
                 "tag": "natchofin-test",
             })
             return
@@ -286,7 +286,7 @@ class Relay:
             "title": "Nouvelle demande",
             "body": ask_text(ask),
             "image": ask.get("poster") or None,
-            "url": f"{PREFIX}/open?ask={ask_id}",
+            "url": "/?open=asks",
             "tag": f"natchofin-ask-{ask_id}",
             "ask": ask_id,
             "name": ask.get("name"),
